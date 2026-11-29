@@ -1,0 +1,490 @@
+// magica/js/story/story-loader.js — Story JSON fetcher, manifest extractor, and asset preloader.
+
+import { resolveMaReAssetsBase } from '../viewer/model-assets.js';
+
+const CONCURRENCY = 6;
+const IMAGE_EXT_RE = /\.(jpg|jpeg|png|webp)$/i;
+
+let cachedResourceBase = null;
+
+/**
+ * Resolve the base URL for `ma-re-data/resource` (local first, remote fallback).
+ */
+export async function resolveStoryResourceBase() {
+    if (cachedResourceBase) return cachedResourceBase;
+    const live2dBase = await resolveMaReAssetsBase();
+    cachedResourceBase = String(live2dBase || '')
+        .replace(/\/+$/, '')
+        .replace(/\/image_native\/live2d_v4$/i, '');
+    return cachedResourceBase;
+}
+
+/**
+ * Resolve the URL of a scenario JSON from its storyId (e.g. `517310-1_6cQGi`).
+ */
+export function buildStoryJsonUrl(resourceBase, storyId) {
+    const cleanId = String(storyId || '').trim().replace(/\.json$/i, '');
+    const digitMatch = cleanId.match(/^(\d)/);
+    const groupDigit = digitMatch ? digitMatch[1] : '1';
+    return `${resourceBase}/scenario/json/adv/scenario_${groupDigit}/${cleanId}.json`;
+}
+
+function isRealBgImage(name) {
+    if (!name || typeof name !== 'string') return false;
+    const trimmed = name.trim();
+    if (!trimmed) return false;
+    return IMAGE_EXT_RE.test(trimmed);
+}
+
+function isValidAudioName(name) {
+    if (!name || typeof name !== 'string') return false;
+    const trimmed = name.trim();
+    return Boolean(trimmed) && trimmed.toLowerCase() !== 'stop';
+}
+
+function normalizeResourceRelPath(rawPath) {
+    return String(rawPath || '')
+        .trim()
+        .replace(/^\/+/, '')
+        .replace(/^resource\//i, '');
+}
+
+/**
+ * Walk every turn in a parsed scenario JSON and extract all deduplicated asset references.
+ */
+export function extractStoryAssetManifest(storyJson) {
+    const bgs = new Set();
+    const items = new Set();
+    const armatures = new Set();
+    const charaIds = new Set();
+    const charaSprites = new Set();
+    const charaUsage = new Map(); // id -> { faces: Set<string>, motions: Set<number> }
+    const bgms = new Set();
+    const ses = new Set();
+    const surrounds = new Set();
+    const jingles = new Set();
+    const voices = new Set();
+    const voiceFulls = new Set();
+    const movies = new Set();
+
+    let turnCount = 0;
+    const rawStory = storyJson?.story;
+    const groups = Array.isArray(rawStory)
+        ? [rawStory]
+        : (rawStory && typeof rawStory === 'object' ? Object.values(rawStory) : []);
+
+    for (const group of groups) {
+        if (!Array.isArray(group)) continue;
+        for (const turn of group) {
+            if (!turn || Array.isArray(turn) || typeof turn !== 'object') continue;
+            turnCount++;
+
+            for (const bg of [turn.bg, turn.narrationBg, turn.FnarrationCoverBg, turn.questBg]) {
+                if (isRealBgImage(bg)) bgs.add(bg.trim());
+            }
+
+            if (isValidAudioName(turn.bgm)) bgms.add(turn.bgm.trim());
+            if (isValidAudioName(turn.se)) ses.add(turn.se.trim());
+            if (isValidAudioName(turn.surround)) surrounds.add(turn.surround.trim());
+            if (isValidAudioName(turn.jingle)) jingles.add(turn.jingle.trim());
+            if (isValidAudioName(turn.voice)) voices.add(turn.voice.trim());
+            if (isValidAudioName(turn.voiceFull)) voiceFulls.add(turn.voiceFull.trim());
+            if (turn.movie && typeof turn.movie === 'string' && turn.movie.trim()) {
+                movies.add(turn.movie.trim());
+            }
+
+            if (Array.isArray(turn.item)) {
+                for (const it of turn.item) {
+                    if (!it || it.base64) continue;
+                    const p = String(it.path || '').trim();
+                    if (!p || p.includes('base64_encode')) continue;
+                    items.add(p);
+                }
+            }
+
+            if (Array.isArray(turn.armatureList)) {
+                for (const arm of turn.armatureList) {
+                    const fp = String(arm?.filePath || '').trim();
+                    if (fp) armatures.add(fp);
+                }
+            }
+
+            if (Array.isArray(turn.chara)) {
+                for (const ch of turn.chara) {
+                    if (!ch || typeof ch !== 'object') continue;
+                    if (ch.id != null && Number(ch.id) > 0) {
+                        const idStr = String(ch.id);
+                        const isSprite = typeof ch.name === 'string' && /^sprite_/i.test(ch.name.trim());
+                        if (isSprite) {
+                            charaSprites.add(idStr);
+                        } else {
+                            charaIds.add(idStr);
+                            let usage = charaUsage.get(idStr);
+                            if (!usage) {
+                                usage = { faces: new Set(), motions: new Set() };
+                                charaUsage.set(idStr, usage);
+                            }
+                            if (ch.face && typeof ch.face === 'string') {
+                                usage.faces.add(ch.face.trim());
+                            }
+                            if (ch.motion != null && Number.isFinite(Number(ch.motion))) {
+                                usage.motions.add(Number(ch.motion));
+                            }
+                            if (Array.isArray(ch.motionList)) {
+                                for (const m of ch.motionList) {
+                                    if (Number.isFinite(Number(m))) usage.motions.add(Number(m));
+                                }
+                            }
+                        }
+                    }
+                    if (isValidAudioName(ch.voice)) voices.add(ch.voice.trim());
+                    if (isValidAudioName(ch.voiceFull)) voiceFulls.add(ch.voiceFull.trim());
+                }
+            }
+        }
+    }
+
+    return {
+        turnCount,
+        groupCount: groups.length,
+        bgs: [...bgs],
+        items: [...items],
+        armatures: [...armatures],
+        charaIds: [...charaIds],
+        charaSprites: [...charaSprites],
+        charaUsage,
+        bgms: [...bgms],
+        ses: [...ses],
+        surrounds: [...surrounds],
+        jingles: [...jingles],
+        voices: [...voices],
+        voiceFulls: [...voiceFulls],
+        movies: [...movies]
+    };
+}
+
+// --- Low-level preload helpers ---
+
+function loadImage(url, signal) {
+    return new Promise((resolve, reject) => {
+        if (signal?.aborted) {
+            reject(new DOMException('Aborted', 'AbortError'));
+            return;
+        }
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        const onAbort = () => {
+            img.src = '';
+            reject(new DOMException('Aborted', 'AbortError'));
+        };
+        if (signal) signal.addEventListener('abort', onAbort, { once: true });
+
+        img.onload = () => {
+            if (signal) signal.removeEventListener('abort', onAbort);
+            resolve(img);
+        };
+        img.onerror = () => {
+            if (signal) signal.removeEventListener('abort', onAbort);
+            reject(new Error(`Image load failed: ${url}`));
+        };
+        img.src = url;
+    });
+}
+
+async function fetchArrayBuffer(url, signal) {
+    const resp = await fetch(url, { signal });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${url}`);
+    return resp.arrayBuffer();
+}
+
+async function fetchJsonMaybeGzip(url, signal) {
+    let resp = await fetch(url, { signal });
+    if (!resp.ok && !url.endsWith('.gz')) {
+        resp = await fetch(`${url}.gz`, { signal });
+    }
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${url}`);
+
+    const buf = await resp.arrayBuffer();
+    const bytes = new Uint8Array(buf);
+    let text;
+    if (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b && typeof DecompressionStream !== 'undefined') {
+        const ds = new DecompressionStream('gzip');
+        const decompressed = await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer();
+        text = new TextDecoder('utf-8').decode(decompressed);
+    } else {
+        text = new TextDecoder('utf-8').decode(bytes);
+    }
+    // Strip trailing NUL bytes occasionally present in compressed Cocos ExportJson files
+    text = text.replace(/\0+$/, '');
+    return JSON.parse(text);
+}
+
+async function preloadLive2DModel(resourceBase, charaId, usage, signal) {
+    const modelDir = `${resourceBase}/image_native/live2d_v4/${charaId}`;
+    let modelUrl = `${modelDir}/model.model3.json`;
+    let resp = await fetch(modelUrl, { signal });
+    if (!resp.ok) {
+        modelUrl = `${modelDir}/model.json`;
+        resp = await fetch(modelUrl, { signal });
+    }
+    if (!resp.ok) {
+        throw new Error(`Live2D model JSON missing for ${charaId} (HTTP ${resp.status})`);
+    }
+    const modelJson = await resp.json();
+
+    // Fetch params.json softly (not all NPC/enemy models have it)
+    let paramsJson = null;
+    try {
+        const pResp = await fetch(`${modelDir}/params.json`, { signal });
+        if (pResp.ok) paramsJson = await pResp.json();
+    } catch {}
+
+    // Warm browser HTTP cache with core model files + referenced expressions/motions
+    const filesToWarm = new Set();
+    const refs = modelJson?.FileReferences;
+    if (refs) {
+        if (refs.Moc) filesToWarm.add(refs.Moc);
+        if (Array.isArray(refs.Textures)) refs.Textures.forEach((t) => t && filesToWarm.add(t));
+        if (refs.Physics) filesToWarm.add(refs.Physics);
+        if (refs.Pose) filesToWarm.add(refs.Pose);
+
+        if (Array.isArray(refs.Expressions)) {
+            const wantFaces = usage?.faces;
+            for (const expr of refs.Expressions) {
+                const file = expr?.File || expr?.file;
+                if (!file) continue;
+                const base = file.split('/').pop() || '';
+                const isDefault = base.startsWith('mtn_ex_010') || base.startsWith('mtn_ex_000');
+                if (!wantFaces || wantFaces.size === 0 || isDefault || wantFaces.has(base) || wantFaces.has(file)) {
+                    filesToWarm.add(file);
+                }
+            }
+        }
+
+        if (refs.Motions && typeof refs.Motions === 'object') {
+            const wantMotions = usage?.motions;
+            const wantedKeys = new Set(['000', '001']);
+            if (wantMotions) {
+                for (const m of wantMotions) {
+                    wantedKeys.add(String(m).padStart(3, '0'));
+                }
+            }
+            for (const list of Object.values(refs.Motions)) {
+                if (!Array.isArray(list)) continue;
+                for (const entry of list) {
+                    const file = entry?.File || entry?.file;
+                    if (!file) continue;
+                    const base = file.split('/').pop() || '';
+                    const match = base.match(/motion_(\d{3})/i);
+                    if (!match || wantedKeys.has(match[1])) {
+                        filesToWarm.add(file);
+                    }
+                }
+            }
+        }
+    } else {
+        // Cubism 2 fallback
+        if (modelJson?.model) filesToWarm.add(modelJson.model);
+        if (Array.isArray(modelJson?.textures)) modelJson.textures.forEach((t) => t && filesToWarm.add(t));
+    }
+
+    await Promise.allSettled(
+        [...filesToWarm].map((rel) =>
+            fetch(`${modelDir}/${rel}`, { signal }).then((r) => (r.ok ? r.arrayBuffer() : null))
+        )
+    );
+
+    return { charaId, modelDir, modelUrl, modelJson, paramsJson };
+}
+
+async function preloadArmature(resourceBase, filePath, signal) {
+    const rel = normalizeResourceRelPath(filePath);
+    const jsonUrl = `${resourceBase}/${rel}`;
+    const dir = jsonUrl.slice(0, jsonUrl.lastIndexOf('/'));
+    const json = await fetchJsonMaybeGzip(jsonUrl, signal);
+
+    const plists = new Map();
+    const images = new Map();
+    const cfgFiles = Array.isArray(json?.config_file_path) ? json.config_file_path : [];
+
+    await Promise.allSettled(
+        cfgFiles.map(async (plistName) => {
+            if (!plistName) return;
+            const plistUrl = `${dir}/${plistName}`;
+            const pResp = await fetch(plistUrl, { signal });
+            if (pResp.ok) {
+                plists.set(plistName, await pResp.text());
+            }
+            const pngName = plistName.replace(/\.plist$/i, '.png');
+            try {
+                const img = await loadImage(`${dir}/${pngName}`, signal);
+                images.set(pngName, img);
+            } catch {}
+        })
+    );
+
+    return { filePath, jsonUrl, json, plists, images };
+}
+
+async function runPool(tasks, concurrency, signal) {
+    let idx = 0;
+    const workers = Array.from({ length: Math.min(concurrency, tasks.length) }, async () => {
+        while (idx < tasks.length) {
+            if (signal?.aborted) return;
+            const current = idx++;
+            await tasks[current]();
+        }
+    });
+    await Promise.all(workers);
+}
+
+/**
+ * Fetch a story JSON and preload all assets referenced by it.
+ * Missing/typo assets fail softly and are recorded in `stats.failedItems`.
+ */
+export async function preloadStory(storyId, { signal, onProgress } = {}) {
+    const startMs = performance.now();
+    const resourceBase = await resolveStoryResourceBase();
+    const storyUrl = buildStoryJsonUrl(resourceBase, storyId);
+
+    const resp = await fetch(storyUrl, { signal });
+    if (!resp.ok) {
+        throw new Error(`Failed to fetch story JSON (${resp.status}): ${storyId}`);
+    }
+    const json = await resp.json();
+    const manifest = extractStoryAssetManifest(json);
+
+    const assets = {
+        bgs: new Map(),
+        items: new Map(),
+        armatures: new Map(),
+        live2d: new Map(),
+        charaSprites: new Map(),
+        audio: new Map()
+    };
+
+    const jobs = [];
+
+    for (const bg of manifest.bgs) {
+        const url = `${resourceBase}/image_native/bg/story/${bg}`;
+        jobs.push({
+            label: `bg:${bg}`,
+            run: async () => {
+                const img = await loadImage(url, signal);
+                assets.bgs.set(bg, img);
+            }
+        });
+    }
+
+    for (const itemPath of manifest.items) {
+        const url = `${resourceBase}/${normalizeResourceRelPath(itemPath)}`;
+        jobs.push({
+            label: `item:${itemPath}`,
+            run: async () => {
+                const img = await loadImage(url, signal);
+                assets.items.set(itemPath, img);
+            }
+        });
+    }
+
+    for (const armPath of manifest.armatures) {
+        jobs.push({
+            label: `armature:${armPath}`,
+            run: async () => {
+                const data = await preloadArmature(resourceBase, armPath, signal);
+                assets.armatures.set(armPath, data);
+            }
+        });
+    }
+
+    for (const charaId of manifest.charaIds) {
+        jobs.push({
+            label: `live2d:${charaId}`,
+            run: async () => {
+                const data = await preloadLive2DModel(
+                    resourceBase,
+                    charaId,
+                    manifest.charaUsage.get(charaId),
+                    signal
+                );
+                assets.live2d.set(charaId, data);
+            }
+        });
+    }
+
+    for (const spriteId of manifest.charaSprites) {
+        jobs.push({
+            label: `sprite:${spriteId}`,
+            run: async () => {
+                const primaryUrl = `${resourceBase}/image_native/chara/chara_${spriteId}_b.png`;
+                try {
+                    const img = await loadImage(primaryUrl, signal);
+                    assets.charaSprites.set(spriteId, img);
+                } catch (err) {
+                    if (err?.name === 'AbortError') throw err;
+                    const fallbackUrl = `${resourceBase}/image_native/chara/chara_${spriteId}_00_b.png`;
+                    const img = await loadImage(fallbackUrl, signal);
+                    assets.charaSprites.set(spriteId, img);
+                }
+            }
+        });
+    }
+
+    const audioSpecs = [
+        ['bgm', manifest.bgms, (n) => `${resourceBase}/sound_native/bgm/${n}_hca.hca`],
+        ['se', manifest.ses, (n) => `${resourceBase}/sound_native/se/${n}_hca.hca`],
+        ['surround', manifest.surrounds, (n) => `${resourceBase}/sound_native/surround/${n}_hca.hca`],
+        ['jingle', manifest.jingles, (n) => `${resourceBase}/sound_native/jingle/${n}_hca.hca`],
+        ['voice', manifest.voices, (n) => `${resourceBase}/sound_native/voice/${n}_hca.hca`],
+        ['voiceFull', manifest.voiceFulls, (n) => `${resourceBase}/sound_native/${n}_hca.hca`]
+    ];
+
+    for (const [kind, list, toUrl] of audioSpecs) {
+        for (const name of list) {
+            const url = toUrl(name);
+            jobs.push({
+                label: `${kind}:${name}`,
+                run: async () => {
+                    const buf = await fetchArrayBuffer(url, signal);
+                    assets.audio.set(`${kind}:${name}`, buf);
+                }
+            });
+        }
+    }
+
+    const total = jobs.length;
+    let loaded = 0;
+    let failed = 0;
+    const failedItems = [];
+
+    const tasks = jobs.map((job) => async () => {
+        try {
+            await job.run();
+            loaded++;
+        } catch (err) {
+            if (err?.name === 'AbortError') throw err;
+            failed++;
+            failedItems.push({ label: job.label, error: err?.message || String(err) });
+            console.warn(`[story-loader] Soft-failed ${job.label}:`, err?.message || err);
+        } finally {
+            onProgress?.({ loaded, failed, total });
+        }
+    });
+
+    await runPool(tasks, CONCURRENCY, signal);
+
+    return {
+        storyId,
+        storyUrl,
+        json,
+        manifest,
+        assets,
+        stats: {
+            total,
+            loaded,
+            failed,
+            failedItems,
+            elapsedMs: Math.round(performance.now() - startMs)
+        }
+    };
+}

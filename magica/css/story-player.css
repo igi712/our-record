@@ -1,0 +1,136 @@
+/* magica/css/story-player.css — Story Viewer Loading Screen & Overlay */
+
+#storyLoadingOverlay {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 15000;
+    background: #000000;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: auto;
+    transition: opacity 0.24s ease;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#storyLoadingOverlay.visible {
+    opacity: 1;
+}
+
+#storyLoadingOverlay .storyLoadingStage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1024px;
+    height: 576px;
+    transform-origin: 0 0;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+#storyLoadingOverlay .storyLoadingStage,
+#storyLoadingOverlay .storyLoadingStage * {
+    box-sizing: border-box;
+}
+
+/* Bottom-right native Cocos Loading animation (exact positions from loading_relative.json) */
+#storyLoadingOverlay .storyLoadingIndicator {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+#storyLoadingOverlay .storyLoadingBubbles {
+    position: absolute;
+    right: 150px;
+    bottom: 10px;
+    width: 271px;
+    height: 71px;
+    background-image: url('../resource/image_native/loading/loading_icon.png');
+    background-repeat: no-repeat;
+    background-size: 542px 283px;
+    background-position: 0 0;
+}
+
+#storyLoadingOverlay .storyLoadingKyubey {
+    position: absolute;
+    right: 18px;
+    bottom: 16px;
+    width: 128px;
+    height: 64px;
+    background-image: url('../resource/image_native/loading/loading_char.png');
+    background-repeat: no-repeat;
+    background-size: 256px 256px;
+    background-position: 0 0;
+}
+
+/* Temporary Step 1 verification summary panel (replaced by Story Stage in Step 2) */
+#storyLoadingOverlay .storyPreloadSummary {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 680px;
+    max-height: calc(100% - 80px);
+    padding: 20px 24px;
+    background: rgba(20, 18, 28, 0.92);
+    border: 2px solid #b49a68;
+    border-radius: 10px;
+    color: #f4efe6;
+    font-family: 'Open Sans', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 1.5;
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+}
+
+#storyLoadingOverlay .storyPreloadSummary.visible {
+    display: flex;
+}
+
+#storyLoadingOverlay .storyPreloadSummaryTitle {
+    font-size: 18px;
+    color: #f7d996;
+    margin: 0;
+    font-weight: 600;
+}
+
+#storyLoadingOverlay .storyPreloadSummaryBody {
+    overflow-y: auto;
+    max-height: 280px;
+    font-size: 13px;
+    color: #e6dfd5;
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: rgba(0, 0, 0, 0.35);
+    padding: 10px 12px;
+    border-radius: 6px;
+}
+
+#storyLoadingOverlay .storyPreloadSummaryActions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+#storyLoadingOverlay .storyPreloadCloseBtn {
+    padding: 8px 22px;
+    border: 1px solid #d7bc84;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #f3e0b5 0%, #c8a25a 100%);
+    color: #4a3519;
+    font-family: 'Open Sans', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+#storyLoadingOverlay .storyPreloadCloseBtn:hover {
+    filter: brightness(1.06);
+}

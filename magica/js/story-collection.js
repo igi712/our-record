@@ -5,6 +5,13 @@ import { changeBg, preloadBg, setBgPortrait, setBgWebcamVideo } from './engine/b
 import { startBgm, stopBgm } from './engine/audio.js';
 import { playUsmMovie, stopUsmMovie, isUsmMoviePlaying } from './engine/usm-player.js';
 import {
+    showStoryLoading,
+    hideStoryLoading,
+    isStoryLoadingVisible,
+    showStoryPreloadSummary
+} from './story/story-loading.js';
+import { preloadStory } from './story/story-loader.js';
+import {
     setStageContext,
     setStageXOffset,
     applySubtitlePlacement,
@@ -67,7 +74,16 @@ function splitStoryIds(raw) {
 
 // --- Clean hooks for future Story Player / USM Movie Player / MagiRepo ---
 
-export function handleStoryPlayback(storyIds, meta = {}) {
+export async function handleStoryPlayback(storyIds, meta = {}) {
+    if (isStoryLoadingVisible() || isUsmMoviePlaying()) return;
+    if (meta.mirrorBattle) {
+        openStoryNoticePopup({
+            title: 'Story Confirmation',
+            message: 'Arc 2 Chapter 12 Mirror Battle is an interactive battle sequence, not a story script.'
+        });
+        return;
+    }
+
     const ids = splitStoryIds(storyIds);
     console.info('[story-collection] playStory:', meta, ids);
     if (ids.length === 0) {
@@ -77,10 +93,70 @@ export function handleStoryPlayback(storyIds, meta = {}) {
         });
         return;
     }
-    openStoryNoticePopup({
-        title: 'Story Playback',
-        message: 'The story player is not implemented yet.'
-    });
+
+    const token = storyCollectionToken;
+    const firstId = ids[0];
+    stopBgm({ fadeMs: 220 }).catch((e) => console.warn('[story-collection] stopBgm error:', e));
+
+    try {
+        await showStoryLoading();
+        const result = await preloadStory(firstId);
+        console.info('[story-collection] preloaded story:', result);
+
+        if (token !== storyCollectionToken) {
+            await hideStoryLoading();
+            return;
+        }
+
+        const { manifest, stats } = result;
+        const lines = [
+            `Story ID: ${firstId}${ids.length > 1 ? ` (part 1 of ${ids.length})` : ''}`,
+            `Turns: ${manifest.turnCount} across ${manifest.groupCount} group(s)`,
+            `Preloaded: ${stats.loaded}/${stats.total} assets in ${stats.elapsedMs}ms (${stats.failed} soft-failed)`,
+            '',
+            `• Backgrounds: ${manifest.bgs.length}`,
+            `• Live2D models: ${manifest.charaIds.length}${manifest.charaIds.length ? ` (${manifest.charaIds.join(', ')})` : ''}`,
+            `• Chara sprites: ${manifest.charaSprites.length}${manifest.charaSprites.length ? ` (${manifest.charaSprites.join(', ')})` : ''}`,
+            `• Overlay items: ${manifest.items.length}`,
+            `• Armatures: ${manifest.armatures.length}`,
+            `• BGM: ${manifest.bgms.length} | SE: ${manifest.ses.length} | Surround: ${manifest.surrounds.length} | Jingle: ${manifest.jingles.length}`,
+            `• Voice: ${manifest.voices.length} | Full Voice: ${manifest.voiceFulls.length}`,
+            `• Movies (streamed on demand): ${manifest.movies.length}`
+        ];
+        if (stats.failedItems.length > 0) {
+            lines.push('', 'Soft-failed assets:');
+            for (const f of stats.failedItems.slice(0, 12)) {
+                lines.push(`  - ${f.label}`);
+            }
+            if (stats.failedItems.length > 12) {
+                lines.push(`  ...and ${stats.failedItems.length - 12} more`);
+            }
+        }
+
+        await showStoryPreloadSummary(
+            meta.storyTitle || meta.title || `Story ${firstId}`,
+            lines.join('\n')
+        );
+        await hideStoryLoading();
+
+        if (token === storyCollectionToken) {
+            startBgm(COLLECTION_BGM, { autoplay: true }).catch((e) =>
+                console.warn('[story-collection] BGM resume error:', e)
+            );
+        }
+    } catch (err) {
+        console.warn('[story-collection] Story preload failed:', firstId, err);
+        await hideStoryLoading();
+        if (token === storyCollectionToken) {
+            startBgm(COLLECTION_BGM, { autoplay: true }).catch((e) =>
+                console.warn('[story-collection] BGM resume error:', e)
+            );
+            openStoryNoticePopup({
+                title: 'Story Playback',
+                message: err?.message || 'Failed to load story data.'
+            });
+        }
+    }
 }
 
 export async function handleMoviePlayback(movieId) {
@@ -773,6 +849,7 @@ export async function enterStoryCollection({ onBeforeReveal, hadLive2d = false, 
 export function leaveStoryCollection() {
     storyCollectionToken++;
     stopUsmMovie({ fadeMs: 0 });
+    hideStoryLoading();
     closeStoryPopup();
     document.getElementById('StoryCollection')?.classList.remove('fadein');
     resetStoryCollection();

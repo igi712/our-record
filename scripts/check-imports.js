@@ -42,6 +42,8 @@ const FILES = [
   'magica/js/engine/l2d-stage.js',
   'magica/js/engine/common-events.js',
   'magica/js/engine/usm-player.js',
+  'magica/js/story/story-loading.js',
+  'magica/js/story/story-loader.js',
   'lib/cocos-to-pixi.js',
 ];
 
