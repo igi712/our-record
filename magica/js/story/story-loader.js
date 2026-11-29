@@ -4,8 +4,50 @@ import { resolveMaReAssetsBase, normalizeExpressionName } from '../viewer/model-
 
 const CONCURRENCY = 6;
 const IMAGE_EXT_RE = /\.(jpg|jpeg|png|webp)$/i;
+const EN_DOWNLOAD_RESOURCE_BASE = 'https://raw.githubusercontent.com/Puella-Care/en-download/refs/heads/main/magica/resource/download/asset/master/resource';
 
 let cachedResourceBase = null;
+const seAvailabilityCache = new Map();
+
+/**
+ * Probe once per resourceBase whether unpacked `sound_native/se/` exists (local-only, omitted in remote ma-re-data).
+ */
+export async function probeStorySeAvailability(resourceBase, signal) {
+    const base = String(resourceBase || '').replace(/\/+$/, '');
+    if (!base) return false;
+    if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+    if (seAvailabilityCache.has(base)) {
+        return seAvailabilityCache.get(base);
+    }
+
+    const probePromise = (async () => {
+        const probeController = new AbortController();
+        const timer = setTimeout(() => probeController.abort(), 2500);
+        const onOuterAbort = () => probeController.abort();
+        if (signal) signal.addEventListener('abort', onOuterAbort, { once: true });
+        try {
+            const resp = await fetch(`${base}/sound_native/se/7226_shock_hca.hca`, {
+                method: 'HEAD',
+                cache: 'no-store',
+                signal: probeController.signal
+            });
+            if (resp && resp.ok) return true;
+        } catch (err) {
+            if (signal?.aborted) {
+                seAvailabilityCache.delete(base);
+                throw err;
+            }
+        } finally {
+            clearTimeout(timer);
+            if (signal) signal.removeEventListener('abort', onOuterAbort);
+        }
+        console.info('[story-loader] sound_native/se/ unavailable at base; skipping story SE fetches');
+        return false;
+    })();
+
+    seAvailabilityCache.set(base, probePromise);
+    return probePromise;
+}
 
 /**
  * Resolve the base URL for `ma-re-data/resource` (local first, remote fallback).
@@ -89,8 +131,27 @@ export function extractStoryAssetManifest(storyJson) {
             if (isValidAudioName(turn.jingle)) jingles.add(turn.jingle.trim());
             if (isValidAudioName(turn.voice)) voices.add(turn.voice.trim());
             if (isValidAudioName(turn.voiceFull)) voiceFulls.add(turn.voiceFull.trim());
+            if (isValidAudioName(turn.voiceFullAuto)) voiceFulls.add(turn.voiceFullAuto.trim());
             if (turn.movie && typeof turn.movie === 'string' && turn.movie.trim()) {
                 movies.add(turn.movie.trim());
+            }
+
+            for (const textField of [turn.textLeft, turn.textRight, turn.textCenter, turn.text, turn.narration, turn.Fnarration]) {
+                if (typeof textField !== 'string' || !textField.includes('[')) continue;
+                const tagRe = /\[([a-zA-Z0-9_]+):([^\]]*)\]/g;
+                let match;
+                while ((match = tagRe.exec(textField)) !== null) {
+                    const tag = match[1].toLowerCase();
+                    const val = match[2];
+                    if (!isValidAudioName(val)) continue;
+                    const trimmed = val.trim();
+                    if (tag === 'se') ses.add(trimmed);
+                    else if (tag === 'surround') surrounds.add(trimmed);
+                    else if (tag === 'jingle') jingles.add(trimmed);
+                    else if (tag === 'bgm') bgms.add(trimmed);
+                    else if (tag === 'voice') voices.add(trimmed);
+                    else if (tag === 'voicefull' || tag === 'voicefullauto') voiceFulls.add(trimmed);
+                }
             }
 
             if (Array.isArray(turn.item)) {
@@ -140,6 +201,7 @@ export function extractStoryAssetManifest(storyJson) {
                     }
                     if (isValidAudioName(ch.voice)) voices.add(ch.voice.trim());
                     if (isValidAudioName(ch.voiceFull)) voiceFulls.add(ch.voiceFull.trim());
+                    if (isValidAudioName(ch.voiceFullAuto)) voiceFulls.add(ch.voiceFullAuto.trim());
                 }
             }
         }
@@ -391,6 +453,26 @@ async function runPool(tasks, concurrency, signal) {
     await Promise.all(workers);
 }
 
+async function fetchStoryJson(resourceBase, storyId, signal) {
+    const enUrl = buildStoryJsonUrl(EN_DOWNLOAD_RESOURCE_BASE, storyId);
+    try {
+        const enResp = await fetch(enUrl, { signal });
+        if (enResp && enResp.ok) {
+            return { json: await enResp.json(), storyUrl: enUrl };
+        }
+    } catch (err) {
+        if (err?.name === 'AbortError' || signal?.aborted) throw err;
+    }
+
+    console.info(`[story-loader] Story JSON not found at en-download, falling back to ma-re-data: ${storyId}`);
+    const fallbackUrl = buildStoryJsonUrl(resourceBase, storyId);
+    const fallbackResp = await fetch(fallbackUrl, { signal });
+    if (!fallbackResp.ok) {
+        throw new Error(`Failed to fetch story JSON (${fallbackResp.status}): ${storyId}`);
+    }
+    return { json: await fallbackResp.json(), storyUrl: fallbackUrl };
+}
+
 /**
  * Fetch a story JSON and preload all assets referenced by it.
  * Missing/typo assets fail softly and are recorded in `stats.failedItems`.
@@ -398,13 +480,7 @@ async function runPool(tasks, concurrency, signal) {
 export async function preloadStory(storyId, { signal, onProgress } = {}) {
     const startMs = performance.now();
     const resourceBase = await resolveStoryResourceBase();
-    const storyUrl = buildStoryJsonUrl(resourceBase, storyId);
-
-    const resp = await fetch(storyUrl, { signal });
-    if (!resp.ok) {
-        throw new Error(`Failed to fetch story JSON (${resp.status}): ${storyId}`);
-    }
-    const json = await resp.json();
+    const { json, storyUrl } = await fetchStoryJson(resourceBase, storyId, signal);
     const manifest = extractStoryAssetManifest(json);
 
     const assets = {
@@ -483,9 +559,13 @@ export async function preloadStory(storyId, { signal, onProgress } = {}) {
         });
     }
 
+    const hasSeDir = manifest.ses.length > 0
+        ? await probeStorySeAvailability(resourceBase, signal)
+        : false;
+
     const audioSpecs = [
         ['bgm', manifest.bgms, (n) => `${resourceBase}/sound_native/bgm/${n}_hca.hca`],
-        ['se', manifest.ses, (n) => `${resourceBase}/sound_native/se/${n}_hca.hca`],
+        ...(hasSeDir ? [['se', manifest.ses, (n) => `${resourceBase}/sound_native/se/${n}_hca.hca`]] : []),
         ['surround', manifest.surrounds, (n) => `${resourceBase}/sound_native/surround/${n}_hca.hca`],
         ['jingle', manifest.jingles, (n) => `${resourceBase}/sound_native/jingle/${n}_hca.hca`],
         ['voice', manifest.voices, (n) => `${resourceBase}/sound_native/voice/${n}_hca.hca`],

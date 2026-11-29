@@ -102,6 +102,7 @@
             micAnalyser: null,
             micBuf: null,
             micSensitivity: 1,
+            micParamId: 'ParamMouthOpenY',
         };
 
         const motionDefs = im?.motionManager?.definitions || {};
@@ -583,7 +584,11 @@
                     const avg = count ? (sum / count) : 0;
                     const base = (avg - 20) / 60;
                     const mouthValue = clamp01(base * (Number(state.micSensitivity) || 1));
-                    setParameterById(m, 'ParamMouthOpenY', mouthValue);
+                    const targetParam = state.micParamId || 'ParamMouthOpenY';
+                    setParameterById(m, targetParam, mouthValue);
+                    if (targetParam !== 'ParamMouthOpenY' && state.mouth.manualActive) {
+                        setParameterById(m, 'ParamMouthOpenY', clamp01(state.mouth.value));
+                    }
                 } catch {}
             } else if (state.mouth.manualActive) {
                 setParameterById(m, 'ParamMouthOpenY', clamp01(state.mouth.value));
@@ -660,11 +665,12 @@
                 if (!state.mouth.locked) state.mouth.manualActive = false;
             },
 
-            setMic(active, analyser, buf, sensitivity) {
+            setMic(active, analyser, buf, sensitivity, paramId = 'ParamMouthOpenY') {
                 state.micActive = !!active;
                 state.micAnalyser = analyser || null;
                 state.micBuf = buf || null;
                 state.micSensitivity = Number(sensitivity) || 1;
+                state.micParamId = paramId || 'ParamMouthOpenY';
             },
 
             setMicSensitivity(v) {

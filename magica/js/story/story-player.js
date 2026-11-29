@@ -1,7 +1,7 @@
-// magica/js/story/story-player.js — Magia Record ADV Story Stage & Turn Sequencer (Step 3).
+// magica/js/story/story-player.js — Magia Record ADV Story Stage & Turn Sequencer (Step 4).
 //
 // Manages the viewport-clipped 1024 x viewH Story Stage, PIXI Story BG & Live2D/sprite characters,
-// curtain transitions, dialogue/narration rendering, and the delta-based turn sequencer.
+// curtain transitions, dialogue/narration rendering, audio/lip-sync, and the turn sequencer.
 
 import { magicaUrl } from '../paths.js';
 import { setBgVisible } from '../engine/bg.js';
@@ -10,6 +10,7 @@ import { preloadStory, resolveStoryResourceBase } from './story-loader.js';
 import { showStoryLoading, hideStoryLoading } from './story-loading.js';
 import { startTypewriter, startNarrationReveal } from './story-text.js';
 import { createStoryCharaManager } from './story-chara.js';
+import { createStoryAudioManager } from './story-audio.js';
 
 const WORLD_W = 1024;
 const HOME16_H = 576;
@@ -570,12 +571,14 @@ export async function playStory(storyIds, meta = {}) {
     let tapResolver = null;
     let activeTypewriter = null;
     let activeLipSync = null;
+    let audioManager = null;
     let stopped = false;
     let partController = null;
 
     const skipCurrentPart = () => {
         if (stopped) return;
         if (partController) partController.abort();
+        audioManager?.stopAll({ fadeMs: 80 });
         if (activeLipSync) {
             activeLipSync.stop();
             activeLipSync = null;
@@ -596,6 +599,7 @@ export async function playStory(storyIds, meta = {}) {
         stopped = true;
         if (partController) partController.abort();
         controller.abort();
+        audioManager?.stopAll({ fadeMs: 80 });
         if (activeLipSync) {
             activeLipSync.stop();
             activeLipSync = null;
@@ -694,6 +698,7 @@ export async function playStory(storyIds, meta = {}) {
     };
 
     const onOverlayPointerDown = (e) => {
+        audioManager?.resume();
         spawnNativeTapEffect(e);
     };
 
@@ -704,6 +709,7 @@ export async function playStory(storyIds, meta = {}) {
 
     const onKeyDown = (e) => {
         if (stopped) return;
+        audioManager?.resume();
         if (e.key === 'Escape') {
             e.preventDefault();
             e.stopPropagation();
@@ -767,9 +773,13 @@ export async function playStory(storyIds, meta = {}) {
 
     try {
         const resourceBase = await resolveStoryResourceBase();
+        audioManager = createStoryAudioManager({ resourceBase });
 
         for (let partIdx = 0; partIdx < ids.length; partIdx++) {
             if (stopped || signal.aborted) break;
+            if (partIdx > 0) {
+                await audioManager.stopAll({ fadeMs: 120 });
+            }
             const storyId = ids[partIdx];
             partController = new AbortController();
             const partSignal = partController.signal;
@@ -784,6 +794,7 @@ export async function playStory(storyIds, meta = {}) {
             const bundle = await preloadStory(storyId, { signal });
             if (stopped || signal.aborted) break;
 
+            audioManager.setPartAssets(bundle.assets);
             console.info(`[story-player] Loaded part ${partIdx + 1}/${ids.length}: ${storyId}`, bundle.stats);
 
             // Mount PIXI containers & DOM stage behind the Loading screen on first part
@@ -829,10 +840,36 @@ export async function playStory(storyIds, meta = {}) {
             let narrationFontSize = null;
             let narrationLineSpace = null;
 
+            const handleInlineDirective = (d) => {
+                if (!d || !audioManager || stopped || signal.aborted || partSignal.aborted) return;
+                const tag = d.tag;
+                const val = d.value;
+                if (tag === 'se') audioManager.playSe(val).catch(() => {});
+                else if (tag === 'surround') audioManager.playSurround(val).catch(() => {});
+                else if (tag === 'jingle') audioManager.playJingle(val).catch(() => {});
+                else if (tag === 'bgm') audioManager.playBgm(val).catch(() => {});
+                else if (tag === 'voice') audioManager.playVoice({ kind: 'voice', name: val, isAutoStop: false }).catch(() => {});
+                else if (tag === 'voicefull') audioManager.playVoice({ kind: 'voiceFull', name: val, isAutoStop: false }).catch(() => {});
+                else if (tag === 'voicefullauto') audioManager.playVoice({ kind: 'voiceFull', name: val, isAutoStop: true }).catch(() => {});
+                else if (tag === 'voicestop' || tag === 'voicefullstop') audioManager.stopVoiceByKey(val);
+            };
+
             for (let i = 0; i < turns.length; i++) {
                 if (stopped || signal.aborted || partSignal.aborted) break;
                 const turn = turns[i];
                 if (!turn || Array.isArray(turn) || typeof turn !== 'object') continue;
+
+                // Stop auto-stop voices from previous turn and any explicit stop cues right at turn boundary
+                audioManager.stopAutoVoices();
+                if (turn.voiceStop) audioManager.stopVoiceByKey(turn.voiceStop);
+                if (turn.voiceFullStop) audioManager.stopVoiceByKey(turn.voiceFullStop);
+                if (Array.isArray(turn.chara)) {
+                    for (const ch of turn.chara) {
+                        if (!ch || typeof ch !== 'object') continue;
+                        if (ch.voiceStop) audioManager.stopVoiceByKey(ch.voiceStop);
+                        if (ch.voiceFullStop) audioManager.stopVoiceByKey(ch.voiceFullStop);
+                    }
+                }
 
                 // 1. autoTurnFirst delay (if present)
                 if (turn.autoTurnFirst != null && Number(turn.autoTurnFirst) > 0) {
@@ -848,6 +885,23 @@ export async function playStory(storyIds, meta = {}) {
                     // Closing the curtain always clears previous dialogue & characters behind it
                     hideDialogue(dom);
                     charaManager.clearAll();
+                }
+
+                // Dispatch turn-level BGM, surround, jingle, and SE
+                if (turn.bgmFadeOut != null && Number(turn.bgmFadeOut) > 0) {
+                    audioManager.fadeOutBgm(Number(turn.bgmFadeOut));
+                }
+                if (turn.bgm !== undefined) {
+                    audioManager.playBgm(turn.bgm).catch(() => {});
+                }
+                if (turn.surround !== undefined) {
+                    audioManager.playSurround(turn.surround).catch(() => {});
+                }
+                if (turn.jingle !== undefined) {
+                    audioManager.playJingle(turn.jingle).catch(() => {});
+                }
+                if (turn.se !== undefined) {
+                    audioManager.playSe(turn.se).catch(() => {});
                 }
 
                 // 3. Apply persistent state & visual updates
@@ -1035,6 +1089,77 @@ export async function playStory(storyIds, meta = {}) {
                     if (stopped || signal.aborted || partSignal.aborted) break;
                 }
 
+                const startTurnVoices = () => {
+                    const specs = [];
+                    if (turn.voice) {
+                        specs.push({ kind: 'voice', name: turn.voice, isAutoStop: false, actorKey: null });
+                    }
+                    if (turn.voiceFull) {
+                        specs.push({ kind: 'voiceFull', name: turn.voiceFull, isAutoStop: false, actorKey: null });
+                    }
+                    if (turn.voiceFullAuto) {
+                        specs.push({ kind: 'voiceFull', name: turn.voiceFullAuto, isAutoStop: true, actorKey: null });
+                    }
+                    if (Array.isArray(turn.chara)) {
+                        for (const ch of turn.chara) {
+                            if (!ch || typeof ch !== 'object') continue;
+                            let kind = null;
+                            let name = null;
+                            let isAutoStop = false;
+                            if (ch.voice) {
+                                kind = 'voice';
+                                name = ch.voice;
+                            } else if (ch.voiceFull) {
+                                kind = 'voiceFull';
+                                name = ch.voiceFull;
+                            } else if (ch.voiceFullAuto) {
+                                kind = 'voiceFull';
+                                name = ch.voiceFullAuto;
+                                isAutoStop = true;
+                            }
+                            if (!name) continue;
+                            specs.push({
+                                kind,
+                                name,
+                                isAutoStop,
+                                actorKey: charaManager.resolveActorKey(ch),
+                                mainLipSynch: ch.lipSynch === undefined ? true : Number(ch.lipSynch) !== 0,
+                                dollLipSynch: Number(ch.dollLipSynch) === 1
+                            });
+                        }
+                    }
+
+                    if (specs.length === 0) {
+                        return { hasVoice: false, anyStartedPromise: Promise.resolve(false) };
+                    }
+
+                    const promises = specs.map((spec) => {
+                        let lipHandle = null;
+                        return audioManager.playVoice({
+                            kind: spec.kind,
+                            name: spec.name,
+                            isAutoStop: spec.isAutoStop,
+                            actorKey: spec.actorKey,
+                            onAnalyserReady: (analyser, freqBuf) => {
+                                if (spec.actorKey && (spec.mainLipSynch || spec.dollLipSynch)) {
+                                    lipHandle = charaManager.startAudioLipSync(spec.actorKey, analyser, freqBuf, {
+                                        dollLipSynch: spec.dollLipSynch && !spec.mainLipSynch
+                                    });
+                                }
+                            },
+                            onEnded: () => {
+                                lipHandle?.stop();
+                                lipHandle = null;
+                            }
+                        }).catch(() => false);
+                    });
+
+                    return {
+                        hasVoice: true,
+                        anyStartedPromise: Promise.all(promises).then((results) => results.some(Boolean))
+                    };
+                };
+
                 // Start text animation AFTER curtain opens
                 if (dialogueText !== null) {
                     hasText = true;
@@ -1050,20 +1175,37 @@ export async function playStory(storyIds, meta = {}) {
                         activeLipSync.stop();
                         activeLipSync = null;
                     }
-                    activeLipSync = charaManager.startTextLipSync(speakerSlotPos, {
-                        charaList: turn.chara,
-                        text: dialogueText,
-                        signal: partSignal
-                    });
+                    const voiceStatus = startTurnVoices();
+                    if (!voiceStatus.hasVoice) {
+                        activeLipSync = charaManager.startTextLipSync(speakerSlotPos, {
+                            charaList: turn.chara,
+                            text: dialogueText,
+                            signal: partSignal
+                        });
+                    }
                     await waitMs(DIALOGUE_PRE_TYPE_DELAY_MS, partSignal);
                     if (stopped || signal.aborted || partSignal.aborted) break;
 
-                    const tw = startTypewriter(dom.speechText, dialogueText);
+                    const tw = startTypewriter(dom.speechText, dialogueText, { onDirective: handleInlineDirective });
                     activeTypewriter = tw;
+                    if (voiceStatus.hasVoice) {
+                        voiceStatus.anyStartedPromise.then((started) => {
+                            if (!started && !stopped && !signal.aborted && !partSignal.aborted && activeTypewriter === tw && !tw.isFinished() && !activeLipSync) {
+                                activeLipSync = charaManager.startTextLipSync(speakerSlotPos, {
+                                    charaList: turn.chara,
+                                    text: dialogueText,
+                                    signal: partSignal
+                                });
+                            }
+                        });
+                    }
                     const lipForTurn = activeLipSync;
                     tw.promise.then(async () => {
-                        if (lipForTurn && activeLipSync === lipForTurn) {
+                        if (!voiceStatus.hasVoice && lipForTurn && activeLipSync === lipForTurn) {
                             lipForTurn.stop();
+                            activeLipSync = null;
+                        } else if (activeLipSync) {
+                            activeLipSync.stop();
                             activeLipSync = null;
                         }
                         if (stopped || signal.aborted || partSignal.aborted || activeTypewriter !== tw) return;
@@ -1074,7 +1216,10 @@ export async function playStory(storyIds, meta = {}) {
                     });
                 } else if (narrationStr !== null) {
                     hasText = true;
-                    activeTypewriter = startNarrationReveal(dom.narrationText, narrationStr);
+                    startTurnVoices();
+                    activeTypewriter = startNarrationReveal(dom.narrationText, narrationStr, { onDirective: handleInlineDirective });
+                } else {
+                    startTurnVoices();
                 }
 
                 // 5. Advance trigger: autoTurnLast vs user tap
@@ -1109,6 +1254,10 @@ export async function playStory(storyIds, meta = {}) {
         if (activeTypewriter) {
             activeTypewriter.cancel();
             activeTypewriter = null;
+        }
+        if (audioManager) {
+            await audioManager.dispose();
+            audioManager = null;
         }
         charaManager.stopAllLipSync({ instant: true });
         charaManager.clearAll();

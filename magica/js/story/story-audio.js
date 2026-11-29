@@ -1,0 +1,758 @@
+// magica/js/story/story-audio.js — Magia Record ADV Story audio manager & lip-sync source (Step 4).
+//
+// Manages story BGM, surround beds/SFX, SE, jingles, and character/full voices,
+// hooking into `engine/audio.js` volume settings and providing upstream AnalyserNodes
+// for Live2D audio-driven lip-sync.
+
+import { magicaUrl } from '../paths.js';
+import {
+    getHcaRuntime,
+    getBgmVolume,
+    getSeVolume,
+    getVoiceVolume,
+    onBgmVolumeChange,
+    onSeVolumeChange,
+    onVoiceVolumeChange,
+    safeStopHcaPlayer,
+    SE_MAP
+} from '../engine/audio.js';
+import { probeStorySeAvailability } from './story-loader.js';
+
+const KEY1 = 0x01395C51;
+const KEY2 = 0x00000000;
+
+const BUNDLED_SE_FILES = new Set(Object.values(SE_MAP));
+
+function normalizeAudioKey(raw) {
+    return String(raw || '')
+        .trim()
+        .replace(/_hca\.hca$/i, '')
+        .replace(/\.hca$/i, '');
+}
+
+function buildAudioUrl(resourceBase, kind, name) {
+    const cleanBase = String(resourceBase || '').replace(/\/+$/, '');
+    if (kind === 'se') {
+        const fileName = `${name}_hca.hca`;
+        if (BUNDLED_SE_FILES.has(fileName)) {
+            return magicaUrl(`resource/sound_native/se/${fileName}`);
+        }
+        return `${cleanBase}/sound_native/se/${fileName}`;
+    }
+    if (kind === 'bgm') return `${cleanBase}/sound_native/bgm/${name}_hca.hca`;
+    if (kind === 'surround') return `${cleanBase}/sound_native/surround/${name}_hca.hca`;
+    if (kind === 'jingle') return `${cleanBase}/sound_native/jingle/${name}_hca.hca`;
+    if (kind === 'voice') return `${cleanBase}/sound_native/voice/${name}_hca.hca`;
+    if (kind === 'voiceFull') return `${cleanBase}/sound_native/${name}_hca.hca`;
+    return '';
+}
+
+function disconnectSafely(node) {
+    try { node?.disconnect?.(); } catch {}
+}
+
+function stopBufferSourceSafely(src) {
+    if (!src) return;
+    try { src.onended = null; } catch {}
+    try { src.stop(0); } catch {}
+    disconnectSafely(src);
+}
+
+/**
+ * Create a per-session Story audio manager bound to `resourceBase`.
+ */
+export function createStoryAudioManager({ resourceBase } = {}) {
+    let partAssets = null;
+    const decryptedCache = new Map();   // `${kind}:${name}` -> Promise<Uint8Array | null>
+    const seDecodedCache = new Map();   // `${kind}:${name}` -> Promise<AudioBuffer | null>
+    const voiceDecodedCache = new Map(); // `${kind}:${name}` -> Promise<AudioBuffer | null>
+
+    let seCtx = null;
+    let seGainNode = null;
+    let voiceCtx = null;
+
+    // BGM state
+    let bgmPlayer = null;
+    let currentBgmName = null;
+    let bgmToken = 0;
+    let bgmFadeTimer = null;
+
+    // Surround state (looping bed or one-shot SFX)
+    let surroundPlayer = null;
+    let currentSurroundName = null;
+    let surroundToken = 0;
+    const activeSurroundOneShots = new Set();
+
+    // One-shot SE & jingle sources
+    const activeSeSources = new Set();
+    const activeJingleSources = new Set();
+
+    // Active voices + cancellation epochs
+    const activeVoices = new Set();
+    const stoppedVoiceKeys = new Set();
+    const actorVoiceToken = new Map();
+    let voiceStopAllEpoch = 0;
+    let voiceAutoEpoch = 0;
+
+    let disposed = false;
+
+    function getSeContext() {
+        if (disposed) return null;
+        if (!seCtx || seCtx.state === 'closed') {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            seCtx = new AudioCtx();
+            seGainNode = seCtx.createGain();
+            seGainNode.gain.value = getSeVolume();
+            seGainNode.connect(seCtx.destination);
+        }
+        return seCtx;
+    }
+
+    function getSeGain() {
+        getSeContext();
+        return seGainNode;
+    }
+
+    function getVoiceContext() {
+        if (disposed) return null;
+        if (!voiceCtx || voiceCtx.state === 'closed') {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            try {
+                voiceCtx = new AudioCtx({ sampleRate: 44100 });
+            } catch {
+                voiceCtx = new AudioCtx();
+            }
+        }
+        return voiceCtx;
+    }
+
+    const unsubBgmVol = onBgmVolumeChange((vol) => {
+        if (!bgmFadeTimer && bgmPlayer && !bgmPlayer.closed && bgmPlayer.gainNode && bgmPlayer.audioCtx?.state !== 'closed') {
+            const now = bgmPlayer.audioCtx.currentTime;
+            const g = bgmPlayer.gainNode.gain;
+            g.cancelScheduledValues(now);
+            g.setValueAtTime(vol, now);
+        }
+    });
+
+    const unsubSeVol = onSeVolumeChange((vol) => {
+        if (seGainNode && seCtx && seCtx.state !== 'closed') {
+            const now = seCtx.currentTime;
+            const g = seGainNode.gain;
+            g.cancelScheduledValues(now);
+            g.setValueAtTime(vol, now);
+        }
+        if (surroundPlayer && !surroundPlayer.closed && surroundPlayer.gainNode && surroundPlayer.audioCtx?.state !== 'closed') {
+            const now = surroundPlayer.audioCtx.currentTime;
+            const g = surroundPlayer.gainNode.gain;
+            g.cancelScheduledValues(now);
+            g.setValueAtTime(vol, now);
+        }
+    });
+
+    const unsubVoiceVol = onVoiceVolumeChange((vol) => {
+        for (const entry of activeVoices) {
+            if (entry.stopped || !entry.gainNode || !voiceCtx || voiceCtx.state === 'closed') continue;
+            const now = voiceCtx.currentTime;
+            const g = entry.gainNode.gain;
+            g.cancelScheduledValues(now);
+            g.setValueAtTime(vol, now);
+        }
+    });
+
+    function setPartAssets(assets) {
+        partAssets = assets || null;
+        decryptedCache.clear();
+        seDecodedCache.clear();
+        voiceDecodedCache.clear();
+        stoppedVoiceKeys.clear();
+        actorVoiceToken.clear();
+    }
+
+    async function getDecryptedBytes(kind, name, signal) {
+        const cleanName = normalizeAudioKey(name);
+        if (!cleanName || disposed) return null;
+        const cacheKey = `${kind}:${cleanName}`;
+        if (decryptedCache.has(cacheKey)) {
+            return decryptedCache.get(cacheKey);
+        }
+
+        const p = (async () => {
+            try {
+                let rawBytes = null;
+                const preloaded = partAssets?.audio?.get(cacheKey);
+                if (preloaded) {
+                    // Always copy before passing to worker so preloaded ArrayBuffer stays intact
+                    rawBytes = new Uint8Array(preloaded.slice(0));
+                } else {
+                    if (kind === 'se' && !BUNDLED_SE_FILES.has(`${cleanName}_hca.hca`)) {
+                        const hasSeDir = await probeStorySeAvailability(resourceBase, signal);
+                        if (!hasSeDir || disposed) return null;
+                    }
+                    const url = buildAudioUrl(resourceBase, kind, cleanName);
+                    if (!url) return null;
+                    const resp = await fetch(url, signal ? { signal } : undefined);
+                    if (!resp.ok) {
+                        console.warn(`[story-audio] Missing/failed audio ${cacheKey}: HTTP ${resp.status}`);
+                        return null;
+                    }
+                    rawBytes = new Uint8Array(await resp.arrayBuffer());
+                }
+
+                if (disposed) return null;
+                const { worker, hcaModule } = await getHcaRuntime();
+                const info = new hcaModule.HCAInfo(rawBytes.slice(0));
+                if (info.cipher === 0) return rawBytes;
+                return await worker.decrypt(rawBytes, KEY1, KEY2);
+            } catch (err) {
+                if (err?.name !== 'AbortError') {
+                    console.warn(`[story-audio] Failed loading/decrypting ${cacheKey}:`, err?.message || err);
+                }
+                return null;
+            }
+        })();
+
+        decryptedCache.set(cacheKey, p);
+        return p;
+    }
+
+    async function decodeAudioBuffer(kind, name, ctx, cacheMap, signal) {
+        const cleanName = normalizeAudioKey(name);
+        if (!cleanName || !ctx || ctx.state === 'closed' || disposed) return null;
+        const cacheKey = `${kind}:${cleanName}`;
+        if (cacheMap.has(cacheKey)) {
+            return cacheMap.get(cacheKey);
+        }
+
+        const p = (async () => {
+            try {
+                const decrypted = await getDecryptedBytes(kind, cleanName, signal);
+                if (!decrypted || disposed || ctx.state === 'closed') return null;
+                const { worker } = await getHcaRuntime();
+                // Copy decrypted Uint8Array before transferring to worker so cached bytes are not detached
+                const wav = await worker.decode(decrypted.slice(), 16);
+                if (disposed || ctx.state === 'closed') return null;
+                const wavBuffer = wav.buffer.slice(wav.byteOffset, wav.byteOffset + wav.byteLength);
+                return await ctx.decodeAudioData(wavBuffer);
+            } catch (err) {
+                if (err?.name !== 'AbortError') {
+                    console.warn(`[story-audio] Failed decoding ${cacheKey}:`, err?.message || err);
+                }
+                return null;
+            }
+        })();
+
+        cacheMap.set(cacheKey, p);
+        return p;
+    }
+
+    function cancelBgmFadeTimer() {
+        if (bgmFadeTimer) {
+            clearTimeout(bgmFadeTimer);
+            bgmFadeTimer = null;
+        }
+    }
+
+    async function stopBgm({ fadeMs = 350 } = {}) {
+        cancelBgmFadeTimer();
+        bgmToken++;
+        currentBgmName = null;
+        if (bgmPlayer) {
+            const oldPlayer = bgmPlayer;
+            bgmPlayer = null;
+            await safeStopHcaPlayer(oldPlayer, { fadeMs });
+        }
+    }
+
+    async function playBgm(rawName) {
+        const name = normalizeAudioKey(rawName);
+        if (!name || name.toLowerCase() === 'stop') {
+            await stopBgm({ fadeMs: 350 });
+            return;
+        }
+        if (disposed) return;
+
+        if (name === currentBgmName && bgmPlayer && !bgmPlayer.closed && !bgmFadeTimer) {
+            try {
+                if (bgmPlayer.audioCtx?.state === 'suspended') {
+                    await bgmPlayer.audioCtx.resume().catch(() => {});
+                }
+                bgmPlayer.play();
+            } catch {}
+            return;
+        }
+
+        cancelBgmFadeTimer();
+        const token = ++bgmToken;
+        const decrypted = await getDecryptedBytes('bgm', name);
+        if (!decrypted || token !== bgmToken || disposed) return;
+
+        let newPlayer = null;
+        try {
+            const { worker, hcaModule } = await getHcaRuntime();
+            newPlayer = await hcaModule.HCAWebAudioLoopPlayer.create(decrypted.slice(), worker, getBgmVolume());
+        } catch (err) {
+            console.warn(`[story-audio] Failed to create BGM player for ${name}:`, err?.message || err);
+            return;
+        }
+
+        if (token !== bgmToken || disposed) {
+            await safeStopHcaPlayer(newPlayer, { fadeMs: 0 });
+            return;
+        }
+
+        if (bgmPlayer) {
+            const oldPlayer = bgmPlayer;
+            bgmPlayer = null;
+            await safeStopHcaPlayer(oldPlayer, { fadeMs: 60 });
+        }
+
+        if (token !== bgmToken || disposed) {
+            await safeStopHcaPlayer(newPlayer, { fadeMs: 0 });
+            return;
+        }
+
+        bgmPlayer = newPlayer;
+        currentBgmName = name;
+        bgmPlayer.playInBackground = true;
+        const targetVol = getBgmVolume();
+        if (bgmPlayer.gainNode && bgmPlayer.audioCtx) {
+            const now = bgmPlayer.audioCtx.currentTime;
+            bgmPlayer.gainNode.gain.setValueAtTime(0, now);
+            if (targetVol > 0) {
+                bgmPlayer.gainNode.gain.linearRampToValueAtTime(targetVol, now + 0.015);
+            }
+        }
+        bgmPlayer.play();
+    }
+
+    function fadeOutBgm(durationMs = 1000) {
+        cancelBgmFadeTimer();
+        if (!bgmPlayer || bgmPlayer.closed) {
+            bgmToken++;
+            currentBgmName = null;
+            return;
+        }
+        const ms = Math.max(50, Number(durationMs) || 1000);
+        const targetPlayer = bgmPlayer;
+        const myToken = bgmToken;
+
+        try {
+            if (targetPlayer.gainNode && targetPlayer.audioCtx && targetPlayer.audioCtx.state !== 'closed') {
+                const now = targetPlayer.audioCtx.currentTime;
+                const g = targetPlayer.gainNode.gain;
+                g.cancelScheduledValues(now);
+                g.setValueAtTime(g.value, now);
+                g.linearRampToValueAtTime(0, now + ms / 1000);
+            }
+        } catch {}
+
+        bgmFadeTimer = setTimeout(() => {
+            bgmFadeTimer = null;
+            if (bgmPlayer === targetPlayer && bgmToken === myToken) {
+                bgmPlayer = null;
+                currentBgmName = null;
+                safeStopHcaPlayer(targetPlayer, { fadeMs: 0 });
+            }
+        }, ms + 30);
+    }
+
+    function playOneShotOnSeContext(buffer, activeSet) {
+        if (!buffer || disposed) return;
+        const ctx = getSeContext();
+        const gain = getSeGain();
+        if (!ctx || !gain || ctx.state === 'closed') return;
+        if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buffer;
+        src.connect(gain);
+        activeSet.add(src);
+        src.onended = () => {
+            activeSet.delete(src);
+            disconnectSafely(src);
+        };
+        try {
+            src.start(0);
+        } catch {
+            activeSet.delete(src);
+            disconnectSafely(src);
+        }
+    }
+
+    async function stopSurround({ fadeMs = 350 } = {}) {
+        surroundToken++;
+        currentSurroundName = null;
+        for (const src of activeSurroundOneShots) {
+            stopBufferSourceSafely(src);
+        }
+        activeSurroundOneShots.clear();
+        if (surroundPlayer) {
+            const oldPlayer = surroundPlayer;
+            surroundPlayer = null;
+            await safeStopHcaPlayer(oldPlayer, { fadeMs });
+        }
+    }
+
+    async function playSurround(rawName) {
+        const name = normalizeAudioKey(rawName);
+        if (!name || name.toLowerCase() === 'stop') {
+            await stopSurround({ fadeMs: 350 });
+            return;
+        }
+        if (disposed) return;
+
+        const token = ++surroundToken;
+        const decrypted = await getDecryptedBytes('surround', name);
+        if (!decrypted || token !== surroundToken || disposed) return;
+
+        let isLooping = false;
+        let hcaModule = null;
+        let worker = null;
+        try {
+            const runtime = await getHcaRuntime();
+            worker = runtime.worker;
+            hcaModule = runtime.hcaModule;
+            const info = new hcaModule.HCAInfo(decrypted.slice(0));
+            isLooping = Boolean(info.hasHeader?.['loop'] || (info.loop && info.loop.end > info.loop.start));
+        } catch (err) {
+            console.warn(`[story-audio] Failed inspecting surround HCA ${name}:`, err?.message || err);
+            return;
+        }
+
+        if (token !== surroundToken || disposed) return;
+
+        if (isLooping) {
+            if (name === currentSurroundName && surroundPlayer && !surroundPlayer.closed) {
+                try {
+                    if (surroundPlayer.audioCtx?.state === 'suspended') {
+                        await surroundPlayer.audioCtx.resume().catch(() => {});
+                    }
+                    surroundPlayer.play();
+                } catch {}
+                return;
+            }
+
+            let newPlayer = null;
+            try {
+                newPlayer = await hcaModule.HCAWebAudioLoopPlayer.create(decrypted.slice(), worker, getSeVolume());
+            } catch (err) {
+                console.warn(`[story-audio] Failed to create surround loop player for ${name}:`, err?.message || err);
+                return;
+            }
+
+            if (token !== surroundToken || disposed) {
+                await safeStopHcaPlayer(newPlayer, { fadeMs: 0 });
+                return;
+            }
+
+            if (surroundPlayer) {
+                const oldPlayer = surroundPlayer;
+                surroundPlayer = null;
+                await safeStopHcaPlayer(oldPlayer, { fadeMs: 100 });
+            }
+
+            if (token !== surroundToken || disposed) {
+                await safeStopHcaPlayer(newPlayer, { fadeMs: 0 });
+                return;
+            }
+
+            surroundPlayer = newPlayer;
+            currentSurroundName = name;
+            surroundPlayer.playInBackground = true;
+            const targetVol = getSeVolume();
+            if (surroundPlayer.gainNode && surroundPlayer.audioCtx) {
+                const now = surroundPlayer.audioCtx.currentTime;
+                surroundPlayer.gainNode.gain.setValueAtTime(0, now);
+                if (targetVol > 0) {
+                    surroundPlayer.gainNode.gain.linearRampToValueAtTime(targetVol, now + 0.15);
+                }
+            }
+            surroundPlayer.play();
+        } else {
+            const ctx = getSeContext();
+            if (!ctx || token !== surroundToken || disposed) return;
+            const buffer = await decodeAudioBuffer('surround', name, ctx, seDecodedCache);
+            if (!buffer || token !== surroundToken || disposed) return;
+            playOneShotOnSeContext(buffer, activeSurroundOneShots);
+        }
+    }
+
+    function stopSe() {
+        for (const src of activeSeSources) {
+            stopBufferSourceSafely(src);
+        }
+        activeSeSources.clear();
+    }
+
+    async function playSe(rawName) {
+        const name = normalizeAudioKey(rawName);
+        if (!name || disposed) return;
+        if (name.toLowerCase() === 'stop') {
+            stopSe();
+            return;
+        }
+        const ctx = getSeContext();
+        if (!ctx) return;
+        const buffer = await decodeAudioBuffer('se', name, ctx, seDecodedCache);
+        if (!buffer || disposed) return;
+        playOneShotOnSeContext(buffer, activeSeSources);
+    }
+
+    function stopJingle() {
+        for (const src of activeJingleSources) {
+            stopBufferSourceSafely(src);
+        }
+        activeJingleSources.clear();
+    }
+
+    async function playJingle(rawName) {
+        const name = normalizeAudioKey(rawName);
+        if (!name || disposed) return;
+        if (name.toLowerCase() === 'stop') {
+            stopJingle();
+            return;
+        }
+        const ctx = getSeContext();
+        if (!ctx) return;
+        const buffer = await decodeAudioBuffer('jingle', name, ctx, seDecodedCache);
+        if (!buffer || disposed) return;
+        playOneShotOnSeContext(buffer, activeJingleSources);
+    }
+
+    function stopVoiceByKey(rawKey, { fadeMs = 20 } = {}) {
+        const key = normalizeAudioKey(rawKey);
+        if (!key) return;
+        stoppedVoiceKeys.add(key);
+        for (const entry of [...activeVoices]) {
+            if (entry.key === key) {
+                entry.stop(fadeMs);
+            }
+        }
+    }
+
+    function stopVoicesForActor(actorKey, { fadeMs = 20 } = {}) {
+        if (!actorKey) return;
+        for (const entry of [...activeVoices]) {
+            if (entry.actorKey === actorKey) {
+                entry.stop(fadeMs);
+            }
+        }
+    }
+
+    function stopAutoVoices({ fadeMs = 20 } = {}) {
+        voiceAutoEpoch++;
+        for (const entry of [...activeVoices]) {
+            if (entry.isAutoStop) {
+                entry.stop(fadeMs);
+            }
+        }
+    }
+
+    function stopAllVoices({ fadeMs = 20 } = {}) {
+        voiceStopAllEpoch++;
+        voiceAutoEpoch++;
+        stoppedVoiceKeys.clear();
+        actorVoiceToken.clear();
+        for (const entry of [...activeVoices]) {
+            entry.stop(fadeMs);
+        }
+    }
+
+    /**
+     * Play a story voice clip (`voice` or `voiceFull`) and wire an upstream AnalyserNode
+     * for live Live2D lip-sync. Resolves `true` if playback started or was superseded by
+     * another turn/stop action, or `false` if the audio file was missing / failed to decode.
+     */
+    async function playVoice({
+        kind = 'voiceFull',
+        name,
+        isAutoStop = false,
+        actorKey = null,
+        onAnalyserReady = null,
+        onEnded = null
+    } = {}) {
+        const normKey = normalizeAudioKey(name);
+        if (!normKey || normKey.toLowerCase() === 'stop' || disposed) return false;
+
+        stoppedVoiceKeys.delete(normKey);
+        const myStopAllEpoch = voiceStopAllEpoch;
+        const myAutoEpoch = voiceAutoEpoch;
+        let myActorToken = 0;
+        if (actorKey) {
+            myActorToken = (actorVoiceToken.get(actorKey) || 0) + 1;
+            actorVoiceToken.set(actorKey, myActorToken);
+        }
+
+        const ctx = getVoiceContext();
+        if (!ctx) return false;
+
+        const buffer = await decodeAudioBuffer(kind, normKey, ctx, voiceDecodedCache);
+        if (!buffer) return false;
+
+        const superseded =
+            disposed ||
+            ctx.state === 'closed' ||
+            myStopAllEpoch !== voiceStopAllEpoch ||
+            (isAutoStop && myAutoEpoch !== voiceAutoEpoch) ||
+            stoppedVoiceKeys.has(normKey) ||
+            (actorKey && actorVoiceToken.get(actorKey) !== myActorToken);
+
+        if (superseded) {
+            return true;
+        }
+
+        if (actorKey) {
+            stopVoicesForActor(actorKey, { fadeMs: 15 });
+        }
+
+        if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+        }
+
+        const bufSrc = ctx.createBufferSource();
+        bufSrc.buffer = buffer;
+
+        // Keep AnalyserNode upstream of GainNode so lip-sync still works when voice volume is 0
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 1024;
+        analyser.smoothingTimeConstant = 0.65;
+
+        const gainNode = ctx.createGain();
+        gainNode.gain.value = getVoiceVolume();
+
+        bufSrc.connect(analyser);
+        analyser.connect(gainNode);
+        gainNode.connect(ctx.destination);
+
+        const freqBuf = new Uint8Array(analyser.frequencyBinCount);
+        const entry = {
+            key: normKey,
+            actorKey,
+            isAutoStop: Boolean(isAutoStop),
+            src: bufSrc,
+            analyser,
+            gainNode,
+            stopped: false,
+            stop(fadeMs = 20) {
+                if (entry.stopped) return;
+                entry.stopped = true;
+                activeVoices.delete(entry);
+                try { bufSrc.onended = null; } catch {}
+                try { onEnded?.(); } catch {}
+
+                if (ctx.state === 'running' && fadeMs > 0) {
+                    try {
+                        const now = ctx.currentTime;
+                        const g = gainNode.gain;
+                        g.cancelScheduledValues(now);
+                        g.setValueAtTime(g.value, now);
+                        g.linearRampToValueAtTime(0, now + fadeMs / 1000);
+                        setTimeout(() => {
+                            stopBufferSourceSafely(bufSrc);
+                            disconnectSafely(analyser);
+                            disconnectSafely(gainNode);
+                        }, fadeMs + 6);
+                        return;
+                    } catch {}
+                }
+                stopBufferSourceSafely(bufSrc);
+                disconnectSafely(analyser);
+                disconnectSafely(gainNode);
+            }
+        };
+
+        activeVoices.add(entry);
+        bufSrc.onended = () => {
+            if (entry.stopped) return;
+            entry.stopped = true;
+            activeVoices.delete(entry);
+            disconnectSafely(bufSrc);
+            disconnectSafely(analyser);
+            disconnectSafely(gainNode);
+            try { onEnded?.(); } catch {}
+        };
+
+        try {
+            onAnalyserReady?.(analyser, freqBuf);
+        } catch {}
+
+        try {
+            bufSrc.start(0);
+        } catch {
+            entry.stop(0);
+            return false;
+        }
+        return true;
+    }
+
+    function resume() {
+        if (disposed) return;
+        try {
+            if (voiceCtx?.state === 'suspended') voiceCtx.resume().catch(() => {});
+        } catch {}
+        try {
+            if (seCtx?.state === 'suspended') seCtx.resume().catch(() => {});
+        } catch {}
+        try {
+            if (bgmPlayer?.audioCtx?.state === 'suspended') bgmPlayer.audioCtx.resume().catch(() => {});
+        } catch {}
+        try {
+            if (surroundPlayer?.audioCtx?.state === 'suspended') surroundPlayer.audioCtx.resume().catch(() => {});
+        } catch {}
+    }
+
+    async function stopAll({ fadeMs = 120 } = {}) {
+        stopAllVoices({ fadeMs: Math.min(25, fadeMs) });
+        stopSe();
+        stopJingle();
+        await Promise.allSettled([
+            stopBgm({ fadeMs }),
+            stopSurround({ fadeMs })
+        ]);
+    }
+
+    async function dispose() {
+        if (disposed) return;
+        disposed = true;
+        unsubBgmVol();
+        unsubSeVol();
+        unsubVoiceVol();
+        await stopAll({ fadeMs: 60 });
+        try {
+            if (voiceCtx && voiceCtx.state !== 'closed') await voiceCtx.close();
+        } catch {}
+        try {
+            if (seCtx && seCtx.state !== 'closed') await seCtx.close();
+        } catch {}
+        voiceCtx = null;
+        seCtx = null;
+        seGainNode = null;
+        partAssets = null;
+        decryptedCache.clear();
+        seDecodedCache.clear();
+        voiceDecodedCache.clear();
+    }
+
+    return {
+        setPartAssets,
+        playBgm,
+        stopBgm,
+        fadeOutBgm,
+        playSurround,
+        stopSurround,
+        playSe,
+        stopSe,
+        playJingle,
+        stopJingle,
+        playVoice,
+        stopVoiceByKey,
+        stopAutoVoices,
+        stopVoicesForActor,
+        stopAllVoices,
+        resume,
+        stopAll,
+        dispose
+    };
+}

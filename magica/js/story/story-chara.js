@@ -259,10 +259,34 @@ export function createStoryCharaManager(container) {
             cancelAnimationFrame(actor.lipSyncRafId);
             actor.lipSyncRafId = 0;
         }
+        const wasAudio = Boolean(actor.audioLipSyncActive);
+        const wasAudioDoll = Boolean(actor.audioLipSyncDoll);
+        const wasTextDoll = Boolean(actor.textLipSyncDoll);
+
+        if (wasAudio) {
+            actor.controller?.setMic?.(false);
+            actor.audioLipSyncActive = false;
+            actor.audioLipSyncDoll = false;
+        }
+        if (wasTextDoll) {
+            actor.textLipSyncDoll = false;
+        }
+        if (wasAudioDoll || wasTextDoll) {
+            actor.customParams?.set('ParamDollMouthOpenY', 0);
+            try { actor.display?.internalModel?.coreModel?.setParameterValueById?.('ParamDollMouthOpenY', 0, 1); } catch {}
+        }
+
         if (actor.destroyed || actor.isSprite || !actor.controller) return;
+        if (wasAudio && wasAudioDoll && !actor.lipSyncCurrent) return;
 
         const targetMouth = actor.mouthHeldOpen ? 1 : 0;
-        const fromVal = actor.lipSyncCurrent || 0;
+        let fromVal = actor.lipSyncCurrent || 0;
+        if (wasAudio && !wasAudioDoll) {
+            try {
+                const liveMouth = Number(actor.display?.internalModel?.coreModel?.getParameterValueById?.('ParamMouthOpenY'));
+                if (Number.isFinite(liveMouth)) fromVal = Math.max(0, Math.min(1, liveMouth));
+            } catch {}
+        }
         if (instant || Math.abs(fromVal - targetMouth) <= 0.005) {
             actor.lipSyncCurrent = targetMouth;
             actor.controller.setMouth?.(targetMouth, false);
@@ -681,6 +705,9 @@ export function createStoryCharaManager(container) {
             lipSyncRafId: 0,
             lipSyncToken: 0,
             lipSyncCurrent: 0,
+            audioLipSyncActive: false,
+            audioLipSyncDoll: false,
+            textLipSyncDoll: false,
             mouthHeldOpen: false,
             frozen: false,
             destroyed: false
@@ -1035,10 +1062,57 @@ export function createStoryCharaManager(container) {
         }
     }
 
+    function resolveActorKey(ch) {
+        if (!ch || typeof ch !== 'object') return null;
+        const key = getCharaKey(ch);
+        if (actors.has(key)) return key;
+        if (ch.id != null) {
+            const idStr = String(ch.id);
+            for (const actor of actors.values()) {
+                if (actor.id === idStr) return actor.key;
+            }
+        }
+        return null;
+    }
+
+    function startAudioLipSync(actorKeyOrChara, analyser, freqBuf, { dollLipSynch = false } = {}) {
+        const key = typeof actorKeyOrChara === 'string'
+            ? actorKeyOrChara
+            : resolveActorKey(actorKeyOrChara);
+        const actor = key ? actors.get(key) : null;
+        if (!actor || actor.destroyed || actor.isSprite || actor.frozen || !actor.controller || !analyser || !freqBuf) {
+            return { stop: () => {} };
+        }
+
+        // Cancel any running synthetic text lip-sync RAF
+        actor.lipSyncToken = (actor.lipSyncToken || 0) + 1;
+        if (actor.lipSyncRafId) {
+            cancelAnimationFrame(actor.lipSyncRafId);
+            actor.lipSyncRafId = 0;
+        }
+        const myToken = ++actor.lipSyncToken;
+        actor.audioLipSyncActive = true;
+        actor.audioLipSyncDoll = Boolean(dollLipSynch);
+
+        const paramId = dollLipSynch ? 'ParamDollMouthOpenY' : 'ParamMouthOpenY';
+        if (dollLipSynch) {
+            actor.customParams?.delete('ParamDollMouthOpenY');
+        }
+        actor.controller.setMic?.(true, analyser, freqBuf, 1, paramId);
+
+        return {
+            stop: ({ instant = false } = {}) => {
+                if (!actor.destroyed && actor.lipSyncToken === myToken) {
+                    cancelActorLipSync(actor, { instant });
+                }
+            }
+        };
+    }
+
     function startTextLipSync(slotPos, { charaList, text, signal } = {}) {
         const key = slotOccupants.get(slotPos);
         const actor = key ? actors.get(key) : null;
-        if (!actor || actor.destroyed || actor.isSprite || actor.frozen || !actor.controller) {
+        if (!actor || actor.destroyed || actor.isSprite || actor.frozen || !actor.controller || actor.audioLipSyncActive) {
             return { stop: () => {} };
         }
 
@@ -1046,7 +1120,9 @@ export function createStoryCharaManager(container) {
         const turnEntry = Array.isArray(charaList)
             ? charaList.find((c) => c && typeof c === 'object' && (getCharaKey(c) === actor.key || String(c.id) === actor.id))
             : null;
-        if (turnEntry && Number(turnEntry.lipSynch) === 0) {
+        const useDoll = Boolean(turnEntry && Number(turnEntry.dollLipSynch) === 1);
+        const useMain = !(turnEntry && Number(turnEntry.lipSynch) === 0);
+        if (!useMain && !useDoll) {
             return { stop: () => {} };
         }
 
@@ -1063,6 +1139,7 @@ export function createStoryCharaManager(container) {
         }
         const myLipToken = ++actor.lipSyncToken;
         const myGen = generation;
+        actor.textLipSyncDoll = useDoll;
         let stoppedLocal = false;
         let start = 0;
 
@@ -1083,6 +1160,7 @@ export function createStoryCharaManager(container) {
             }
         };
         if (signal?.aborted) {
+            actor.textLipSyncDoll = false;
             return { stop: () => {} };
         }
         if (signal) signal.addEventListener('abort', onAbort, { once: true });
@@ -1098,8 +1176,13 @@ export function createStoryCharaManager(container) {
             const tSec = elapsedMs / 1000;
             const wave = 0.50 + 0.30 * Math.sin(tSec * 23.0) + 0.16 * Math.sin(tSec * 11.7 + 0.9);
             const val = Math.max(0.05, Math.min(0.95, wave)) * attack;
-            actor.lipSyncCurrent = val;
-            actor.controller?.setMouth?.(val, false);
+            if (useMain) {
+                actor.lipSyncCurrent = val;
+                actor.controller?.setMouth?.(val, false);
+            }
+            if (useDoll) {
+                actor.customParams?.set('ParamDollMouthOpenY', val);
+            }
             actor.lipSyncRafId = requestAnimationFrame(step);
         };
         actor.lipSyncRafId = requestAnimationFrame(step);
@@ -1147,6 +1230,8 @@ export function createStoryCharaManager(container) {
         applyTurnChara,
         clearAll,
         onViewportChange,
+        resolveActorKey,
+        startAudioLipSync,
         startTextLipSync,
         stopAllLipSync,
         getController,

@@ -41,6 +41,8 @@ let coreSePreloadStarted = false;
 
 const VOLUME_STORAGE_KEY = 'mrVolumeSettings';
 const DEFAULT_VOLUME_STEPS = Object.freeze({ bgm: 10, se: 10, voice: 10 });
+const bgmVolumeListeners = new Set();
+const seVolumeListeners = new Set();
 const voiceVolumeListeners = new Set();
 
 function clampVolumeStep(val) {
@@ -99,6 +101,11 @@ export function setBgmVolumeStep(step) {
         gain.cancelScheduledValues(now);
         gain.setValueAtTime(vol, now);
     }
+    for (const listener of bgmVolumeListeners) {
+        try {
+            listener(vol);
+        } catch {}
+    }
     return volumeSteps.bgm;
 }
 
@@ -111,6 +118,11 @@ export function setSeVolumeStep(step) {
         const gain = seGainNode.gain;
         gain.cancelScheduledValues(now);
         gain.setValueAtTime(vol, now);
+    }
+    for (const listener of seVolumeListeners) {
+        try {
+            listener(vol);
+        } catch {}
     }
     return volumeSteps.se;
 }
@@ -125,6 +137,22 @@ export function setVoiceVolumeStep(step) {
         } catch {}
     }
     return volumeSteps.voice;
+}
+
+export function onBgmVolumeChange(listener) {
+    if (typeof listener !== 'function') return () => {};
+    bgmVolumeListeners.add(listener);
+    return () => {
+        bgmVolumeListeners.delete(listener);
+    };
+}
+
+export function onSeVolumeChange(listener) {
+    if (typeof listener !== 'function') return () => {};
+    seVolumeListeners.add(listener);
+    return () => {
+        seVolumeListeners.delete(listener);
+    };
 }
 
 export function onVoiceVolumeChange(listener) {
@@ -241,7 +269,7 @@ async function decryptHcaIfNeeded(rawBytes, activeWorker, mod) {
     return activeWorker.decrypt(rawBytes, KEY1, KEY2);
 }
 
-async function safeStopHcaPlayer(hcaPlayer, { fadeMs = 30 } = {}) {
+export async function safeStopHcaPlayer(hcaPlayer, { fadeMs = 30 } = {}) {
     if (!hcaPlayer || hcaPlayer.closed) return;
     try {
         if (fadeMs > 0 && hcaPlayer.gainNode && hcaPlayer.audioCtx?.state === 'running') {

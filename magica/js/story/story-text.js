@@ -27,6 +27,9 @@ const DIRECTIVE_TAGS = new Set([
     'bg',
     'voice',
     'voicefull',
+    'voicefullauto',
+    'voicefullstop',
+    'voicestop',
     'surround',
     'item',
     'jingle',
@@ -34,26 +37,27 @@ const DIRECTIVE_TAGS = new Set([
 ]);
 
 /**
- * Parse a Magia Record ADV string into a flat array of render tokens:
- *   - `{ type: 'br' }`
- *   - `{ type: 'char', text: string, color: string | null }`
+ * Parse a Magia Record ADV string into `{ tokens, directives }`:
+ *   - `tokens`: flat array of `{ type: 'br' }` and `{ type: 'char', text: string, color: string | null }`
+ *   - `directives`: `{ atTokenIndex: number, tag: string, value: string }[]`
  *
  * Handles:
  *   - `@` newline delimiters
  *   - `[textColor:content]` inline color tags (e.g. `[textBlack:...]`, `[textRed:...]`)
  *   - `[name]` / `[playerName]` player name substitution
- *   - `[freeze:N]` / `[bg:...]` stripped cleanly from display text
+ *   - `[freeze:N]` / inline audio & effect directives stripped cleanly from display text
  */
-export function parseStoryTextTokens(rawText) {
-    if (!rawText || typeof rawText !== 'string') return [];
+export function parseStoryTextWithDirectives(rawText) {
+    if (!rawText || typeof rawText !== 'string') return { tokens: [], directives: [] };
 
     // Replace player name tags if present
     const playerName = getPlayerName();
-    let src = rawText
+    const src = rawText
         .replace(/\[(?:playerName|name)\]/gi, playerName)
         .replace(/\[freeze:[^\]]*\]/gi, '');
 
     const tokens = [];
+    const directives = [];
 
     const pushPlain = (str, color) => {
         for (const ch of str) {
@@ -78,7 +82,13 @@ export function parseStoryTextTokens(rawText) {
         const inner = match[2];
         if (COLOR_TAG_MAP[tagKey]) {
             pushPlain(inner, COLOR_TAG_MAP[tagKey]);
-        } else if (!DIRECTIVE_TAGS.has(tagKey)) {
+        } else if (DIRECTIVE_TAGS.has(tagKey)) {
+            directives.push({
+                atTokenIndex: tokens.length,
+                tag: tagKey,
+                value: inner.trim()
+            });
+        } else {
             // Unknown tag: keep inner text rather than dropping dialogue
             pushPlain(inner, null);
         }
@@ -89,7 +99,11 @@ export function parseStoryTextTokens(rawText) {
         pushPlain(src.slice(lastIndex), null);
     }
 
-    return tokens;
+    return { tokens, directives };
+}
+
+export function parseStoryTextTokens(rawText) {
+    return parseStoryTextWithDirectives(rawText).tokens;
 }
 
 /**
@@ -133,12 +147,24 @@ export function renderStoryTokens(containerEl, tokens, visibleCount = tokens.len
  * Create a cancellable typewriter controller for a target element.
  * Returns `{ promise, finishNow, cancel, isFinished }`.
  */
-export function startTypewriter(containerEl, rawText, { charsPerSec = 48 } = {}) {
-    const tokens = parseStoryTextTokens(rawText);
+export function startTypewriter(containerEl, rawText, { charsPerSec = 48, onDirective = null } = {}) {
+    const { tokens, directives } = parseStoryTextWithDirectives(rawText);
     const total = tokens.length;
+    let nextDirectiveIdx = 0;
+
+    const flushDirectivesUpTo = (limit) => {
+        if (!onDirective || directives.length === 0) return;
+        while (nextDirectiveIdx < directives.length && directives[nextDirectiveIdx].atTokenIndex <= limit) {
+            try {
+                onDirective(directives[nextDirectiveIdx]);
+            } catch {}
+            nextDirectiveIdx++;
+        }
+    };
 
     if (total === 0) {
         containerEl.textContent = '';
+        flushDirectivesUpTo(0);
         return {
             promise: Promise.resolve(),
             finishNow: () => {},
@@ -167,6 +193,7 @@ export function startTypewriter(containerEl, rawText, { charsPerSec = 48 } = {})
         }
         if (!cancelled) {
             renderStoryTokens(containerEl, tokens, total);
+            flushDirectivesUpTo(total);
         }
         resolveDone?.();
     };
@@ -179,6 +206,7 @@ export function startTypewriter(containerEl, rawText, { charsPerSec = 48 } = {})
         if (count !== lastCount) {
             lastCount = count;
             renderStoryTokens(containerEl, tokens, count);
+            flushDirectivesUpTo(count);
         }
         if (count >= total) {
             complete();
@@ -221,8 +249,15 @@ export function splitStoryTokenLines(tokens) {
  * sliding upward from a slight downward offset.
  * Returns `{ promise, finishNow, cancel, isFinished }`.
  */
-export function startNarrationReveal(containerEl, rawText, { lineDelayMs = 900, lineAnimMs = 680 } = {}) {
-    const tokens = parseStoryTextTokens(rawText);
+export function startNarrationReveal(containerEl, rawText, { lineDelayMs = 900, lineAnimMs = 680, onDirective = null } = {}) {
+    const { tokens, directives } = parseStoryTextWithDirectives(rawText);
+    if (onDirective && directives.length > 0) {
+        for (const d of directives) {
+            try {
+                onDirective(d);
+            } catch {}
+        }
+    }
     const lines = splitStoryTokenLines(tokens);
 
     containerEl.textContent = '';
