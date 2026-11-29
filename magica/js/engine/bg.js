@@ -432,3 +432,13 @@ export function setBgWebcamVideo(videoEl) {
 export function getBgWebcamVideo() {
     return cameraWebcamVideo;
 }
+
+export function setBgVisible(visible) {
+    const show = Boolean(visible);
+    if (bgArmature && !bgArmature.destroyed) {
+        bgArmature.visible = show && !cameraWebcamSprite;
+    }
+    if (cameraWebcamSprite && !cameraWebcamSprite.destroyed) {
+        cameraWebcamSprite.visible = show;
+    }
+}

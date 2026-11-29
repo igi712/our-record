@@ -4,13 +4,7 @@ import { repoUrl, magicaUrl } from './paths.js';
 import { changeBg, preloadBg, setBgPortrait, setBgWebcamVideo } from './engine/bg.js';
 import { startBgm, stopBgm } from './engine/audio.js';
 import { playUsmMovie, stopUsmMovie, isUsmMoviePlaying } from './engine/usm-player.js';
-import {
-    showStoryLoading,
-    hideStoryLoading,
-    isStoryLoadingVisible,
-    showStoryPreloadSummary
-} from './story/story-loading.js';
-import { preloadStory } from './story/story-loader.js';
+import { playStory, stopStoryPlayer, isStoryPlaying } from './story/story-player.js';
 import {
     setStageContext,
     setStageXOffset,
@@ -75,7 +69,7 @@ function splitStoryIds(raw) {
 // --- Clean hooks for future Story Player / USM Movie Player / MagiRepo ---
 
 export async function handleStoryPlayback(storyIds, meta = {}) {
-    if (isStoryLoadingVisible() || isUsmMoviePlaying()) return;
+    if (isStoryPlaying() || isUsmMoviePlaying()) return;
     if (meta.mirrorBattle) {
         openStoryNoticePopup({
             title: 'Story Confirmation',
@@ -95,58 +89,17 @@ export async function handleStoryPlayback(storyIds, meta = {}) {
     }
 
     const token = storyCollectionToken;
-    const firstId = ids[0];
     stopBgm({ fadeMs: 220 }).catch((e) => console.warn('[story-collection] stopBgm error:', e));
 
     try {
-        await showStoryLoading();
-        const result = await preloadStory(firstId);
-        console.info('[story-collection] preloaded story:', result);
-
-        if (token !== storyCollectionToken) {
-            await hideStoryLoading();
-            return;
-        }
-
-        const { manifest, stats } = result;
-        const lines = [
-            `Story ID: ${firstId}${ids.length > 1 ? ` (part 1 of ${ids.length})` : ''}`,
-            `Turns: ${manifest.turnCount} across ${manifest.groupCount} group(s)`,
-            `Preloaded: ${stats.loaded}/${stats.total} assets in ${stats.elapsedMs}ms (${stats.failed} soft-failed)`,
-            '',
-            `• Backgrounds: ${manifest.bgs.length}`,
-            `• Live2D models: ${manifest.charaIds.length}${manifest.charaIds.length ? ` (${manifest.charaIds.join(', ')})` : ''}`,
-            `• Chara sprites: ${manifest.charaSprites.length}${manifest.charaSprites.length ? ` (${manifest.charaSprites.join(', ')})` : ''}`,
-            `• Overlay items: ${manifest.items.length}`,
-            `• Armatures: ${manifest.armatures.length}`,
-            `• BGM: ${manifest.bgms.length} | SE: ${manifest.ses.length} | Surround: ${manifest.surrounds.length} | Jingle: ${manifest.jingles.length}`,
-            `• Voice: ${manifest.voices.length} | Full Voice: ${manifest.voiceFulls.length}`,
-            `• Movies (streamed on demand): ${manifest.movies.length}`
-        ];
-        if (stats.failedItems.length > 0) {
-            lines.push('', 'Soft-failed assets:');
-            for (const f of stats.failedItems.slice(0, 12)) {
-                lines.push(`  - ${f.label}`);
-            }
-            if (stats.failedItems.length > 12) {
-                lines.push(`  ...and ${stats.failedItems.length - 12} more`);
-            }
-        }
-
-        await showStoryPreloadSummary(
-            meta.storyTitle || meta.title || `Story ${firstId}`,
-            lines.join('\n')
-        );
-        await hideStoryLoading();
-
+        await playStory(ids, meta);
         if (token === storyCollectionToken) {
             startBgm(COLLECTION_BGM, { autoplay: true }).catch((e) =>
                 console.warn('[story-collection] BGM resume error:', e)
             );
         }
     } catch (err) {
-        console.warn('[story-collection] Story preload failed:', firstId, err);
-        await hideStoryLoading();
+        console.warn('[story-collection] Story playback failed:', ids[0], err);
         if (token === storyCollectionToken) {
             startBgm(COLLECTION_BGM, { autoplay: true }).catch((e) =>
                 console.warn('[story-collection] BGM resume error:', e)
@@ -849,7 +802,7 @@ export async function enterStoryCollection({ onBeforeReveal, hadLive2d = false, 
 export function leaveStoryCollection() {
     storyCollectionToken++;
     stopUsmMovie({ fadeMs: 0 });
-    hideStoryLoading();
+    stopStoryPlayer();
     closeStoryPopup();
     document.getElementById('StoryCollection')?.classList.remove('fadein');
     resetStoryCollection();

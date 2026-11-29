@@ -46,7 +46,7 @@
 #storyLoadingOverlay .storyLoadingBubbles {
     position: absolute;
     right: 150px;
-    bottom: 10px;
+    bottom: 1.736%;
     width: 271px;
     height: 71px;
     background-image: url('../resource/image_native/loading/loading_icon.png');
@@ -58,7 +58,7 @@
 #storyLoadingOverlay .storyLoadingKyubey {
     position: absolute;
     right: 18px;
-    bottom: 16px;
+    bottom: 2.778%;
     width: 128px;
     height: 64px;
     background-image: url('../resource/image_native/loading/loading_char.png');
@@ -80,7 +80,7 @@
     border: 2px solid #b49a68;
     border-radius: 10px;
     color: #f4efe6;
-    font-family: 'Open Sans', sans-serif;
+    font-family: 'Open Sans', 'M PLUS 1', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
     font-weight: 600;
     font-size: 14px;
     line-height: 1.5;
@@ -125,7 +125,7 @@
     border-radius: 6px;
     background: linear-gradient(180deg, #f3e0b5 0%, #c8a25a 100%);
     color: #4a3519;
-    font-family: 'Open Sans', sans-serif;
+    font-family: 'Open Sans', 'M PLUS 1', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
     font-weight: 600;
     font-size: 14px;
     cursor: pointer;
@@ -134,3 +134,437 @@
 #storyLoadingOverlay .storyPreloadCloseBtn:hover {
     filter: brightness(1.06);
 }
+
+/* ==========================================================================
+   Story Player Stage (viewport-clipped 1024 x viewH overlay)
+   ========================================================================== */
+
+#storyPlayerOverlay {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 14500;
+    background: #000000;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: pointer;
+}
+
+#storyPlayerOverlay .storyStage,
+#storyPlayerOverlay .storyHudStage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1024px;
+    height: 576px;
+    transform-origin: 0 0;
+    overflow: hidden;
+    background: transparent;
+    box-sizing: border-box;
+    font-family: 'Open Sans', 'M PLUS 1', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    font-weight: 600;
+    pointer-events: none;
+}
+
+#storyPlayerOverlay .storyStage {
+    z-index: 40;
+}
+
+#storyPlayerOverlay .storyHudStage {
+    z-index: 60;
+}
+
+#storyPlayerOverlay .storyStage,
+#storyPlayerOverlay .storyStage *,
+#storyPlayerOverlay .storyHudStage,
+#storyPlayerOverlay .storyHudStage * {
+    box-sizing: border-box;
+}
+
+/* Layer 1: Story Background (native overlay bounds — avoids fractional scale edge seams) */
+#storyPlayerOverlay .storyBgLayer {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    background: #000000;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+#storyPlayerOverlay .storyBgSlide {
+    position: absolute;
+    inset: 0;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    opacity: 1;
+    transition: opacity 0.5s ease;
+}
+
+#storyPlayerOverlay .storyBgSlide.fade-in-init {
+    opacity: 0;
+}
+
+/* Layer 2 & 3: Reserved for Live2D characters (Step 3) and Items/Armatures (Step 5) */
+#storyPlayerOverlay .storyCharaLayer {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+}
+
+#storyPlayerOverlay .storyItemLayer {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+}
+
+/* Layer 3b: Narration BG & Dim Cover (native overlay bounds, no CSS scale transform,
+   and rgba() background-color on cover so Chromium never splits an opacity quad with 1px edge bleed) */
+#storyPlayerOverlay .storyNarrationBg {
+    position: absolute;
+    inset: 0;
+    z-index: 34;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+}
+
+#storyPlayerOverlay .storyNarrationBgSlide {
+    position: absolute;
+    inset: 0;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    opacity: 1;
+    transition: opacity 0.5s ease;
+}
+
+#storyPlayerOverlay .storyNarrationBgSlide.fade-in-init {
+    opacity: 0;
+}
+
+#storyPlayerOverlay .storyNarrationCover {
+    position: absolute;
+    inset: 0;
+    z-index: 36;
+    background-color: rgba(0, 0, 0, 0);
+    transition: background-color 0.35s ease;
+    pointer-events: none;
+}
+
+/* Layer 4: Dialogue Box & Narration Text (inside 1024 x viewH scaled .storyStage) */
+#storyPlayerOverlay .storyDialogueLayer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+/* Narration Text Container (per-line slide-up & fade-in) */
+#storyPlayerOverlay .storyNarrationWrap {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 72px;
+    pointer-events: none;
+    visibility: hidden;
+}
+
+#storyPlayerOverlay .storyNarrationWrap.active {
+    visibility: visible;
+}
+
+#storyPlayerOverlay .storyNarrationWrap.anchor-bottom {
+    align-items: flex-end;
+    padding-bottom: 48px;
+}
+
+#storyPlayerOverlay .storyNarrationText {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    color: #ffffff;
+    font-size: 32px;
+    line-height: 1.32;
+    text-align: center;
+    text-shadow: none;
+    max-width: 900px;
+    opacity: 1;
+    transition: opacity 0.08s ease;
+}
+
+#storyPlayerOverlay .storyNarrationText.fading-out {
+    opacity: 0;
+}
+
+#storyPlayerOverlay .storyNarrationLine {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.68s ease-out, transform 0.68s ease-out;
+    will-change: opacity, transform;
+}
+
+#storyPlayerOverlay .storyNarrationLine.shown {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+#storyPlayerOverlay .storyNarrationLine.instant {
+    transition: none;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Standard Magia Record Dialogue Box (sliced from story_ui_sprites00.png: 2008 x 1251) */
+#storyPlayerOverlay .storySpeechBox {
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    width: 844px;
+    height: 198px;
+    background-image: url('../resource/image_native/story/story_ui_sprites00.png');
+    background-repeat: no-repeat;
+    background-size: 2008px 1251px;
+    opacity: 0.94;
+    display: none;
+}
+
+#storyPlayerOverlay .storySpeechBox.visible {
+    display: block;
+}
+
+/* Left speaker */
+#storyPlayerOverlay .storySpeechBox.pos-left.has-name {
+    background-position: -961px -208px;
+}
+#storyPlayerOverlay .storySpeechBox.pos-left.no-name {
+    background-position: -1px -211px;
+}
+
+/* Right speaker */
+#storyPlayerOverlay .storySpeechBox.pos-right.has-name {
+    background-position: -849px -410px;
+}
+#storyPlayerOverlay .storySpeechBox.pos-right.no-name {
+    background-position: -1px -413px;
+}
+
+/* Center speaker */
+#storyPlayerOverlay .storySpeechBox.pos-center.has-name {
+    background-position: -849px -612px;
+}
+#storyPlayerOverlay .storySpeechBox.pos-center.no-name {
+    background-position: -1px -615px;
+}
+
+/* Shout speech bubble (story_ui_fukidashi_02_r.png: 956 x 206 at 1,1) */
+#storyPlayerOverlay .storySpeechBox.style-shout {
+    width: 956px;
+    height: 206px;
+    bottom: 8px;
+    background-position: -1px -1px;
+}
+
+/* Speaker nameplate text inside the angled brown bar (exact coords from MagiaClient.cpp:
+   box center (422, 99), y=+63 -> centerY=36 -> top: 20px; left:-320->102px, center:+30->452px, right:+320->right:102px) */
+#storyPlayerOverlay .storySpeakerName {
+    position: absolute;
+    top: 26px;
+    height: 30px;
+    line-height: 30px;
+    font-size: 24px;
+    font-weight: 600;
+    color: #ffffff;
+    text-shadow: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 280px;
+}
+
+#storyPlayerOverlay .storySpeechBox.no-name .storySpeakerName,
+#storyPlayerOverlay .storySpeechBox.style-shout .storySpeakerName {
+    display: none;
+}
+
+#storyPlayerOverlay .storySpeechBox.pos-left .storySpeakerName {
+    left: 102px;
+    text-align: left;
+}
+
+#storyPlayerOverlay .storySpeechBox.pos-right .storySpeakerName {
+    right: 102px;
+    text-align: right;
+}
+
+#storyPlayerOverlay .storySpeechBox.pos-center .storySpeakerName {
+    left: 452px;
+    text-align: left;
+}
+
+/* Dialogue body text (exact MagiaClient.cpp coords: x=-368, y=+25 -> left:57px, top:74px) */
+#storyPlayerOverlay .storySpeechText {
+    position: absolute;
+    left: 57px;
+    right: 68px;
+    top: 74px;
+    bottom: 18px;
+    color: #5b524b;
+    font-size: 29px;
+    line-height: 1.38;
+    font-weight: 600;
+    overflow: hidden;
+    word-break: break-word;
+}
+
+#storyPlayerOverlay .storySpeechBox.style-shout .storySpeechText {
+    left: 112px;
+    right: 112px;
+    top: 64px;
+    bottom: 30px;
+    font-size: 30px;
+}
+
+/* Animated bottom-right next-turn indicator (exact ef_adv_tap.ExportJson:
+   dr=56 @ 60fps -> 933ms loop; fi=0 (0%), fi=10 (18.2%), fi=55 (100%);
+   adv_point 100x100 @ 0,0 scaled 0.5 -> 50x50; adv_shadow 70x70 @ 102,0 scaled 0.5 -> 35x35) */
+#storyPlayerOverlay .storyNextIndicator {
+    position: absolute;
+    right: 24px;
+    bottom: 2px;
+    width: 50px;
+    height: 64px;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    pointer-events: none;
+}
+
+#storyPlayerOverlay .storySpeechBox.style-shout .storyNextIndicator {
+    right: 86px;
+    bottom: 24px;
+}
+
+#storyPlayerOverlay .storyNextIndicator.visible {
+    opacity: 1;
+}
+
+/* Armature origin (0,0) = (25, 48) in 50x64 box; adv_ef_tap center = (-0.5, -26) -> left -0.5, top -3 */
+#storyPlayerOverlay .storyNextArrow {
+    position: absolute;
+    left: -0.5px;
+    top: -3px;
+    width: 50px;
+    height: 50px;
+    background-image: url('../resource/image_native/story/ef_adv_tap0.png');
+    background-repeat: no-repeat;
+    background-size: 128px 64px;
+    background-position: 0 0;
+    transform-origin: center center;
+}
+
+/* adv_ef_shadow center = (-1, 0) -> (24, 48) -> left 6.5, top 30.5 */
+#storyPlayerOverlay .storyNextShadow {
+    position: absolute;
+    left: 6.5px;
+    top: 30.5px;
+    width: 35px;
+    height: 35px;
+    background-image: url('../resource/image_native/story/ef_adv_tap0.png');
+    background-repeat: no-repeat;
+    background-size: 128px 64px;
+    background-position: -51px 0;
+    transform-origin: center center;
+    opacity: 0.118;
+}
+
+#storyPlayerOverlay .storyNextIndicator.visible .storyNextArrow {
+    animation: storyNextArrowBounce 0.933s linear infinite;
+}
+
+#storyPlayerOverlay .storyNextIndicator.visible .storyNextShadow {
+    animation: storyNextShadowBounce 0.933s linear infinite;
+}
+
+@keyframes storyNextArrowBounce {
+    0% {
+        transform: translateY(0px) scale(1, 1);
+    }
+    18.18% {
+        transform: translateY(10px) scale(1, 0.98);
+    }
+    100% {
+        transform: translateY(0px) scale(1, 1);
+    }
+}
+
+@keyframes storyNextShadowBounce {
+    0% {
+        transform: scale(0.8, 0.85);
+        opacity: 0.118;
+    }
+    18.18% {
+        transform: scale(0.9, 0.8);
+        opacity: 0.196;
+    }
+    100% {
+        transform: scale(0.8, 0.85);
+        opacity: 0.118;
+    }
+}
+
+/* Layer 5: Turn Transition Curtain (native overlay bounds) */
+#storyPlayerOverlay .storyCurtain {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    background: #000000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s linear;
+}
+
+#storyPlayerOverlay .storyCurtain.white {
+    background: #ffffff;
+}
+
+/* Layer 6: HUD Controls (top-right SKIP in Step 2; LOG/AUTO/PAUSE added in Step 6) */
+#storyPlayerOverlay .storyHudLayer {
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+}
+
+/* Exact coordinates from story_ui.json (posX: 0.900390625 -> right 51px, posY: 0.95 -> top 2.5%) */
+#storyPlayerOverlay .storySkipBtn {
+    position: absolute;
+    top: 2.5%;
+    right: 51px;
+    width: 84px;
+    height: 38px;
+    padding: 0;
+    border: none;
+    background-color: transparent;
+    background-image: url('../resource/image_native/story/story_ui_sprites00.png');
+    background-repeat: no-repeat;
+    background-size: 2008px 1251px;
+    background-position: -1923px -135px;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+#storyPlayerOverlay .storySkipBtn:active {
+    transform: scale(0.95);
+}
+

@@ -1,10 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@400;600&family=Open+Sans:wght@400;600&display=swap');
 
 body {
     margin: 0;
     overflow: hidden;
     background-color: #000000;
-    font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    font-family: 'Open Sans', 'M PLUS 1', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
     font-weight: 400;
 }
 
