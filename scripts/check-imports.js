@@ -45,6 +45,7 @@ const FILES = [
   'magica/js/story/story-loading.js',
   'magica/js/story/story-loader.js',
   'magica/js/story/story-text.js',
+  'magica/js/story/story-chara.js',
   'magica/js/story/story-player.js',
   'lib/cocos-to-pixi.js',
 ];

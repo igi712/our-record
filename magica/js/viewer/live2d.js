@@ -624,15 +624,16 @@
             },
 
             // scenario_adv.json: eyeClose
-            setEyeClose(isClosed, locked) {
-                return this.setEyeClosed(isClosed, locked);
+            setEyeClose(isClosed, locked, durationMs) {
+                return this.setEyeClosed(isClosed, locked, durationMs);
             },
 
-            setEyeClosed(isClosed, locked) {
+            setEyeClosed(isClosed, locked, durationMs = 300) {
                 const closed = !!isClosed;
                 // If user is opening eyes with an unlocked checkbox, release back to blink after tween.
                 const releaseToAuto = (!closed && !locked);
-                setEyeOpenTarget(closed ? 0 : 1, { locked: !!locked, durationMs: 300, releaseToAuto });
+                const dur = Number.isFinite(Number(durationMs)) ? Number(durationMs) : 300;
+                setEyeOpenTarget(closed ? 0 : 1, { locked: !!locked, durationMs: dur, releaseToAuto });
             },
 
             // scenario_adv.json: mouthOpen

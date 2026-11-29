@@ -146,7 +146,7 @@
     width: 100vw;
     height: 100vh;
     z-index: 14500;
-    background: #000000;
+    background: transparent;
     overflow: hidden;
     user-select: none;
     -webkit-user-select: none;
@@ -184,38 +184,7 @@
     box-sizing: border-box;
 }
 
-/* Layer 1: Story Background (native overlay bounds — avoids fractional scale edge seams) */
-#storyPlayerOverlay .storyBgLayer {
-    position: absolute;
-    inset: 0;
-    z-index: 10;
-    background: #000000;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-#storyPlayerOverlay .storyBgSlide {
-    position: absolute;
-    inset: 0;
-    background-position: center center;
-    background-repeat: no-repeat;
-    background-size: cover;
-    opacity: 1;
-    transition: opacity 0.5s ease;
-}
-
-#storyPlayerOverlay .storyBgSlide.fade-in-init {
-    opacity: 0;
-}
-
-/* Layer 2 & 3: Reserved for Live2D characters (Step 3) and Items/Armatures (Step 5) */
-#storyPlayerOverlay .storyCharaLayer {
-    position: absolute;
-    inset: 0;
-    z-index: 20;
-    pointer-events: none;
-}
-
+/* Layer 3: Reserved for Items/Armatures (Step 5) — Story BG & Live2D Chara render in PIXI behind this overlay */
 #storyPlayerOverlay .storyItemLayer {
     position: absolute;
     inset: 0;
@@ -566,5 +535,123 @@
 
 #storyPlayerOverlay .storySkipBtn:active {
     transform: scale(0.95);
+}
+
+/* Native APK tap effect (ef_tap.ExportJson: dr=27 @ 60fps -> 450ms linear, normal alpha) */
+#storyPlayerOverlay .storyTapLayer {
+    position: absolute;
+    inset: 0;
+    z-index: 80;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+#storyPlayerOverlay .storyTapEffect {
+    position: absolute;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+#storyPlayerOverlay .storyTapRing,
+#storyPlayerOverlay .storyTapDots,
+#storyPlayerOverlay .storyTapStars {
+    position: absolute;
+    left: -64px;
+    top: -64px;
+    width: 128px;
+    height: 128px;
+    background-image: url('../resource/image_native/story/ef_tap0.png');
+    background-repeat: no-repeat;
+    background-size: 512px 256px;
+    transform-origin: center center;
+    opacity: 0;
+}
+
+#storyPlayerOverlay .storyTapRing {
+    background-position: -260px 0;
+    z-index: 1;
+    animation: storyTapRingAnim 0.45s linear forwards;
+}
+
+#storyPlayerOverlay .storyTapDots {
+    background-position: -130px 0;
+    z-index: 2;
+    animation: storyTapDotsAnim 0.45s linear forwards;
+}
+
+#storyPlayerOverlay .storyTapStars {
+    background-position: 0 0;
+    z-index: 3;
+    animation: storyTapStarsAnim 0.45s linear forwards;
+}
+
+@keyframes storyTapRingAnim {
+    0% {
+        transform: scale(0);
+        opacity: 0;
+    }
+    7.41% {
+        transform: scale(1.4);
+        opacity: 0.52;
+    }
+    37.04% {
+        transform: scale(1.8);
+        opacity: 0.52;
+    }
+    44.44% {
+        transform: scale(2.0);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(2.0);
+        opacity: 0;
+    }
+}
+
+@keyframes storyTapDotsAnim {
+    0% {
+        transform: scale(1.0);
+        opacity: 0;
+    }
+    14.81% {
+        transform: scale(1.0);
+        opacity: 0.62;
+    }
+    59.26% {
+        transform: scale(1.2);
+        opacity: 0.62;
+    }
+    88.89% {
+        transform: scale(1.6);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1.6);
+        opacity: 0;
+    }
+}
+
+@keyframes storyTapStarsAnim {
+    0% {
+        transform: scale(1.4);
+        opacity: 0;
+    }
+    22.22% {
+        transform: scale(1.0);
+        opacity: 0.62;
+    }
+    66.67% {
+        transform: scale(1.6);
+        opacity: 0.62;
+    }
+    96.30% {
+        transform: scale(2.0);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(2.0);
+        opacity: 0;
+    }
 }
 

@@ -1,0 +1,1155 @@
+// magica/js/story/story-chara.js — Story Live2D & static 2D sprite character manager (Step 3).
+
+import { findDefaultExpression, normalizeExpressionName, preloadModelToRam } from '../viewer/model-assets.js';
+
+const WORLD_W = 1024;
+const WORLD_H = 768;
+const HOME16_H = 576;
+
+// Horizontal centers in 1024x768 world space (StorySceneLayer slot positions)
+const STORY_POS_X = { 0: 216, 1: 512, 2: 808 };
+
+const CHARA_FADE_IN_MS = 200;
+const CHARA_FADE_OUT_MS = 300;
+const CHARA_EVICT_FADE_MS = 165;
+const CHARA_REPOS_FADE_MS = 150;
+const SLIDE_PRESET_OFFSET = 600;
+const SLIDE_FAST_MS = 250;
+const SLIDE_NORMAL_MS = 450;
+const SHAKE_MS = 400;
+const SHAKE_AMPLITUDE = 18;
+const EYE_TWEEN_MS = 420;
+const LIP_ATTACK_MS = 70;
+const LIP_RELEASE_MS = 100;
+const SPEAKABLE_CHAR_RE = /[a-zA-Z0-9\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FAF\u3400-\u4DBF]/;
+
+const EASING_FNS = {
+    linear: (t) => t,
+    easein: (t, p = 2) => Math.pow(t, p),
+    easeout: (t, p = 2) => 1 - Math.pow(1 - t, p),
+    easeinout: (t, p = 2) => (t < 0.5 ? 0.5 * Math.pow(t * 2, p) : 1 - 0.5 * Math.pow((1 - t) * 2, p)),
+    easesinein: (t) => 1 - Math.cos((t * Math.PI) / 2),
+    easesineout: (t) => Math.sin((t * Math.PI) / 2),
+    easesineinout: (t) => -(Math.cos(Math.PI * t) - 1) / 2,
+    easebackinout: (t) => {
+        const c1 = 1.70158;
+        const c2 = c1 * 1.525;
+        return t < 0.5
+            ? (Math.pow(2 * t, 2) * ((c2 + 1) * 2 * t - c2)) / 2
+            : (Math.pow(2 * t - 2, 2) * ((c2 + 1) * (t * 2 - 2) + c2) + 2) / 2;
+    },
+    easeexponentialout: (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t)),
+    easeexponentialinout: (t) => {
+        if (t <= 0) return 0;
+        if (t >= 1) return 1;
+        return t < 0.5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2;
+    }
+};
+
+function resolveEasing(name, param) {
+    const key = String(name || '').trim().toLowerCase();
+    const fn = EASING_FNS[key] || EASING_FNS.easesineout;
+    return (t) => fn(Math.max(0, Math.min(1, t)), Number(param) > 0 ? Number(param) : 2);
+}
+
+function getCharaKey(ch) {
+    const name = typeof ch.name === 'string' ? ch.name.trim() : '';
+    if (/^sprite_/i.test(name)) return `sprite:${name}`;
+    const l2dName = typeof ch.live2dName === 'string' ? ch.live2dName.trim() : '';
+    if (l2dName) return `l2d:${ch.id}:${l2dName}`;
+    return `l2d:${ch.id}`;
+}
+
+function isSpriteChara(ch) {
+    return typeof ch?.name === 'string' && /^sprite_/i.test(ch.name.trim());
+}
+
+/**
+ * Normalize story `effect` strings, repairing known official scenario typos
+ * (e.g. fullwidth `ｓｌｉｄｅInRightFast`, `slideOutLefttFast`, `effect_shake`).
+ */
+function normalizeEffectName(raw) {
+    if (typeof raw !== 'string') return '';
+    return raw
+        .replace(/[\uFF01-\uFF5E]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+        .trim()
+        .replace(/^effect_/i, '')
+        .replace(/slideOutLefttFast/i, 'slideOutLeftFast')
+        .replace(/\s+effect$/i, '')
+        .toLowerCase();
+}
+
+function loadImageSoft(url, signal) {
+    return new Promise((resolve, reject) => {
+        if (signal?.aborted) {
+            reject(new DOMException('Aborted', 'AbortError'));
+            return;
+        }
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        const onAbort = () => {
+            img.src = '';
+            reject(new DOMException('Aborted', 'AbortError'));
+        };
+        if (signal) signal.addEventListener('abort', onAbort, { once: true });
+        img.onload = () => {
+            if (signal) signal.removeEventListener('abort', onAbort);
+            resolve(img);
+        };
+        img.onerror = () => {
+            if (signal) signal.removeEventListener('abort', onAbort);
+            reject(new Error(`Image load failed: ${url}`));
+        };
+        img.src = url;
+    });
+}
+
+function computeLive2DBaseScale(model, modelId, params) {
+    const coreModel = model?.internalModel?.coreModel;
+    const readNum = (v) => {
+        const n = Number(v);
+        return Number.isFinite(n) ? n : null;
+    };
+    const tryGet = (fn) => {
+        try { return fn(); } catch { return null; }
+    };
+    const canvasWidthUnits =
+        readNum(coreModel?.canvasWidth) ??
+        readNum(coreModel?.CanvasWidth) ??
+        readNum(tryGet(() => coreModel?.getCanvasWidth?.())) ??
+        readNum(tryGet(() => coreModel?.GetCanvasWidth?.())) ??
+        1;
+    const modelScaleParam = String(modelId) === '160100' ? 1.3 : Number(params?.modelScale ?? 1.3);
+    const origW = model?.internalModel?.originalWidth || 1024;
+    return (((WORLD_W / 2) * canvasWidthUnits) / origW) * modelScaleParam;
+}
+
+function computeActorLayout(actor) {
+    const slotX = STORY_POS_X[actor.pos] ?? 512;
+    const x = slotX + (actor.posX || 0);
+    let y;
+    if (actor.isSprite) {
+        y = (WORLD_H / 2) - (actor.posY || 0);
+    } else {
+        const viewH = window.VIEWPORT?.viewH || HOME16_H;
+        const heightParam = Number(actor.params?.height ?? 0);
+        y = ((WORLD_H / 2) - ((heightParam - 0.5) * (WORLD_W / viewH))) - (actor.posY || 0);
+    }
+    const absScale = Math.max(0.01, Math.abs((actor.baseScale || 1) * (actor.userScale ?? 1)));
+    const flipSign = actor.flippedX ? -1 : 1;
+    return { x, y, scaleX: absScale * flipSign, scaleY: absScale };
+}
+
+function applyActorTransform(actor) {
+    const display = actor?.display;
+    if (!display || display.destroyed) return;
+    const layout = computeActorLayout(actor);
+    display.x = layout.x + (actor.offsetX || 0);
+    display.y = layout.y + (actor.offsetY || 0);
+    display.scale.set(layout.scaleX, layout.scaleY);
+}
+
+function setActorAlpha(actor, alpha) {
+    const display = actor?.display;
+    if (!display || display.destroyed) return;
+    const a = Math.max(0, Math.min(1, Number(alpha)));
+    actor.currentAlpha = a;
+
+    if (actor.isSprite) {
+        display.alpha = a;
+        return;
+    }
+
+    // Live2D models must fade via AlphaFilter with full-screen filterArea to avoid part clipping
+    if (a >= 1) {
+        if (actor.alphaFilter) {
+            const fl = display.filters;
+            if (fl) {
+                const remaining = fl.filter((f) => f !== actor.alphaFilter);
+                display.filters = remaining.length ? remaining : null;
+                if (!remaining.length) display.filterArea = null;
+            } else {
+                display.filterArea = null;
+            }
+            actor.alphaFilter = null;
+        }
+        return;
+    }
+
+    if (!actor.alphaFilter) {
+        const filter = new PIXI.filters.AlphaFilter(a);
+        filter.resolution = window.app?.renderer?.resolution ?? 1;
+        if (window.app?.screen) display.filterArea = window.app.screen;
+        display.filters = [...(display.filters ?? []), filter];
+        actor.alphaFilter = filter;
+    } else {
+        actor.alphaFilter.alpha = a;
+        if (window.app?.screen && !display.filterArea) {
+            display.filterArea = window.app.screen;
+        }
+    }
+}
+
+/**
+ * Manage Story Viewer Live2D and static 2D sprite actors inside a world-space container.
+ */
+export function createStoryCharaManager(container) {
+    if (container) container.sortableChildren = true;
+
+    const actors = new Map(); // key -> actor
+    const slotOccupants = new Map(); // pos -> key
+    const dyingActors = new Set();
+    let generation = 0;
+
+    function cancelActorMotionList(actor) {
+        if (!actor) return;
+        actor.motionToken = (actor.motionToken || 0) + 1;
+        if (actor.motionTimer) {
+            clearTimeout(actor.motionTimer);
+            actor.motionTimer = null;
+        }
+    }
+
+    function cancelActorTweens(actor) {
+        if (!actor?.tweens) return;
+        for (const tw of actor.tweens) {
+            tw.cancelled = true;
+            if (tw.rafId) cancelAnimationFrame(tw.rafId);
+            tw.resolve?.();
+        }
+        actor.tweens.clear();
+    }
+
+    function runTween(actor, durationMs, onStep, easingFn = EASING_FNS.linear) {
+        if (!actor || !actor.display || actor.display.destroyed || durationMs <= 0) {
+            try { onStep(1); } catch {}
+            return Promise.resolve();
+        }
+        const myGen = generation;
+        return new Promise((resolve) => {
+            const tw = { rafId: 0, cancelled: false, resolve };
+            actor.tweens.add(tw);
+            let start = 0;
+            const finish = () => {
+                actor.tweens.delete(tw);
+                resolve();
+            };
+            const tick = (now) => {
+                if (tw.cancelled || actor.destroyed || myGen !== generation || !actor.display || actor.display.destroyed) {
+                    finish();
+                    return;
+                }
+                if (!start) start = now;
+                const t = Math.min(1, (now - start) / durationMs);
+                try { onStep(easingFn(t), t); } catch {}
+                if (t < 1 && !tw.cancelled) {
+                    tw.rafId = requestAnimationFrame(tick);
+                } else {
+                    finish();
+                }
+            };
+            tw.rafId = requestAnimationFrame(tick);
+        });
+    }
+
+    function cancelActorLipSync(actor, { instant = false } = {}) {
+        if (!actor) return;
+        actor.lipSyncToken = (actor.lipSyncToken || 0) + 1;
+        if (actor.lipSyncRafId) {
+            cancelAnimationFrame(actor.lipSyncRafId);
+            actor.lipSyncRafId = 0;
+        }
+        if (actor.destroyed || actor.isSprite || !actor.controller) return;
+
+        const targetMouth = actor.mouthHeldOpen ? 1 : 0;
+        const fromVal = actor.lipSyncCurrent || 0;
+        if (instant || Math.abs(fromVal - targetMouth) <= 0.005) {
+            actor.lipSyncCurrent = targetMouth;
+            actor.controller.setMouth?.(targetMouth, false);
+            return;
+        }
+
+        const myLipToken = actor.lipSyncToken;
+        const myGen = generation;
+        let start = 0;
+        const step = (now) => {
+            if (actor.destroyed || actor.lipSyncToken !== myLipToken || myGen !== generation) {
+                actor.lipSyncRafId = 0;
+                return;
+            }
+            if (!start) start = now;
+            const k = Math.min(1, (now - start) / LIP_RELEASE_MS);
+            const val = fromVal + (targetMouth - fromVal) * k;
+            actor.lipSyncCurrent = val;
+            actor.controller?.setMouth?.(val, false);
+            if (k < 1) {
+                actor.lipSyncRafId = requestAnimationFrame(step);
+            } else {
+                actor.lipSyncRafId = 0;
+                actor.lipSyncCurrent = targetMouth;
+                actor.controller?.setMouth?.(targetMouth, false);
+            }
+        };
+        actor.lipSyncRafId = requestAnimationFrame(step);
+    }
+
+    function destroyActor(actor) {
+        if (!actor || actor.destroyed) return;
+        actor.destroyed = true;
+        cancelActorLipSync(actor, { instant: true });
+        cancelActorMotionList(actor);
+        cancelActorTweens(actor);
+        dyingActors.delete(actor);
+
+        if (actor.slotPos != null && slotOccupants.get(actor.slotPos) === actor.key) {
+            slotOccupants.delete(actor.slotPos);
+        }
+        if (actors.get(actor.key) === actor) {
+            actors.delete(actor.key);
+        }
+
+        const display = actor.display;
+        actor.display = null;
+
+        if (!actor.isSprite && actor.customParamListener) {
+            try { display?.internalModel?.off?.('afterMotionUpdate', actor.customParamListener); } catch {}
+            actor.customParamListener = null;
+        }
+        if (actor.controller) {
+            try { actor.controller.destroy(); } catch {}
+            actor.controller = null;
+        }
+        actor.alphaFilter = null;
+
+        if (display && !display.destroyed) {
+            try { display.filters = null; } catch {}
+            try { display.filterArea = null; } catch {}
+            try { if (display.parent) display.parent.removeChild(display); } catch {}
+            try {
+                display.destroy(
+                    actor.isSprite
+                        ? { texture: true, baseTexture: true }
+                        : { children: true, texture: true, baseTexture: true }
+                );
+            } catch {}
+        }
+    }
+
+    function detachForExit(actor) {
+        if (!actor || actor.destroyed) return;
+        if (actors.get(actor.key) === actor) actors.delete(actor.key);
+        if (actor.slotPos != null && slotOccupants.get(actor.slotPos) === actor.key) {
+            slotOccupants.delete(actor.slotPos);
+        }
+        actor.slotPos = null;
+        dyingActors.add(actor);
+    }
+
+    async function fadeOutAndDestroy(actor, durationMs = CHARA_FADE_OUT_MS, instant = false) {
+        if (!actor || actor.destroyed) return;
+        detachForExit(actor);
+        if (instant || !actor.display?.visible) {
+            destroyActor(actor);
+            return;
+        }
+        const fromAlpha = actor.currentAlpha ?? 1;
+        await runTween(actor, durationMs, (k) => {
+            setActorAlpha(actor, fromAlpha * (1 - k));
+        }, EASING_FNS.easeout);
+        destroyActor(actor);
+    }
+
+    async function slideOutAndDestroy(actor, targetOffsetX, durationMs, easingFn, instant = false) {
+        if (!actor || actor.destroyed) return;
+        detachForExit(actor);
+        if (instant || !actor.display?.visible) {
+            destroyActor(actor);
+            return;
+        }
+        const fromOff = actor.offsetX || 0;
+        const fromAlpha = actor.currentAlpha ?? 1;
+        await runTween(actor, durationMs, (eased, linearT) => {
+            actor.offsetX = fromOff + (targetOffsetX - fromOff) * eased;
+            applyActorTransform(actor);
+            setActorAlpha(actor, fromAlpha * (1 - Math.max(0, (linearT - 0.3) / 0.7)));
+        }, easingFn);
+        destroyActor(actor);
+    }
+
+    function applyLive2DParams(actor, ch) {
+        const ctrl = actor.controller;
+        const model = actor.display;
+        if (!ctrl || !model || model.destroyed) return;
+
+        if (ch.face !== undefined) {
+            const rawFace = String(ch.face || '').trim();
+            if (!rawFace) {
+                ctrl.resetExpression?.();
+            } else if (!ctrl.setExpressionByName?.(rawFace) && !ctrl.setExpressionByName?.(normalizeExpressionName(rawFace))) {
+                console.warn(`[story-chara] Missing expression "${rawFace}" on model ${actor.id}`);
+            }
+        } else if (actor.isNew) {
+            const defExpr = findDefaultExpression(actor.modelJson?.FileReferences?.Expressions ?? []);
+            if (defExpr) ctrl.setExpressionByName?.(defExpr);
+        }
+
+        if (Array.isArray(ch.motionList) && ch.motionList.length > 0) {
+            cancelActorMotionList(actor);
+            const myMotionToken = actor.motionToken;
+            const list = ch.motionList.map(Number).filter(Number.isFinite);
+            const playStep = (idx) => {
+                if (actor.destroyed || actor.motionToken !== myMotionToken || idx >= list.length) return;
+                const num = list[idx];
+                const mIdx = ctrl.motionIndexByNumber?.get(num);
+                if (mIdx !== undefined) {
+                    const res = ctrl.startMotion(ctrl.defaultMotionGroup, mIdx);
+                    if (idx + 1 < list.length) {
+                        const waitAfterMotion = async () => {
+                            try {
+                                if (res && typeof res.then === 'function') await res;
+                            } catch {}
+                            if (actor.destroyed || actor.motionToken !== myMotionToken) return;
+                            const durSec = Number(
+                                model?.internalModel?.motionManager?.queueEntries?.[0]?.motion?._loopDurationSeconds ??
+                                model?.internalModel?.motionManager?.queueEntries?.[0]?.motion?._motionData?.duration ??
+                                1.6
+                            );
+                            const delayMs = Math.max(200, Math.round((Number.isFinite(durSec) && durSec > 0 ? durSec : 1.6) * 1000));
+                            actor.motionTimer = setTimeout(() => playStep(idx + 1), delayMs);
+                        };
+                        waitAfterMotion();
+                    }
+                } else {
+                    console.warn(`[story-chara] Missing motion ${num} in motionList on model ${actor.id}`);
+                    if (idx + 1 < list.length) {
+                        playStep(idx + 1);
+                    }
+                }
+            };
+            playStep(0);
+        } else if (ch.motion !== undefined) {
+            cancelActorMotionList(actor);
+            const mNum = Number(ch.motion);
+            const mIdx = ctrl.motionIndexByNumber?.get(mNum);
+            if (mIdx !== undefined) {
+                ctrl.startMotion(ctrl.defaultMotionGroup, mIdx);
+            } else {
+                console.warn(`[story-chara] Missing motion ${mNum} on model ${actor.id}`);
+                if (actor.isNew) {
+                    ctrl.startMotion(ctrl.defaultMotionGroup, ctrl.motionIndexByNumber?.get(0) ?? 0);
+                }
+            }
+        } else if (actor.isNew) {
+            ctrl.startMotion(ctrl.defaultMotionGroup, ctrl.motionIndexByNumber?.get(0) ?? 0);
+        }
+
+        if (ch.cheek !== undefined) ctrl.setCheek?.(ch.cheek, false);
+        if (ch.eyeClose !== undefined) ctrl.setEyeClose?.(Number(ch.eyeClose) === 1, false, EYE_TWEEN_MS);
+        if (ch.mouthOpen !== undefined) {
+            const openVal = Number(ch.mouthOpen) ? 1 : 0;
+            actor.mouthHeldOpen = openVal === 1;
+            actor.lipSyncCurrent = openVal;
+            ctrl.setMouthOpen?.(openVal, false);
+        }
+        if (ch.tear !== undefined) ctrl.setTear?.(Number(ch.tear) ? 1 : 0, false);
+        if (ch.soulGem !== undefined) ctrl.setSoulGem?.(Number(ch.soulGem) ? 1 : 0, false);
+
+        if (ch.live2dParam && !Array.isArray(ch.live2dParam) && ch.live2dParam.name) {
+            actor.customParams.set(String(ch.live2dParam.name), Number(ch.live2dParam.value ?? 0));
+        }
+
+        if (ch.freeze !== undefined) {
+            actor.frozen = Number(ch.freeze) === 1;
+            model.autoUpdate = !actor.frozen;
+        }
+    }
+
+    function runActionStep(actor, step) {
+        if (!step || typeof step !== 'object' || actor.destroyed) return Promise.resolve();
+
+        if (Array.isArray(step.sequence)) {
+            return step.sequence.reduce(
+                (p, sub) => p.then(() => runActionStep(actor, sub)),
+                Promise.resolve()
+            );
+        }
+        if (Array.isArray(step.spawn)) {
+            return Promise.all(step.spawn.map((sub) => runActionStep(actor, sub)));
+        }
+
+        const tasks = [];
+        if (step.moveBy && typeof step.moveBy === 'object' && !Array.isArray(step.moveBy)) {
+            const durMs = Math.max(0, Number(step.moveBy.duration || 0) * 1000);
+            const fromX = actor.posX || 0;
+            const fromY = actor.posY || 0;
+            const dx = Number(step.moveBy.posX || 0);
+            const dy = Number(step.moveBy.posY || 0);
+            tasks.push(runTween(actor, durMs, (k) => {
+                actor.posX = fromX + dx * k;
+                actor.posY = fromY + dy * k;
+                applyActorTransform(actor);
+            }, EASING_FNS.easesineout));
+        }
+        if (step.moveTo && typeof step.moveTo === 'object' && !Array.isArray(step.moveTo)) {
+            const durMs = Math.max(0, Number(step.moveTo.duration || 0) * 1000);
+            const fromX = actor.posX || 0;
+            const fromY = actor.posY || 0;
+            const fromScale = actor.userScale ?? 1;
+            const hasX = step.moveTo.posX !== undefined;
+            const hasY = step.moveTo.posY !== undefined;
+            const hasScale = step.moveTo.scale !== undefined;
+            const toX = hasX ? Number(step.moveTo.posX) : fromX;
+            const toY = hasY ? Number(step.moveTo.posY) : fromY;
+            const toScale = hasScale ? Number(step.moveTo.scale) : fromScale;
+            tasks.push(runTween(actor, durMs, (k) => {
+                if (hasX) actor.posX = fromX + (toX - fromX) * k;
+                if (hasY) actor.posY = fromY + (toY - fromY) * k;
+                if (hasScale) actor.userScale = fromScale + (toScale - fromScale) * k;
+                applyActorTransform(actor);
+            }, EASING_FNS.easesineout));
+        }
+        if (step.scaleTo && typeof step.scaleTo === 'object' && !Array.isArray(step.scaleTo)) {
+            const durMs = Math.max(0, Number(step.scaleTo.duration || 0) * 1000);
+            const fromScale = actor.userScale ?? 1;
+            const toScale = Number(step.scaleTo.scale ?? fromScale);
+            const hasY = step.scaleTo.posY !== undefined;
+            const fromY = actor.posY || 0;
+            const toY = hasY ? Number(step.scaleTo.posY) : fromY;
+            tasks.push(runTween(actor, durMs, (k) => {
+                actor.userScale = fromScale + (toScale - fromScale) * k;
+                if (hasY) actor.posY = fromY + (toY - fromY) * k;
+                applyActorTransform(actor);
+            }, EASING_FNS.easesineout));
+        }
+        if (step.fadeTo && typeof step.fadeTo === 'object' && !Array.isArray(step.fadeTo)) {
+            const durMs = Math.max(0, Number(step.fadeTo.duration || 0) * 1000);
+            const fromA = actor.currentAlpha ?? 1;
+            const toA = Math.max(0, Math.min(1, Number(step.fadeTo.opacity ?? 255) / 255));
+            tasks.push(runTween(actor, durMs, (k) => {
+                setActorAlpha(actor, fromA + (toA - fromA) * k);
+            }));
+        }
+        return tasks.length ? Promise.all(tasks) : Promise.resolve();
+    }
+
+    async function spawnActor(key, ch, assets, resourceBase, signal) {
+        const myGen = generation;
+        const idStr = String(ch.id);
+        const sprite = isSpriteChara(ch);
+
+        if (sprite) {
+            let img = assets?.charaSprites?.get(idStr) || null;
+            if (!img) {
+                try {
+                    img = await loadImageSoft(`${resourceBase}/image_native/chara/chara_${idStr}_b.png`, signal);
+                } catch (err) {
+                    if (err?.name === 'AbortError') return null;
+                    try {
+                        img = await loadImageSoft(`${resourceBase}/image_native/chara/chara_${idStr}_00_b.png`, signal);
+                    } catch (fallbackErr) {
+                        if (fallbackErr?.name !== 'AbortError') {
+                            console.warn(`[story-chara] Missing/failed static sprite ${idStr} (${key})`);
+                        }
+                        return null;
+                    }
+                }
+            }
+            if (myGen !== generation || signal?.aborted) return null;
+
+            const texture = new PIXI.Texture(new PIXI.BaseTexture(img));
+            const spriteObj = new PIXI.Sprite(texture);
+            spriteObj.anchor.set(0.5, 0.5);
+            spriteObj.visible = false;
+
+            const actor = {
+                key,
+                id: idStr,
+                isSprite: true,
+                isNew: true,
+                display: spriteObj,
+                controller: null,
+                modelJson: null,
+                params: null,
+                baseScale: 1,
+                userScale: Number(ch.scale ?? 1) || 1,
+                flippedX: Number(ch.flippedX) === 1,
+                slotPos: ch.pos != null ? Number(ch.pos) : 1,
+                pos: ch.pos != null ? Number(ch.pos) : 1,
+                posX: Number(ch.posX || 0),
+                posY: Number(ch.posY || 0),
+                offsetX: 0,
+                offsetY: 0,
+                currentAlpha: 1,
+                alphaFilter: null,
+                customParams: new Map(),
+                customParamListener: null,
+                tweens: new Set(),
+                motionToken: 0,
+                motionTimer: null,
+                destroyed: false
+            };
+            spriteObj.zIndex = ch.zOrder !== undefined ? Number(ch.zOrder) || 0 : 0;
+            container.addChild(spriteObj);
+            applyActorTransform(actor);
+            return actor;
+        }
+
+        // Live2D character
+        let fileList = assets?.live2d?.get(idStr)?.fileList || null;
+        let modelJson = assets?.live2d?.get(idStr)?.modelJson || null;
+        let paramsJson = assets?.live2d?.get(idStr)?.paramsJson || null;
+
+        if (!fileList) {
+            try {
+                fileList = await preloadModelToRam(idStr, { showConnecting: false });
+            } catch (err) {
+                console.warn(`[story-chara] Failed to preload Live2D ${idStr}:`, err?.message || err);
+                return null;
+            }
+        }
+        if (myGen !== generation || signal?.aborted) return null;
+
+        let model;
+        try {
+            model = await PIXI.live2d.Live2DModel.from(fileList, { autoInteract: false });
+        } catch (err) {
+            console.warn(`[story-chara] Live2DModel.from failed for ${idStr}:`, err?.message || err);
+            return null;
+        }
+        if (myGen !== generation || signal?.aborted) {
+            try { model.destroy({ children: true, texture: true, baseTexture: true }); } catch {}
+            return null;
+        }
+
+        if (!paramsJson) {
+            try {
+                const pf = fileList.find((f) => f.webkitRelativePath === 'params.json');
+                paramsJson = pf ? JSON.parse(await pf.text()) : {};
+            } catch {
+                paramsJson = {};
+            }
+        }
+        if (!modelJson) {
+            try {
+                const jf = fileList.find((f) => f.webkitRelativePath === 'model.model3.json' || f.webkitRelativePath === 'model.json');
+                modelJson = jf ? JSON.parse(await jf.text()) : {};
+            } catch {
+                modelJson = {};
+            }
+        }
+
+        model.anchor.set(0.5, 0.5);
+        model.visible = false;
+        try { model._autoInteract = false; } catch {}
+
+        const controller = window.createMagirecoStyleControllerV2(model, modelJson);
+        const customParams = new Map();
+        const customParamListener = () => {
+            const core = model?.internalModel?.coreModel;
+            if (!core || typeof core.setParameterValueById !== 'function') return;
+            for (const [pName, pVal] of customParams) {
+                try { core.setParameterValueById(pName, pVal, 1); } catch {}
+            }
+        };
+        try { model.internalModel?.on?.('afterMotionUpdate', customParamListener); } catch {}
+
+        const actor = {
+            key,
+            id: idStr,
+            isSprite: false,
+            isNew: true,
+            display: model,
+            controller,
+            modelJson,
+            params: paramsJson,
+            baseScale: computeLive2DBaseScale(model, idStr, paramsJson),
+            userScale: Number(ch.scale ?? 1) || 1,
+            flippedX: Number(ch.flippedX) === 1,
+            slotPos: ch.pos != null ? Number(ch.pos) : 1,
+            pos: ch.pos != null ? Number(ch.pos) : 1,
+            posX: Number(ch.posX || 0),
+            posY: Number(ch.posY || 0),
+            offsetX: 0,
+            offsetY: 0,
+            currentAlpha: 1,
+            alphaFilter: null,
+            customParams,
+            customParamListener,
+            tweens: new Set(),
+            motionToken: 0,
+            motionTimer: null,
+            lipSyncRafId: 0,
+            lipSyncToken: 0,
+            lipSyncCurrent: 0,
+            mouthHeldOpen: false,
+            frozen: false,
+            destroyed: false
+        };
+
+        model.zIndex = ch.zOrder !== undefined ? Number(ch.zOrder) || 0 : 0;
+        container.addChild(model);
+        applyActorTransform(actor);
+        return actor;
+    }
+
+    function applyEntranceVisual(actor, ch, { isBehindCurtain, animations }) {
+        const eff = normalizeEffectName(ch.effect);
+        actor.display.visible = true;
+
+        if (isBehindCurtain) {
+            actor.offsetX = 0;
+            applyActorTransform(actor);
+            setActorAlpha(actor, 1);
+            return;
+        }
+
+        if (ch.slideIn && typeof ch.slideIn === 'object') {
+            const durMs = Math.max(0, Number(ch.slideIn.duration || 0.5) * 1000);
+            const fromOff = Number(ch.slideIn.offsetX || 0);
+            const easing = resolveEasing(ch.slideIn.easing, ch.slideIn.easingParam);
+            actor.offsetX = fromOff;
+            applyActorTransform(actor);
+            setActorAlpha(actor, 1);
+            animations.push(runTween(actor, durMs, (k) => {
+                actor.offsetX = fromOff * (1 - k);
+                applyActorTransform(actor);
+            }, easing));
+            return;
+        }
+
+        if (eff === 'slideinleft' || eff === 'slideinleftfast' || eff === 'slideinright' || eff === 'slideinrightfast') {
+            const isFast = eff.endsWith('fast');
+            const fromOff = eff.includes('left') ? -SLIDE_PRESET_OFFSET : SLIDE_PRESET_OFFSET;
+            actor.offsetX = fromOff;
+            applyActorTransform(actor);
+            setActorAlpha(actor, 1);
+            animations.push(runTween(actor, isFast ? SLIDE_FAST_MS : SLIDE_NORMAL_MS, (k) => {
+                actor.offsetX = fromOff * (1 - k);
+                applyActorTransform(actor);
+            }, EASING_FNS.easesineout));
+            return;
+        }
+
+        // Standard soft entrance fade-in (~165ms)
+        actor.offsetX = 0;
+        applyActorTransform(actor);
+        setActorAlpha(actor, 0);
+        animations.push(runTween(actor, CHARA_FADE_IN_MS, (k) => {
+            setActorAlpha(actor, k);
+        }));
+    }
+
+    function applyTurnAnimationsAndEffects(actor, ch, { isBehindCurtain, animations }) {
+        const eff = normalizeEffectName(ch.effect);
+
+        if (eff === 'shake' || eff === 'shakemodeloffset') {
+            animations.push(runTween(actor, SHAKE_MS, (t) => {
+                const decay = 1 - t;
+                actor.offsetX = Math.sin(t * Math.PI * 6) * SHAKE_AMPLITUDE * decay;
+                applyActorTransform(actor);
+            }).then(() => {
+                actor.offsetX = 0;
+                applyActorTransform(actor);
+            }));
+        }
+
+        if (ch.slideOut && typeof ch.slideOut === 'object') {
+            const durMs = Math.max(0, Number(ch.slideOut.duration || 0.5) * 1000);
+            const toOff = Number(ch.slideOut.offsetX || 0);
+            const easing = resolveEasing(ch.slideOut.easing, ch.slideOut.easingParam);
+            animations.push(slideOutAndDestroy(actor, toOff, durMs, easing, isBehindCurtain));
+        } else if (eff === 'slideoutleft' || eff === 'slideoutleftfast' || eff === 'slideoutright' || eff === 'slideoutrightfast') {
+            const isFast = eff.endsWith('fast');
+            const toOff = eff.includes('left') ? -SLIDE_PRESET_OFFSET : SLIDE_PRESET_OFFSET;
+            animations.push(slideOutAndDestroy(
+                actor,
+                toOff,
+                isFast ? SLIDE_FAST_MS : SLIDE_NORMAL_MS,
+                EASING_FNS.easesineout,
+                isBehindCurtain
+            ));
+        } else if (eff === 'fadeout') {
+            animations.push(fadeOutAndDestroy(actor, CHARA_FADE_OUT_MS, isBehindCurtain));
+        }
+
+        if (ch.action && typeof ch.action === 'object') {
+            animations.push(runActionStep(actor, ch.action));
+        }
+    }
+
+    /**
+     * Apply a turn's `chara` array (spawns, state updates, slot evictions, moves, exits).
+     */
+    async function applyTurnChara(charaList, assets, resourceBase, { isBehindCurtain = false, deferEntrance = false, signal = null } = {}) {
+        const list = Array.isArray(charaList) ? charaList : [];
+        if (list.length === 0) {
+            return { hasDeferredEntrances: false, runDeferredEntrances: async () => {}, entrancePromise: Promise.resolve() };
+        }
+
+        const myGen = generation;
+        const exitingKeys = new Set();
+        const plannedSlotByKey = new Map();
+
+        // Pre-scan slot claims and explicit exits so actors moving away aren't mistakenly evicted
+        for (const ch of list) {
+            if (!ch || typeof ch !== 'object' || ch.id == null) continue;
+            const key = getCharaKey(ch);
+            const eff = normalizeEffectName(ch.effect);
+            if (eff === 'fadeout' || eff.startsWith('slideout') || ch.slideOut) {
+                exitingKeys.add(key);
+                continue;
+            }
+            if (ch.pos !== undefined) {
+                plannedSlotByKey.set(key, Number(ch.pos));
+            } else if (actors.has(key)) {
+                plannedSlotByKey.set(key, actors.get(key).slotPos);
+            }
+        }
+
+        // Collect actors to evict from claimed slots before spawning
+        const claimedSlots = new Set();
+        for (const [key, pos] of plannedSlotByKey) {
+            if (pos != null) claimedSlots.add(pos);
+        }
+        const evictPromises = [];
+        for (const [pos, occupantKey] of slotOccupants.entries()) {
+            if (!claimedSlots.has(pos)) continue;
+            const plannedForOccupant = plannedSlotByKey.get(occupantKey);
+            const stayingInSameSlot = plannedForOccupant === pos && !exitingKeys.has(occupantKey);
+            if (stayingInSameSlot) continue;
+            // Occupant wasn't moved elsewhere or explicitly exiting -> replace it cleanly
+            const occupant = actors.get(occupantKey);
+            if (occupant && !exitingKeys.has(occupantKey)) {
+                // Keep only if another active entry shares the exact same key (re-placed sprite id handled below)
+                if (!plannedSlotByKey.has(occupantKey)) {
+                    evictPromises.push(fadeOutAndDestroy(occupant, CHARA_EVICT_FADE_MS, isBehindCurtain));
+                }
+            }
+        }
+
+        // Spawn or look up actors for each entry
+        const spawnedNew = [];
+        const existingUpdates = [];
+        const exitActions = [];
+
+        const spawnJobs = [];
+        for (const ch of list) {
+            if (!ch || typeof ch !== 'object' || ch.id == null) continue;
+            const key = getCharaKey(ch);
+            const idStr = String(ch.id);
+            const eff = normalizeEffectName(ch.effect);
+            const isExit = eff === 'fadeout' || eff.startsWith('slideout') || Boolean(ch.slideOut);
+
+            let existing = actors.get(key) || null;
+            if (existing && isSpriteChara(ch) && existing.id !== idStr && !isExit) {
+                // Reusing `sprite_0` for a different texture ID: evict previous sprite
+                evictPromises.push(fadeOutAndDestroy(existing, CHARA_EVICT_FADE_MS, isBehindCurtain));
+                existing = null;
+            }
+
+            if (isExit) {
+                if (existing) exitActions.push({ actor: existing, ch });
+                continue;
+            }
+
+            if (!existing && ch.pos === undefined) {
+                // Ignore orphan audio-only/voiceFullStop updates for characters not on stage
+                continue;
+            }
+
+            if (existing) {
+                existingUpdates.push({ actor: existing, ch });
+            } else {
+                spawnJobs.push(
+                    spawnActor(key, ch, assets, resourceBase, signal).then((actor) => {
+                        if (!actor) return;
+                        if (myGen !== generation || signal?.aborted) {
+                            destroyActor(actor);
+                            return;
+                        }
+                        actors.set(key, actor);
+                        slotOccupants.set(actor.slotPos, key);
+                        spawnedNew.push({ actor, ch });
+                    })
+                );
+            }
+        }
+
+        if (spawnJobs.length > 0) {
+            await Promise.all(spawnJobs);
+            if (myGen !== generation || signal?.aborted) {
+                await Promise.allSettled(evictPromises);
+                return { hasDeferredEntrances: false, runDeferredEntrances: async () => {}, entrancePromise: Promise.resolve() };
+            }
+        }
+
+        const immediateAnims = [...evictPromises];
+
+        // Apply state updates to existing actors (expression, motion, slot/pos moves, params)
+        for (const { actor, ch } of existingUpdates) {
+            actor.isNew = false;
+            const prevPos = actor.pos;
+            const prevPosX = actor.posX;
+            const prevPosY = actor.posY;
+
+            if (ch.pos !== undefined) {
+                const newPos = Number(ch.pos);
+                if (actor.slotPos != null && slotOccupants.get(actor.slotPos) === actor.key && actor.slotPos !== newPos) {
+                    slotOccupants.delete(actor.slotPos);
+                }
+                actor.slotPos = newPos;
+                actor.pos = newPos;
+                slotOccupants.set(newPos, actor.key);
+            }
+            if (ch.posX !== undefined) actor.posX = Number(ch.posX || 0);
+            if (ch.posY !== undefined) actor.posY = Number(ch.posY || 0);
+            if (ch.scale !== undefined) actor.userScale = Number(ch.scale) || 1;
+            if (ch.flippedX !== undefined) actor.flippedX = Number(ch.flippedX) === 1;
+            if (ch.zOrder !== undefined && actor.display) {
+                actor.display.zIndex = Number(ch.zOrder) || 0;
+            }
+
+            const prevLayout = computeActorLayout({ ...actor, pos: prevPos, posX: prevPosX, posY: prevPosY });
+            const targetLayout = computeActorLayout(actor);
+            const movedDist = Math.hypot(targetLayout.x - prevLayout.x, targetLayout.y - prevLayout.y);
+
+            if (movedDist > 1 && !isBehindCurtain && actor.display?.visible) {
+                const startOffX = prevLayout.x - targetLayout.x;
+                const startOffY = prevLayout.y - targetLayout.y;
+                actor.offsetX = startOffX;
+                actor.offsetY = startOffY;
+                applyActorTransform(actor);
+                const fromAlpha = actor.currentAlpha ?? 1;
+                immediateAnims.push((async () => {
+                    await runTween(actor, CHARA_REPOS_FADE_MS, (k) => {
+                        setActorAlpha(actor, fromAlpha * (1 - k));
+                    }, EASING_FNS.easeout);
+                    if (actor.destroyed) return;
+                    actor.offsetX = 0;
+                    actor.offsetY = 0;
+                    applyActorTransform(actor);
+                    await runTween(actor, CHARA_REPOS_FADE_MS, (k) => {
+                        setActorAlpha(actor, k);
+                    });
+                })());
+            } else {
+                applyActorTransform(actor);
+            }
+
+            if (!actor.isSprite) {
+                applyLive2DParams(actor, ch);
+            }
+            applyTurnAnimationsAndEffects(actor, ch, { isBehindCurtain, animations: immediateAnims });
+        }
+
+        // Apply state + warm-up to newly spawned actors while still hidden
+        for (const { actor, ch } of spawnedNew) {
+            if (ch.zOrder !== undefined && actor.display) {
+                actor.display.zIndex = Number(ch.zOrder) || 0;
+            }
+            slotOccupants.set(actor.slotPos, actor.key);
+            applyActorTransform(actor);
+            if (!actor.isSprite) {
+                applyLive2DParams(actor, ch);
+                try { actor.display.update(10); } catch {}
+                try { actor.display.updateTransform(); } catch {}
+            }
+            // Run non-slide effects immediately when behind curtain / non-deferred
+            if (!deferEntrance) {
+                const eff = normalizeEffectName(ch.effect);
+                if ((eff && !eff.startsWith('slidein') && eff !== 'fadeout') || ch.action) {
+                    applyTurnAnimationsAndEffects(actor, ch, { isBehindCurtain, animations: immediateAnims });
+                }
+            }
+        }
+
+        // Apply exits for actors leaving this turn
+        for (const { actor, ch } of exitActions) {
+            if (!actor.isSprite && (ch.face !== undefined || ch.motion !== undefined)) {
+                applyLive2DParams(actor, ch);
+            }
+            applyTurnAnimationsAndEffects(actor, ch, { isBehindCurtain, animations: immediateAnims });
+        }
+
+        try { container?.sortChildren?.(); } catch {}
+
+        // Wait 1 rAF so every newly spawned model settles its initial motion/expression frame together
+        if (spawnedNew.length > 0) {
+            await new Promise((resolve) => requestAnimationFrame(resolve));
+            if (myGen !== generation || signal?.aborted) {
+                return { hasDeferredEntrances: false, runDeferredEntrances: async () => {}, entrancePromise: Promise.resolve() };
+            }
+            for (const { actor } of spawnedNew) {
+                if (!actor.destroyed && !actor.isSprite) {
+                    try { actor.display.update(10); } catch {}
+                    try { actor.display.updateTransform(); } catch {}
+                }
+            }
+        }
+
+        if (deferEntrance && spawnedNew.length > 0) {
+            const runDeferredEntrances = async (execSignal) => {
+                if (myGen !== generation || execSignal?.aborted || signal?.aborted) return;
+                const deferredAnims = [];
+                for (const { actor, ch } of spawnedNew) {
+                    if (actor.destroyed) continue;
+                    applyEntranceVisual(actor, ch, { isBehindCurtain: false, animations: deferredAnims });
+                    if (ch.action) {
+                        deferredAnims.push(runActionStep(actor, ch.action));
+                    }
+                }
+                if (deferredAnims.length > 0) {
+                    await Promise.allSettled(deferredAnims);
+                }
+            };
+            return {
+                hasDeferredEntrances: true,
+                runDeferredEntrances,
+                entrancePromise: immediateAnims.length ? Promise.allSettled(immediateAnims) : Promise.resolve()
+            };
+        }
+
+        const spawnAnims = [];
+        for (const { actor, ch } of spawnedNew) {
+            if (actor.destroyed) continue;
+            applyEntranceVisual(actor, ch, { isBehindCurtain, animations: spawnAnims });
+        }
+
+        const entrancePromise = spawnAnims.length
+            ? Promise.allSettled(spawnAnims)
+            : Promise.resolve();
+
+        return {
+            hasDeferredEntrances: false,
+            runDeferredEntrances: async () => {},
+            entrancePromise
+        };
+    }
+
+    function onViewportChange() {
+        for (const actor of actors.values()) {
+            applyActorTransform(actor);
+            if (!actor.isSprite && actor.alphaFilter && window.app?.screen && actor.display && !actor.display.destroyed) {
+                actor.display.filterArea = window.app.screen;
+            }
+        }
+    }
+
+    function startTextLipSync(slotPos, { charaList, text, signal } = {}) {
+        const key = slotOccupants.get(slotPos);
+        const actor = key ? actors.get(key) : null;
+        if (!actor || actor.destroyed || actor.isSprite || actor.frozen || !actor.controller) {
+            return { stop: () => {} };
+        }
+
+        // `lipSynch` defaults to 1 per turn unless explicitly disabled on this turn
+        const turnEntry = Array.isArray(charaList)
+            ? charaList.find((c) => c && typeof c === 'object' && (getCharaKey(c) === actor.key || String(c.id) === actor.id))
+            : null;
+        if (turnEntry && Number(turnEntry.lipSynch) === 0) {
+            return { stop: () => {} };
+        }
+
+        const cleanText = String(text || '').replace(/\[[^\]]*\]/g, '').replace(/@/g, '');
+        if (!SPEAKABLE_CHAR_RE.test(cleanText)) {
+            return { stop: () => {} };
+        }
+
+        // Cancel any lingering release ease without snapping a held-open mouth down first
+        actor.lipSyncToken = (actor.lipSyncToken || 0) + 1;
+        if (actor.lipSyncRafId) {
+            cancelAnimationFrame(actor.lipSyncRafId);
+            actor.lipSyncRafId = 0;
+        }
+        const myLipToken = ++actor.lipSyncToken;
+        const myGen = generation;
+        let stoppedLocal = false;
+        let start = 0;
+
+        const stop = () => {
+            if (stoppedLocal) return;
+            stoppedLocal = true;
+            if (signal) signal.removeEventListener('abort', onAbort);
+            if (actor.lipSyncToken === myLipToken) {
+                cancelActorLipSync(actor, { instant: false });
+            }
+        };
+
+        const onAbort = () => {
+            if (stoppedLocal) return;
+            stoppedLocal = true;
+            if (actor.lipSyncToken === myLipToken) {
+                cancelActorLipSync(actor, { instant: true });
+            }
+        };
+        if (signal?.aborted) {
+            return { stop: () => {} };
+        }
+        if (signal) signal.addEventListener('abort', onAbort, { once: true });
+
+        const step = (now) => {
+            if (stoppedLocal || actor.destroyed || actor.lipSyncToken !== myLipToken || myGen !== generation) {
+                actor.lipSyncRafId = 0;
+                return;
+            }
+            if (!start) start = now;
+            const elapsedMs = now - start;
+            const attack = Math.min(1, elapsedMs / LIP_ATTACK_MS);
+            const tSec = elapsedMs / 1000;
+            const wave = 0.50 + 0.30 * Math.sin(tSec * 23.0) + 0.16 * Math.sin(tSec * 11.7 + 0.9);
+            const val = Math.max(0.05, Math.min(0.95, wave)) * attack;
+            actor.lipSyncCurrent = val;
+            actor.controller?.setMouth?.(val, false);
+            actor.lipSyncRafId = requestAnimationFrame(step);
+        };
+        actor.lipSyncRafId = requestAnimationFrame(step);
+
+        return { stop };
+    }
+
+    function stopAllLipSync({ instant = false } = {}) {
+        for (const actor of actors.values()) {
+            cancelActorLipSync(actor, { instant });
+        }
+    }
+
+    function clearAll() {
+        generation++;
+        for (const actor of [...actors.values()]) {
+            destroyActor(actor);
+        }
+        for (const actor of [...dyingActors]) {
+            destroyActor(actor);
+        }
+        actors.clear();
+        slotOccupants.clear();
+        dyingActors.clear();
+    }
+
+    function getController(keyOrId) {
+        if (actors.has(keyOrId)) return actors.get(keyOrId).controller || null;
+        for (const actor of actors.values()) {
+            if (actor.id === String(keyOrId)) return actor.controller || null;
+        }
+        return null;
+    }
+
+    function getControllersById(charaId) {
+        const target = String(charaId);
+        const list = [];
+        for (const actor of actors.values()) {
+            if (actor.id === target && actor.controller) list.push(actor.controller);
+        }
+        return list;
+    }
+
+    return {
+        applyTurnChara,
+        clearAll,
+        onViewportChange,
+        startTextLipSync,
+        stopAllLipSync,
+        getController,
+        getControllersById
+    };
+}

@@ -1,17 +1,23 @@
-// magica/js/story/story-player.js — Magia Record ADV Story Stage & Turn Sequencer (Step 2).
+// magica/js/story/story-player.js — Magia Record ADV Story Stage & Turn Sequencer (Step 3).
 //
-// Manages the viewport-clipped 1024 x viewH Story Stage, background & curtain transitions,
-// dialogue/narration rendering, and the delta-based turn sequencer across multi-part stories.
+// Manages the viewport-clipped 1024 x viewH Story Stage, PIXI Story BG & Live2D/sprite characters,
+// curtain transitions, dialogue/narration rendering, and the delta-based turn sequencer.
 
 import { magicaUrl } from '../paths.js';
 import { setBgVisible } from '../engine/bg.js';
+import { setTapEffectSuppressed } from '../engine/common-events.js';
 import { preloadStory, resolveStoryResourceBase } from './story-loader.js';
 import { showStoryLoading, hideStoryLoading } from './story-loading.js';
 import { startTypewriter, startNarrationReveal } from './story-text.js';
+import { createStoryCharaManager } from './story-chara.js';
 
+const WORLD_W = 1024;
+const HOME16_H = 576;
 const DEFAULT_FADE_MS = 450;
 const FAST_FADE_MS = 180;
 const BG_CROSSFADE_MS = 500;
+const CHARA_POST_BG_CROSSFADE_DELAY_MS = 200;
+const CHARA_POST_FADEOUT_DELAY_MS = 100;
 const NARRATION_POST_FADEOUT_DELAY_MS = 250;
 const NARRATION_TEXT_FADEOUT_MS = 80;
 const DIALOGUE_PRE_TYPE_DELAY_MS = 100;
@@ -72,13 +78,6 @@ function createStageDom(onSkipClick) {
     const overlay = document.createElement('div');
     overlay.id = 'storyPlayerOverlay';
     overlay.setAttribute('aria-label', 'Story playback');
-
-    // Full-bleed native layers mounted directly in #storyPlayerOverlay (no fractional CSS scale)
-    const bgLayer = document.createElement('div');
-    bgLayer.className = 'storyBgLayer';
-
-    const charaLayer = document.createElement('div');
-    charaLayer.className = 'storyCharaLayer';
 
     const itemLayer = document.createElement('div');
     itemLayer.className = 'storyItemLayer';
@@ -151,8 +150,10 @@ function createStageDom(onSkipClick) {
     hudLayer.appendChild(skipBtn);
     hudStage.appendChild(hudLayer);
 
-    overlay.appendChild(bgLayer);
-    overlay.appendChild(charaLayer);
+    const tapLayer = document.createElement('div');
+    tapLayer.className = 'storyTapLayer';
+    hudStage.appendChild(tapLayer);
+
     overlay.appendChild(itemLayer);
     overlay.appendChild(narrationBg);
     overlay.appendChild(narrationCover);
@@ -164,8 +165,7 @@ function createStageDom(onSkipClick) {
         overlay,
         stage,
         hudStage,
-        bgLayer,
-        charaLayer,
+        tapLayer,
         itemLayer,
         narrationWrap,
         narrationBg,
@@ -199,41 +199,206 @@ function waitMs(ms, signal) {
     });
 }
 
-function applyBackground(dom, bgName, assets, resourceBase, { crossfade = false } = {}) {
+function destroyPixiSlide(slide) {
+    if (!slide || slide.destroyed) return;
+    try { if (slide.parent) slide.parent.removeChild(slide); } catch {}
+    try {
+        if (slide.__mrIsSolidBg) {
+            slide.destroy({ children: true });
+        } else {
+            slide.destroy({ children: true, texture: true, baseTexture: true });
+        }
+    } catch {}
+}
+
+function clearPixiBg(bgContainer, bgState) {
+    if (bgState) {
+        bgState.loadToken++;
+        bgState.fadeToken++;
+        if (bgState.fadeRafId) {
+            cancelAnimationFrame(bgState.fadeRafId);
+            bgState.fadeRafId = 0;
+        }
+        if (bgState.fadeResolve) {
+            const resolve = bgState.fadeResolve;
+            bgState.fadeResolve = null;
+            resolve();
+        }
+    }
+    if (!bgContainer || bgContainer.destroyed) return;
+    while (bgContainer.children.length > 0) {
+        destroyPixiSlide(bgContainer.children[0]);
+    }
+}
+
+function syncPixiBgLayout(bgContainer) {
+    if (!bgContainer || bgContainer.destroyed) return;
+    const viewH = window.VIEWPORT?.viewH || HOME16_H;
+    for (const slide of bgContainer.children) {
+        if (!slide || slide.destroyed) continue;
+        if (slide.__mrIsSolidBg) {
+            slide.clear();
+            slide.beginFill(slide.__mrSolidColor ?? 0x000000);
+            slide.drawRect(-2, -2, WORLD_W + 4, viewH + 4);
+            slide.endFill();
+        } else {
+            slide.position.set(WORLD_W / 2, viewH / 2);
+            const nw = slide.__mrNaturalW || WORLD_W;
+            const nh = slide.__mrNaturalH || 768;
+            slide.scale.set(Math.max(WORLD_W / nw, viewH / nh));
+        }
+    }
+}
+
+function loadBgImageFallback(url, signal) {
+    return new Promise((resolve, reject) => {
+        if (signal?.aborted) {
+            reject(new DOMException('Aborted', 'AbortError'));
+            return;
+        }
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        const onAbort = () => {
+            img.src = '';
+            reject(new DOMException('Aborted', 'AbortError'));
+        };
+        if (signal) signal.addEventListener('abort', onAbort, { once: true });
+        img.onload = () => {
+            if (signal) signal.removeEventListener('abort', onAbort);
+            resolve(img);
+        };
+        img.onerror = () => {
+            if (signal) signal.removeEventListener('abort', onAbort);
+            reject(new Error(`BG load failed: ${url}`));
+        };
+        img.src = url;
+    });
+}
+
+async function applyPixiBackground(bgContainer, bgState, bgName, assets, resourceBase, { crossfade = false, signal = null } = {}) {
+    if (!bgContainer || bgContainer.destroyed) return { fadePromise: Promise.resolve() };
     const raw = String(bgName || '').trim();
-    if (!raw) return;
+    if (!raw) return { fadePromise: Promise.resolve() };
 
+    const myLoadToken = ++bgState.loadToken;
     const lower = raw.toLowerCase();
-    const slide = document.createElement('div');
-    slide.className = 'storyBgSlide';
+    let slide;
 
-    if (lower === 'white') {
-        slide.style.backgroundColor = '#ffffff';
-    } else if (BLACK_BG_KEYWORDS.has(lower)) {
-        slide.style.backgroundColor = '#000000';
-    } else if (/\.(jpg|jpeg|png|webp)$/i.test(raw)) {
-        const preloaded = assets?.bgs?.get(raw);
-        const url = preloaded?.src || `${resourceBase}/image_native/bg/story/${raw}`;
-        slide.style.backgroundColor = '#000000';
-        slide.style.backgroundImage = `url("${url}")`;
+    if (lower === 'white' || BLACK_BG_KEYWORDS.has(lower)) {
+        const g = new PIXI.Graphics();
+        g.__mrIsSolidBg = true;
+        g.__mrSolidColor = lower === 'white' ? 0xffffff : 0x000000;
+        slide = g;
+    } else if (!/\.(jpg|jpeg|png|webp)$/i.test(raw)) {
+        console.warn(`[story-player] Unrecognized background keyword "${raw}", falling back to black`);
+        const g = new PIXI.Graphics();
+        g.__mrIsSolidBg = true;
+        g.__mrSolidColor = 0x000000;
+        slide = g;
     } else {
-        slide.style.backgroundColor = '#000000';
-    }
-
-    if (crossfade && dom.bgLayer.childElementCount > 0) {
-        slide.classList.add('fade-in-init');
-        dom.bgLayer.appendChild(slide);
-        void slide.offsetWidth;
-        slide.classList.remove('fade-in-init');
-        setTimeout(() => {
-            while (dom.bgLayer.childElementCount > 1) {
-                dom.bgLayer.firstElementChild?.remove();
+        let img = assets?.bgs?.get(raw) || null;
+        if (!img) {
+            console.warn(`[story-player] Background image not preloaded, loading fallback: ${raw}`);
+            try {
+                img = await loadBgImageFallback(`${resourceBase}/image_native/bg/story/${raw}`, signal);
+            } catch (err) {
+                if (err?.name === 'AbortError') return { fadePromise: Promise.resolve() };
+                console.warn(`[story-player] Failed to load background image "${raw}":`, err?.message || err);
+                img = null;
             }
-        }, BG_CROSSFADE_MS + 30);
-    } else {
-        dom.bgLayer.textContent = '';
-        dom.bgLayer.appendChild(slide);
+        }
+        if (myLoadToken !== bgState.loadToken || bgContainer.destroyed || signal?.aborted) {
+            return { fadePromise: Promise.resolve() };
+        }
+
+        if (img) {
+            const tex = new PIXI.Texture(new PIXI.BaseTexture(img));
+            const sp = new PIXI.Sprite(tex);
+            sp.anchor.set(0.5, 0.5);
+            sp.__mrNaturalW = tex.width || img.naturalWidth || WORLD_W;
+            sp.__mrNaturalH = tex.height || img.naturalHeight || 768;
+            slide = sp;
+        } else {
+            const g = new PIXI.Graphics();
+            g.__mrIsSolidBg = true;
+            g.__mrSolidColor = 0x000000;
+            slide = g;
+        }
     }
+
+    if (crossfade && bgContainer.children.length > 0) {
+        const myFadeToken = ++bgState.fadeToken;
+        if (bgState.fadeRafId) {
+            cancelAnimationFrame(bgState.fadeRafId);
+            bgState.fadeRafId = 0;
+        }
+        if (bgState.fadeResolve) {
+            const prevResolve = bgState.fadeResolve;
+            bgState.fadeResolve = null;
+            prevResolve();
+        }
+        // Keep only the most recent underlying slide during quick taps
+        while (bgContainer.children.length > 1) {
+            destroyPixiSlide(bgContainer.children[0]);
+        }
+        if (bgContainer.children[0]) {
+            bgContainer.children[0].alpha = 1;
+        }
+        slide.alpha = 0;
+        bgContainer.addChild(slide);
+        syncPixiBgLayout(bgContainer);
+
+        const fadePromise = new Promise((resolve) => {
+            let done = false;
+            const finish = () => {
+                if (done) return;
+                done = true;
+                if (bgState.fadeResolve === finish) bgState.fadeResolve = null;
+                if (signal) signal.removeEventListener('abort', onAbort);
+                resolve();
+            };
+            const onAbort = () => {
+                if (myFadeToken === bgState.fadeToken && bgState.fadeRafId) {
+                    cancelAnimationFrame(bgState.fadeRafId);
+                    bgState.fadeRafId = 0;
+                }
+                finish();
+            };
+            bgState.fadeResolve = finish;
+            if (signal?.aborted) {
+                onAbort();
+                return;
+            }
+            if (signal) signal.addEventListener('abort', onAbort, { once: true });
+
+            let start = 0;
+            const step = (now) => {
+                if (myFadeToken !== bgState.fadeToken || bgContainer.destroyed || slide.destroyed || signal?.aborted) {
+                    finish();
+                    return;
+                }
+                if (!start) start = now;
+                const t = Math.min(1, (now - start) / BG_CROSSFADE_MS);
+                slide.alpha = t;
+                if (t < 1) {
+                    bgState.fadeRafId = requestAnimationFrame(step);
+                } else {
+                    bgState.fadeRafId = 0;
+                    while (bgContainer.children.length > 1 && bgContainer.children[0] !== slide) {
+                        destroyPixiSlide(bgContainer.children[0]);
+                    }
+                    finish();
+                }
+            };
+            bgState.fadeRafId = requestAnimationFrame(step);
+        });
+        return { fadePromise };
+    }
+
+    clearPixiBg(bgContainer, bgState);
+    bgContainer.addChild(slide);
+    syncPixiBgLayout(bgContainer);
+    return { fadePromise: Promise.resolve() };
 }
 
 async function runCurtainTransition(dom, kind, customTimeSec, direction, signal) {
@@ -288,10 +453,14 @@ function setNarrationBg(dom, bgName, assets, resourceBase, { instant = false, cr
         slide.style.backgroundColor = '#000000';
     } else if (/\.(jpg|jpeg|png|webp)$/i.test(raw)) {
         const preloaded = assets?.bgs?.get(raw);
+        if (!preloaded) {
+            console.warn(`[story-player] Narration background image not preloaded, using fallback URL: ${raw}`);
+        }
         const url = preloaded?.src || `${resourceBase}/image_native/bg/story/${raw}`;
         slide.style.backgroundColor = '#000000';
         slide.style.backgroundImage = `url("${url}")`;
     } else {
+        console.warn(`[story-player] Unrecognized narration background "${raw}", falling back to black`);
         slide.style.backgroundColor = '#000000';
     }
 
@@ -330,7 +499,10 @@ function showNarrationLayer(dom, { anchor, coverOpacity, fontSize, lineSpace, in
 }
 
 async function hideNarrationLayer(dom, { instant = false, signal = null } = {}) {
-    if (!dom.narrationWrap.classList.contains('active')) return;
+    const hasVisual = dom.narrationWrap.classList.contains('active')
+        || dom.narrationBg.childElementCount > 0
+        || dom.narrationBg.style.opacity === '1';
+    if (!hasVisual) return;
     if (instant) {
         dom.narrationText.textContent = '';
         dom.narrationText.classList.remove('fading-out');
@@ -397,12 +569,17 @@ export async function playStory(storyIds, meta = {}) {
 
     let tapResolver = null;
     let activeTypewriter = null;
+    let activeLipSync = null;
     let stopped = false;
     let partController = null;
 
     const skipCurrentPart = () => {
         if (stopped) return;
         if (partController) partController.abort();
+        if (activeLipSync) {
+            activeLipSync.stop();
+            activeLipSync = null;
+        }
         if (activeTypewriter) {
             activeTypewriter.cancel();
             activeTypewriter = null;
@@ -419,6 +596,10 @@ export async function playStory(storyIds, meta = {}) {
         stopped = true;
         if (partController) partController.abort();
         controller.abort();
+        if (activeLipSync) {
+            activeLipSync.stop();
+            activeLipSync = null;
+        }
         if (activeTypewriter) {
             activeTypewriter.cancel();
             activeTypewriter = null;
@@ -433,7 +614,71 @@ export async function playStory(storyIds, meta = {}) {
     activeSession = { stop, meta, ids };
 
     const dom = createStageDom(skipCurrentPart);
-    const syncHandler = () => syncStageBounds(dom.overlay, dom.stage, dom.hudStage);
+    const storyPixiRoot = new PIXI.Container();
+    const storyBgContainer = new PIXI.Container();
+    const storyCharaContainer = new PIXI.Container();
+    storyCharaContainer.sortableChildren = true;
+    storyPixiRoot.addChild(storyBgContainer);
+    storyPixiRoot.addChild(storyCharaContainer);
+
+    const bgState = { loadToken: 0, fadeToken: 0, fadeRafId: 0, fadeResolve: null };
+    const charaManager = createStoryCharaManager(storyCharaContainer);
+
+    const spawnNativeTapEffect = (e) => {
+        if (stopped || !dom.tapLayer) return;
+        const camera = window.cameraContainer;
+        const vp = window.VIEWPORT;
+        let x;
+        let y;
+        if (camera && vp) {
+            const scale = camera.scale?.x || 1;
+            const activeW = vp.viewW * scale;
+            const activeH = vp.viewH * scale;
+            if (e.clientX < camera.x || e.clientX > camera.x + activeW || e.clientY < camera.y || e.clientY > camera.y + activeH) {
+                return;
+            }
+            x = (e.clientX - camera.x) / scale;
+            y = (e.clientY - camera.y) / scale;
+        } else {
+            const w = window.innerWidth || 1024;
+            const h = window.innerHeight || 576;
+            const scale = Math.min(w / 1024, h / 576) || 1;
+            x = e.clientX / scale;
+            y = e.clientY / scale;
+        }
+
+        const fx = document.createElement('div');
+        fx.className = 'storyTapEffect';
+        fx.style.left = `${x}px`;
+        fx.style.top = `${y}px`;
+
+        const ring = document.createElement('div');
+        ring.className = 'storyTapRing';
+        const dots = document.createElement('div');
+        dots.className = 'storyTapDots';
+        const stars = document.createElement('div');
+        stars.className = 'storyTapStars';
+
+        fx.appendChild(ring);
+        fx.appendChild(dots);
+        fx.appendChild(stars);
+        dom.tapLayer.appendChild(fx);
+        setTimeout(() => fx.remove(), 480);
+    };
+
+    const syncPixiContainers = () => {
+        const vp = window.VIEWPORT;
+        if (vp) {
+            storyCharaContainer.position.set(-(vp.viewLeft || 0), -(vp.viewTop || 0));
+        }
+        syncPixiBgLayout(storyBgContainer);
+        charaManager.onViewportChange();
+    };
+
+    const syncHandler = () => {
+        syncStageBounds(dom.overlay, dom.stage, dom.hudStage);
+        syncPixiContainers();
+    };
 
     const handleAdvanceInput = () => {
         if (stopped) return;
@@ -446,6 +691,10 @@ export async function playStory(storyIds, meta = {}) {
             tapResolver = null;
             r();
         }
+    };
+
+    const onOverlayPointerDown = (e) => {
+        spawnNativeTapEffect(e);
     };
 
     const onOverlayClick = (e) => {
@@ -477,10 +726,12 @@ export async function playStory(storyIds, meta = {}) {
     let underlyingSuspended = false;
     let prevUiDisplay = '';
     let prevSceneBgVisible = true;
+    let prevWorldVisible = true;
 
     const suspendUnderlyingScene = () => {
         if (underlyingSuspended) return;
         underlyingSuspended = true;
+        setTapEffectSuppressed(true);
         const uiLayer = document.getElementById('ui-layer');
         if (uiLayer) {
             prevUiDisplay = uiLayer.style.display;
@@ -491,11 +742,16 @@ export async function playStory(storyIds, meta = {}) {
             prevSceneBgVisible = window.sceneBgContainer.visible;
             window.sceneBgContainer.visible = false;
         }
+        if (window.worldContainer) {
+            prevWorldVisible = window.worldContainer.visible;
+            window.worldContainer.visible = false;
+        }
     };
 
     const restoreUnderlyingScene = () => {
         if (!underlyingSuspended) return;
         underlyingSuspended = false;
+        setTapEffectSuppressed(false);
         const uiLayer = document.getElementById('ui-layer');
         if (uiLayer) {
             uiLayer.style.display = prevUiDisplay;
@@ -503,6 +759,9 @@ export async function playStory(storyIds, meta = {}) {
         setBgVisible(true);
         if (window.sceneBgContainer) {
             window.sceneBgContainer.visible = prevSceneBgVisible;
+        }
+        if (window.worldContainer) {
+            window.worldContainer.visible = prevWorldVisible;
         }
     };
 
@@ -519,8 +778,7 @@ export async function playStory(storyIds, meta = {}) {
             await showStoryLoading();
             if (stopped || signal.aborted) break;
 
-            // Hide underlying SPA menu + Cocos BG while Story Player owns the viewport
-            // (prevents 1-physical-pixel DPR edge bleed from web_0015 / #ui-layer)
+            // Hide underlying SPA menu + Cocos BG/world while Story Player owns the viewport
             suspendUnderlyingScene();
 
             const bundle = await preloadStory(storyId, { signal });
@@ -528,18 +786,32 @@ export async function playStory(storyIds, meta = {}) {
 
             console.info(`[story-player] Loaded part ${partIdx + 1}/${ids.length}: ${storyId}`, bundle.stats);
 
-            // Mount stage behind the Loading screen on first part
+            // Mount PIXI containers & DOM stage behind the Loading screen on first part
             if (!dom.overlay.parentNode) {
+                if (window.cameraContainer) {
+                    const mask = window.cameraContainer.mask;
+                    const maskIdx = mask && mask.parent === window.cameraContainer
+                        ? window.cameraContainer.getChildIndex(mask)
+                        : -1;
+                    if (maskIdx >= 0) {
+                        window.cameraContainer.addChildAt(storyPixiRoot, maskIdx);
+                    } else {
+                        window.cameraContainer.addChild(storyPixiRoot);
+                    }
+                }
                 syncStageBounds(dom.overlay, dom.stage, dom.hudStage);
+                syncPixiContainers();
                 document.body.appendChild(dom.overlay);
                 window.addEventListener('mrv2:viewportChange', syncHandler);
                 window.addEventListener('resize', syncHandler);
+                dom.overlay.addEventListener('pointerdown', onOverlayPointerDown);
                 dom.overlay.addEventListener('click', onOverlayClick);
                 window.addEventListener('keydown', onKeyDown, true);
             }
 
             // Reset stage state cleanly for this part
-            dom.bgLayer.textContent = '';
+            clearPixiBg(storyBgContainer, bgState);
+            charaManager.clearAll();
             hideDialogue(dom);
             hideNarrationLayer(dom, { instant: true });
             dom.curtain.classList.remove('white');
@@ -568,13 +840,14 @@ export async function playStory(storyIds, meta = {}) {
                     if (stopped || signal.aborted || partSignal.aborted) break;
                 }
 
-                // 2. turnChangeIn (curtain closes over previous scene BEFORE swapping BG/text)
+                // 2. turnChangeIn (curtain closes over previous scene BEFORE swapping BG/chara/text)
                 const curtainClosed = Boolean(turn.turnChangeIn);
                 if (turn.turnChangeIn) {
                     await runCurtainTransition(dom, turn.turnChangeIn, turn.turnChangeInTime, 'in', partSignal);
                     if (stopped || signal.aborted || partSignal.aborted) break;
-                    // Closing the curtain always clears any previous dialogue box behind it
+                    // Closing the curtain always clears previous dialogue & characters behind it
                     hideDialogue(dom);
+                    charaManager.clearAll();
                 }
 
                 // 3. Apply persistent state & visual updates
@@ -622,19 +895,42 @@ export async function playStory(storyIds, meta = {}) {
                     if (stopped || signal.aborted || partSignal.aborted) break;
                 }
 
+                const hasCurtainOut = Boolean(turn.turnChangeOut);
+                const isBehindCurtain = curtainClosed || hasCurtainOut || dom.curtain.style.opacity === '1';
+                const willBgCrossfade = turn.bg !== undefined
+                    && turn.bg !== ''
+                    && turn.bgChangeEffect === 'fade'
+                    && !curtainClosed
+                    && !hasCurtainOut
+                    && storyBgContainer.children.length > 0;
+
+                // If BG crossfades on this turn AND characters enter, spawn/warm them up hidden BEFORE
+                // the crossfade starts so decoding doesn't hitch the BG fade, then reveal after it completes.
+                let charaResult = null;
+                if (willBgCrossfade && Array.isArray(turn.chara) && turn.chara.length > 0) {
+                    charaResult = await charaManager.applyTurnChara(turn.chara, bundle.assets, resourceBase, {
+                        isBehindCurtain,
+                        deferEntrance: true,
+                        signal: partSignal
+                    });
+                    if (stopped || signal.aborted || partSignal.aborted) break;
+                }
+
                 let didBgCrossfade = false;
                 if (turn.bg !== undefined && turn.bg !== '') {
-                    const useCrossfade = turn.bgChangeEffect === 'fade' && !curtainClosed && !turn.turnChangeOut;
-                    applyBackground(dom, turn.bg, bundle.assets, resourceBase, {
-                        crossfade: useCrossfade
+                    const bgResult = await applyPixiBackground(storyBgContainer, bgState, turn.bg, bundle.assets, resourceBase, {
+                        crossfade: willBgCrossfade,
+                        signal: partSignal
                     });
-                    if (useCrossfade) {
-                        didBgCrossfade = true;
+                    if (stopped || signal.aborted || partSignal.aborted) break;
+                    if (willBgCrossfade && bgResult?.fadePromise) {
+                        await bgResult.fadePromise;
+                        if (stopped || signal.aborted || partSignal.aborted) break;
                     }
                 }
+
                 if (turn.narrationBg !== undefined) {
                     // Changing narrationBg while already visible always crossfades (~500ms) even without bgChangeEffect: "fade"
-                    const isBehindCurtain = curtainClosed || Boolean(turn.turnChangeOut) || dom.curtain.style.opacity === '1';
                     const useNarBgFade = !isBehindCurtain && dom.narrationBg.childElementCount > 0;
                     setNarrationBg(dom, turn.narrationBg, bundle.assets, resourceBase, {
                         crossfade: useNarBgFade,
@@ -643,6 +939,15 @@ export async function playStory(storyIds, meta = {}) {
                     if (useNarBgFade) {
                         didBgCrossfade = true;
                     }
+                }
+
+                if (!willBgCrossfade && Array.isArray(turn.chara) && turn.chara.length > 0) {
+                    charaResult = await charaManager.applyTurnChara(turn.chara, bundle.assets, resourceBase, {
+                        isBehindCurtain,
+                        deferEntrance: hasCurtainOut,
+                        signal: partSignal
+                    });
+                    if (stopped || signal.aborted || partSignal.aborted) break;
                 }
 
                 // Check for dialogue or narration on this turn
@@ -669,10 +974,10 @@ export async function playStory(storyIds, meta = {}) {
                     dialogueSpeaker = names.center || names.left || names.right;
                 }
 
-                // If narration is entering on a turn with turnChangeOut, set the dim cover
-                // behind the curtain BEFORE lifting it so it never pops dark after fadeOut.
-                const hasCurtainOut = Boolean(turn.turnChangeOut);
-                if (narrationStr !== null && (turn.narrationEffect === 'in' || !narrationActive)) {
+                // If narration is entering (including silent `narrationEffect: "in"` flashbacks),
+                // set the dim cover behind the curtain BEFORE lifting it so it never pops dark.
+                const enteringNarration = turn.narrationEffect === 'in' || (narrationStr !== null && !narrationActive);
+                if (enteringNarration) {
                     narrationActive = true;
                     dom.narrationText.textContent = '';
                     showNarrationLayer(dom, {
@@ -680,9 +985,9 @@ export async function playStory(storyIds, meta = {}) {
                         coverOpacity: narrationCoverOpacity,
                         fontSize: narrationFontSize,
                         lineSpace: narrationLineSpace,
-                        instant: hasCurtainOut || dom.curtain.style.opacity === '1'
+                        instant: isBehindCurtain
                     });
-                    if (!hasCurtainOut && dom.curtain.style.opacity !== '1') {
+                    if (!isBehindCurtain) {
                         await waitMs(350, partSignal);
                         if (stopped || signal.aborted || partSignal.aborted) break;
                     }
@@ -700,10 +1005,21 @@ export async function playStory(storyIds, meta = {}) {
                 if (turn.turnChangeOut) {
                     await runCurtainTransition(dom, turn.turnChangeOut, turn.turnChangeOutTime, 'out', partSignal);
                     if (stopped || signal.aborted || partSignal.aborted) break;
-                    if (narrationStr !== null) {
+                    if (charaResult?.hasDeferredEntrances) {
+                        await waitMs(CHARA_POST_FADEOUT_DELAY_MS, partSignal);
+                        if (stopped || signal.aborted || partSignal.aborted) break;
+                        await charaResult.runDeferredEntrances(partSignal);
+                        if (stopped || signal.aborted || partSignal.aborted) break;
+                    } else if (narrationStr !== null) {
                         await waitMs(NARRATION_POST_FADEOUT_DELAY_MS, partSignal);
                         if (stopped || signal.aborted || partSignal.aborted) break;
                     }
+                } else if (willBgCrossfade && charaResult?.hasDeferredEntrances) {
+                    // BG crossfade finished; wait ~200ms then fade character(s) in (~200ms) right before narration/dialogue
+                    await waitMs(CHARA_POST_BG_CROSSFADE_DELAY_MS, partSignal);
+                    if (stopped || signal.aborted || partSignal.aborted) break;
+                    await charaResult.runDeferredEntrances(partSignal);
+                    if (stopped || signal.aborted || partSignal.aborted) break;
                 } else if (i === 0 && !turn.turnChangeIn && dom.curtain.style.opacity === '1') {
                     // First turn had neither turnChangeIn nor turnChangeOut: reveal stage
                     dom.curtain.style.transitionDuration = `${DEFAULT_FADE_MS}ms`;
@@ -712,6 +1028,10 @@ export async function playStory(storyIds, meta = {}) {
                 } else if (didBgCrossfade && narrationStr !== null) {
                     // Crossfade runs concurrently (500ms); narration line 1 begins ~250ms in (matching 01:08.003 -> 01:08.271)
                     await waitMs(NARRATION_POST_FADEOUT_DELAY_MS, partSignal);
+                    if (stopped || signal.aborted || partSignal.aborted) break;
+                } else if (charaResult?.entrancePromise && dialogueText !== null) {
+                    // Wait for mid-scene character entrance (~200ms) before dialogue box pops in
+                    await charaResult.entrancePromise;
                     if (stopped || signal.aborted || partSignal.aborted) break;
                 }
 
@@ -725,12 +1045,27 @@ export async function playStory(storyIds, meta = {}) {
                         speaker: dialogueSpeaker,
                         isShout: turn.textBg === 'shout'
                     });
+                    const speakerSlotPos = dialoguePos === 'left' ? 0 : (dialoguePos === 'right' ? 2 : 1);
+                    if (activeLipSync) {
+                        activeLipSync.stop();
+                        activeLipSync = null;
+                    }
+                    activeLipSync = charaManager.startTextLipSync(speakerSlotPos, {
+                        charaList: turn.chara,
+                        text: dialogueText,
+                        signal: partSignal
+                    });
                     await waitMs(DIALOGUE_PRE_TYPE_DELAY_MS, partSignal);
                     if (stopped || signal.aborted || partSignal.aborted) break;
 
                     const tw = startTypewriter(dom.speechText, dialogueText);
                     activeTypewriter = tw;
+                    const lipForTurn = activeLipSync;
                     tw.promise.then(async () => {
+                        if (lipForTurn && activeLipSync === lipForTurn) {
+                            lipForTurn.stop();
+                            activeLipSync = null;
+                        }
                         if (stopped || signal.aborted || partSignal.aborted || activeTypewriter !== tw) return;
                         await waitMs(DIALOGUE_ARROW_DELAY_MS, partSignal);
                         if (!stopped && !signal.aborted && !partSignal.aborted && activeTypewriter === tw) {
@@ -751,6 +1086,10 @@ export async function playStory(storyIds, meta = {}) {
                     await waitMs(Math.max(0, Number(turn.autoTurnLast)) * 1000, partSignal);
                 } else if (hasText) {
                     await waitForTap(partSignal);
+                    if (activeLipSync) {
+                        activeLipSync.stop();
+                        activeLipSync = null;
+                    }
                     if (activeTypewriter) {
                         activeTypewriter.cancel();
                         activeTypewriter = null;
@@ -763,12 +1102,24 @@ export async function playStory(storyIds, meta = {}) {
         }
     } finally {
         stopped = true;
+        if (activeLipSync) {
+            activeLipSync.stop();
+            activeLipSync = null;
+        }
         if (activeTypewriter) {
             activeTypewriter.cancel();
             activeTypewriter = null;
         }
+        charaManager.stopAllLipSync({ instant: true });
+        charaManager.clearAll();
+        clearPixiBg(storyBgContainer, bgState);
+        try {
+            if (storyPixiRoot.parent) storyPixiRoot.parent.removeChild(storyPixiRoot);
+            storyPixiRoot.destroy({ children: true });
+        } catch {}
         window.removeEventListener('mrv2:viewportChange', syncHandler);
         window.removeEventListener('resize', syncHandler);
+        dom.overlay.removeEventListener('pointerdown', onOverlayPointerDown);
         dom.overlay.removeEventListener('click', onOverlayClick);
         window.removeEventListener('keydown', onKeyDown, true);
         if (dom.overlay.parentNode) {

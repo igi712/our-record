@@ -18,6 +18,21 @@ const COLOR_TAG_MAP = {
     textgold: '#d4af37'
 };
 
+const DIRECTIVE_TAGS = new Set([
+    'flasheffect',
+    'bgeffect',
+    'se',
+    'bgm',
+    'chara',
+    'bg',
+    'voice',
+    'voicefull',
+    'surround',
+    'item',
+    'jingle',
+    'turneffect'
+]);
+
 /**
  * Parse a Magia Record ADV string into a flat array of render tokens:
  *   - `{ type: 'br' }`
@@ -63,7 +78,7 @@ export function parseStoryTextTokens(rawText) {
         const inner = match[2];
         if (COLOR_TAG_MAP[tagKey]) {
             pushPlain(inner, COLOR_TAG_MAP[tagKey]);
-        } else {
+        } else if (!DIRECTIVE_TAGS.has(tagKey)) {
             // Unknown tag: keep inner text rather than dropping dialogue
             pushPlain(inner, null);
         }

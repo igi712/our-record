@@ -1,6 +1,6 @@
 // magica/js/story/story-loader.js — Story JSON fetcher, manifest extractor, and asset preloader.
 
-import { resolveMaReAssetsBase } from '../viewer/model-assets.js';
+import { resolveMaReAssetsBase, normalizeExpressionName } from '../viewer/model-assets.js';
 
 const CONCURRENCY = 6;
 const IMAGE_EXT_RE = /\.(jpg|jpeg|png|webp)$/i;
@@ -125,7 +125,8 @@ export function extractStoryAssetManifest(storyJson) {
                                 charaUsage.set(idStr, usage);
                             }
                             if (ch.face && typeof ch.face === 'string') {
-                                usage.faces.add(ch.face.trim());
+                                const normFace = normalizeExpressionName(ch.face);
+                                if (normFace) usage.faces.add(normFace);
                             }
                             if (ch.motion != null && Number.isFinite(Number(ch.motion))) {
                                 usage.motions.add(Number(ch.motion));
@@ -219,12 +220,39 @@ async function fetchJsonMaybeGzip(url, signal) {
     return JSON.parse(text);
 }
 
+const TINY_PNG_B64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=';
+
+function makeVirtualFile(parts, relPath, type = '') {
+    const file = new File(parts, relPath, type ? { type } : undefined);
+    Object.defineProperty(file, 'webkitRelativePath', { value: relPath });
+    return file;
+}
+
+function makePlaceholderFile(relPath) {
+    const lower = String(relPath).toLowerCase();
+    if (/\.(png|jpe?g|gif|webp)$/.test(lower)) {
+        const bin = atob(TINY_PNG_B64);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return makeVirtualFile([new Blob([arr], { type: 'image/png' })], relPath, 'image/png');
+    }
+    if (/\.(json|exp3\.json|cdi3\.json)$/.test(lower)) {
+        return makeVirtualFile([JSON.stringify({})], relPath, 'application/json');
+    }
+    if (/\.(mp3|wav|ogg|m4a)$/.test(lower)) {
+        return makeVirtualFile([], relPath, 'application/octet-stream');
+    }
+    return null;
+}
+
 async function preloadLive2DModel(resourceBase, charaId, usage, signal) {
     const modelDir = `${resourceBase}/image_native/live2d_v4/${charaId}`;
-    let modelUrl = `${modelDir}/model.model3.json`;
+    let mainJsonName = 'model.model3.json';
+    let modelUrl = `${modelDir}/${mainJsonName}`;
     let resp = await fetch(modelUrl, { signal });
     if (!resp.ok) {
-        modelUrl = `${modelDir}/model.json`;
+        mainJsonName = 'model.json';
+        modelUrl = `${modelDir}/${mainJsonName}`;
         resp = await fetch(modelUrl, { signal });
     }
     if (!resp.ok) {
@@ -237,26 +265,30 @@ async function preloadLive2DModel(resourceBase, charaId, usage, signal) {
     try {
         const pResp = await fetch(`${modelDir}/params.json`, { signal });
         if (pResp.ok) paramsJson = await pResp.json();
-    } catch {}
+    } catch (err) {
+        if (err?.name === 'AbortError') throw err;
+    }
 
-    // Warm browser HTTP cache with core model files + referenced expressions/motions
-    const filesToWarm = new Set();
+    // Collect core model files + referenced expressions/motions to package into File[]
+    const filesToFetch = new Set();
     const refs = modelJson?.FileReferences;
     if (refs) {
-        if (refs.Moc) filesToWarm.add(refs.Moc);
-        if (Array.isArray(refs.Textures)) refs.Textures.forEach((t) => t && filesToWarm.add(t));
-        if (refs.Physics) filesToWarm.add(refs.Physics);
-        if (refs.Pose) filesToWarm.add(refs.Pose);
+        if (refs.Moc) filesToFetch.add(refs.Moc);
+        if (Array.isArray(refs.Textures)) refs.Textures.forEach((t) => t && filesToFetch.add(t));
+        if (refs.Physics) filesToFetch.add(refs.Physics);
+        if (refs.Pose) filesToFetch.add(refs.Pose);
+        if (refs.DisplayInfo) filesToFetch.add(refs.DisplayInfo);
+        if (refs.UserData) filesToFetch.add(refs.UserData);
 
         if (Array.isArray(refs.Expressions)) {
             const wantFaces = usage?.faces;
             for (const expr of refs.Expressions) {
                 const file = expr?.File || expr?.file;
                 if (!file) continue;
-                const base = file.split('/').pop() || '';
-                const isDefault = base.startsWith('mtn_ex_010') || base.startsWith('mtn_ex_000');
-                if (!wantFaces || wantFaces.size === 0 || isDefault || wantFaces.has(base) || wantFaces.has(file)) {
-                    filesToWarm.add(file);
+                const normName = normalizeExpressionName(expr?.Name || expr?.name || file);
+                const isDefault = normName === 'mtn_ex_010' || normName === 'mtn_ex_000';
+                if (!wantFaces || wantFaces.size === 0 || isDefault || wantFaces.has(normName) || wantFaces.has(file)) {
+                    filesToFetch.add(file);
                 }
             }
         }
@@ -266,35 +298,56 @@ async function preloadLive2DModel(resourceBase, charaId, usage, signal) {
             const wantedKeys = new Set(['000', '001']);
             if (wantMotions) {
                 for (const m of wantMotions) {
-                    wantedKeys.add(String(m).padStart(3, '0'));
+                    if (Number.isFinite(Number(m))) {
+                        wantedKeys.add(String(Number(m)).padStart(3, '0'));
+                    }
                 }
             }
             for (const list of Object.values(refs.Motions)) {
                 if (!Array.isArray(list)) continue;
-                for (const entry of list) {
+                list.forEach((entry, idx) => {
                     const file = entry?.File || entry?.file;
-                    if (!file) continue;
-                    const base = file.split('/').pop() || '';
-                    const match = base.match(/motion_(\d{3})/i);
-                    if (!match || wantedKeys.has(match[1])) {
-                        filesToWarm.add(file);
+                    if (!file) return;
+                    const nameOrBase = String(entry?.Name || entry?.name || file.split('/').pop() || '');
+                    const match = nameOrBase.match(/motion_(\d+)/i) || file.match(/motion_(\d+)/i);
+                    const numKey = match ? String(Number(match[1])).padStart(3, '0') : null;
+                    if (!numKey || idx === 0 || wantedKeys.has(numKey)) {
+                        filesToFetch.add(file);
                     }
-                }
+                    if (entry?.Sound) filesToFetch.add(entry.Sound);
+                });
             }
         }
     } else {
         // Cubism 2 fallback
-        if (modelJson?.model) filesToWarm.add(modelJson.model);
-        if (Array.isArray(modelJson?.textures)) modelJson.textures.forEach((t) => t && filesToWarm.add(t));
+        if (modelJson?.model) filesToFetch.add(modelJson.model);
+        if (modelJson?.physics) filesToFetch.add(modelJson.physics);
+        if (modelJson?.pose) filesToFetch.add(modelJson.pose);
+        if (Array.isArray(modelJson?.textures)) modelJson.textures.forEach((t) => t && filesToFetch.add(t));
     }
 
-    await Promise.allSettled(
-        [...filesToWarm].map((rel) =>
-            fetch(`${modelDir}/${rel}`, { signal }).then((r) => (r.ok ? r.arrayBuffer() : null))
-        )
+    const fetched = await Promise.all(
+        [...filesToFetch].map(async (rel) => {
+            try {
+                const r = await fetch(`${modelDir}/${rel}`, { signal });
+                if (r.ok) {
+                    const blob = await r.blob();
+                    return makeVirtualFile([blob], rel, blob.type);
+                }
+            } catch (err) {
+                if (err?.name === 'AbortError') throw err;
+            }
+            return makePlaceholderFile(rel);
+        })
     );
 
-    return { charaId, modelDir, modelUrl, modelJson, paramsJson };
+    const fileList = [
+        makeVirtualFile([JSON.stringify(modelJson)], mainJsonName, 'application/json'),
+        makeVirtualFile([JSON.stringify(paramsJson || {})], 'params.json', 'application/json'),
+        ...fetched.filter(Boolean)
+    ];
+
+    return { charaId, modelDir, modelUrl, modelJson, paramsJson, fileList };
 }
 
 async function preloadArmature(resourceBase, filePath, signal) {
