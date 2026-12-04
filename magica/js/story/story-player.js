@@ -1134,7 +1134,7 @@ export async function playStory(storyIds, meta = {}) {
             }
             const delayMs = ctx.hasVoice
                 ? 900
-                : Math.max(1200, Math.min(3500, (ctx.charCount || 15) * 38));
+                : 1600;
             autoAdvanceTimer = setTimeout(() => {
                 autoAdvanceTimer = 0;
                 if (myToken !== autoWaitToken || !autoMode || logOpen || pauseOpen || selectOpen || stopped || !tapResolver) {
@@ -1437,19 +1437,25 @@ export async function playStory(storyIds, meta = {}) {
             return;
         }
         clearAutoTimer();
+        hideDialogue(dom);
+        hideAvDialogue(dom);
         selectOpen = true;
         dom.selectOverlay.textContent = '';
-        dom.selectOverlay.classList.add('visible');
 
         const savedChoices = loadSelectedChoiceIds();
         const btns = [];
         let resolved = false;
         let picking = false;
         let pickTimer = 0;
+        let showTimer = 0;
 
         const finish = (choice) => {
             if (resolved) return;
             resolved = true;
+            if (showTimer) {
+                clearTimeout(showTimer);
+                showTimer = 0;
+            }
             if (pickTimer) {
                 clearTimeout(pickTimer);
                 pickTimer = 0;
@@ -1462,6 +1468,13 @@ export async function playStory(storyIds, meta = {}) {
         };
         const onAbort = () => finish(null);
         if (partSignal) partSignal.addEventListener('abort', onAbort, { once: true });
+
+        showTimer = setTimeout(() => {
+            showTimer = 0;
+            if (!resolved && selectOpen) {
+                dom.selectOverlay.classList.add('visible');
+            }
+        }, 90);
 
         choices.forEach((choice) => {
             const btn = document.createElement('button');
@@ -1861,6 +1874,12 @@ export async function playStory(storyIds, meta = {}) {
                 }
             };
 
+            const resolveSpeakerName = (raw) => {
+                const s = String(raw || '');
+                if (s === 'userName') return getPlayerName();
+                return s.replace(/\[userName\]/gi, () => getPlayerName());
+            };
+
             let i = 0;
             const requestedStartTurn = partIdx === 0 ? Math.max(0, Math.floor(Number(meta?.startTurn) || 0)) : 0;
             if (requestedStartTurn > 0 && requestedStartTurn < turns.length) {
@@ -1872,12 +1891,12 @@ export async function playStory(storyIds, meta = {}) {
                     const ptBg = (pt.bg !== undefined && pt.bg !== '') ? pt.bg : pt.questBg;
                     if (ptBg !== undefined && ptBg !== '') lastBg = String(ptBg);
                     if (pt.bgm !== undefined) lastBgm = String(pt.bgm);
-                    if (pt.nameLeft !== undefined) names.left = String(pt.nameLeft || '');
-                    if (pt.nameRight !== undefined) names.right = String(pt.nameRight || '');
-                    if (pt.nameCenter !== undefined) names.center = String(pt.nameCenter || '');
-                    if (pt.nameAvLeft !== undefined) avNames.left = String(pt.nameAvLeft || '');
-                    if (pt.nameAvRight !== undefined) avNames.right = String(pt.nameAvRight || '');
-                    if (pt.nameAvCenter !== undefined) avNames.center = String(pt.nameAvCenter || '');
+                    if (pt.nameLeft !== undefined) names.left = resolveSpeakerName(pt.nameLeft);
+                    if (pt.nameRight !== undefined) names.right = resolveSpeakerName(pt.nameRight);
+                    if (pt.nameCenter !== undefined) names.center = resolveSpeakerName(pt.nameCenter);
+                    if (pt.nameAvLeft !== undefined) avNames.left = resolveSpeakerName(pt.nameAvLeft);
+                    if (pt.nameAvRight !== undefined) avNames.right = resolveSpeakerName(pt.nameAvRight);
+                    if (pt.nameAvCenter !== undefined) avNames.center = resolveSpeakerName(pt.nameAvCenter);
                 }
                 if (lastBg) {
                     await applyPixiBackground(storyBgContainer, bgState, lastBg, bundle.assets, resourceBase, {
@@ -2008,19 +2027,19 @@ export async function playStory(storyIds, meta = {}) {
                 }
 
                 // 3. Apply persistent state & visual updates
-                if (turn.nameLeft !== undefined) names.left = String(turn.nameLeft || '');
-                if (turn.nameRight !== undefined) names.right = String(turn.nameRight || '');
-                if (turn.nameCenter !== undefined) names.center = String(turn.nameCenter || '');
+                if (turn.nameLeft !== undefined) names.left = resolveSpeakerName(turn.nameLeft);
+                if (turn.nameRight !== undefined) names.right = resolveSpeakerName(turn.nameRight);
+                if (turn.nameCenter !== undefined) names.center = resolveSpeakerName(turn.nameCenter);
 
-                if (turn.nameAvLeft !== undefined) avNames.left = String(turn.nameAvLeft || '');
-                if (turn.nameAvRight !== undefined) avNames.right = String(turn.nameAvRight || '');
-                if (turn.nameAvCenter !== undefined) avNames.center = String(turn.nameAvCenter || '');
+                if (turn.nameAvLeft !== undefined) avNames.left = resolveSpeakerName(turn.nameAvLeft);
+                if (turn.nameAvRight !== undefined) avNames.right = resolveSpeakerName(turn.nameAvRight);
+                if (turn.nameAvCenter !== undefined) avNames.center = resolveSpeakerName(turn.nameAvCenter);
                 if (turn.textAvColor !== undefined) textAvColor = String(turn.textAvColor || '');
                 if (turn.textAvColorRGB !== undefined) textAvColorRGB = String(turn.textAvColorRGB || '');
                 if (turn.nameAvColor !== undefined) nameAvColor = String(turn.nameAvColor || '');
                 if (turn.nameAvColorRGB !== undefined) nameAvColorRGB = String(turn.nameAvColorRGB || '');
-                if (turn.nameNarration !== undefined) narrationLogName = String(turn.nameNarration || '');
-                if (turn.nameFnarration !== undefined) fnarrationLogName = String(turn.nameFnarration || '');
+                if (turn.nameNarration !== undefined) narrationLogName = resolveSpeakerName(turn.nameNarration);
+                if (turn.nameFnarration !== undefined) fnarrationLogName = resolveSpeakerName(turn.nameFnarration);
 
                 if (turn.narrationCoverOpacity !== undefined) {
                     narrationCoverOpacity = Number(turn.narrationCoverOpacity);
@@ -2209,15 +2228,18 @@ export async function playStory(storyIds, meta = {}) {
                     }
                 }
 
-                if (Array.isArray(turn.item) && turn.item.length > 0) {
-                    if (isBehindCurtain || turn.autoTurnLast != null) {
+                const deferItemsAfterCurtainOut = hasCurtainOut && !curtainClosed;
+                let pendingItemPromise = null;
+                if (Array.isArray(turn.item) && turn.item.length > 0 && !deferItemsAfterCurtainOut) {
+                    if (curtainClosed) {
                         await itemManager.applyTurnItems(turn.item, bundle.assets, resourceBase, {
-                            isBehindCurtain,
+                            isBehindCurtain: true,
                             signal: partSignal
                         });
                         if (stopped || signal.aborted || partSignal.aborted) break;
                     } else {
-                        void itemManager.applyTurnItems(turn.item, bundle.assets, resourceBase, {
+                        // Mid-scene item appear/hide runs concurrently with chara fadeout/appear
+                        pendingItemPromise = itemManager.applyTurnItems(turn.item, bundle.assets, resourceBase, {
                             isBehindCurtain: false,
                             signal: partSignal
                         });
@@ -2391,14 +2413,15 @@ export async function playStory(storyIds, meta = {}) {
                     await waitMs(NARRATION_POST_FADEOUT_DELAY_MS, turnSignal);
                     if (applyPendingSkipIfNeeded()) continue;
                     if (stopped || signal.aborted || partSignal.aborted) break;
-                } else if (charaResult?.entrancePromise && (dialogueText !== null || avDialogueText !== null)) {
-                    // Wait for mid-scene character entrance (~200ms) before dialogue box pops in
-                    await charaResult.entrancePromise;
-                    if (applyPendingSkipIfNeeded()) continue;
-                    if (stopped || signal.aborted || partSignal.aborted) break;
                 }
 
-                // Post-reveal turn-level one-shot effects (`bgEffect`, `flashEffect`) & `chapterIn`
+                // Post-reveal turn-level one-shot effects (`item` on curtainOut, `bgEffect`, `flashEffect`) & `chapterIn`
+                if (deferItemsAfterCurtainOut && Array.isArray(turn.item) && turn.item.length > 0) {
+                    pendingItemPromise = itemManager.applyTurnItems(turn.item, bundle.assets, resourceBase, {
+                        isBehindCurtain: false,
+                        signal: partSignal
+                    });
+                }
                 if (turn.bgEffect) {
                     effectsManager.playBgEffect(turn.bgEffect);
                 }
@@ -2682,6 +2705,14 @@ export async function playStory(storyIds, meta = {}) {
                     if (activeTypewriter) {
                         await activeTypewriter.promise;
                         activeTypewriter = null;
+                    }
+                    const parallelVisuals = [];
+                    if (pendingItemPromise) parallelVisuals.push(pendingItemPromise);
+                    if (charaResult?.exitPromise) parallelVisuals.push(charaResult.exitPromise);
+                    if (parallelVisuals.length > 0) {
+                        await Promise.allSettled(parallelVisuals);
+                        if (applyPendingSkipIfNeeded()) continue;
+                        if (stopped || signal.aborted || partSignal.aborted) break;
                     }
                     await waitAutoTurnDelay(Math.max(0, Number(turn.autoTurnLast)) * 1000, turnSignal, skippableAutoTurn);
                     if (applyPendingSkipIfNeeded()) continue;

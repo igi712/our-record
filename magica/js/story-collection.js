@@ -24,6 +24,70 @@ const COLLECTION_BG = 'bg/web/web_0015.ExportJson';
 const COLLECTION_BGM = 'bgm02_anime11_hca.hca';
 const COLLECTION_X_OFFSET = -262;
 const STORAGE_CONTINUOUS_KEY = 'continuousPlayFlag';
+const STORAGE_UI_STATE_KEY = 'mrStoryCollectionUiState';
+
+function loadStoryCollectionUiState() {
+    try {
+        const raw = sessionStorage.getItem(STORAGE_UI_STATE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch {
+        return null;
+    }
+}
+
+function captureStoryCollectionUiState() {
+    const root = document.getElementById('StoryCollection');
+    if (!root) return null;
+    const prev = loadStoryCollectionUiState() || {};
+    const openChaptersByTab = { ...(prev.openChaptersByTab || {}) };
+    const scrollTopByTab = { ...(prev.scrollTopByTab || {}) };
+
+    for (const tabKey of renderedTabs) {
+        const tabEl = document.getElementById(tabKey);
+        if (!tabEl) continue;
+        const openKeys = [];
+        tabEl.querySelectorAll('.chapterTitleWrap[data-chapter]').forEach((hdr) => {
+            const key = hdr.dataset.chapter;
+            if (!key) return;
+            const sec = tabEl.getElementsByClassName(`chapterId${key}`)[0];
+            if (sec?.classList.contains('on')) openKeys.push(key);
+        });
+        openChaptersByTab[tabKey] = openKeys;
+        const wrap = document.getElementById(`${tabKey}HiddenWrap`);
+        if (wrap) scrollTopByTab[tabKey] = wrap.scrollTop;
+    }
+
+    const tabScrollEl = document.getElementById('storyTabScroll');
+    const state = {
+        activeTab,
+        tabScrollTop: tabScrollEl ? tabScrollEl.scrollTop : (prev.tabScrollTop || 0),
+        openChaptersByTab,
+        scrollTopByTab
+    };
+    try {
+        sessionStorage.setItem(STORAGE_UI_STATE_KEY, JSON.stringify(state));
+    } catch {}
+    return state;
+}
+
+function restoreStoryCollectionScroll(state) {
+    if (!state) return;
+    const apply = () => {
+        const tabScrollEl = document.getElementById('storyTabScroll');
+        if (tabScrollEl && Number.isFinite(state.tabScrollTop)) {
+            tabScrollEl.scrollTop = state.tabScrollTop;
+        }
+        const activeScrollEl = document.getElementById(`${activeTab}HiddenWrap`);
+        const savedY = state.scrollTopByTab?.[activeTab];
+        if (activeScrollEl && Number.isFinite(savedY)) {
+            activeScrollEl.scrollTop = savedY;
+        }
+    };
+    apply();
+    requestAnimationFrame(apply);
+}
 const PROLOGUE_STORIES = [
     '000001-1',
     '000002-1',
@@ -164,6 +228,7 @@ export async function handleStoryPlayback(storyIds, meta = {}) {
     }
 
     const token = storyCollectionToken;
+    const savedUiState = captureStoryCollectionUiState();
     stopBgm({ fadeMs: 220 }).catch((e) => console.warn('[story-collection] stopBgm error:', e));
     setStoryCollectionHash(ids, Number(meta.startTurn) || 0);
 
@@ -171,6 +236,7 @@ export async function handleStoryPlayback(storyIds, meta = {}) {
         await playStory(ids, meta);
         if (token === storyCollectionToken) {
             setStoryCollectionHash(null);
+            restoreStoryCollectionScroll(savedUiState);
             startBgm(COLLECTION_BGM, { autoplay: true }).catch((e) =>
                 console.warn('[story-collection] BGM resume error:', e)
             );
@@ -179,6 +245,7 @@ export async function handleStoryPlayback(storyIds, meta = {}) {
         console.warn('[story-collection] Story playback failed:', ids[0], err);
         if (token === storyCollectionToken) {
             setStoryCollectionHash(null);
+            restoreStoryCollectionScroll(savedUiState);
             startBgm(COLLECTION_BGM, { autoplay: true }).catch((e) =>
                 console.warn('[story-collection] BGM resume error:', e)
             );
@@ -656,19 +723,43 @@ function setupStoryCollectionView(catalog) {
     contBtn?.classList.toggle('on', continuousPlay);
     midBtn?.classList.remove('on');
 
-    // Initialize default active tab ("main")
-    activeTab = 'main';
+    // Restore previous tab, open accordions, and scroll position (or default to "main")
+    const savedState = loadStoryCollectionUiState();
+    const validTabs = new Set([...tabBtns].map((b) => b.dataset.wrap).filter(Boolean));
+    activeTab = (savedState?.activeTab && validTabs.has(savedState.activeTab)) ? savedState.activeTab : 'main';
     renderedTabs = new Set();
     root.querySelectorAll('.listMain .scrollInner').forEach((el) => {
         el.innerHTML = '';
     });
-    if (listWrap) listWrap.className = 'commonFrame1 main';
-    if (listTitle) listTitle.textContent = 'Main Story';
+    if (listWrap) listWrap.className = `commonFrame1 ${activeTab}`;
+    let activeTabLabel = 'Main Story';
     tabBtns.forEach((btn) => {
-        btn.classList.toggle('current', btn.dataset.wrap === 'main');
+        const isCur = btn.dataset.wrap === activeTab;
+        btn.classList.toggle('current', isCur);
+        if (isCur) {
+            const lbl = btn.querySelector('span')?.textContent?.trim();
+            if (lbl) activeTabLabel = lbl;
+        }
     });
+    if (listTitle) listTitle.textContent = activeTabLabel;
 
-    renderTabContent('main', catalog);
+    renderTabContent(activeTab, catalog);
+
+    const savedOpenKeys = savedState?.openChaptersByTab?.[activeTab];
+    if (Array.isArray(savedOpenKeys) && savedOpenKeys.length > 0) {
+        const tabContainer = document.getElementById(activeTab);
+        if (tabContainer) {
+            for (const chapterKey of savedOpenKeys) {
+                const sectionList = tabContainer.getElementsByClassName(`chapterId${chapterKey}`)[0];
+                const arrow = tabContainer.getElementsByClassName(`chapterIdPan${chapterKey}`)[0];
+                const galleryBtn = tabContainer.getElementsByClassName(`chapterGallery${chapterKey}`)[0];
+                if (sectionList) sectionList.classList.add('on');
+                if (arrow) arrow.classList.add('on');
+                if (galleryBtn) galleryBtn.classList.add('on');
+            }
+        }
+    }
+    restoreStoryCollectionScroll(savedState);
 
     // Drag-to-scroll on tab sidebar and each tab's list container
     attachDragScroll(document.getElementById('storyTabScroll'), signal);
@@ -741,6 +832,7 @@ function setupStoryCollectionView(catalog) {
 
         const hiddenWrap = document.getElementById(`${activeTab}HiddenWrap`);
         if (hiddenWrap) hiddenWrap.scrollTop = 0;
+        captureStoryCollectionUiState();
     }, { signal });
 
     // Accordion expand/collapse on chapter headers
@@ -770,6 +862,7 @@ function setupStoryCollectionView(catalog) {
                 scrollContainer.scrollTop = Math.max(0, wrapEl.offsetTop - 20);
             }
         }
+        captureStoryCollectionUiState();
     }, { signal });
 }
 

@@ -275,7 +275,8 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
         return new Promise((resolve) => {
             const tw = { rafId: 0, cancelled: false, resolve };
             actor.tweens.add(tw);
-            let start = 0;
+            let prev = 0;
+            let elapsed = 0;
             const finish = () => {
                 actor.tweens.delete(tw);
                 resolve();
@@ -285,8 +286,14 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
                     finish();
                     return;
                 }
-                if (!start) start = now;
-                const t = Math.min(1, (now - start) / durationMs);
+                if (!prev) {
+                    prev = now;
+                } else {
+                    // Clamp per-frame delta so a single texture-upload hitch never swallows a 200ms fade
+                    elapsed += Math.min(50, Math.max(0, now - prev));
+                    prev = now;
+                }
+                const t = Math.min(1, elapsed / durationMs);
                 try { onStep(easingFn(t), t); } catch {}
                 if (t < 1 && !tw.cancelled) {
                     tw.rafId = requestAnimationFrame(tick);
@@ -448,8 +455,11 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
         destroyActor(actor);
     }
 
-    function snapInitialLive2DFadeIn(model) {
+    function resetInitialLive2DMotionClock(model) {
         const mm = model?.internalModel?.motionManager;
+        // Sync motion/expression start & fade-in start to model.elapsedTime so the motion
+        // starts naturally at t=0 simultaneously with the 200ms alpha fade-in.
+        const nowSec = (Number(model?.elapsedTime) || performance.now()) / 1000;
         const queues = [
             mm?.queueManager?._motions,
             mm?.expressionManager?.queueManager?._motions
@@ -459,10 +469,23 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
             for (const entry of list) {
                 if (!entry) continue;
                 try {
+                    if (typeof entry.setStartTime === 'function') {
+                        entry.setStartTime(nowSec);
+                    } else if ('_startTimeSeconds' in entry) {
+                        entry._startTimeSeconds = nowSec;
+                    }
                     if (typeof entry.setFadeInStartTime === 'function') {
-                        entry.setFadeInStartTime(-10);
+                        entry.setFadeInStartTime(nowSec);
                     } else if ('_fadeInStartTimeSeconds' in entry) {
-                        entry._fadeInStartTimeSeconds = -10;
+                        entry._fadeInStartTimeSeconds = nowSec;
+                    }
+                    const dur = entry._motion?.getDuration?.();
+                    if (Number.isFinite(dur) && dur > 0) {
+                        if (typeof entry.setEndTime === 'function') {
+                            entry.setEndTime(nowSec + dur);
+                        } else if ('_endTimeSeconds' in entry) {
+                            entry._endTimeSeconds = nowSec + dur;
+                        }
                     }
                 } catch {}
             }
@@ -811,6 +834,13 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
 
     function applyEntranceVisual(actor, ch, { isBehindCurtain, animations }) {
         const eff = normalizeEffectName(ch.effect);
+        // Sync motion clock to t=0 right as fade-in begins so motion & fade-in start together
+        if (!actor.isSprite && actor.display && !actor.display.destroyed) {
+            const nowMs = Number(actor.display.elapsedTime) || performance.now();
+            actor.display.deltaTime = 0;
+            resetInitialLive2DMotionClock(actor.display);
+            try { actor.display.internalModel?.update?.(0, nowMs); } catch {}
+        }
         actor.display.visible = true;
 
         if (isBehindCurtain) {
@@ -1104,9 +1134,10 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
 
         for (const { actor } of spawnedNew) {
             if (!actor.destroyed && !actor.isSprite && actor.display && !actor.display.destroyed) {
-                try { actor.display.update(1); } catch {}
-                snapInitialLive2DFadeIn(actor.display);
-                try { actor.display.update(16); } catch {}
+                const nowMs = Number(actor.display.elapsedTime) || performance.now();
+                actor.display.deltaTime = 0;
+                try { actor.display.internalModel?.update?.(0, nowMs); } catch {}
+                resetInitialLive2DMotionClock(actor.display);
                 try { actor.display.updateTransform(); } catch {}
             }
         }
@@ -1125,15 +1156,11 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
         if (spawnedNew.length > 0) {
             await new Promise((resolve) => requestAnimationFrame(resolve));
             if (myGen !== generation || signal?.aborted) {
-                return { hasDeferredEntrances: false, runDeferredEntrances: async () => {}, entrancePromise: Promise.resolve() };
-            }
-            for (const { actor } of spawnedNew) {
-                if (!actor.destroyed && !actor.isSprite) {
-                    try { actor.display.update(10); } catch {}
-                    try { actor.display.updateTransform(); } catch {}
-                }
+                return { hasDeferredEntrances: false, runDeferredEntrances: async () => {}, entrancePromise: Promise.resolve(), exitPromise: Promise.resolve() };
             }
         }
+
+        const exitPromise = immediateAnims.length ? Promise.allSettled(immediateAnims) : Promise.resolve();
 
         if (deferEntrance && spawnedNew.length > 0) {
             const runDeferredEntrances = async (execSignal) => {
@@ -1153,7 +1180,8 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
             return {
                 hasDeferredEntrances: true,
                 runDeferredEntrances,
-                entrancePromise: immediateAnims.length ? Promise.allSettled(immediateAnims) : Promise.resolve()
+                entrancePromise: exitPromise,
+                exitPromise
             };
         }
 
@@ -1170,7 +1198,8 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
         return {
             hasDeferredEntrances: false,
             runDeferredEntrances: async () => {},
-            entrancePromise
+            entrancePromise,
+            exitPromise
         };
     }
 

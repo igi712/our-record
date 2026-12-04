@@ -777,9 +777,6 @@ export function createStoryEffectsManager({
             stopFlash();
             return;
         }
-        if (norm === 'explosion') {
-            playBgEffect('shakeLarge');
-        }
         if (!flashEffectEl) return;
         stopFlash();
 

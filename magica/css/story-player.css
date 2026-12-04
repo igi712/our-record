@@ -577,7 +577,6 @@
     width: 50px;
     height: 64px;
     opacity: 0;
-    transition: opacity 0.15s ease;
     pointer-events: none;
 }
 
@@ -629,28 +628,28 @@
 
 @keyframes storyNextArrowBounce {
     0% {
-        transform: translateY(0px) scale(1, 1);
-    }
-    18.18% {
         transform: translateY(10px) scale(1, 0.98);
     }
-    100% {
+    81.82% {
         transform: translateY(0px) scale(1, 1);
+    }
+    100% {
+        transform: translateY(10px) scale(1, 0.98);
     }
 }
 
 @keyframes storyNextShadowBounce {
     0% {
-        transform: scale(0.8, 0.85);
-        opacity: 0.118;
-    }
-    18.18% {
         transform: scale(0.9, 0.8);
         opacity: 0.196;
     }
-    100% {
+    81.82% {
         transform: scale(0.8, 0.85);
         opacity: 0.118;
+    }
+    100% {
+        transform: scale(0.9, 0.8);
+        opacity: 0.196;
     }
 }
 
@@ -812,7 +811,7 @@
     justify-content: center;
     gap: 18px;
     padding: 24px 60px;
-    background-color: rgba(0, 0, 0, 0.25);
+    background-color: transparent;
     pointer-events: auto;
 }
 
@@ -840,7 +839,11 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    animation: storyChoiceEnter 0.15s linear forwards;
+    animation: storyChoiceEnterRight 0.15s linear forwards;
+}
+
+#storyPlayerOverlay .storyChoiceBtn:nth-child(even) {
+    animation-name: storyChoiceEnterLeft;
 }
 
 #storyPlayerOverlay .storyChoiceBtn span {
@@ -864,14 +867,25 @@
     animation: storyChoiceUnpicked 0.1s linear forwards;
 }
 
-@keyframes storyChoiceEnter {
+@keyframes storyChoiceEnterRight {
     from {
         opacity: 0;
-        transform: translateY(30px);
+        transform: translateX(30px);
     }
     to {
         opacity: 1;
-        transform: translateY(0);
+        transform: translateX(0);
+    }
+}
+
+@keyframes storyChoiceEnterLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
     }
 }
 
