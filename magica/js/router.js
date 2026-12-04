@@ -43,7 +43,7 @@ function resolveRouteKey(hash) {
     if (hash.startsWith('#/CameraTop')) return 'CameraTop';
     if (hash.startsWith('#/ConfigTop')) return 'ConfigTop';
     if (hash.startsWith('#/CollectionTop')) return 'CollectionTop';
-    if (hash.startsWith('#/StoryCollection')) return 'StoryCollection';
+    if (hash.startsWith('#/StoryCollection') || hash.startsWith('#/StoryPlayer')) return 'StoryCollection';
     if (hash.startsWith('#/CharaCollectionDetail')) return 'CharaCollectionDetail';
     if (hash.startsWith('#/CharaCollection')) return 'CharaCollection';
     return 'MyPage';

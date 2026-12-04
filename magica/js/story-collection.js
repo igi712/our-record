@@ -66,6 +66,81 @@ function splitStoryIds(raw) {
         .filter(Boolean);
 }
 
+let storyCatalogBaseIdMap = null;
+
+function buildBaseIdMap(catalog) {
+    if (storyCatalogBaseIdMap) return storyCatalogBaseIdMap;
+    const map = new Map();
+    const register = (raw) => {
+        for (const fullId of splitStoryIds(raw)) {
+            const uIdx = fullId.indexOf('_');
+            if (uIdx > 0) {
+                const base = fullId.slice(0, uIdx);
+                if (!map.has(base)) map.set(base, fullId);
+            }
+        }
+    };
+    const walk = (node) => {
+        if (!node || typeof node !== 'object') return;
+        if (Array.isArray(node)) {
+            for (const item of node) walk(item);
+            return;
+        }
+        if (typeof node.storyIds === 'string') register(node.storyIds);
+        if (Array.isArray(node.storyArr)) {
+            for (const s of node.storyArr) {
+                if (typeof s === 'string') register(s);
+                else if (s && typeof s.storyId === 'string') register(s.storyId);
+            }
+        }
+        for (const val of Object.values(node)) {
+            if (val && typeof val === 'object') walk(val);
+        }
+    };
+    walk(catalog);
+    storyCatalogBaseIdMap = map;
+    return map;
+}
+
+function resolveCatalogStoryIds(ids, catalog) {
+    if (!catalog) return ids;
+    const map = buildBaseIdMap(catalog);
+    return ids.map((id) => (id.includes('_') ? id : (map.get(id) || id)));
+}
+
+function parseStoryRouteParams(hash = window.location.hash) {
+    const raw = String(hash || '');
+    const qIdx = raw.indexOf('?');
+    const pathPart = qIdx >= 0 ? raw.slice(0, qIdx) : raw;
+    const queryPart = qIdx >= 0 ? raw.slice(qIdx + 1) : '';
+    const params = new URLSearchParams(queryPart);
+
+    let storyParam = params.get('story') || '';
+    if (!storyParam && pathPart.startsWith('#/StoryPlayer/')) {
+        storyParam = decodeURIComponent(pathPart.slice('#/StoryPlayer/'.length)).replace(/\/+$/, '');
+    }
+    const storyIds = splitStoryIds(storyParam);
+    const turnVal = Number(params.get('turn'));
+    const startTurn = Number.isInteger(turnVal) && turnVal > 0 ? turnVal : 0;
+    return { storyIds, startTurn };
+}
+
+function setStoryCollectionHash(ids = null, startTurn = 0) {
+    try {
+        if (!window.location.hash.startsWith('#/StoryCollection') && !window.location.hash.startsWith('#/StoryPlayer')) {
+            return;
+        }
+        if (Array.isArray(ids) && ids.length > 0) {
+            const q = new URLSearchParams();
+            q.set('story', ids.join(','));
+            if (startTurn > 0) q.set('turn', String(startTurn));
+            history.replaceState(null, '', `#/StoryCollection?${q.toString()}`);
+        } else {
+            history.replaceState(null, '', '#/StoryCollection');
+        }
+    } catch {}
+}
+
 // --- Clean hooks for future Story Player / USM Movie Player / MagiRepo ---
 
 export async function handleStoryPlayback(storyIds, meta = {}) {
@@ -90,10 +165,12 @@ export async function handleStoryPlayback(storyIds, meta = {}) {
 
     const token = storyCollectionToken;
     stopBgm({ fadeMs: 220 }).catch((e) => console.warn('[story-collection] stopBgm error:', e));
+    setStoryCollectionHash(ids, Number(meta.startTurn) || 0);
 
     try {
         await playStory(ids, meta);
         if (token === storyCollectionToken) {
+            setStoryCollectionHash(null);
             startBgm(COLLECTION_BGM, { autoplay: true }).catch((e) =>
                 console.warn('[story-collection] BGM resume error:', e)
             );
@@ -101,6 +178,7 @@ export async function handleStoryPlayback(storyIds, meta = {}) {
     } catch (err) {
         console.warn('[story-collection] Story playback failed:', ids[0], err);
         if (token === storyCollectionToken) {
+            setStoryCollectionHash(null);
             startBgm(COLLECTION_BGM, { autoplay: true }).catch((e) =>
                 console.warn('[story-collection] BGM resume error:', e)
             );
@@ -796,6 +874,15 @@ export async function enterStoryCollection({ onBeforeReveal, hadLive2d = false, 
     if (root) {
         void root.offsetWidth;
         root.classList.add('fadein');
+    }
+
+    const routeStory = parseStoryRouteParams(window.location.hash);
+    if (routeStory.storyIds.length > 0 && token === storyCollectionToken) {
+        const resolvedIds = resolveCatalogStoryIds(routeStory.storyIds, catalogCache);
+        handleStoryPlayback(resolvedIds, {
+            startTurn: routeStory.startTurn,
+            fromUrl: true
+        });
     }
 }
 

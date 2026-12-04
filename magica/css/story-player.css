@@ -184,12 +184,25 @@
     box-sizing: border-box;
 }
 
-/* Layer 3: Reserved for Items/Armatures (Step 5) — Story BG & Live2D Chara render in PIXI behind this overlay */
-#storyPlayerOverlay .storyItemLayer {
+/* Layer 3a: Turn Effect Overlay (thinking / blackFrame / sepiaFrame / promist / blackPromist) */
+#storyPlayerOverlay .storyTurnEffectLayer {
     position: absolute;
     inset: 0;
-    z-index: 30;
+    z-index: 33;
     pointer-events: none;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    opacity: 0;
+    transition: opacity 0.28s ease;
+}
+
+#storyPlayerOverlay .storyTurnEffectLayer.active {
+    opacity: 1;
+}
+
+#storyPlayerOverlay .storyTurnEffectLayer.effect-sepia {
+    /* Color tint (sepia / promist / blackPromist / bloom) is applied via exact PIXI filters on storyPixiRoot */
 }
 
 /* Layer 3b: Narration BG & Dim Cover (native overlay bounds, no CSS scale transform,
@@ -218,6 +231,18 @@
     opacity: 0;
 }
 
+#storyPlayerOverlay .storyFnarrationCover {
+    position: absolute;
+    inset: 0;
+    z-index: 35;
+    background-color: rgba(0, 0, 0, 0);
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    transition: background-color 0.35s ease;
+    pointer-events: none;
+}
+
 #storyPlayerOverlay .storyNarrationCover {
     position: absolute;
     inset: 0;
@@ -227,6 +252,11 @@
     pointer-events: none;
 }
 
+#storyPlayerOverlay .storyNarrationCover.anchor-bottom {
+    top: auto;
+    height: 26%;
+}
+
 /* Layer 4: Dialogue Box & Narration Text (inside 1024 x viewH scaled .storyStage) */
 #storyPlayerOverlay .storyDialogueLayer {
     position: absolute;
@@ -234,7 +264,7 @@
     pointer-events: none;
 }
 
-/* Narration Text Container (per-line slide-up & fade-in) */
+/* Narration Text Container (per-line slide-up & fade-in, or left-aligned progressNarration) */
 #storyPlayerOverlay .storyNarrationWrap {
     position: absolute;
     inset: 0;
@@ -251,8 +281,16 @@
 }
 
 #storyPlayerOverlay .storyNarrationWrap.anchor-bottom {
-    align-items: flex-end;
-    padding-bottom: 48px;
+    top: auto;
+    height: 26%;
+    align-items: center;
+    padding: 12px 72px;
+}
+
+#storyPlayerOverlay .storyNarrationWrap.align-left {
+    justify-content: flex-start;
+    padding-left: 0;
+    padding-right: 48px;
 }
 
 #storyPlayerOverlay .storyNarrationText {
@@ -270,6 +308,102 @@
     max-width: 900px;
     opacity: 1;
     transition: opacity 0.08s ease;
+}
+
+#storyPlayerOverlay .storyNarrationText.align-left {
+    align-items: flex-start;
+    text-align: left;
+    max-width: none;
+}
+
+/* Scene 0 Floating Narration (`Fnarration` / `progressFnarration`) */
+#storyPlayerOverlay .storyFnarrationBox {
+    position: absolute;
+    left: 512px;
+    top: 288px;
+    transform: translate(-50%, -50%);
+    max-width: 940px;
+    padding: 8px 16px;
+    pointer-events: none;
+    visibility: hidden;
+}
+
+#storyPlayerOverlay .storyFnarrationBox.visible {
+    visibility: visible;
+}
+
+#storyPlayerOverlay .storyFnarrationBox.anchor-top {
+    transform: translate(-50%, 0);
+}
+
+#storyPlayerOverlay .storyFnarrationText {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 20px;
+    color: #ffffff;
+    font-size: 22px;
+    line-height: 1.4;
+    word-break: break-word;
+    transition: opacity 0.08s ease;
+}
+
+#storyPlayerOverlay .storyFnarrationText.progress-mode {
+    display: flex;
+}
+
+#storyPlayerOverlay .storyFnarrationText.fading-out {
+    opacity: 0;
+}
+
+/* Scene 0 Bottom Subtitle Box (`textAvLeft` / `textAvRight` / `textAvCenter`) */
+#storyPlayerOverlay .storyAvBox {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 26px 88px 22px;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.56) 38%, rgba(0, 0, 0, 0.78) 100%);
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    pointer-events: none;
+}
+
+#storyPlayerOverlay .storyAvBox.visible {
+    display: flex;
+}
+
+#storyPlayerOverlay .storyAvBox.pos-left {
+    align-items: flex-start;
+    text-align: left;
+}
+
+#storyPlayerOverlay .storyAvBox.pos-right {
+    align-items: flex-end;
+    text-align: right;
+}
+
+#storyPlayerOverlay .storyAvBox.pos-center {
+    align-items: center;
+    text-align: center;
+}
+
+#storyPlayerOverlay .storyAvName {
+    font-size: 20px;
+    font-weight: 600;
+    color: #ffffff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.8);
+}
+
+#storyPlayerOverlay .storyAvText {
+    font-size: 25px;
+    font-weight: 600;
+    line-height: 1.38;
+    color: #ffffff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.85);
+    word-break: break-word;
 }
 
 #storyPlayerOverlay .storyNarrationText.fading-out {
@@ -492,6 +626,40 @@
     }
 }
 
+/* Layer 4b: DOM Front Items (`messageFront` / `top` / `anchor: "skip"`) inside scaled 1024 x viewH stage */
+#storyPlayerOverlay .storyFrontItemStage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1024px;
+    height: 576px;
+    transform-origin: 0 0;
+    overflow: hidden;
+    z-index: 45;
+    pointer-events: none;
+}
+
+#storyPlayerOverlay .storyFrontItemLayer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+#storyPlayerOverlay .storyDomItem {
+    position: absolute;
+    transform-origin: center center;
+    pointer-events: none;
+}
+
+/* Layer 4c: Screen Flash Layer (`flashEffect`) */
+#storyPlayerOverlay .storyFlashLayer {
+    position: absolute;
+    inset: 0;
+    z-index: 48;
+    background-color: rgba(0, 0, 0, 0);
+    pointer-events: none;
+}
+
 /* Layer 5: Turn Transition Curtain (native overlay bounds) */
 #storyPlayerOverlay .storyCurtain {
     position: absolute;
@@ -500,14 +668,30 @@
     background: #000000;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.35s linear;
+    transition: opacity 0.35s linear, clip-path 0.35s linear;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 #storyPlayerOverlay .storyCurtain.white {
     background: #ffffff;
 }
 
-/* Layer 6: HUD Controls (top-right SKIP in Step 2; LOG/AUTO/PAUSE added in Step 6) */
+#storyPlayerOverlay .storyCurtainLogo {
+    max-width: 360px;
+    max-height: 360px;
+    object-fit: contain;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+
+#storyPlayerOverlay .storyCurtainLogo.visible {
+    opacity: 1;
+}
+
+/* Layer 6: HUD Controls (top-right SKIP + left LOG / AUTO / PAUSE) */
 #storyPlayerOverlay .storyHudLayer {
     position: absolute;
     inset: 0;
@@ -537,7 +721,323 @@
     transform: scale(0.95);
 }
 
-/* Native APK tap effect (ef_tap.ExportJson: dr=27 @ 60fps -> 450ms linear, normal alpha) */
+/* Exact story_ui.json coords for left HUD buttons (posX: -0.921875 -> left 40px, posY: 0.95 / 0.69 / 0.43 -> top 2.5% / 15.5% / 28.5%) */
+#storyPlayerOverlay .storyHudCircleBtn {
+    position: absolute;
+    left: 40px;
+    width: 54px;
+    height: 63px;
+    padding: 0;
+    border: none;
+    background-color: transparent;
+    background-repeat: no-repeat;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+#storyPlayerOverlay .storyHudCircleBtn:active {
+    transform: scale(0.95);
+}
+
+#storyPlayerOverlay .storyLogBtn {
+    top: 2.5%;
+    background-image: url('../resource/image_native/story/story_ui_sprites00.png');
+    background-size: 2008px 1251px;
+    background-position: -1809px -105px;
+}
+
+#storyPlayerOverlay .storyAutoBtn {
+    top: 15.5%;
+    background-image: url('../resource/image_native/story/story_ui_sprites00.png');
+    background-size: 2008px 1251px;
+    background-position: -1941px -1px;
+}
+
+#storyPlayerOverlay .storyAutoBtn.active {
+    background-position: -1941px -68px;
+}
+
+#storyPlayerOverlay .storyPauseBtn {
+    top: 28.5%;
+    background-image: url('../resource/image_native/story/story_ui_pause_b_on.png');
+    background-size: 54px 63px;
+    background-position: 0 0;
+}
+
+/* Branch Choice Overlay (`select`, inside .storyStage) */
+#storyPlayerOverlay .storySelectOverlay {
+    position: absolute;
+    inset: 0;
+    z-index: 46;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 24px 60px;
+    background-color: rgba(0, 0, 0, 0.25);
+    pointer-events: auto;
+}
+
+#storyPlayerOverlay .storySelectOverlay.visible {
+    display: flex;
+}
+
+#storyPlayerOverlay .storyChoiceBtn {
+    width: 666px;
+    height: 136px;
+    padding: 18px 64px;
+    border: none;
+    background-color: transparent;
+    background-image: url('../resource/image_native/story/story_ui_sprites00.png');
+    background-repeat: no-repeat;
+    background-size: 2008px 1251px;
+    background-position: -1px -974px;
+    color: #5b524b;
+    font-family: inherit;
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.32;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+#storyPlayerOverlay .storyChoiceBtn:hover,
+#storyPlayerOverlay .storyChoiceBtn:active,
+#storyPlayerOverlay .storyChoiceBtn.selected {
+    background-position: -1px -1114px;
+}
+
+/* Full-bleed Backlog (`LOG`) & Pause Modals + Scaled Inner Stages */
+#storyPlayerOverlay .storyLogOverlay,
+#storyPlayerOverlay .storyPauseOverlay {
+    position: absolute;
+    inset: 0;
+    display: none;
+    pointer-events: auto;
+}
+
+#storyPlayerOverlay .storyLogOverlay {
+    z-index: 70;
+    background-color: rgba(0, 0, 0, 0.76);
+}
+
+#storyPlayerOverlay .storyPauseOverlay {
+    z-index: 75;
+    background-color: rgba(0, 0, 0, 0.65);
+}
+
+#storyPlayerOverlay .storyLogOverlay.visible,
+#storyPlayerOverlay .storyPauseOverlay.visible {
+    display: block;
+}
+
+#storyPlayerOverlay .storyLogStage,
+#storyPlayerOverlay .storyPauseStage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1024px;
+    height: 576px;
+    transform-origin: 0 0;
+    overflow: hidden;
+    box-sizing: border-box;
+    font-family: 'Open Sans', 'M PLUS 1', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    font-weight: 600;
+}
+
+#storyPlayerOverlay .storyLogStage,
+#storyPlayerOverlay .storyLogStage *,
+#storyPlayerOverlay .storyPauseStage,
+#storyPlayerOverlay .storyPauseStage * {
+    box-sizing: border-box;
+}
+
+#storyPlayerOverlay .storyLogScroll {
+    position: absolute;
+    left: 120px;
+    right: 56px;
+    top: 26px;
+    bottom: 26px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 12px 0 24px;
+    cursor: grab;
+}
+
+#storyPlayerOverlay .storyLogScroll::-webkit-scrollbar {
+    display: none;
+}
+
+#storyPlayerOverlay .storyLogEmpty {
+    margin: auto;
+    color: rgba(255, 255, 255, 0.68);
+    font-size: 22px;
+    text-align: center;
+}
+
+#storyPlayerOverlay .storyLogItem.kind-dialogue {
+    position: relative;
+    width: 762px;
+    min-height: 153px;
+    flex-shrink: 0;
+    margin: 0 auto;
+    background-image: url('../resource/image_native/story/story_ui_sprites00.png');
+    background-repeat: no-repeat;
+    background-size: 2008px 1251px;
+    background-position: -1px -817px;
+    padding: 52px 46px 24px 66px;
+    color: #5b524b;
+    font-size: 22px;
+    line-height: 1.38;
+    word-break: break-word;
+}
+
+#storyPlayerOverlay .storyLogItem.kind-dialogue .storyLogSpeaker {
+    position: absolute;
+    left: 70px;
+    top: 14px;
+    font-size: 20px;
+    font-weight: 600;
+    color: #ffffff;
+    max-width: 340px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#storyPlayerOverlay .storyLogItem.kind-dialogue.no-name {
+    padding-top: 30px;
+}
+
+#storyPlayerOverlay .storyLogItem.kind-narration {
+    width: 794px;
+    min-height: 72px;
+    flex-shrink: 0;
+    margin: 0 auto;
+    padding: 16px 48px;
+    background: rgba(24, 20, 32, 0.72);
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    font-size: 21px;
+    line-height: 1.4;
+    text-align: center;
+    word-break: break-word;
+}
+
+#storyPlayerOverlay .storyLogItem.kind-choice {
+    width: 762px;
+    flex-shrink: 0;
+    margin: 0 auto;
+    padding: 14px 36px;
+    background: rgba(247, 232, 198, 0.92);
+    border: 2px solid #c5a367;
+    border-radius: 10px;
+    color: #5b4328;
+    font-size: 21px;
+    text-align: center;
+}
+
+/* Exact story_log_ui.json closeButton coords (posX: -0.90234375 -> left 50px, posY: -0.826388889 -> bottom 8.68%) */
+#storyPlayerOverlay .storyLogCloseBtn {
+    position: absolute;
+    left: 50px;
+    bottom: 8.68%;
+    width: 45px;
+    height: 46px;
+    padding: 0;
+    border: none;
+    background-color: transparent;
+    background-image: url('../resource/image_native/story/story_ui_sprites00.png');
+    background-repeat: no-repeat;
+    background-size: 2008px 1251px;
+    background-position: -1867px -153px;
+    cursor: pointer;
+}
+
+#storyPlayerOverlay .storyLogCloseBtn:active {
+    transform: scale(0.95);
+}
+
+/* Pause Confirmation Card */
+#storyPlayerOverlay .storyPauseStage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#storyPlayerOverlay .storyPauseCard {
+    width: 460px;
+    padding: 28px 32px;
+    background: #fbf6ee;
+    border: 3px solid #c8a66a;
+    border-radius: 14px;
+    text-align: center;
+    color: #5b524b;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+}
+
+#storyPlayerOverlay .storyPauseTitle {
+    margin: 0 0 10px;
+    font-size: 24px;
+    font-weight: 600;
+    color: #6b4e2b;
+}
+
+#storyPlayerOverlay .storyPauseMsg {
+    margin: 0 0 24px;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #5b524b;
+}
+
+#storyPlayerOverlay .storyPauseActions {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+}
+
+#storyPlayerOverlay .storyPauseResumeBtn,
+#storyPlayerOverlay .storyPauseExitBtn {
+    min-width: 164px;
+    padding: 11px 22px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#storyPlayerOverlay .storyPauseResumeBtn {
+    border: 2px solid #c8a25a;
+    background: linear-gradient(180deg, #fff3d6 0%, #e6c687 100%);
+    color: #533a1a;
+}
+
+#storyPlayerOverlay .storyPauseExitBtn {
+    border: 2px solid #d46a8c;
+    background: linear-gradient(180deg, #f58fb0 0%, #d44d7a 100%);
+    color: #ffffff;
+}
+
+#storyPlayerOverlay .storyPauseResumeBtn:active,
+#storyPlayerOverlay .storyPauseExitBtn:active {
+    transform: scale(0.96);
+}
+
+/* Native APK tap effect (totentanz-apk/assets/package/tap/ef_tap.ExportJson: dr=27 @ 60fps -> 450ms linear).
+   Keyframe scales already include bone_data base scale (cX/cY: 2.0 on all 3 bones; skin_data is not it).
+   Opacities are calibrated for normal blend: mix-blend-mode: plus-lighter can't composite against the
+   WebGL <canvas> through the overlay's stacking contexts, so additive blending is approximated. */
 #storyPlayerOverlay .storyTapLayer {
     position: absolute;
     inset: 0;

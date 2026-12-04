@@ -6,7 +6,8 @@
 
 const FADE_MS = 240;
 
-// 2x4 sprite sheet frame geometry
+// 2x4 sprite sheet frame geometry. loading_icon.png is 542x283 (cropped 1px short of 284),
+// so the true row stride is 71, not 283/4 = 70.75 (which drifts row 3 down by 1px).
 const BUBBLES_COLS = 2;
 const BUBBLES_FRAME_W = 271;
 const BUBBLES_FRAME_H = 71;

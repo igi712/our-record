@@ -1,10 +1,11 @@
 // magica/js/story/story-loader.js — Story JSON fetcher, manifest extractor, and asset preloader.
 
 import { resolveMaReAssetsBase, normalizeExpressionName } from '../viewer/model-assets.js';
+import { parsePlist, loadCocosStudioFromLocalFiles } from '../../../lib/cocos-to-pixi.js';
 
 const CONCURRENCY = 6;
 const IMAGE_EXT_RE = /\.(jpg|jpeg|png|webp)$/i;
-const EN_DOWNLOAD_RESOURCE_BASE = 'https://raw.githubusercontent.com/Puella-Care/en-download/refs/heads/main/magica/resource/download/asset/master/resource';
+export const EN_DOWNLOAD_RESOURCE_BASE = 'https://raw.githubusercontent.com/Puella-Care/en-download/refs/heads/main/magica/resource/download/asset/master/resource';
 
 let cachedResourceBase = null;
 const seAvailabilityCache = new Map();
@@ -84,7 +85,7 @@ function isValidAudioName(name) {
     return Boolean(trimmed) && trimmed.toLowerCase() !== 'stop';
 }
 
-function normalizeResourceRelPath(rawPath) {
+export function normalizeResourceRelPath(rawPath) {
     return String(rawPath || '')
         .trim()
         .replace(/^\/+/, '')
@@ -98,6 +99,7 @@ export function extractStoryAssetManifest(storyJson) {
     const bgs = new Set();
     const items = new Set();
     const armatures = new Set();
+    const logos = new Set();
     const charaIds = new Set();
     const charaSprites = new Set();
     const charaUsage = new Map(); // id -> { faces: Set<string>, motions: Set<number> }
@@ -108,6 +110,7 @@ export function extractStoryAssetManifest(storyJson) {
     const voices = new Set();
     const voiceFulls = new Set();
     const movies = new Set();
+    let hasChapterCard = false;
 
     let turnCount = 0;
     const rawStory = storyJson?.story;
@@ -125,6 +128,13 @@ export function extractStoryAssetManifest(storyJson) {
                 if (isRealBgImage(bg)) bgs.add(bg.trim());
             }
 
+            if (turn.chapterIn) hasChapterCard = true;
+            for (const tc of [turn.turnChangeIn, turn.turnChangeOut]) {
+                if (typeof tc !== 'string') continue;
+                const logoMatch = tc.match(/logo_([a-z0-9]+)/i);
+                if (logoMatch) logos.add(logoMatch[1].toLowerCase());
+            }
+
             if (isValidAudioName(turn.bgm)) bgms.add(turn.bgm.trim());
             if (isValidAudioName(turn.se)) ses.add(turn.se.trim());
             if (isValidAudioName(turn.surround)) surrounds.add(turn.surround.trim());
@@ -136,13 +146,34 @@ export function extractStoryAssetManifest(storyJson) {
                 movies.add(turn.movie.trim());
             }
 
-            for (const textField of [turn.textLeft, turn.textRight, turn.textCenter, turn.text, turn.narration, turn.Fnarration]) {
+            for (const textField of [
+                turn.textLeft,
+                turn.textRight,
+                turn.textCenter,
+                turn.text,
+                turn.narration,
+                turn.progressNarration,
+                turn.Fnarration,
+                turn.progressFnarration,
+                turn.textAvLeft,
+                turn.textAvRight,
+                turn.textAvCenter
+            ]) {
                 if (typeof textField !== 'string' || !textField.includes('[')) continue;
                 const tagRe = /\[([a-zA-Z0-9_]+):([^\]]*)\]/g;
                 let match;
                 while ((match = tagRe.exec(textField)) !== null) {
                     const tag = match[1].toLowerCase();
                     const val = match[2];
+                    if (tag === 'chara') {
+                        const parts = val.split(':');
+                        const cmd = parts.slice(1).join(':').trim();
+                        const vfMatch = cmd.match(/^voiceFull_(.+)$/i);
+                        if (vfMatch && isValidAudioName(vfMatch[1])) {
+                            voiceFulls.add(vfMatch[1].trim());
+                        }
+                        continue;
+                    }
                     if (!isValidAudioName(val)) continue;
                     const trimmed = val.trim();
                     if (tag === 'se') ses.add(trimmed);
@@ -213,6 +244,8 @@ export function extractStoryAssetManifest(storyJson) {
         bgs: [...bgs],
         items: [...items],
         armatures: [...armatures],
+        logos: [...logos],
+        hasChapterCard,
         charaIds: [...charaIds],
         charaSprites: [...charaSprites],
         charaUsage,
@@ -260,9 +293,9 @@ async function fetchArrayBuffer(url, signal) {
     return resp.arrayBuffer();
 }
 
-async function fetchJsonMaybeGzip(url, signal) {
+async function fetchExportJsonTextMaybeGzip(url, signal) {
     let resp = await fetch(url, { signal });
-    if (!resp.ok && !url.endsWith('.gz')) {
+    if (!resp.ok && !/\.gz$/i.test(url)) {
         resp = await fetch(`${url}.gz`, { signal });
     }
     if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${url}`);
@@ -278,8 +311,56 @@ async function fetchJsonMaybeGzip(url, signal) {
         text = new TextDecoder('utf-8').decode(bytes);
     }
     // Strip trailing NUL bytes occasionally present in compressed Cocos ExportJson files
-    text = text.replace(/\0+$/, '');
-    return JSON.parse(text);
+    return text.replace(/\0+$/, '').trim();
+}
+
+/**
+ * Load a CocosStudio `.ExportJson` (or `.ExportJson.gz`) armature and its `.plist`/`.png` textures
+ * into `{ json, textures, particles }` ready for `new CocosStudioArmature(...)`.
+ */
+export async function loadStoryArmatureAssets(exportJsonUrl, signal) {
+    const cleanUrl = String(exportJsonUrl || '').trim();
+    const baseDir = cleanUrl.slice(0, cleanUrl.lastIndexOf('/') + 1);
+    const jsonName = cleanUrl.slice(cleanUrl.lastIndexOf('/') + 1).replace(/\.gz$/i, '') || 'armature.ExportJson';
+    const jsonText = await fetchExportJsonTextMaybeGzip(cleanUrl, signal);
+    const json = JSON.parse(jsonText);
+
+    const plistPaths = (Array.isArray(json?.config_file_path) ? json.config_file_path : [])
+        .filter((p) => typeof p === 'string' && /\.plist$/i.test(p));
+    const pngNames = new Set();
+
+    const plistFiles = (await Promise.all(plistPaths.map(async (plistPath) => {
+        try {
+            const pResp = await fetch(`${baseDir}${plistPath}`, { signal });
+            if (!pResp.ok) return null;
+            const xml = await pResp.text();
+            const parsed = parsePlist(xml);
+            if (parsed?.frames) {
+                pngNames.add(parsed.metadata?.textureFileName || plistPath.replace(/\.plist$/i, '.png'));
+            } else if (!parsed?.textureImageData && parsed?.textureFileName) {
+                pngNames.add(parsed.textureFileName);
+            }
+            return new File([xml], plistPath, { type: 'application/xml' });
+        } catch (err) {
+            if (err?.name === 'AbortError' || signal?.aborted) throw err;
+            return null;
+        }
+    }))).filter(Boolean);
+
+    const pngFiles = (await Promise.all([...pngNames].map(async (pngName) => {
+        try {
+            const resp = await fetch(`${baseDir}${pngName}`, { signal });
+            if (!resp.ok) return null;
+            const blob = await resp.blob();
+            return new File([blob], pngName, { type: 'image/png' });
+        } catch (err) {
+            if (err?.name === 'AbortError' || signal?.aborted) throw err;
+            return null;
+        }
+    }))).filter(Boolean);
+
+    const jsonFile = new File([jsonText], jsonName, { type: 'application/json' });
+    return loadCocosStudioFromLocalFiles([jsonFile, ...plistFiles, ...pngFiles]);
 }
 
 const TINY_PNG_B64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=';
@@ -415,30 +496,7 @@ async function preloadLive2DModel(resourceBase, charaId, usage, signal) {
 async function preloadArmature(resourceBase, filePath, signal) {
     const rel = normalizeResourceRelPath(filePath);
     const jsonUrl = `${resourceBase}/${rel}`;
-    const dir = jsonUrl.slice(0, jsonUrl.lastIndexOf('/'));
-    const json = await fetchJsonMaybeGzip(jsonUrl, signal);
-
-    const plists = new Map();
-    const images = new Map();
-    const cfgFiles = Array.isArray(json?.config_file_path) ? json.config_file_path : [];
-
-    await Promise.allSettled(
-        cfgFiles.map(async (plistName) => {
-            if (!plistName) return;
-            const plistUrl = `${dir}/${plistName}`;
-            const pResp = await fetch(plistUrl, { signal });
-            if (pResp.ok) {
-                plists.set(plistName, await pResp.text());
-            }
-            const pngName = plistName.replace(/\.plist$/i, '.png');
-            try {
-                const img = await loadImage(`${dir}/${pngName}`, signal);
-                images.set(pngName, img);
-            } catch {}
-        })
-    );
-
-    return { filePath, jsonUrl, json, plists, images };
+    return loadStoryArmatureAssets(jsonUrl, signal);
 }
 
 async function runPool(tasks, concurrency, signal) {
@@ -487,6 +545,7 @@ export async function preloadStory(storyId, { signal, onProgress } = {}) {
         bgs: new Map(),
         items: new Map(),
         armatures: new Map(),
+        logos: new Map(),
         live2d: new Map(),
         charaSprites: new Map(),
         audio: new Map()
@@ -506,11 +565,20 @@ export async function preloadStory(storyId, { signal, onProgress } = {}) {
     }
 
     for (const itemPath of manifest.items) {
-        const url = `${resourceBase}/${normalizeResourceRelPath(itemPath)}`;
+        const rel = normalizeResourceRelPath(itemPath);
+        const enUrl = `${EN_DOWNLOAD_RESOURCE_BASE}/${rel}`;
+        const fallbackUrl = `${resourceBase}/${rel}`;
         jobs.push({
             label: `item:${itemPath}`,
             run: async () => {
-                const img = await loadImage(url, signal);
+                try {
+                    const img = await loadImage(enUrl, signal);
+                    assets.items.set(itemPath, img);
+                    return;
+                } catch (err) {
+                    if (err?.name === 'AbortError') throw err;
+                }
+                const img = await loadImage(fallbackUrl, signal);
                 assets.items.set(itemPath, img);
             }
         });
@@ -522,6 +590,17 @@ export async function preloadStory(storyId, { signal, onProgress } = {}) {
             run: async () => {
                 const data = await preloadArmature(resourceBase, armPath, signal);
                 assets.armatures.set(armPath, data);
+            }
+        });
+    }
+
+    for (const faction of manifest.logos) {
+        const url = `${resourceBase}/image_native/effect/story/logo_${faction}.png`;
+        jobs.push({
+            label: `logo:${faction}`,
+            run: async () => {
+                const img = await loadImage(url, signal);
+                assets.logos.set(faction, img);
             }
         });
     }

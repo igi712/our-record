@@ -15,12 +15,21 @@ const COLOR_TAG_MAP = {
     textgray: '#888888',
     textgrey: '#888888',
     textcyan: '#29b6f6',
-    textgold: '#d4af37'
+    textgold: '#d4af37',
+    // Scene 0 character colors
+    textmabayu: '#f6d860',
+    textmadoka: '#ff9ec6',
+    texthomura: '#c49eff',
+    textmami: '#ffe082',
+    textsayaka: '#7ec8ff',
+    textkyoko: '#ff7b7b',
+    textnagisa: '#ffb878'
 };
 
 const DIRECTIVE_TAGS = new Set([
     'flasheffect',
     'bgeffect',
+    'bheffect',
     'se',
     'bgm',
     'chara',
@@ -33,8 +42,37 @@ const DIRECTIVE_TAGS = new Set([
     'surround',
     'item',
     'jingle',
-    'turneffect'
+    'turneffect',
+    'wait',
+    'fontsize',
+    'name',
+    'live2dname',
+    'eyeclose',
+    'curse'
 ]);
+
+/**
+ * Resolve a Magia Record story color keyword (e.g. `textMabayu`, `textBlack`),
+ * 9-digit RGB string (`"255255255"`), or CSS color (`#hex` / `rgb(...)`).
+ */
+export function resolveStoryColor(colorNameOrRgb) {
+    if (colorNameOrRgb == null) return null;
+    const raw = String(colorNameOrRgb).trim();
+    if (!raw) return null;
+    const lower = raw.toLowerCase();
+    if (COLOR_TAG_MAP[lower]) return COLOR_TAG_MAP[lower];
+    const m9 = raw.match(/^(\d{3})(\d{3})(\d{3})$/);
+    if (m9) {
+        const r = Math.min(255, Number(m9[1]));
+        const g = Math.min(255, Number(m9[2]));
+        const b = Math.min(255, Number(m9[3]));
+        return `rgb(${r}, ${g}, ${b})`;
+    }
+    if (/^#([0-9a-f]{3,8})$/i.test(raw) || /^rgba?\(/i.test(raw)) {
+        return raw;
+    }
+    return null;
+}
 
 /**
  * Parse a Magia Record ADV string into `{ tokens, directives }`:
@@ -58,13 +96,14 @@ export function parseStoryTextWithDirectives(rawText) {
 
     const tokens = [];
     const directives = [];
+    let currentFontSize = null;
 
-    const pushPlain = (str, color) => {
+    const pushPlain = (str, color, fontSize = currentFontSize) => {
         for (const ch of str) {
             if (ch === '@' || ch === '\n') {
                 tokens.push({ type: 'br' });
             } else {
-                tokens.push({ type: 'char', text: ch, color });
+                tokens.push({ type: 'char', text: ch, color, fontSize });
             }
         }
     };
@@ -76,27 +115,33 @@ export function parseStoryTextWithDirectives(rawText) {
 
     while ((match = tagRe.exec(src)) !== null) {
         if (match.index > lastIndex) {
-            pushPlain(src.slice(lastIndex, match.index), null);
+            pushPlain(src.slice(lastIndex, match.index), null, currentFontSize);
         }
-        const tagKey = match[1].toLowerCase();
+        const rawTagKey = match[1].toLowerCase();
+        const tagKey = rawTagKey === 'bheffect' ? 'bgeffect' : rawTagKey;
         const inner = match[2];
         if (COLOR_TAG_MAP[tagKey]) {
-            pushPlain(inner, COLOR_TAG_MAP[tagKey]);
-        } else if (DIRECTIVE_TAGS.has(tagKey)) {
-            directives.push({
-                atTokenIndex: tokens.length,
-                tag: tagKey,
-                value: inner.trim()
-            });
+            pushPlain(inner, COLOR_TAG_MAP[tagKey], currentFontSize);
+        } else if (tagKey === 'fontsize') {
+            const parsedSize = Number(inner.trim());
+            currentFontSize = Number.isFinite(parsedSize) && parsedSize > 0 ? parsedSize : null;
+        } else if (DIRECTIVE_TAGS.has(tagKey) || /^chara\d+$/i.test(tagKey) || /^sprite_\d+$/i.test(tagKey)) {
+            if (tagKey === 'wait' || !/^chara\d+|^sprite_/i.test(tagKey)) {
+                directives.push({
+                    atTokenIndex: tokens.length,
+                    tag: tagKey,
+                    value: inner.trim()
+                });
+            }
         } else {
             // Unknown tag: keep inner text rather than dropping dialogue
-            pushPlain(inner, null);
+            pushPlain(inner, null, currentFontSize);
         }
         lastIndex = tagRe.lastIndex;
     }
 
     if (lastIndex < src.length) {
-        pushPlain(src.slice(lastIndex), null);
+        pushPlain(src.slice(lastIndex), null, currentFontSize);
     }
 
     return { tokens, directives };
@@ -108,13 +153,14 @@ export function parseStoryTextTokens(rawText) {
 
 /**
  * Render the first `visibleCount` tokens into `containerEl` (groups consecutive
- * same-color characters into spans for minimal DOM nodes).
+ * same-style characters into spans for minimal DOM nodes).
  */
 export function renderStoryTokens(containerEl, tokens, visibleCount = tokens.length) {
     containerEl.textContent = '';
     const limit = Math.min(visibleCount, tokens.length);
     let currentSpan = null;
     let currentColor = undefined;
+    let currentFontSize = undefined;
 
     for (let i = 0; i < limit; i++) {
         const tok = tokens[i];
@@ -122,13 +168,18 @@ export function renderStoryTokens(containerEl, tokens, visibleCount = tokens.len
             containerEl.appendChild(document.createElement('br'));
             currentSpan = null;
             currentColor = undefined;
+            currentFontSize = undefined;
             continue;
         }
-        if (tok.color !== currentColor || !currentSpan) {
-            currentColor = tok.color;
-            if (tok.color) {
+        const tokColor = tok.color || null;
+        const tokFontSize = tok.fontSize || null;
+        if (tokColor !== currentColor || tokFontSize !== currentFontSize || !currentSpan) {
+            currentColor = tokColor;
+            currentFontSize = tokFontSize;
+            if (tokColor || tokFontSize) {
                 currentSpan = document.createElement('span');
-                currentSpan.style.color = tok.color;
+                if (tokColor) currentSpan.style.color = tokColor;
+                if (tokFontSize) currentSpan.style.fontSize = `${tokFontSize}px`;
                 containerEl.appendChild(currentSpan);
             } else {
                 currentSpan = document.createTextNode('');
@@ -144,40 +195,145 @@ export function renderStoryTokens(containerEl, tokens, visibleCount = tokens.len
 }
 
 /**
+ * Render all `@`-separated lines into `containerEl` as flex-column `.storyProgressLine`
+ * blocks with tokens beyond `visibleCount` hidden via `visibility: hidden`, so the full
+ * multi-line block height is reserved from character 0 and never shifts vertically mid-turn.
+ */
+function renderStoryTokensReserved(containerEl, tokens, visibleCount = tokens.length) {
+    containerEl.textContent = '';
+    const limit = Math.min(visibleCount, tokens.length);
+
+    let lineEl = document.createElement('div');
+    lineEl.className = 'storyProgressLine';
+    containerEl.appendChild(lineEl);
+
+    let lineHasChars = false;
+    let currentSpan = null;
+    let currentColor = undefined;
+    let currentFontSize = undefined;
+    let currentHidden = undefined;
+
+    for (let i = 0; i < tokens.length; i++) {
+        const tok = tokens[i];
+        if (tok.type === 'br') {
+            if (!lineHasChars) lineEl.innerHTML = '&nbsp;';
+            lineEl = document.createElement('div');
+            lineEl.className = 'storyProgressLine';
+            containerEl.appendChild(lineEl);
+            lineHasChars = false;
+            currentSpan = null;
+            currentColor = undefined;
+            currentFontSize = undefined;
+            currentHidden = undefined;
+            continue;
+        }
+        lineHasChars = true;
+        const tokColor = tok.color || null;
+        const tokFontSize = tok.fontSize || null;
+        const tokHidden = i >= limit;
+        if (tokColor !== currentColor || tokFontSize !== currentFontSize || tokHidden !== currentHidden || !currentSpan) {
+            currentColor = tokColor;
+            currentFontSize = tokFontSize;
+            currentHidden = tokHidden;
+            if (tokColor || tokFontSize || tokHidden) {
+                currentSpan = document.createElement('span');
+                if (tokColor) currentSpan.style.color = tokColor;
+                if (tokFontSize) currentSpan.style.fontSize = `${tokFontSize}px`;
+                if (tokHidden) currentSpan.style.visibility = 'hidden';
+                lineEl.appendChild(currentSpan);
+            } else {
+                currentSpan = document.createTextNode('');
+                lineEl.appendChild(currentSpan);
+            }
+        }
+        if (currentSpan.nodeType === Node.TEXT_NODE) {
+            currentSpan.nodeValue += tok.text;
+        } else {
+            currentSpan.textContent += tok.text;
+        }
+    }
+    if (!lineHasChars) lineEl.innerHTML = '&nbsp;';
+}
+
+/**
  * Create a cancellable typewriter controller for a target element.
+ * Supports inline `[wait:N]` pauses and `[fontSize:N]` spans while preserving directive order.
  * Returns `{ promise, finishNow, cancel, isFinished }`.
  */
-export function startTypewriter(containerEl, rawText, { charsPerSec = 48, onDirective = null } = {}) {
+export function startTypewriter(containerEl, rawText, { charsPerSec = 48, onDirective = null, reserveLayout = false } = {}) {
+    const renderFn = reserveLayout ? renderStoryTokensReserved : renderStoryTokens;
     const { tokens, directives } = parseStoryTextWithDirectives(rawText);
     const total = tokens.length;
     let nextDirectiveIdx = 0;
+    let pausedUntilMs = 0;
+    let totalPausedMs = 0;
+    let waitTimer = 0;
 
-    const flushDirectivesUpTo = (limit) => {
-        if (!onDirective || directives.length === 0) return;
-        while (nextDirectiveIdx < directives.length && directives[nextDirectiveIdx].atTokenIndex <= limit) {
-            try {
-                onDirective(directives[nextDirectiveIdx]);
-            } catch {}
-            nextDirectiveIdx++;
+    const flushAllDirectivesImmediate = () => {
+        if (waitTimer) {
+            clearTimeout(waitTimer);
+            waitTimer = 0;
         }
+        if (!onDirective) {
+            nextDirectiveIdx = directives.length;
+            return;
+        }
+        while (nextDirectiveIdx < directives.length) {
+            const d = directives[nextDirectiveIdx++];
+            if (d.tag === 'wait') continue;
+            try {
+                onDirective(d);
+            } catch {}
+        }
+    };
+
+    // Process directives up to `limit`; if a `wait` directive is reached, pause typing + subsequent
+    // directives (even at the same `atTokenIndex`) until the wait finishes. Returns `true` if paused.
+    const processDirectivesUpTo = (limit, nowMs, onWaitResume) => {
+        while (nextDirectiveIdx < directives.length && directives[nextDirectiveIdx].atTokenIndex <= limit) {
+            const d = directives[nextDirectiveIdx++];
+            if (d.tag === 'wait') {
+                const waitSec = Number(d.value);
+                if (Number.isFinite(waitSec) && waitSec > 0) {
+                    const waitMs = Math.round(waitSec * 1000);
+                    pausedUntilMs = nowMs + waitMs;
+                    totalPausedMs += waitMs;
+                    if (onWaitResume) {
+                        waitTimer = setTimeout(() => {
+                            waitTimer = 0;
+                            onWaitResume();
+                        }, waitMs);
+                    }
+                    return true;
+                }
+                continue;
+            }
+            if (onDirective) {
+                try {
+                    onDirective(d);
+                } catch {}
+            }
+        }
+        return false;
     };
 
     if (total === 0) {
         containerEl.textContent = '';
-        flushDirectivesUpTo(0);
-        return {
-            promise: Promise.resolve(),
-            finishNow: () => {},
-            cancel: () => {},
-            isFinished: () => true
-        };
+        if (directives.length === 0) {
+            return {
+                promise: Promise.resolve(),
+                finishNow: () => {},
+                cancel: () => {},
+                isFinished: () => true
+            };
+        }
     }
 
     let finished = false;
     let cancelled = false;
     let rafId = 0;
     let startTime = 0;
-    let lastCount = -1;
+    let lastCount = total === 0 ? 0 : -1;
     let resolveDone = null;
 
     const promise = new Promise((resolve) => {
@@ -191,9 +347,13 @@ export function startTypewriter(containerEl, rawText, { charsPerSec = 48, onDire
             cancelAnimationFrame(rafId);
             rafId = 0;
         }
+        if (waitTimer) {
+            clearTimeout(waitTimer);
+            waitTimer = 0;
+        }
         if (!cancelled) {
-            renderStoryTokens(containerEl, tokens, total);
-            flushDirectivesUpTo(total);
+            renderFn(containerEl, tokens, total);
+            flushAllDirectivesImmediate();
         }
         resolveDone?.();
     };
@@ -201,13 +361,36 @@ export function startTypewriter(containerEl, rawText, { charsPerSec = 48, onDire
     const tick = (now) => {
         if (finished || cancelled) return;
         if (!startTime) startTime = now;
-        const elapsedSec = (now - startTime) / 1000;
-        const count = Math.min(total, Math.max(1, Math.floor(elapsedSec * charsPerSec) + 1));
+
+        if (pausedUntilMs > 0) {
+            if (now < pausedUntilMs) {
+                rafId = requestAnimationFrame(tick);
+                return;
+            }
+            pausedUntilMs = 0;
+        }
+
+        const activeElapsedSec = Math.max(0, (now - startTime - totalPausedMs) / 1000);
+        const count = total === 0
+            ? 0
+            : Math.min(total, Math.max(1, Math.floor(activeElapsedSec * charsPerSec) + 1));
+
         if (count !== lastCount) {
             lastCount = count;
-            renderStoryTokens(containerEl, tokens, count);
-            flushDirectivesUpTo(count);
+            renderFn(containerEl, tokens, count);
         }
+
+        const pausedByWait = processDirectivesUpTo(count, now, total === 0 ? () => {
+            if (!finished && !cancelled) rafId = requestAnimationFrame(tick);
+        } : null);
+
+        if (pausedByWait) {
+            if (total > 0) {
+                rafId = requestAnimationFrame(tick);
+            }
+            return;
+        }
+
         if (count >= total) {
             complete();
             return;
@@ -253,6 +436,7 @@ export function startNarrationReveal(containerEl, rawText, { lineDelayMs = 900, 
     const { tokens, directives } = parseStoryTextWithDirectives(rawText);
     if (onDirective && directives.length > 0) {
         for (const d of directives) {
+            if (d.tag === 'wait') continue;
             try {
                 onDirective(d);
             } catch {}

@@ -659,7 +659,7 @@ canvas {
 /* Fullscreen USM movie player overlay framed to the active game viewport */
 #moviePlayerOverlay {
     position: fixed;
-    z-index: 500;
+    z-index: 16000;
     background: #000000;
     display: flex;
     align-items: center;
