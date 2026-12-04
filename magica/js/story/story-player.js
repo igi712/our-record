@@ -6,6 +6,7 @@
 // HUD (`LOG`, `AUTO`, `PAUSE`, `SKIP`), Backlog modal, and branching (`select`/`changeGroup`).
 
 import { magicaUrl } from '../paths.js';
+import { getPlayerName, setPlayerName } from '../popups.js';
 import { setBgVisible } from '../engine/bg.js';
 import { setTapEffectSuppressed } from '../engine/common-events.js';
 import { playUsmMovie, stopUsmMovie, isUsmMoviePlaying } from '../engine/usm-player.js';
@@ -25,8 +26,9 @@ import { createStoryEffectsManager } from './story-effects.js';
 
 const WORLD_W = 1024;
 const HOME16_H = 576;
-const DEFAULT_FADE_MS = 450;
-const FAST_FADE_MS = 180;
+const DEFAULT_FADE_MS = 500;
+const ROLL_FADE_MS = 400;
+const FAST_FADE_MS = 200;
 const BG_CROSSFADE_MS = 500;
 const BG_CAMERA_PAN_MS = 420;
 const CHARA_POST_BG_CROSSFADE_DELAY_MS = 200;
@@ -35,8 +37,30 @@ const NARRATION_POST_FADEOUT_DELAY_MS = 250;
 const NARRATION_TEXT_FADEOUT_MS = 80;
 const DIALOGUE_PRE_TYPE_DELAY_MS = 100;
 const DIALOGUE_ARROW_DELAY_MS = 200;
+const NARRATION_FADE_MS = 500;
 const DEFAULT_NARRATION_COVER_OPACITY = 185;
 const NARRATION_VIGNETTE_URL = magicaUrl('resource/image_native/story/narration.png');
+const STORY_CHOICES_STORAGE_KEY = 'mrStorySelectedChoices';
+
+function loadSelectedChoiceIds() {
+    try {
+        const raw = localStorage.getItem(STORY_CHOICES_STORAGE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr.map(Number).filter(Number.isFinite) : []);
+    } catch {
+        return new Set();
+    }
+}
+
+function saveSelectedChoiceId(altId) {
+    const id = Number(altId);
+    if (!Number.isFinite(id)) return;
+    try {
+        const set = loadSelectedChoiceIds();
+        set.add(id);
+        localStorage.setItem(STORY_CHOICES_STORAGE_KEY, JSON.stringify([...set]));
+    } catch {}
+}
 
 const BLACK_BG_KEYWORDS = new Set([
     'black',
@@ -349,6 +373,33 @@ function createStageDom({
     tapLayer.className = 'storyTapLayer';
     hudStage.appendChild(tapLayer);
 
+    // Player Name Input (`inputText`) modal
+    const inputOverlay = document.createElement('div');
+    inputOverlay.className = 'storyInputOverlay';
+    inputOverlay.addEventListener('click', (e) => {
+        e.stopPropagation();
+    });
+    const inputStage = document.createElement('div');
+    inputStage.className = 'storyInputStage';
+    const inputCard = document.createElement('form');
+    inputCard.className = 'storyInputCard';
+    const inputTitle = document.createElement('h3');
+    inputTitle.className = 'storyInputTitle';
+    inputTitle.textContent = 'Enter your name';
+    const inputField = document.createElement('input');
+    inputField.type = 'text';
+    inputField.className = 'storyInputField';
+    inputField.maxLength = 8;
+    const inputSubmitBtn = document.createElement('button');
+    inputSubmitBtn.type = 'submit';
+    inputSubmitBtn.className = 'storyInputSubmitBtn se_decide';
+    inputSubmitBtn.textContent = 'Confirm';
+    inputCard.appendChild(inputTitle);
+    inputCard.appendChild(inputField);
+    inputCard.appendChild(inputSubmitBtn);
+    inputStage.appendChild(inputCard);
+    inputOverlay.appendChild(inputStage);
+
     overlay.appendChild(turnEffectLayer);
     overlay.appendChild(narrationBg);
     overlay.appendChild(fnarrationCover);
@@ -360,6 +411,7 @@ function createStageDom({
     overlay.appendChild(hudStage);
     overlay.appendChild(logOverlay);
     overlay.appendChild(pauseOverlay);
+    overlay.appendChild(inputOverlay);
 
     return {
         overlay,
@@ -396,7 +448,12 @@ function createStageDom({
         logScroll,
         logCloseBtn,
         pauseOverlay,
-        pauseStage
+        pauseStage,
+        inputOverlay,
+        inputStage,
+        inputTitle,
+        inputCard,
+        inputField
     };
 }
 
@@ -435,6 +492,7 @@ function clearPixiBg(bgContainer, bgState) {
     if (bgState) {
         bgState.loadToken++;
         bgState.fadeToken++;
+        bgState.currentSpec = null;
         if (bgState.fadeRafId) {
             cancelAnimationFrame(bgState.fadeRafId);
             bgState.fadeRafId = 0;
@@ -495,6 +553,26 @@ function loadBgImageFallback(url, signal) {
     });
 }
 
+async function resolveBgSpec(bgName, assets, resourceBase, signal) {
+    const raw = String(bgName || '').trim();
+    if (!raw) return { kind: 'solid', color: 0x000000 };
+    const lower = raw.toLowerCase();
+    if (lower === 'white') return { kind: 'solid', color: 0xffffff };
+    if (BLACK_BG_KEYWORDS.has(lower) || !/\.(jpg|jpeg|png|webp)$/i.test(raw)) {
+        return { kind: 'solid', color: 0x000000 };
+    }
+    let img = assets?.bgs?.get(raw) || null;
+    if (!img) {
+        try {
+            img = await loadBgImageFallback(`${resourceBase}/image_native/bg/story/${raw}`, signal);
+        } catch (err) {
+            if (err?.name === 'AbortError') throw err;
+            img = null;
+        }
+    }
+    return img ? { kind: 'image', img } : { kind: 'solid', color: 0x000000 };
+}
+
 async function applyPixiBackground(bgContainer, bgState, bgName, assets, resourceBase, { crossfade = false, cameraPan = false, signal = null } = {}) {
     if (!bgContainer || bgContainer.destroyed) return { fadePromise: Promise.resolve() };
     const raw = String(bgName || '').trim();
@@ -509,12 +587,14 @@ async function applyPixiBackground(bgContainer, bgState, bgName, assets, resourc
         g.__mrIsSolidBg = true;
         g.__mrSolidColor = lower === 'white' ? 0xffffff : 0x000000;
         slide = g;
+        bgState.currentSpec = { kind: 'solid', color: g.__mrSolidColor };
     } else if (!/\.(jpg|jpeg|png|webp)$/i.test(raw)) {
         console.warn(`[story-player] Unrecognized background keyword "${raw}", falling back to black`);
         const g = new PIXI.Graphics();
         g.__mrIsSolidBg = true;
         g.__mrSolidColor = 0x000000;
         slide = g;
+        bgState.currentSpec = { kind: 'solid', color: 0x000000 };
     } else {
         let img = assets?.bgs?.get(raw) || null;
         if (!img) {
@@ -540,11 +620,13 @@ async function applyPixiBackground(bgContainer, bgState, bgName, assets, resourc
             sp.__mrNaturalW = tex.width || img.naturalWidth || WORLD_W;
             sp.__mrNaturalH = tex.height || img.naturalHeight || 768;
             slide = sp;
+            bgState.currentSpec = { kind: 'image', img };
         } else {
             const g = new PIXI.Graphics();
             g.__mrIsSolidBg = true;
             g.__mrSolidColor = 0x000000;
             slide = g;
+            bgState.currentSpec = { kind: 'solid', color: 0x000000 };
         }
     }
 
@@ -651,7 +733,7 @@ async function runCurtainTransition(dom, kind, customTimeSec, direction, { asset
 
     const durationMs = Number.isFinite(Number(customTimeSec)) && Number(customTimeSec) >= 0
         ? Math.round(Number(customTimeSec) * 1000)
-        : (isFast ? FAST_FADE_MS : DEFAULT_FADE_MS);
+        : (isFast ? FAST_FADE_MS : (isRoll ? ROLL_FADE_MS : DEFAULT_FADE_MS));
 
     dom.curtain.classList.toggle('white', isWhite);
 
@@ -663,13 +745,22 @@ async function runCurtainTransition(dom, kind, customTimeSec, direction, { asset
         const preloadedLogo = assets?.logos?.get(faction);
         const logoUrl = preloadedLogo?.src || (resourceBase ? `${resourceBase}/image_native/effect/story/logo_${faction}.png` : '');
         if (logoUrl && dom.curtainLogo) {
-            if (direction === 'out' && !dom.curtainLogo.classList.contains('visible')) {
-                dom.curtainLogo.src = logoUrl;
-                dom.curtainLogo.classList.add('visible');
-                await waitMs(420, signal);
+            if (direction === 'out') {
+                if (!dom.curtainLogo.classList.contains('visible')) {
+                    dom.curtainLogo.src = logoUrl;
+                    void dom.curtainLogo.offsetWidth;
+                    dom.curtainLogo.classList.add('visible');
+                    await waitMs(400, signal);
+                    if (signal?.aborted) return;
+                    await waitMs(isRoll ? 800 : 1000, signal);
+                    if (signal?.aborted) return;
+                }
+                dom.curtainLogo.classList.remove('visible');
+                await waitMs(400, signal);
                 if (signal?.aborted) return;
             } else if (direction === 'in') {
                 dom.curtainLogo.src = logoUrl;
+                void dom.curtainLogo.offsetWidth;
                 dom.curtainLogo.classList.add('visible');
             }
         }
@@ -714,7 +805,7 @@ async function runCurtainTransition(dom, kind, customTimeSec, direction, { asset
 }
 
 function hideDialogue(dom) {
-    dom.speechBox.classList.remove('visible');
+    dom.speechBox.classList.remove('visible', 'shout-shaking');
     dom.nextIndicator.classList.remove('visible');
 }
 
@@ -724,20 +815,21 @@ function hideAvDialogue(dom) {
     dom.avText.textContent = '';
 }
 
-function prepareAvBox(dom, { position, speaker, textColor }) {
+function prepareAvBox(dom, { position, speaker, textColor, nameColor }) {
     hideDialogue(dom);
     dom.avBox.className = `storyAvBox visible pos-${position}`;
-    const resolved = resolveStoryColor(textColor) || '#ffffff';
+    const resolvedText = resolveStoryColor(textColor) || '#ffffff';
+    const resolvedName = resolveStoryColor(nameColor || textColor) || '#ffffff';
     dom.avName.textContent = speaker || '';
     dom.avName.style.display = speaker ? '' : 'none';
-    dom.avName.style.color = resolved;
+    dom.avName.style.color = resolvedName;
     dom.avText.textContent = '';
-    dom.avText.style.color = resolved;
+    dom.avText.style.color = resolvedText;
 }
 
-function setNarrationBg(dom, bgName, assets, resourceBase, { instant = false, crossfade = false, durationMs = BG_CROSSFADE_MS } = {}) {
+function setNarrationBg(dom, bgName, assets, resourceBase, { instant = false, crossfade = false, durationMs = NARRATION_FADE_MS } = {}) {
     const raw = String(bgName || '').trim();
-    dom.narrationBg.style.transitionDuration = instant ? '0ms' : '350ms';
+    dom.narrationBg.style.transitionDuration = instant ? '0ms' : `${NARRATION_FADE_MS}ms`;
     if (!raw) {
         if (instant) {
             dom.narrationBg.style.opacity = '0';
@@ -794,7 +886,7 @@ function setNarrationBg(dom, bgName, assets, resourceBase, { instant = false, cr
 
 function setNarrationCover(dom, opacityByte, { instant = false } = {}) {
     const alpha = Math.max(0, Math.min(1, Number(opacityByte) / 255));
-    dom.narrationCover.style.transitionDuration = instant ? '0ms' : '350ms';
+    dom.narrationCover.style.transitionDuration = instant ? '0ms' : `${NARRATION_FADE_MS}ms`;
     if (instant) void dom.narrationCover.offsetWidth;
     dom.narrationCover.style.backgroundColor = `rgba(0, 0, 0, ${alpha})`;
 }
@@ -843,10 +935,10 @@ async function hideNarrationLayer(dom, { instant = false, signal = null } = {}) 
         return;
     }
     dom.narrationText.classList.add('fading-out');
-    dom.narrationBg.style.transitionDuration = '350ms';
+    dom.narrationBg.style.transitionDuration = `${NARRATION_FADE_MS}ms`;
     dom.narrationBg.style.opacity = '0';
     setNarrationCover(dom, 0, { instant: false });
-    await waitMs(350, signal);
+    await waitMs(NARRATION_FADE_MS, signal);
     dom.narrationText.textContent = '';
     dom.narrationText.classList.remove('fading-out', 'align-left');
     dom.narrationText.style.marginLeft = '';
@@ -858,7 +950,7 @@ async function hideNarrationLayer(dom, { instant = false, signal = null } = {}) 
 }
 
 function applyFnarrationCover(dom, state, assets, resourceBase, { instant = false } = {}) {
-    dom.fnarrationCover.style.transitionDuration = instant ? '0ms' : '350ms';
+    dom.fnarrationCover.style.transitionDuration = instant ? '0ms' : `${NARRATION_FADE_MS}ms`;
     if (instant) void dom.fnarrationCover.offsetWidth;
     if (state.coverBg) {
         const preloaded = assets?.bgs?.get(state.coverBg) || assets?.items?.get(state.coverBg);
@@ -889,6 +981,12 @@ function showFnarrationLayer(dom, state, assets, resourceBase, { progressMode = 
     dom.fnarrationBox.style.left = `${(WORLD_W / 2) + Number(state.x || 0)}px`;
     dom.fnarrationBox.style.top = `${(viewH / 2) - Number(state.y || 0)}px`;
     dom.fnarrationBox.style.width = state.width ? `${Math.min(940, Number(state.width))}px` : '';
+    dom.fnarrationBox.style.padding = state.lineMargin != null
+        ? `${Math.max(0, Number(state.lineMargin))}px 16px`
+        : '';
+    dom.fnarrationBox.style.minHeight = (state.height > 0 && state.height <= 768)
+        ? `${Number(state.height)}px`
+        : '';
 
     dom.fnarrationText.classList.toggle('progress-mode', progressMode);
     dom.fnarrationText.style.fontSize = state.fontSize ? `${Number(state.fontSize)}px` : '';
@@ -924,9 +1022,9 @@ async function hideFnarrationLayer(dom, { instant = false, signal = null } = {})
         return;
     }
     dom.fnarrationText.classList.add('fading-out');
-    dom.fnarrationCover.style.transitionDuration = '350ms';
+    dom.fnarrationCover.style.transitionDuration = `${NARRATION_FADE_MS}ms`;
     dom.fnarrationCover.style.backgroundColor = 'rgba(0, 0, 0, 0)';
-    await waitMs(350, signal);
+    await waitMs(NARRATION_FADE_MS, signal);
     dom.fnarrationText.textContent = '';
     dom.fnarrationText.classList.remove('fading-out', 'progress-mode');
     dom.fnarrationBox.classList.remove('visible', 'anchor-top');
@@ -940,6 +1038,8 @@ function prepareDialogueBox(dom, { position, speaker, isShout }) {
     dom.speechBox.className = 'storySpeechBox visible';
     if (isShout) {
         dom.speechBox.classList.add('style-shout');
+        void dom.speechBox.offsetWidth;
+        dom.speechBox.classList.add('shout-shaking');
     } else {
         dom.speechBox.classList.add(`pos-${position}`);
         dom.speechBox.classList.add(hasName ? 'has-name' : 'no-name');
@@ -994,7 +1094,12 @@ export async function playStory(storyIds, meta = {}) {
     let logOpen = false;
     let pauseOpen = false;
     let selectOpen = false;
+    let inputOpen = false;
     let activeTurnAutoContext = null;
+    let autoTurnSkipResolver = null;
+    let skipHandlerFn = () => {
+        if (partController) partController.abort();
+    };
 
     const clearAutoTimer = () => {
         autoWaitToken++;
@@ -1079,6 +1184,12 @@ export async function playStory(storyIds, meta = {}) {
                     renderStoryTokens(body, entry.tokens, entry.tokens.length);
                     item.appendChild(body);
                 } else {
+                    if (entry.speaker) {
+                        const spEl = document.createElement('div');
+                        spEl.className = 'storyLogSpeaker';
+                        spEl.textContent = entry.speaker;
+                        item.appendChild(spEl);
+                    }
                     renderStoryTokens(item, entry.tokens, entry.tokens.length);
                 }
                 dom.logScroll.appendChild(item);
@@ -1119,25 +1230,8 @@ export async function playStory(storyIds, meta = {}) {
     };
 
     const skipCurrentPart = () => {
-        if (stopped) return;
-        clearAutoTimer();
-        if (logOpen) closeLogModal();
-        if (pauseOpen) closePauseModal();
-        if (partController) partController.abort();
-        audioManager?.stopAll({ fadeMs: 80 });
-        if (activeLipSync) {
-            activeLipSync.stop();
-            activeLipSync = null;
-        }
-        if (activeTypewriter) {
-            activeTypewriter.cancel();
-            activeTypewriter = null;
-        }
-        if (tapResolver) {
-            const r = tapResolver;
-            tapResolver = null;
-            r();
-        }
+        if (stopped || inputOpen) return;
+        skipHandlerFn();
     };
 
     const stop = () => {
@@ -1186,7 +1280,7 @@ export async function playStory(storyIds, meta = {}) {
     storyPixiRoot.addChild(storyCharaContainer);
     storyPixiRoot.addChild(storyCharaFrontFxContainer);
 
-    const bgState = { loadToken: 0, fadeToken: 0, fadeRafId: 0, fadeResolve: null };
+    const bgState = { loadToken: 0, fadeToken: 0, fadeRafId: 0, fadeResolve: null, currentSpec: null };
     let effectsManager = null;
     const itemManager = createStoryItemManager({
         pixiBackContainer: storyCharaBackFxContainer,
@@ -1260,15 +1354,21 @@ export async function playStory(storyIds, meta = {}) {
     };
 
     const syncHandler = () => {
-        syncStageBounds(dom.overlay, [dom.stage, dom.frontItemStage, dom.hudStage, dom.logStage, dom.pauseStage]);
+        syncStageBounds(dom.overlay, [dom.stage, dom.frontItemStage, dom.hudStage, dom.logStage, dom.pauseStage, dom.inputStage]);
         syncPixiContainers();
     };
 
     let activeChapterHandle = null;
 
     const handleAdvanceInput = () => {
-        if (stopped || isUsmMoviePlaying() || logOpen || pauseOpen || selectOpen) return;
+        if (stopped || isUsmMoviePlaying() || logOpen || pauseOpen || selectOpen || inputOpen) return;
         clearAutoTimer();
+        if (autoTurnSkipResolver) {
+            const r = autoTurnSkipResolver;
+            autoTurnSkipResolver = null;
+            r();
+            return;
+        }
         if (activeChapterHandle && activeChapterHandle.isInPhase()) {
             activeChapterHandle.skipToStay();
             return;
@@ -1290,7 +1390,7 @@ export async function playStory(storyIds, meta = {}) {
     };
 
     const onOverlayClick = (e) => {
-        if (e.target.closest('.storySkipBtn, .storyHudCircleBtn, .storyLogOverlay, .storyPauseOverlay, .storySelectOverlay')) {
+        if (e.target.closest('.storySkipBtn, .storyHudCircleBtn, .storyLogOverlay, .storyPauseOverlay, .storySelectOverlay, .storyInputOverlay')) {
             return;
         }
         handleAdvanceInput();
@@ -1298,6 +1398,7 @@ export async function playStory(storyIds, meta = {}) {
 
     const onKeyDown = (e) => {
         if (stopped || isUsmMoviePlaying()) return;
+        if (inputOpen) return;
         audioManager?.resume();
         if (e.key === 'Escape') {
             e.preventDefault();
@@ -1340,10 +1441,19 @@ export async function playStory(storyIds, meta = {}) {
         dom.selectOverlay.textContent = '';
         dom.selectOverlay.classList.add('visible');
 
+        const savedChoices = loadSelectedChoiceIds();
+        const btns = [];
         let resolved = false;
+        let picking = false;
+        let pickTimer = 0;
+
         const finish = (choice) => {
             if (resolved) return;
             resolved = true;
+            if (pickTimer) {
+                clearTimeout(pickTimer);
+                pickTimer = 0;
+            }
             if (partSignal) partSignal.removeEventListener('abort', onAbort);
             dom.selectOverlay.classList.remove('visible');
             dom.selectOverlay.textContent = '';
@@ -1357,20 +1467,103 @@ export async function playStory(storyIds, meta = {}) {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'storyChoiceBtn se_decide';
+            if (choice?.alternativeId != null && savedChoices.has(Number(choice.alternativeId))) {
+                btn.classList.add('previously-selected');
+            }
             const { tokens } = parseStoryTextWithDirectives(String(choice?.textSelect || ''));
             const inner = document.createElement('span');
             renderStoryTokens(inner, tokens, tokens.length);
             btn.appendChild(inner);
             btn.addEventListener('click', (e) => {
                 e.stopPropagation();
-                if (resolved) return;
-                btn.classList.add('selected');
+                if (resolved || picking) return;
+                picking = true;
+                if (choice?.alternativeId != null) {
+                    saveSelectedChoiceId(choice.alternativeId);
+                }
+                for (const b of btns) {
+                    if (b === btn) {
+                        b.classList.add('selected', 'choice-picked');
+                    } else {
+                        b.classList.add('choice-unpicked');
+                    }
+                }
                 pushLogEntry({ kind: 'choice', text: String(choice?.textSelect || '') });
-                setTimeout(() => finish(choice), 140);
+                pickTimer = setTimeout(() => {
+                    pickTimer = 0;
+                    finish(choice);
+                }, 400);
             });
+            btns.push(btn);
             dom.selectOverlay.appendChild(btn);
         });
     });
+
+    const waitForInputText = (promptText, partSignal) => new Promise((resolve) => {
+        if (stopped || signal.aborted || partSignal?.aborted) {
+            resolve();
+            return;
+        }
+        clearAutoTimer();
+        inputOpen = true;
+        const trimmedPrompt = typeof promptText === 'string' ? promptText.trim() : '';
+        dom.inputTitle.textContent = (trimmedPrompt && trimmedPrompt !== '1' && trimmedPrompt.toLowerCase() !== 'username')
+            ? trimmedPrompt
+            : 'Enter your name';
+        dom.inputField.value = getPlayerName();
+        dom.inputOverlay.classList.add('visible');
+        setTimeout(() => {
+            if (inputOpen) dom.inputField.focus();
+        }, 0);
+
+        let done = false;
+        const cleanup = () => {
+            if (done) return;
+            done = true;
+            dom.inputCard.removeEventListener('submit', onSubmit);
+            if (partSignal) partSignal.removeEventListener('abort', onAbort);
+            dom.inputOverlay.classList.remove('visible');
+            inputOpen = false;
+            resolve();
+        };
+        const onSubmit = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const val = dom.inputField.value.trim();
+            if (val) setPlayerName(val);
+            cleanup();
+        };
+        const onAbort = () => cleanup();
+        dom.inputCard.addEventListener('submit', onSubmit);
+        if (partSignal) partSignal.addEventListener('abort', onAbort, { once: true });
+    });
+
+    const waitAutoTurnDelay = (ms, turnSignal, skippable) => {
+        if (ms <= 0) return Promise.resolve();
+        if (!skippable) return waitMs(ms, turnSignal);
+        return new Promise((resolve) => {
+            if (stopped || signal.aborted || turnSignal?.aborted) {
+                resolve();
+                return;
+            }
+            let done = false;
+            let timer = 0;
+            const finish = () => {
+                if (done) return;
+                done = true;
+                if (timer) {
+                    clearTimeout(timer);
+                    timer = 0;
+                }
+                if (autoTurnSkipResolver === finish) autoTurnSkipResolver = null;
+                if (turnSignal) turnSignal.removeEventListener('abort', finish);
+                resolve();
+            };
+            autoTurnSkipResolver = finish;
+            if (turnSignal) turnSignal.addEventListener('abort', finish, { once: true });
+            timer = setTimeout(finish, ms);
+        });
+    };
 
     let underlyingSuspended = false;
     let prevUiDisplay = '';
@@ -1425,7 +1618,13 @@ export async function playStory(storyIds, meta = {}) {
             pixiFrontContainer: storyCharaFrontFxContainer,
             turnEffectEl: dom.turnEffectLayer,
             flashEffectEl: dom.flashLayer,
-            resourceBase
+            resourceBase,
+            onFrameEventAudio: (kind, name) => {
+                if (!audioManager || stopped) return;
+                if (kind === 'se') audioManager.playSe(name).catch(() => {});
+                else if (kind === 'bgm') audioManager.playBgm(name).catch(() => {});
+                else if (kind === 'surround') audioManager.playSurround(name).catch(() => {});
+            }
         });
 
         for (let partIdx = 0; partIdx < ids.length; partIdx++) {
@@ -1464,7 +1663,7 @@ export async function playStory(storyIds, meta = {}) {
                         window.cameraContainer.addChild(storyPixiRoot);
                     }
                 }
-                syncStageBounds(dom.overlay, [dom.stage, dom.frontItemStage, dom.hudStage, dom.logStage, dom.pauseStage]);
+                syncStageBounds(dom.overlay, [dom.stage, dom.frontItemStage, dom.hudStage, dom.logStage, dom.pauseStage, dom.inputStage]);
                 syncPixiContainers();
                 document.body.appendChild(dom.overlay);
                 window.addEventListener('mrv2:viewportChange', syncHandler);
@@ -1499,10 +1698,92 @@ export async function playStory(storyIds, meta = {}) {
 
             let currentGroupKey = 'group_1';
             let turns = getStoryGroup(bundle.json, currentGroupKey);
+            const skipTransitionMap = new Map();
+            if (Array.isArray(bundle.json?.skipTransitionList)) {
+                for (const st of bundle.json.skipTransitionList) {
+                    if (!st || typeof st !== 'object' || !st.from) continue;
+                    skipTransitionMap.set(String(st.from), {
+                        to: st.to ? String(st.to) : '',
+                        canSkip: st.canSkip !== false
+                    });
+                }
+            }
+            const updateSkipButtonState = () => {
+                const trans = skipTransitionMap.get(currentGroupKey);
+                dom.skipBtn.classList.toggle('disabled', Boolean(trans && trans.canSkip === false));
+            };
+            updateSkipButtonState();
+
+            let pendingSkipGroup = null;
+            let activeGroupController = new AbortController();
+            const onPartAbortForGroup = () => activeGroupController.abort();
+            partSignal.addEventListener('abort', onPartAbortForGroup);
+
+            skipHandlerFn = () => {
+                const trans = skipTransitionMap.get(currentGroupKey);
+                if (trans) {
+                    if (trans.canSkip === false) return;
+                    if (trans.to && getStoryGroup(bundle.json, trans.to).length > 0) {
+                        clearAutoTimer();
+                        if (logOpen) closeLogModal();
+                        if (pauseOpen) closePauseModal();
+                        pendingSkipGroup = trans.to;
+                        activeGroupController.abort();
+                        audioManager?.stopAll({ fadeMs: 80 });
+                        if (activeLipSync) {
+                            activeLipSync.stop();
+                            activeLipSync = null;
+                        }
+                        if (activeTypewriter) {
+                            activeTypewriter.cancel();
+                            activeTypewriter = null;
+                        }
+                        if (autoTurnSkipResolver) {
+                            const r = autoTurnSkipResolver;
+                            autoTurnSkipResolver = null;
+                            r();
+                        }
+                        if (tapResolver) {
+                            const r = tapResolver;
+                            tapResolver = null;
+                            r();
+                        }
+                        return;
+                    }
+                }
+                clearAutoTimer();
+                if (logOpen) closeLogModal();
+                if (pauseOpen) closePauseModal();
+                partController.abort();
+                audioManager?.stopAll({ fadeMs: 80 });
+                if (activeLipSync) {
+                    activeLipSync.stop();
+                    activeLipSync = null;
+                }
+                if (activeTypewriter) {
+                    activeTypewriter.cancel();
+                    activeTypewriter = null;
+                }
+                if (autoTurnSkipResolver) {
+                    const r = autoTurnSkipResolver;
+                    autoTurnSkipResolver = null;
+                    r();
+                }
+                if (tapResolver) {
+                    const r = tapResolver;
+                    tapResolver = null;
+                    r();
+                }
+            };
+
             const names = { left: '', right: '', center: '' };
             const avNames = { left: '', right: '', center: '' };
             let textAvColor = '255255255';
             let textAvColorRGB = null;
+            let nameAvColor = '';
+            let nameAvColorRGB = '';
+            let narrationLogName = '';
+            let fnarrationLogName = '';
 
             let narrationActive = false;
             let narrationCoverOpacity = DEFAULT_NARRATION_COVER_OPACITY;
@@ -1565,8 +1846,9 @@ export async function playStory(storyIds, meta = {}) {
                 else if (tag === 'flasheffect') effectsManager?.playFlashEffect(val);
                 else if (tag === 'bgeffect') effectsManager?.playBgEffect(val);
                 else if (tag === 'turneffect') effectsManager?.setTurnEffect(val, { signal: partSignal }).catch(() => {});
-                else if (tag === 'chara') {
+                else if (tag === 'chara' || tag === 'live2dname') {
                     charaManager.applyInlineCharaDirective(val, {
+                        matchByLive2dName: tag === 'live2dname',
                         onPlayVoice: (actorKey, voicePath) => {
                             audioManager?.playVoice({
                                 kind: 'voiceFull',
@@ -1587,7 +1869,8 @@ export async function playStory(storyIds, meta = {}) {
                 for (let k = 0; k < requestedStartTurn; k++) {
                     const pt = turns[k];
                     if (!pt || typeof pt !== 'object') continue;
-                    if (pt.bg !== undefined && pt.bg !== '') lastBg = String(pt.bg);
+                    const ptBg = (pt.bg !== undefined && pt.bg !== '') ? pt.bg : pt.questBg;
+                    if (ptBg !== undefined && ptBg !== '') lastBg = String(ptBg);
                     if (pt.bgm !== undefined) lastBgm = String(pt.bgm);
                     if (pt.nameLeft !== undefined) names.left = String(pt.nameLeft || '');
                     if (pt.nameRight !== undefined) names.right = String(pt.nameRight || '');
@@ -1605,14 +1888,46 @@ export async function playStory(storyIds, meta = {}) {
                 if (lastBgm && lastBgm.toLowerCase() !== 'stop') {
                     audioManager.playBgm(lastBgm).catch(() => {});
                 }
-                if (!turns[requestedStartTurn]?.turnChangeOut) {
+                if (!turns[requestedStartTurn]?.turnChangeOut && !turns[requestedStartTurn]?.questTurnChangeOut) {
                     dom.curtain.style.transition = 'none';
                     dom.curtain.style.opacity = '0';
                 }
                 i = requestedStartTurn;
             }
+            const applyPendingSkipIfNeeded = () => {
+                if (!pendingSkipGroup || stopped || signal.aborted || partSignal.aborted) return false;
+                const nextGroup = pendingSkipGroup;
+                pendingSkipGroup = null;
+                const nextTurns = getStoryGroup(bundle.json, nextGroup);
+                if (nextTurns.length === 0) return false;
+                activeGroupController = new AbortController();
+                currentGroupKey = nextGroup;
+                turns = nextTurns;
+                i = 0;
+                updateSkipButtonState();
+                hideDialogue(dom);
+                hideAvDialogue(dom);
+                hideNarrationLayer(dom, { instant: true });
+                hideFnarrationLayer(dom, { instant: true });
+                charaManager.clearAll();
+                itemManager.clearAll();
+                effectsManager.clearAll();
+                narrationActive = false;
+                resetFnarrationState();
+                narrationLogName = '';
+                fnarrationLogName = '';
+                dom.curtain.classList.remove('white');
+                dom.curtain.style.clipPath = '';
+                dom.curtainLogo.classList.remove('visible');
+                dom.curtainLogo.removeAttribute('src');
+                dom.curtain.style.transitionDuration = '0ms';
+                dom.curtain.style.opacity = '0';
+                return true;
+            };
             while (i < turns.length) {
+                if (applyPendingSkipIfNeeded()) continue;
                 if (stopped || signal.aborted || partSignal.aborted) break;
+                const turnSignal = activeGroupController.signal;
                 const turn = turns[i++];
                 if (!turn || Array.isArray(turn) || typeof turn !== 'object') continue;
 
@@ -1622,6 +1937,7 @@ export async function playStory(storyIds, meta = {}) {
                         currentGroupKey = turn.changeGroup;
                         turns = nextTurns;
                         i = 0;
+                        updateSkipButtonState();
                         continue;
                     }
                 }
@@ -1641,21 +1957,30 @@ export async function playStory(storyIds, meta = {}) {
                     }
                 }
 
+                const skippableAutoTurn = Number(turn.enableSkipAutoTurn) === 1;
+                const turnChangeIn = turn.turnChangeIn || turn.questTurnChangeIn || '';
+                const turnChangeOut = turn.turnChangeOut || turn.questTurnChangeOut || '';
+                const turnBg = (turn.bg !== undefined && turn.bg !== '')
+                    ? turn.bg
+                    : (turn.questBg !== undefined && turn.questBg !== '' ? turn.questBg : '');
+
                 // 1. autoTurnFirst delay (if present)
                 if (turn.autoTurnFirst != null && Number(turn.autoTurnFirst) > 0) {
-                    await waitMs(Number(turn.autoTurnFirst) * 1000, partSignal);
+                    await waitAutoTurnDelay(Number(turn.autoTurnFirst) * 1000, turnSignal, skippableAutoTurn);
+                    if (applyPendingSkipIfNeeded()) continue;
                     if (stopped || signal.aborted || partSignal.aborted) break;
                 }
 
-                // 2. turnChangeIn (curtain closes over previous scene BEFORE swapping BG/chara/text)
-                const curtainClosed = Boolean(turn.turnChangeIn);
-                if (turn.turnChangeIn) {
-                    await runCurtainTransition(dom, turn.turnChangeIn, turn.turnChangeInTime, 'in', {
+                // 2. turnChangeIn / questTurnChangeIn (curtain closes over previous scene BEFORE swapping BG/chara/text)
+                const curtainClosed = Boolean(turnChangeIn);
+                if (turnChangeIn) {
+                    await runCurtainTransition(dom, turnChangeIn, turn.turnChangeInTime, 'in', {
                         assets: bundle.assets,
                         resourceBase,
                         effectsManager,
-                        signal: partSignal
+                        signal: turnSignal
                     });
+                    if (applyPendingSkipIfNeeded()) continue;
                     if (stopped || signal.aborted || partSignal.aborted) break;
                     // Closing the curtain always clears previous dialogue, characters & items behind it
                     // (new-scene items on the same turn are applied afterwards in Step 3; armatures persist)
@@ -1692,6 +2017,10 @@ export async function playStory(storyIds, meta = {}) {
                 if (turn.nameAvCenter !== undefined) avNames.center = String(turn.nameAvCenter || '');
                 if (turn.textAvColor !== undefined) textAvColor = String(turn.textAvColor || '');
                 if (turn.textAvColorRGB !== undefined) textAvColorRGB = String(turn.textAvColorRGB || '');
+                if (turn.nameAvColor !== undefined) nameAvColor = String(turn.nameAvColor || '');
+                if (turn.nameAvColorRGB !== undefined) nameAvColorRGB = String(turn.nameAvColorRGB || '');
+                if (turn.nameNarration !== undefined) narrationLogName = String(turn.nameNarration || '');
+                if (turn.nameFnarration !== undefined) fnarrationLogName = String(turn.nameFnarration || '');
 
                 if (turn.narrationCoverOpacity !== undefined) {
                     narrationCoverOpacity = Number(turn.narrationCoverOpacity);
@@ -1739,8 +2068,9 @@ export async function playStory(storyIds, meta = {}) {
                     hideAvDialogue(dom);
                 }
                 if (turn.narrationEffect === 'out') {
-                    await hideNarrationLayer(dom, { instant: curtainClosed, signal: partSignal });
+                    await hideNarrationLayer(dom, { instant: curtainClosed, signal: turnSignal });
                     narrationActive = false;
+                    narrationLogName = '';
                     narrationCoverOpacity = DEFAULT_NARRATION_COVER_OPACITY;
                     narrationAnchor = 'center';
                     narrationFontSize = null;
@@ -1748,11 +2078,14 @@ export async function playStory(storyIds, meta = {}) {
                     narrationLineMargin = null;
                     narrationHAlignment = 'center';
                     narrationPosX = 0;
+                    if (applyPendingSkipIfNeeded()) continue;
                     if (stopped || signal.aborted || partSignal.aborted) break;
                 }
                 if (turn.FnarrationEffect === 'out') {
-                    await hideFnarrationLayer(dom, { instant: curtainClosed, signal: partSignal });
+                    await hideFnarrationLayer(dom, { instant: curtainClosed, signal: turnSignal });
                     resetFnarrationState();
+                    fnarrationLogName = '';
+                    if (applyPendingSkipIfNeeded()) continue;
                     if (stopped || signal.aborted || partSignal.aborted) break;
                 }
 
@@ -1789,7 +2122,7 @@ export async function playStory(storyIds, meta = {}) {
                     if (stopped || signal.aborted || partSignal.aborted) break;
                 }
 
-                const hasCurtainOut = Boolean(turn.turnChangeOut);
+                const hasCurtainOut = Boolean(turnChangeOut);
                 const isBehindCurtain = curtainClosed || hasCurtainOut || dom.curtain.style.opacity === '1';
                 const bgChangeEff = String(turn.bgChangeEffect || '').trim();
                 const isWitchSpace = (bgChangeEff === 'enterWitchSpace' || bgChangeEff === 'exitWitchSpace')
@@ -1799,8 +2132,7 @@ export async function playStory(storyIds, meta = {}) {
                     && !curtainClosed
                     && !hasCurtainOut
                     && storyBgContainer.children.length > 0;
-                const willBgCrossfade = turn.bg !== undefined
-                    && turn.bg !== ''
+                const willBgCrossfade = turnBg !== ''
                     && bgChangeEff === 'fade'
                     && !curtainClosed
                     && !hasCurtainOut
@@ -1813,28 +2145,65 @@ export async function playStory(storyIds, meta = {}) {
                     charaResult = await charaManager.applyTurnChara(turn.chara, bundle.assets, resourceBase, {
                         isBehindCurtain,
                         deferEntrance: true,
-                        signal: partSignal
+                        signal: turnSignal
                     });
+                    if (applyPendingSkipIfNeeded()) continue;
                     if (stopped || signal.aborted || partSignal.aborted) break;
                 }
 
                 let didBgCrossfade = false;
-                if (turn.bg !== undefined && turn.bg !== '') {
+                if (turnBg !== '') {
                     if (isWitchSpace) {
                         await effectsManager.playWitchSpaceTransition(
-                            () => applyPixiBackground(storyBgContainer, bgState, turn.bg, bundle.assets, resourceBase, { signal: partSignal }),
-                            { signal: partSignal }
+                            () => applyPixiBackground(storyBgContainer, bgState, turnBg, bundle.assets, resourceBase, { signal: turnSignal }),
+                            { signal: turnSignal }
                         );
+                        if (applyPendingSkipIfNeeded()) continue;
                         if (stopped || signal.aborted || partSignal.aborted) break;
+                    } else if (isCameraPan) {
+                        let newSpec = null;
+                        try {
+                            newSpec = await resolveBgSpec(turnBg, bundle.assets, resourceBase, turnSignal);
+                        } catch (err) {
+                            if (err?.name !== 'AbortError') newSpec = { kind: 'solid', color: 0x000000 };
+                        }
+                        if (applyPendingSkipIfNeeded()) continue;
+                        if (stopped || signal.aborted || partSignal.aborted) break;
+                        const usedCocosPan = newSpec
+                            ? await effectsManager.playCameraPanTransition({
+                                oldSpec: bgState.currentSpec,
+                                newSpec,
+                                onCompleteSwap: () => applyPixiBackground(storyBgContainer, bgState, turnBg, bundle.assets, resourceBase, { crossfade: false, signal: turnSignal }),
+                                signal: turnSignal
+                            })
+                            : false;
+                        if (applyPendingSkipIfNeeded()) continue;
+                        if (stopped || signal.aborted || partSignal.aborted) break;
+                        if (!usedCocosPan) {
+                            const bgResult = await applyPixiBackground(storyBgContainer, bgState, turnBg, bundle.assets, resourceBase, {
+                                crossfade: false,
+                                cameraPan: true,
+                                signal: turnSignal
+                            });
+                            if (applyPendingSkipIfNeeded()) continue;
+                            if (stopped || signal.aborted || partSignal.aborted) break;
+                            if (bgResult?.fadePromise) {
+                                await bgResult.fadePromise;
+                                if (applyPendingSkipIfNeeded()) continue;
+                                if (stopped || signal.aborted || partSignal.aborted) break;
+                            }
+                        }
                     } else {
-                        const bgResult = await applyPixiBackground(storyBgContainer, bgState, turn.bg, bundle.assets, resourceBase, {
+                        const bgResult = await applyPixiBackground(storyBgContainer, bgState, turnBg, bundle.assets, resourceBase, {
                             crossfade: willBgCrossfade,
-                            cameraPan: isCameraPan,
-                            signal: partSignal
+                            cameraPan: false,
+                            signal: turnSignal
                         });
+                        if (applyPendingSkipIfNeeded()) continue;
                         if (stopped || signal.aborted || partSignal.aborted) break;
-                        if ((willBgCrossfade || isCameraPan) && bgResult?.fadePromise) {
+                        if (willBgCrossfade && bgResult?.fadePromise) {
                             await bgResult.fadePromise;
+                            if (applyPendingSkipIfNeeded()) continue;
                             if (stopped || signal.aborted || partSignal.aborted) break;
                         }
                     }
@@ -1855,8 +2224,11 @@ export async function playStory(storyIds, meta = {}) {
                     }
                 }
 
+                let armatureWaitPromise = null;
                 if (Array.isArray(turn.armatureList) && turn.armatureList.length > 0) {
-                    await effectsManager.applyArmatureList(turn.armatureList, bundle.assets, { signal: partSignal });
+                    const armRes = await effectsManager.applyArmatureList(turn.armatureList, bundle.assets, { signal: turnSignal });
+                    armatureWaitPromise = armRes?.waitPromise || null;
+                    if (applyPendingSkipIfNeeded()) continue;
                     if (stopped || signal.aborted || partSignal.aborted) break;
                 }
 
@@ -1946,7 +2318,8 @@ export async function playStory(storyIds, meta = {}) {
                         instant: isBehindCurtain
                     });
                     if (!isBehindCurtain) {
-                        await waitMs(350, partSignal);
+                        await waitMs(NARRATION_FADE_MS, turnSignal);
+                        if (applyPendingSkipIfNeeded()) continue;
                         if (stopped || signal.aborted || partSignal.aborted) break;
                     }
                 } else if (narrationStr !== null && narrationActive) {
@@ -1978,42 +2351,50 @@ export async function playStory(storyIds, meta = {}) {
                     });
                 }
 
-                // 4. turnChangeOut (curtain opens to reveal the new scene)
-                if (turn.turnChangeOut) {
-                    await runCurtainTransition(dom, turn.turnChangeOut, turn.turnChangeOutTime, 'out', {
+                // 4. turnChangeOut / questTurnChangeOut (curtain opens to reveal the new scene)
+                if (turnChangeOut) {
+                    await runCurtainTransition(dom, turnChangeOut, turn.turnChangeOutTime, 'out', {
                         assets: bundle.assets,
                         resourceBase,
                         effectsManager,
-                        signal: partSignal
+                        signal: turnSignal
                     });
+                    if (applyPendingSkipIfNeeded()) continue;
                     if (stopped || signal.aborted || partSignal.aborted) break;
                     if (charaResult?.hasDeferredEntrances) {
-                        await waitMs(CHARA_POST_FADEOUT_DELAY_MS, partSignal);
+                        await waitMs(CHARA_POST_FADEOUT_DELAY_MS, turnSignal);
+                        if (applyPendingSkipIfNeeded()) continue;
                         if (stopped || signal.aborted || partSignal.aborted) break;
-                        await charaResult.runDeferredEntrances(partSignal);
+                        await charaResult.runDeferredEntrances(turnSignal);
+                        if (applyPendingSkipIfNeeded()) continue;
                         if (stopped || signal.aborted || partSignal.aborted) break;
                     } else if (narrationStr !== null || fnarrationStr !== null) {
-                        await waitMs(NARRATION_POST_FADEOUT_DELAY_MS, partSignal);
+                        await waitMs(NARRATION_POST_FADEOUT_DELAY_MS, turnSignal);
+                        if (applyPendingSkipIfNeeded()) continue;
                         if (stopped || signal.aborted || partSignal.aborted) break;
                     }
                 } else if (willBgCrossfade && charaResult?.hasDeferredEntrances) {
                     // BG crossfade finished; wait ~200ms then fade character(s) in (~200ms) right before narration/dialogue
-                    await waitMs(CHARA_POST_BG_CROSSFADE_DELAY_MS, partSignal);
+                    await waitMs(CHARA_POST_BG_CROSSFADE_DELAY_MS, turnSignal);
+                    if (applyPendingSkipIfNeeded()) continue;
                     if (stopped || signal.aborted || partSignal.aborted) break;
-                    await charaResult.runDeferredEntrances(partSignal);
+                    await charaResult.runDeferredEntrances(turnSignal);
+                    if (applyPendingSkipIfNeeded()) continue;
                     if (stopped || signal.aborted || partSignal.aborted) break;
-                } else if (i === 0 && !turn.turnChangeIn && dom.curtain.style.opacity === '1') {
+                } else if (i === 0 && !turnChangeIn && dom.curtain.style.opacity === '1') {
                     // First turn had neither turnChangeIn nor turnChangeOut: reveal stage
                     dom.curtain.style.transitionDuration = `${DEFAULT_FADE_MS}ms`;
                     void dom.curtain.offsetWidth;
                     dom.curtain.style.opacity = '0';
                 } else if (didBgCrossfade && (narrationStr !== null || fnarrationStr !== null)) {
                     // Crossfade runs concurrently (500ms); narration line 1 begins ~250ms in (matching 01:08.003 -> 01:08.271)
-                    await waitMs(NARRATION_POST_FADEOUT_DELAY_MS, partSignal);
+                    await waitMs(NARRATION_POST_FADEOUT_DELAY_MS, turnSignal);
+                    if (applyPendingSkipIfNeeded()) continue;
                     if (stopped || signal.aborted || partSignal.aborted) break;
                 } else if (charaResult?.entrancePromise && (dialogueText !== null || avDialogueText !== null)) {
                     // Wait for mid-scene character entrance (~200ms) before dialogue box pops in
                     await charaResult.entrancePromise;
+                    if (applyPendingSkipIfNeeded()) continue;
                     if (stopped || signal.aborted || partSignal.aborted) break;
                 }
 
@@ -2023,6 +2404,11 @@ export async function playStory(storyIds, meta = {}) {
                 }
                 if (turn.flashEffect) {
                     effectsManager.playFlashEffect(turn.flashEffect);
+                }
+                if (armatureWaitPromise) {
+                    await armatureWaitPromise;
+                    if (applyPendingSkipIfNeeded()) continue;
+                    if (stopped || signal.aborted || partSignal.aborted) break;
                 }
 
                 if (turn.movie) {
@@ -2177,7 +2563,8 @@ export async function playStory(storyIds, meta = {}) {
                         prepareAvBox(dom, {
                             position: avPos,
                             speaker: avSpeaker,
-                            textColor: textAvColorRGB || textAvColor
+                            textColor: textAvColorRGB || textAvColor,
+                            nameColor: nameAvColorRGB || nameAvColor
                         });
                     }
                     const speakerSlotPos = activeDlgPos === 'left' ? 0 : (activeDlgPos === 'right' ? 2 : 1);
@@ -2229,36 +2616,47 @@ export async function playStory(storyIds, meta = {}) {
                     });
                 } else if (narrationStr !== null) {
                     hasText = true;
-                    pushLogEntry({ kind: 'narration', text: narrationStr });
+                    pushLogEntry({ kind: 'narration', speaker: narrationLogName, text: narrationStr });
                     turnLogCharCount = parseStoryTextWithDirectives(narrationStr).tokens.length;
                     turnVoiceStatus = startTurnVoices();
                     activeTypewriter = isProgressNarration
-                        ? startTypewriter(dom.narrationText, narrationStr, { charsPerSec: 38, onDirective: handleInlineDirective, reserveLayout: true })
+                        ? startTypewriter(dom.narrationText, narrationStr, { charsPerSec: 50, onDirective: handleInlineDirective, reserveLayout: true })
                         : startNarrationReveal(dom.narrationText, narrationStr, { onDirective: handleInlineDirective });
                 } else if (fnarrationStr !== null) {
                     hasText = true;
-                    pushLogEntry({ kind: 'narration', text: fnarrationStr });
+                    pushLogEntry({ kind: 'narration', speaker: fnarrationLogName, text: fnarrationStr });
                     turnLogCharCount = parseStoryTextWithDirectives(fnarrationStr).tokens.length;
                     turnVoiceStatus = startTurnVoices();
                     activeTypewriter = isProgressFnarration
-                        ? startTypewriter(dom.fnarrationText, fnarrationStr, { charsPerSec: 38, onDirective: handleInlineDirective, reserveLayout: true })
+                        ? startTypewriter(dom.fnarrationText, fnarrationStr, { charsPerSec: 50, onDirective: handleInlineDirective, reserveLayout: true })
                         : startNarrationReveal(dom.fnarrationText, fnarrationStr, {
-                            lineAnimMs: 520,
-                            lineDelayMs: 650,
+                            lineAnimMs: 700,
+                            lineDelayMs: 900,
                             onDirective: handleInlineDirective
                         });
                 } else {
                     turnVoiceStatus = startTurnVoices();
                 }
 
-                // 5. Branch choice (`select`) vs Advance trigger (`autoTurnLast` vs tap/auto)
+                if (turn.inputText) {
+                    if (activeTypewriter) {
+                        await activeTypewriter.promise;
+                        activeTypewriter = null;
+                    }
+                    await waitForInputText(turn.inputText, turnSignal);
+                    if (applyPendingSkipIfNeeded()) continue;
+                    if (stopped || signal.aborted || partSignal.aborted) break;
+                }
+
+                // 5. Branch choice (`select`) vs Advance trigger (`autoTurnNoDelay` / `autoTurnLast` vs tap/auto)
                 const hasSelect = Array.isArray(turn.select) && turn.select.length > 0;
                 if (hasSelect) {
                     if (activeTypewriter) {
                         await activeTypewriter.promise;
                         activeTypewriter = null;
                     }
-                    const chosen = await waitForChoice(turn.select, partSignal);
+                    const chosen = await waitForChoice(turn.select, turnSignal);
+                    if (applyPendingSkipIfNeeded()) continue;
                     if (stopped || signal.aborted || partSignal.aborted) break;
                     if (activeLipSync) {
                         activeLipSync.stop();
@@ -2270,17 +2668,25 @@ export async function playStory(storyIds, meta = {}) {
                             currentGroupKey = chosen.group;
                             turns = branchTurns;
                             i = 0;
+                            updateSkipButtonState();
                             continue;
                         }
                     }
+                } else if (Number(turn.autoTurnNoDelay) === 1) {
+                    if (activeTypewriter) {
+                        await activeTypewriter.promise;
+                        activeTypewriter = null;
+                    }
+                    if (applyPendingSkipIfNeeded()) continue;
                 } else if (turn.autoTurnLast != null) {
                     if (activeTypewriter) {
                         await activeTypewriter.promise;
                         activeTypewriter = null;
                     }
-                    await waitMs(Math.max(0, Number(turn.autoTurnLast)) * 1000, partSignal);
+                    await waitAutoTurnDelay(Math.max(0, Number(turn.autoTurnLast)) * 1000, turnSignal, skippableAutoTurn);
+                    if (applyPendingSkipIfNeeded()) continue;
                 } else if (hasText || turn.chapterIn) {
-                    await waitForTap(partSignal, {
+                    await waitForTap(turnSignal, {
                         textPromise: activeTypewriter?.promise || Promise.resolve(),
                         voiceDonePromise: turnVoiceStatus?.allEndedPromise || Promise.resolve(),
                         hasVoice: Boolean(turnVoiceStatus?.hasVoice),
@@ -2295,11 +2701,15 @@ export async function playStory(storyIds, meta = {}) {
                         activeTypewriter.cancel();
                         activeTypewriter = null;
                     }
+                    if (applyPendingSkipIfNeeded()) continue;
                 } else {
                     // Pure setup/transition turn with no text and no autoTurnLast
-                    await waitMs(60, partSignal);
+                    await waitMs(60, turnSignal);
+                    if (applyPendingSkipIfNeeded()) continue;
                 }
             }
+            partSignal.removeEventListener('abort', onPartAbortForGroup);
+            dom.skipBtn.classList.remove('disabled');
         }
     } finally {
         stopped = true;
@@ -2308,6 +2718,8 @@ export async function playStory(storyIds, meta = {}) {
         logOpen = false;
         pauseOpen = false;
         selectOpen = false;
+        inputOpen = false;
+        autoTurnSkipResolver = null;
         await stopUsmMovie({ fadeMs: 0 });
         if (activeLipSync) {
             activeLipSync.stop();

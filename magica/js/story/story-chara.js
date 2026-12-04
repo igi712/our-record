@@ -10,18 +10,51 @@ const HOME16_H = 576;
 const STORY_POS_X = { 0: 216, 1: 512, 2: 808 };
 
 const CHARA_FADE_IN_MS = 200;
-const CHARA_FADE_OUT_MS = 300;
-const CHARA_EVICT_FADE_MS = 165;
-const CHARA_REPOS_FADE_MS = 150;
+const CHARA_FADE_OUT_MS = 200;
+const CHARA_EVICT_FADE_MS = 200;
+const CHARA_REPOS_FADE_OUT_MS = 200;
+const CHARA_REPOS_FADE_IN_MS = 100;
 const SLIDE_PRESET_OFFSET = 600;
-const SLIDE_FAST_MS = 250;
-const SLIDE_NORMAL_MS = 450;
-const SHAKE_MS = 400;
-const SHAKE_AMPLITUDE = 18;
+const SLIDE_FAST_MS = 200;
+const SLIDE_NORMAL_MS = 500;
+const SHAKE_STEP_MS = 60;
+// Native StoryCharaSpriteBase::shake() / shakeModelOffset() keyframe sequences (Cocos +Y up -> negated for Pixi +Y down)
+const CHARA_SHAKE_KEYFRAMES = [
+    [15, 12],
+    [-15, -12],
+    [12, 12],
+    [-12, 0],
+    [0, 0]
+];
+const CHARA_SHAKE_MODEL_OFFSET_KEYFRAMES = [
+    [15, 0],
+    [-12, 0],
+    [-30, 0],
+    [12, 0],
+    [27, 0],
+    [-12, 0],
+    [-24, 0],
+    [12, 0],
+    [0, 0]
+];
 const EYE_TWEEN_MS = 420;
 const LIP_ATTACK_MS = 70;
 const LIP_RELEASE_MS = 100;
 const SPEAKABLE_CHAR_RE = /[a-zA-Z0-9\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FAF\u3400-\u4DBF]/;
+
+const BOUNCE_OUT_FN = (t) => {
+    if (t < 1 / 2.75) return 7.5625 * t * t;
+    if (t < 2 / 2.75) {
+        const u = t - 1.5 / 2.75;
+        return 7.5625 * u * u + 0.75;
+    }
+    if (t < 2.5 / 2.75) {
+        const u = t - 2.25 / 2.75;
+        return 7.5625 * u * u + 0.9375;
+    }
+    const u = t - 2.625 / 2.75;
+    return 7.5625 * u * u + 0.984375;
+};
 
 const EASING_FNS = {
     linear: (t) => t,
@@ -31,6 +64,15 @@ const EASING_FNS = {
     easesinein: (t) => 1 - Math.cos((t * Math.PI) / 2),
     easesineout: (t) => Math.sin((t * Math.PI) / 2),
     easesineinout: (t) => -(Math.cos(Math.PI * t) - 1) / 2,
+    easebackin: (t) => {
+        const c1 = 1.70158;
+        return t * t * ((c1 + 1) * t - c1);
+    },
+    easebackout: (t) => {
+        const c1 = 1.70158;
+        const u = t - 1;
+        return u * u * ((c1 + 1) * u + c1) + 1;
+    },
     easebackinout: (t) => {
         const c1 = 1.70158;
         const c2 = c1 * 1.525;
@@ -38,6 +80,10 @@ const EASING_FNS = {
             ? (Math.pow(2 * t, 2) * ((c2 + 1) * 2 * t - c2)) / 2
             : (Math.pow(2 * t - 2, 2) * ((c2 + 1) * (t * 2 - 2) + c2) + 2) / 2;
     },
+    easebouncein: (t) => 1 - BOUNCE_OUT_FN(1 - t),
+    easebounceout: BOUNCE_OUT_FN,
+    easebounceinout: (t) => (t < 0.5 ? (1 - BOUNCE_OUT_FN(1 - 2 * t)) * 0.5 : BOUNCE_OUT_FN(2 * t - 1) * 0.5 + 0.5),
+    easeexponentialin: (t) => (t <= 0 ? 0 : (t >= 1 ? 1 : Math.pow(2, 10 * (t - 1)))),
     easeexponentialout: (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t)),
     easeexponentialinout: (t) => {
         if (t <= 0) return 0;
@@ -48,7 +94,7 @@ const EASING_FNS = {
 
 function resolveEasing(name, param) {
     const key = String(name || '').trim().toLowerCase();
-    const fn = EASING_FNS[key] || EASING_FNS.easesineout;
+    const fn = EASING_FNS[key] || EASING_FNS.linear;
     return (t) => fn(Math.max(0, Math.min(1, t)), Number(param) > 0 ? Number(param) : 2);
 }
 
@@ -272,8 +318,9 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
             actor.textLipSyncDoll = false;
         }
         if (wasAudioDoll || wasTextDoll) {
-            actor.customParams?.set('ParamDollMouthOpenY', 0);
-            try { actor.display?.internalModel?.coreModel?.setParameterValueById?.('ParamDollMouthOpenY', 0, 1); } catch {}
+            const heldDoll = actor.dollMouthHeldOpen ? 1 : 0;
+            actor.customParams?.set('ParamDollMouthOpenY', heldDoll);
+            try { actor.display?.internalModel?.coreModel?.setParameterValueById?.('ParamDollMouthOpenY', heldDoll, 1); } catch {}
         }
 
         if (actor.destroyed || actor.isSprite || !actor.controller) return;
@@ -505,6 +552,12 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
             actor.lipSyncCurrent = openVal;
             ctrl.setMouthOpen?.(openVal, false);
         }
+        if (ch.dollMouthOpen !== undefined) {
+            const dollVal = Number(ch.dollMouthOpen) ? 1 : 0;
+            actor.dollMouthHeldOpen = dollVal === 1;
+            actor.customParams?.set('ParamDollMouthOpenY', dollVal);
+            try { model?.internalModel?.coreModel?.setParameterValueById?.('ParamDollMouthOpenY', dollVal, 1); } catch {}
+        }
         if (ch.tear !== undefined) ctrl.setTear?.(Number(ch.tear) ? 1 : 0, false);
         if (ch.soulGem !== undefined) ctrl.setSoulGem?.(Number(ch.soulGem) ? 1 : 0, false);
 
@@ -539,11 +592,12 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
             const fromY = actor.posY || 0;
             const dx = Number(step.moveBy.posX || 0);
             const dy = Number(step.moveBy.posY || 0);
+            const easing = step.moveBy.easing ? resolveEasing(step.moveBy.easing, step.moveBy.easingParam) : EASING_FNS.linear;
             tasks.push(runTween(actor, durMs, (k) => {
                 actor.posX = fromX + dx * k;
                 actor.posY = fromY + dy * k;
                 applyActorTransform(actor);
-            }, EASING_FNS.easesineout));
+            }, easing));
         }
         if (step.moveTo && typeof step.moveTo === 'object' && !Array.isArray(step.moveTo)) {
             const durMs = Math.max(0, Number(step.moveTo.duration || 0) * 1000);
@@ -556,12 +610,13 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
             const toX = hasX ? Number(step.moveTo.posX) : fromX;
             const toY = hasY ? Number(step.moveTo.posY) : fromY;
             const toScale = hasScale ? Number(step.moveTo.scale) : fromScale;
+            const easing = step.moveTo.easing ? resolveEasing(step.moveTo.easing, step.moveTo.easingParam) : EASING_FNS.linear;
             tasks.push(runTween(actor, durMs, (k) => {
                 if (hasX) actor.posX = fromX + (toX - fromX) * k;
                 if (hasY) actor.posY = fromY + (toY - fromY) * k;
                 if (hasScale) actor.userScale = fromScale + (toScale - fromScale) * k;
                 applyActorTransform(actor);
-            }, EASING_FNS.easesineout));
+            }, easing));
         }
         if (step.scaleTo && typeof step.scaleTo === 'object' && !Array.isArray(step.scaleTo)) {
             const durMs = Math.max(0, Number(step.scaleTo.duration || 0) * 1000);
@@ -570,19 +625,21 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
             const hasY = step.scaleTo.posY !== undefined;
             const fromY = actor.posY || 0;
             const toY = hasY ? Number(step.scaleTo.posY) : fromY;
+            const easing = step.scaleTo.easing ? resolveEasing(step.scaleTo.easing, step.scaleTo.easingParam) : EASING_FNS.linear;
             tasks.push(runTween(actor, durMs, (k) => {
                 actor.userScale = fromScale + (toScale - fromScale) * k;
                 if (hasY) actor.posY = fromY + (toY - fromY) * k;
                 applyActorTransform(actor);
-            }, EASING_FNS.easesineout));
+            }, easing));
         }
         if (step.fadeTo && typeof step.fadeTo === 'object' && !Array.isArray(step.fadeTo)) {
             const durMs = Math.max(0, Number(step.fadeTo.duration || 0) * 1000);
             const fromA = actor.currentAlpha ?? 1;
             const toA = Math.max(0, Math.min(1, Number(step.fadeTo.opacity ?? 255) / 255));
+            const easing = step.fadeTo.easing ? resolveEasing(step.fadeTo.easing, step.fadeTo.easingParam) : EASING_FNS.linear;
             tasks.push(runTween(actor, durMs, (k) => {
                 setActorAlpha(actor, fromA + (toA - fromA) * k);
-            }));
+            }, easing));
         }
         return tasks.length ? Promise.all(tasks) : Promise.resolve();
     }
@@ -619,6 +676,7 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
             const actor = {
                 key,
                 id: idStr,
+                live2dName: typeof ch.live2dName === 'string' ? ch.live2dName.trim() : '',
                 isSprite: true,
                 isNew: true,
                 display: spriteObj,
@@ -711,6 +769,7 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
         const actor = {
             key,
             id: idStr,
+            live2dName: typeof ch.live2dName === 'string' ? ch.live2dName.trim() : '',
             isSprite: false,
             isNew: true,
             display: model,
@@ -801,12 +860,22 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
         const eff = normalizeEffectName(ch.effect);
 
         if (eff === 'shake' || eff === 'shakemodeloffset') {
-            animations.push(runTween(actor, SHAKE_MS, (t) => {
-                const decay = 1 - t;
-                actor.offsetX = Math.sin(t * Math.PI * 6) * SHAKE_AMPLITUDE * decay;
+            const keyframes = eff === 'shakemodeloffset'
+                ? CHARA_SHAKE_MODEL_OFFSET_KEYFRAMES
+                : CHARA_SHAKE_KEYFRAMES;
+            const totalMs = keyframes.length * SHAKE_STEP_MS;
+            animations.push(runTween(actor, totalMs, (t) => {
+                const scaled = Math.min(keyframes.length, Math.max(0, t * keyframes.length));
+                const segIdx = Math.min(keyframes.length - 1, Math.floor(scaled));
+                const frac = scaled - segIdx;
+                const prev = segIdx === 0 ? [0, 0] : keyframes[segIdx - 1];
+                const next = keyframes[segIdx];
+                actor.offsetX = prev[0] + (next[0] - prev[0]) * frac;
+                actor.offsetY = prev[1] + (next[1] - prev[1]) * frac;
                 applyActorTransform(actor);
             }).then(() => {
                 actor.offsetX = 0;
+                actor.offsetY = 0;
                 applyActorTransform(actor);
             }));
         }
@@ -984,14 +1053,14 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
                 applyActorTransform(actor);
                 const fromAlpha = actor.currentAlpha ?? 1;
                 immediateAnims.push((async () => {
-                    await runTween(actor, CHARA_REPOS_FADE_MS, (k) => {
+                    await runTween(actor, CHARA_REPOS_FADE_OUT_MS, (k) => {
                         setActorAlpha(actor, fromAlpha * (1 - k));
                     }, EASING_FNS.easeout);
                     if (actor.destroyed) return;
                     actor.offsetX = 0;
                     actor.offsetY = 0;
                     applyActorTransform(actor);
-                    await runTween(actor, CHARA_REPOS_FADE_MS, (k) => {
+                    await runTween(actor, CHARA_REPOS_FADE_IN_MS, (k) => {
                         setActorAlpha(actor, k);
                     });
                 })());
@@ -1169,11 +1238,12 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
         }
 
         // `lipSynch` defaults to 1 per turn unless explicitly disabled on this turn
+        actor.inlineLipSynchDisabled = false;
         const turnEntry = Array.isArray(charaList)
             ? charaList.find((c) => c && typeof c === 'object' && (getCharaKey(c) === actor.key || String(c.id) === actor.id))
             : null;
         const useDoll = Boolean(turnEntry && Number(turnEntry.dollLipSynch) === 1);
-        const useMain = !(turnEntry && Number(turnEntry.lipSynch) === 0) && !actor.inlineLipSynchDisabled;
+        const useMain = !(turnEntry && Number(turnEntry.lipSynch) === 0);
         if (!useMain && !useDoll) {
             return { stop: () => {} };
         }
@@ -1223,6 +1293,19 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
                 return;
             }
             if (!start) start = now;
+            if (actor.inlineLipSynchDisabled) {
+                const restMain = actor.mouthHeldOpen ? 1 : 0;
+                const restDoll = actor.dollMouthHeldOpen ? 1 : 0;
+                if (useMain) {
+                    actor.lipSyncCurrent = restMain;
+                    actor.controller?.setMouth?.(restMain, false);
+                }
+                if (useDoll) {
+                    actor.customParams?.set('ParamDollMouthOpenY', restDoll);
+                }
+                actor.lipSyncRafId = requestAnimationFrame(step);
+                return;
+            }
             const elapsedMs = now - start;
             const attack = Math.min(1, elapsedMs / LIP_ATTACK_MS);
             const tSec = elapsedMs / 1000;
@@ -1292,68 +1375,83 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
         return actor && !actor.destroyed ? computeActorLayout(actor) : null;
     }
 
-    function applyInlineCharaDirective(rawVal, { onPlayVoice = null } = {}) {
+    function applyInlineCharaDirective(rawVal, { onPlayVoice = null, matchByLive2dName = false } = {}) {
         const str = String(rawVal || '').trim();
-        const colonIdx = str.indexOf(':');
-        if (colonIdx <= 0) return;
-        const idStr = str.slice(0, colonIdx).trim();
-        const cmd = str.slice(colonIdx + 1).trim();
-        if (!idStr || !cmd) return;
+        const parts = str.split(':').map((s) => s.trim()).filter(Boolean);
+        if (parts.length < 2) return;
+        const target = parts[0];
 
         let actor = null;
-        for (const a of actors.values()) {
-            if (a.id === idStr && !a.destroyed) {
-                actor = a;
-                break;
+        if (matchByLive2dName) {
+            for (const a of actors.values()) {
+                if (!a.destroyed && a.live2dName && a.live2dName === target) {
+                    actor = a;
+                    break;
+                }
+            }
+        }
+        if (!actor) {
+            for (const a of actors.values()) {
+                if (!a.destroyed && a.id === target) {
+                    actor = a;
+                    break;
+                }
             }
         }
         if (!actor) return;
 
-        const usIdx = cmd.indexOf('_');
-        const kind = (usIdx > 0 ? cmd.slice(0, usIdx) : cmd).toLowerCase();
-        const arg = usIdx > 0 ? cmd.slice(usIdx + 1).trim() : '';
+        for (let idx = 1; idx < parts.length; idx++) {
+            const cmd = parts[idx];
+            const usIdx = cmd.indexOf('_');
+            const kind = (usIdx > 0 ? cmd.slice(0, usIdx) : cmd).toLowerCase();
+            const arg = usIdx > 0 ? cmd.slice(usIdx + 1).trim() : '';
 
-        if (kind === 'effect') {
-            const eff = normalizeEffectName(arg);
-            if (!eff) return;
-            if (eff === 'shake' || eff === 'shakemodeloffset') {
-                applyTurnAnimationsAndEffects(actor, { effect: eff }, { isBehindCurtain: false, animations: [] });
-            } else if (eff === 'fadeout' || eff.startsWith('slideout')) {
-                applyTurnAnimationsAndEffects(actor, { effect: eff }, { isBehindCurtain: false, animations: [] });
-            } else {
-                onCharaEffect?.(actor.key, eff, () => computeActorLayout(actor));
-            }
-        } else if (kind === 'face') {
-            if (!actor.isSprite) applyLive2DParams(actor, { face: arg });
-        } else if (kind === 'motion') {
-            if (!actor.isSprite && Number.isFinite(Number(arg))) {
-                applyLive2DParams(actor, { motion: Number(arg) });
-            }
-        } else if (kind === 'cheek') {
-            if (!actor.isSprite) applyLive2DParams(actor, { cheek: Number(arg) });
-        } else if (kind === 'eyeclose') {
-            if (!actor.isSprite) applyLive2DParams(actor, { eyeClose: Number(arg) });
-        } else if (kind === 'mouthopen') {
-            if (!actor.isSprite) applyLive2DParams(actor, { mouthOpen: Number(arg) });
-        } else if (kind === 'tear') {
-            if (!actor.isSprite) applyLive2DParams(actor, { tear: Number(arg) });
-        } else if (kind === 'lipsynch') {
-            const enable = Number(arg) !== 0;
-            actor.inlineLipSynchDisabled = !enable;
-            if (!enable) cancelActorLipSync(actor);
-        } else if (kind === 'pos') {
-            const newPos = Number(arg);
-            if (Number.isFinite(newPos)) {
-                if (actor.slotPos != null && slotOccupants.get(actor.slotPos) === actor.key) {
-                    slotOccupants.delete(actor.slotPos);
+            if (kind === 'effect') {
+                const eff = normalizeEffectName(arg);
+                if (!eff) continue;
+                if (eff === 'shake' || eff === 'shakemodeloffset' || eff === 'fadeout' || eff.startsWith('slideout')) {
+                    applyTurnAnimationsAndEffects(actor, { effect: eff }, { isBehindCurtain: false, animations: [] });
+                } else {
+                    onCharaEffect?.(actor.key, eff, () => computeActorLayout(actor));
                 }
-                actor.slotPos = newPos;
-                actor.pos = newPos;
-                slotOccupants.set(newPos, actor.key);
-                applyActorTransform(actor);
+            } else if (kind === 'face') {
+                if (!actor.isSprite) applyLive2DParams(actor, { face: arg });
+            } else if (kind === 'motion') {
+                if (!actor.isSprite && Number.isFinite(Number(arg))) {
+                    applyLive2DParams(actor, { motion: Number(arg) });
+                }
+            } else if (kind === 'cheek') {
+                if (!actor.isSprite) applyLive2DParams(actor, { cheek: Number(arg) });
+            } else if (kind === 'eyeclose') {
+                if (!actor.isSprite) applyLive2DParams(actor, { eyeClose: Number(arg) });
+            } else if (kind === 'mouthopen') {
+                if (!actor.isSprite) applyLive2DParams(actor, { mouthOpen: Number(arg) });
+            } else if (kind === 'dollmouthopen') {
+                if (!actor.isSprite) applyLive2DParams(actor, { dollMouthOpen: Number(arg) });
+            } else if (kind === 'tear') {
+                if (!actor.isSprite) applyLive2DParams(actor, { tear: Number(arg) });
+            } else if (kind === 'soulgem') {
+                if (!actor.isSprite) applyLive2DParams(actor, { soulGem: Number(arg) });
+            } else if (kind === 'lipsynch') {
+                const enable = Number(arg) !== 0;
+                actor.inlineLipSynchDisabled = !enable;
+                if (!enable && actor.audioLipSyncActive) {
+                    cancelActorLipSync(actor);
+                }
+            } else if (kind === 'pos') {
+                const newPos = Number(arg);
+                if (Number.isFinite(newPos)) {
+                    if (actor.slotPos != null && slotOccupants.get(actor.slotPos) === actor.key) {
+                        slotOccupants.delete(actor.slotPos);
+                    }
+                    actor.slotPos = newPos;
+                    actor.pos = newPos;
+                    slotOccupants.set(newPos, actor.key);
+                    applyActorTransform(actor);
+                }
+            } else if (kind === 'voicefull' && arg) {
+                onPlayVoice?.(actor.key, arg);
             }
-        } else if (kind === 'voicefull' && arg) {
-            onPlayVoice?.(actor.key, arg);
         }
     }
 

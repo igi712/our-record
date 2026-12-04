@@ -12,13 +12,13 @@ const BUBBLES_COLS = 2;
 const BUBBLES_FRAME_W = 271;
 const BUBBLES_FRAME_H = 71;
 const BUBBLES_FRAMES = 8;
-const BUBBLES_FPS = 2.5;
+const BUBBLES_FPS = 7.5;
 
 const KYUBEY_COLS = 2;
 const KYUBEY_FRAME_W = 128;
 const KYUBEY_FRAME_H = 64;
 const KYUBEY_FRAMES = 8;
-const KYUBEY_FPS = 9;
+const KYUBEY_FPS = 7.5;
 
 let overlayEl = null;
 let stageEl = null;

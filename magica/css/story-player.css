@@ -213,7 +213,7 @@
     z-index: 34;
     overflow: hidden;
     opacity: 0;
-    transition: opacity 0.35s ease;
+    transition: opacity 0.5s ease;
     pointer-events: none;
 }
 
@@ -239,7 +239,7 @@
     background-position: center center;
     background-repeat: no-repeat;
     background-size: cover;
-    transition: background-color 0.35s ease;
+    transition: background-color 0.5s ease;
     pointer-events: none;
 }
 
@@ -248,7 +248,7 @@
     inset: 0;
     z-index: 36;
     background-color: rgba(0, 0, 0, 0);
-    transition: background-color 0.35s ease;
+    transition: background-color 0.5s ease;
     pointer-events: none;
 }
 
@@ -479,6 +479,34 @@
     background-position: -1px -1px;
 }
 
+#storyPlayerOverlay .storySpeechBox.style-shout.shout-shaking {
+    animation: storyShoutShake 0.3s linear 1;
+}
+
+@keyframes storyShoutShake {
+    0% {
+        transform: translate(-50%, 0px);
+    }
+    16.67% {
+        transform: translate(calc(-50% + 30px), 0px);
+    }
+    33.33% {
+        transform: translate(calc(-50% - 40px), 20px);
+    }
+    50% {
+        transform: translate(calc(-50% + 60px), -10px);
+    }
+    66.67% {
+        transform: translate(calc(-50% - 20px), 10px);
+    }
+    83.33% {
+        transform: translate(calc(-50% + 10px), 40px);
+    }
+    100% {
+        transform: translate(-50%, 0px);
+    }
+}
+
 /* Speaker nameplate text inside the angled brown bar (exact coords from MagiaClient.cpp:
    box center (422, 99), y=+63 -> centerY=36 -> top: 20px; left:-320->102px, center:+30->452px, right:+320->right:102px) */
 #storyPlayerOverlay .storySpeakerName {
@@ -684,7 +712,7 @@
     object-fit: contain;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.25s ease;
+    transition: opacity 0.4s linear;
 }
 
 #storyPlayerOverlay .storyCurtainLogo.visible {
@@ -719,6 +747,15 @@
 
 #storyPlayerOverlay .storySkipBtn:active {
     transform: scale(0.95);
+}
+
+#storyPlayerOverlay .storySkipBtn.disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+#storyPlayerOverlay .storySkipBtn.disabled:active {
+    transform: none;
 }
 
 /* Exact story_ui.json coords for left HUD buttons (posX: -0.921875 -> left 40px, posY: 0.95 / 0.69 / 0.43 -> top 2.5% / 15.5% / 28.5%) */
@@ -795,25 +832,77 @@
     background-position: -1px -974px;
     color: #5b524b;
     font-family: inherit;
-    font-size: 26px;
+    font-size: 27px;
     font-weight: 600;
-    line-height: 1.32;
+    line-height: 38px;
     text-align: center;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    animation: storyChoiceEnter 0.15s linear forwards;
+}
+
+#storyPlayerOverlay .storyChoiceBtn span {
+    max-width: 440px;
 }
 
 #storyPlayerOverlay .storyChoiceBtn:hover,
 #storyPlayerOverlay .storyChoiceBtn:active,
-#storyPlayerOverlay .storyChoiceBtn.selected {
+#storyPlayerOverlay .storyChoiceBtn.selected,
+#storyPlayerOverlay .storyChoiceBtn.previously-selected {
     background-position: -1px -1114px;
 }
 
-/* Full-bleed Backlog (`LOG`) & Pause Modals + Scaled Inner Stages */
+#storyPlayerOverlay .storyChoiceBtn.choice-picked {
+    pointer-events: none;
+    animation: storyChoicePicked 0.4s linear forwards;
+}
+
+#storyPlayerOverlay .storyChoiceBtn.choice-unpicked {
+    pointer-events: none;
+    animation: storyChoiceUnpicked 0.1s linear forwards;
+}
+
+@keyframes storyChoiceEnter {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes storyChoicePicked {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    25% {
+        transform: scale(0.9);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1.4);
+        opacity: 0;
+    }
+}
+
+@keyframes storyChoiceUnpicked {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+/* Full-bleed Backlog (`LOG`), Pause & InputText Modals + Scaled Inner Stages */
 #storyPlayerOverlay .storyLogOverlay,
-#storyPlayerOverlay .storyPauseOverlay {
+#storyPlayerOverlay .storyPauseOverlay,
+#storyPlayerOverlay .storyInputOverlay {
     position: absolute;
     inset: 0;
     display: none;
@@ -825,18 +914,21 @@
     background-color: rgba(0, 0, 0, 0.76);
 }
 
-#storyPlayerOverlay .storyPauseOverlay {
+#storyPlayerOverlay .storyPauseOverlay,
+#storyPlayerOverlay .storyInputOverlay {
     z-index: 75;
     background-color: rgba(0, 0, 0, 0.65);
 }
 
 #storyPlayerOverlay .storyLogOverlay.visible,
-#storyPlayerOverlay .storyPauseOverlay.visible {
+#storyPlayerOverlay .storyPauseOverlay.visible,
+#storyPlayerOverlay .storyInputOverlay.visible {
     display: block;
 }
 
 #storyPlayerOverlay .storyLogStage,
-#storyPlayerOverlay .storyPauseStage {
+#storyPlayerOverlay .storyPauseStage,
+#storyPlayerOverlay .storyInputStage {
     position: absolute;
     left: 0;
     top: 0;
@@ -852,7 +944,9 @@
 #storyPlayerOverlay .storyLogStage,
 #storyPlayerOverlay .storyLogStage *,
 #storyPlayerOverlay .storyPauseStage,
-#storyPlayerOverlay .storyPauseStage * {
+#storyPlayerOverlay .storyPauseStage *,
+#storyPlayerOverlay .storyInputStage,
+#storyPlayerOverlay .storyInputStage * {
     box-sizing: border-box;
 }
 
@@ -933,6 +1027,13 @@
     word-break: break-word;
 }
 
+#storyPlayerOverlay .storyLogItem.kind-narration .storyLogSpeaker {
+    font-size: 18px;
+    font-weight: 600;
+    color: #f3d796;
+    margin-bottom: 6px;
+}
+
 #storyPlayerOverlay .storyLogItem.kind-choice {
     width: 762px;
     flex-shrink: 0;
@@ -967,14 +1068,16 @@
     transform: scale(0.95);
 }
 
-/* Pause Confirmation Card */
-#storyPlayerOverlay .storyPauseStage {
+/* Pause & InputText Confirmation Cards */
+#storyPlayerOverlay .storyPauseStage,
+#storyPlayerOverlay .storyInputStage {
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
-#storyPlayerOverlay .storyPauseCard {
+#storyPlayerOverlay .storyPauseCard,
+#storyPlayerOverlay .storyInputCard {
     width: 460px;
     padding: 28px 32px;
     background: #fbf6ee;
@@ -983,6 +1086,49 @@
     text-align: center;
     color: #5b524b;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+}
+
+#storyPlayerOverlay .storyInputTitle {
+    margin: 0 0 14px;
+    font-size: 22px;
+    font-weight: 600;
+    color: #6b4e2b;
+}
+
+#storyPlayerOverlay .storyInputField {
+    width: 100%;
+    padding: 10px 14px;
+    margin-bottom: 18px;
+    border: 2px solid #c8a66a;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #4a3519;
+    font-family: inherit;
+    font-size: 20px;
+    font-weight: 600;
+    text-align: center;
+    outline: none;
+}
+
+#storyPlayerOverlay .storyInputField:focus {
+    border-color: #d44d7a;
+}
+
+#storyPlayerOverlay .storyInputSubmitBtn {
+    min-width: 164px;
+    padding: 11px 22px;
+    border-radius: 8px;
+    border: 2px solid #c8a25a;
+    background: linear-gradient(180deg, #fff3d6 0%, #e6c687 100%);
+    color: #533a1a;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#storyPlayerOverlay .storyInputSubmitBtn:active {
+    transform: scale(0.96);
 }
 
 #storyPlayerOverlay .storyPauseTitle {

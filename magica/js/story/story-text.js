@@ -3,12 +3,12 @@
 import { getPlayerName } from '../popups.js';
 
 const COLOR_TAG_MAP = {
-    textblack: '#222222',
+    textblack: '#000000',
     textwhite: '#ffffff',
-    textred: '#e53935',
-    textblue: '#3f7be0',
+    textred: '#fc5283',
+    textblue: '#6f59a3',
+    textyellow: '#ffa800',
     textgreen: '#38a169',
-    textyellow: '#e6c229',
     textpink: '#e85d9e',
     textpurple: '#8e5ce6',
     textorange: '#ef8633',
@@ -16,14 +16,14 @@ const COLOR_TAG_MAP = {
     textgrey: '#888888',
     textcyan: '#29b6f6',
     textgold: '#d4af37',
-    // Scene 0 character colors
-    textmabayu: '#f6d860',
-    textmadoka: '#ff9ec6',
-    texthomura: '#c49eff',
-    textmami: '#ffe082',
-    textsayaka: '#7ec8ff',
-    textkyoko: '#ff7b7b',
-    textnagisa: '#ffb878'
+    // Scene 0 / character colors (exact Color3B values from libmadomagi_native.so @ 0x008acfd8)
+    textmabayu: '#ccff33',
+    textmadoka: '#fb99ca',
+    texthomura: '#c4c4fe',
+    textmami: '#ffe380',
+    textsayaka: '#8ee0fa',
+    textkyoko: '#fe8f75',
+    textnagisa: '#e8c4f9'
 };
 
 const DIRECTIVE_TAGS = new Set([
@@ -44,6 +44,7 @@ const DIRECTIVE_TAGS = new Set([
     'jingle',
     'turneffect',
     'wait',
+    'freeze',
     'fontsize',
     'name',
     'live2dname',
@@ -66,6 +67,13 @@ export function resolveStoryColor(colorNameOrRgb) {
         const r = Math.min(255, Number(m9[1]));
         const g = Math.min(255, Number(m9[2]));
         const b = Math.min(255, Number(m9[3]));
+        return `rgb(${r}, ${g}, ${b})`;
+    }
+    const mComma = raw.match(/^(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})$/);
+    if (mComma) {
+        const r = Math.min(255, Number(mComma[1]));
+        const g = Math.min(255, Number(mComma[2]));
+        const b = Math.min(255, Number(mComma[3]));
         return `rgb(${r}, ${g}, ${b})`;
     }
     if (/^#([0-9a-f]{3,8})$/i.test(raw) || /^rgba?\(/i.test(raw)) {
@@ -91,8 +99,7 @@ export function parseStoryTextWithDirectives(rawText) {
     // Replace player name tags if present
     const playerName = getPlayerName();
     const src = rawText
-        .replace(/\[(?:playerName|name)\]/gi, playerName)
-        .replace(/\[freeze:[^\]]*\]/gi, '');
+        .replace(/\[(?:playerName|userName|name)\]/gi, playerName);
 
     const tokens = [];
     const directives = [];
@@ -118,7 +125,9 @@ export function parseStoryTextWithDirectives(rawText) {
             pushPlain(src.slice(lastIndex, match.index), null, currentFontSize);
         }
         const rawTagKey = match[1].toLowerCase();
-        const tagKey = rawTagKey === 'bheffect' ? 'bgeffect' : rawTagKey;
+        const tagKey = (rawTagKey === 'bheffect' || rawTagKey === 'bgeffct')
+            ? 'bgeffect'
+            : (rawTagKey === 'freeze' ? 'wait' : rawTagKey);
         const inner = match[2];
         if (COLOR_TAG_MAP[tagKey]) {
             pushPlain(inner, COLOR_TAG_MAP[tagKey], currentFontSize);
@@ -260,7 +269,7 @@ function renderStoryTokensReserved(containerEl, tokens, visibleCount = tokens.le
  * Supports inline `[wait:N]` pauses and `[fontSize:N]` spans while preserving directive order.
  * Returns `{ promise, finishNow, cancel, isFinished }`.
  */
-export function startTypewriter(containerEl, rawText, { charsPerSec = 48, onDirective = null, reserveLayout = false } = {}) {
+export function startTypewriter(containerEl, rawText, { charsPerSec = 50, onDirective = null, reserveLayout = false } = {}) {
     const renderFn = reserveLayout ? renderStoryTokensReserved : renderStoryTokens;
     const { tokens, directives } = parseStoryTextWithDirectives(rawText);
     const total = tokens.length;
@@ -432,7 +441,7 @@ export function splitStoryTokenLines(tokens) {
  * sliding upward from a slight downward offset.
  * Returns `{ promise, finishNow, cancel, isFinished }`.
  */
-export function startNarrationReveal(containerEl, rawText, { lineDelayMs = 900, lineAnimMs = 680, onDirective = null } = {}) {
+export function startNarrationReveal(containerEl, rawText, { lineDelayMs = 900, lineAnimMs = 700, onDirective = null } = {}) {
     const { tokens, directives } = parseStoryTextWithDirectives(rawText);
     if (onDirective && directives.length > 0) {
         for (const d of directives) {

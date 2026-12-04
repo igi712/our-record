@@ -85,7 +85,7 @@ function getMovShouldLoop(armAssets, movName) {
     return m.lp !== false;
 }
 
-function resolveZOrderValue(rawZ, defaultVal = 10) {
+function resolveZOrderValue(rawZ, defaultVal = 45) {
     const key = String(rawZ || '').trim().toLowerCase().replace('messagebacl', 'messageback');
     if (key === 'bgfront') return { isBack: true, zIndex: 10 };
     if (key === 'charaback') return { isBack: true, zIndex: 20 };
@@ -94,6 +94,22 @@ function resolveZOrderValue(rawZ, defaultVal = 10) {
     if (key === 'messagefront') return { isBack: false, zIndex: 40 };
     if (key === 'top') return { isBack: false, zIndex: 60 };
     return { isBack: false, zIndex: defaultVal };
+}
+
+function estimateMovementsDurationMs(armAssets, seq) {
+    const movs = armAssets?.json?.animation_data?.[0]?.mov_data;
+    if (!Array.isArray(movs) || movs.length === 0) return 0;
+    let totalMs = 0;
+    for (const movName of seq) {
+        const m = typeof movName === 'number'
+            ? movs[movName]
+            : movs.find((entry) => entry && entry.name === movName);
+        if (!m) continue;
+        const dr = Number(m.dr || 0);
+        const sc = Number(m.sc) > 0 ? Number(m.sc) : 1;
+        if (dr > 0) totalMs += (dr / (60 * sc)) * 1000;
+    }
+    return Math.round(totalMs);
 }
 
 function normalizeTurnEffectName(raw) {
@@ -125,8 +141,14 @@ function normalizeFlashEffectName(raw) {
     if (lower === 'flashwhite2') return 'flashwhite2';
     if (lower === 'flashwhiteslow' || lower === 'flashwhiteslow1') return 'flashwhiteslow1';
     if (lower === 'flashwhiteslow2') return 'flashwhiteslow2';
+    if (lower === 'flashblack' || lower === 'flashblack1') return 'flashblack1';
+    if (lower === 'flashblack2') return 'flashblack2';
+    if (lower === 'flashblackslow' || lower === 'flashblackslow1') return 'flashblackslow1';
+    if (lower === 'flashblackslow2') return 'flashblackslow2';
     if (lower === 'flashred' || lower === 'flashred1') return 'flashred1';
     if (lower === 'flashred2' || lower === 'flashared2') return 'flashred2';
+    if (lower === 'flashredslow' || lower === 'flashredslow1') return 'flashredslow1';
+    if (lower === 'flashredslow2') return 'flashredslow2';
     if (lower === 'explosion') return 'explosion';
     return lower;
 }
@@ -147,7 +169,8 @@ export function createStoryEffectsManager({
     pixiFrontContainer,
     turnEffectEl,
     flashEffectEl,
-    resourceBase
+    resourceBase,
+    onFrameEventAudio = null
 }) {
     if (pixiBackContainer) pixiBackContainer.sortableChildren = true;
     if (pixiFrontContainer) pixiFrontContainer.sortableChildren = true;
@@ -191,11 +214,11 @@ export function createStoryEffectsManager({
         }
     }
 
-    async function getOrLoadArmature(url, preloaded = null, signal = null) {
+    async function getOrLoadArmature(url, preloaded = null, signal = null, opts = undefined) {
         if (preloaded) return preloaded;
         if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
         if (!armatureAssetCache.has(url)) {
-            const p = loadStoryArmatureAssets(url, signal)
+            const p = loadStoryArmatureAssets(url, signal, opts)
                 .then((data) => {
                     resolvedAssets.set(url, data);
                     return data;
@@ -207,6 +230,44 @@ export function createStoryEffectsManager({
             armatureAssetCache.set(url, p);
         }
         return armatureAssetCache.get(url);
+    }
+
+    function attachArmatureFrameEvents(arm) {
+        if (!arm || arm.destroyed) return;
+        arm.onFrameEvent = (evtName) => {
+            const raw = String(evtName || '').trim();
+            if (!raw || !onFrameEventAudio) return;
+            let m = raw.match(/^se_(.+)$/i);
+            if (m) {
+                onFrameEventAudio('se', m[1]);
+                return;
+            }
+            m = raw.match(/^bgm_(.+)$/i);
+            if (m) {
+                onFrameEventAudio('bgm', m[1]);
+                return;
+            }
+            m = raw.match(/^surround_(.+)$/i);
+            if (m) {
+                onFrameEventAudio('surround', m[1]);
+            }
+        };
+        if (Array.isArray(arm.nestedArmatures)) {
+            for (const sub of arm.nestedArmatures) {
+                attachArmatureFrameEvents(sub);
+            }
+        }
+    }
+
+    function syncArmatureDisplayVersion(entry) {
+        const arm = entry?.arm;
+        if (!arm || arm.destroyed) return;
+        if (entry.displayVersion === 2 || entry.displayVersion === 0) {
+            const viewH = window.VIEWPORT?.viewH || 576;
+            arm.scale.set(viewH / 576);
+        } else if (entry.displayVersion === 1) {
+            arm.scale.set(1);
+        }
     }
 
     function destroyArmatureEntry(entry) {
@@ -223,6 +284,7 @@ export function createStoryEffectsManager({
         }
         if (arm && !arm.destroyed) {
             try { arm.onMovementEvent = null; } catch {}
+            try { arm.onFrameEvent = null; } catch {}
             try { arm.stop(); } catch {}
             try { if (arm.parent) arm.parent.removeChild(arm); } catch {}
             try { arm.destroy({ children: true }); } catch {}
@@ -286,8 +348,9 @@ export function createStoryEffectsManager({
 
     async function applyArmatureList(armList, preloadedAssets, { signal = null } = {}) {
         const list = Array.isArray(armList) ? armList : [];
-        if (list.length === 0) return;
+        if (list.length === 0) return { waitPromise: null };
         const myGen = generation;
+        const blockingPromises = [];
 
         for (const spec of list) {
             if (!spec || typeof spec !== 'object' || !spec.filePath) continue;
@@ -301,24 +364,67 @@ export function createStoryEffectsManager({
             const url = `${resourceBase}/${normalizeResourceRelPath(spec.filePath)}`;
             let armAssets;
             try {
-                armAssets = await getOrLoadArmature(url, preloaded, signal);
+                armAssets = await getOrLoadArmature(url, preloaded, signal, { fetchExpansion: true });
             } catch (err) {
-                if (err?.name === 'AbortError') return;
+                if (err?.name === 'AbortError') return { waitPromise: null };
                 console.warn(`[story-effects] Failed to load armature "${spec.filePath}":`, err?.message || err);
                 continue;
             }
-            if (myGen !== generation || signal?.aborted) return;
+            if (myGen !== generation || signal?.aborted) return { waitPromise: null };
 
-            const placement = resolveZOrderValue(spec.zOrder, 10);
+            const placement = resolveZOrderValue(spec.zOrder, 45);
             const entry = mountArmature(armAssets, {
                 isBack: placement.isBack,
                 zIndex: placement.zIndex
             });
             if (!entry) continue;
 
+            entry.displayVersion = Number.isFinite(Number(armAssets?.displayVersion))
+                ? Number(armAssets.displayVersion)
+                : null;
+            syncArmatureDisplayVersion(entry);
+            attachArmatureFrameEvents(entry.arm);
             persistentArmatures.set(idKey, entry);
-            playAnimationList(entry, armAssets, spec.animation ?? ['action']);
+
+            const animList = spec.animation ?? ['action'];
+            const seq = Array.isArray(animList)
+                ? animList.filter(Boolean)
+                : (animList ? [String(animList)] : ['action']);
+            const lastMov = seq[seq.length - 1];
+            const isNonLooping = lastMov !== undefined && !getMovShouldLoop(armAssets, lastMov);
+
+            if (isNonLooping) {
+                const estMs = estimateMovementsDurationMs(armAssets, seq);
+                const timeoutMs = Math.max(5000, estMs + 3000);
+                blockingPromises.push(new Promise((resolve) => {
+                    let done = false;
+                    const finish = () => {
+                        if (done) return;
+                        done = true;
+                        clearTimeout(safetyTimer);
+                        if (signal) signal.removeEventListener('abort', finish);
+                        resolve();
+                    };
+                    if (signal?.aborted) {
+                        finish();
+                        return;
+                    }
+                    if (signal) signal.addEventListener('abort', finish, { once: true });
+                    const safetyTimer = setTimeout(finish, timeoutMs);
+                    playAnimationList(entry, armAssets, animList, {
+                        onSequenceComplete: finish
+                    });
+                }));
+            } else {
+                playAnimationList(entry, armAssets, animList);
+            }
         }
+
+        return {
+            waitPromise: blockingPromises.length > 0
+                ? Promise.all(blockingPromises).then(() => {})
+                : null
+        };
     }
 
     function deleteArmatureList(ids) {
@@ -365,7 +471,7 @@ export function createStoryEffectsManager({
         stopThinkingFade();
         const sp = thinkingSprite;
         const startAlpha = sp.alpha;
-        const durMs = 240;
+        const durMs = 200;
         let start = 0;
         const step = (now) => {
             if (thinkingSprite !== sp || sp.destroyed) {
@@ -392,8 +498,8 @@ export function createStoryEffectsManager({
         if (!thinkingSprite || thinkingSprite.destroyed) return;
         const viewH = window.VIEWPORT?.viewH || 576;
         thinkingSprite.position.set(WORLD_W / 2, WORLD_H / 2);
-        thinkingSprite.width = WORLD_W;
-        thinkingSprite.height = viewH;
+        thinkingSprite.width = WORLD_W * 1.1;
+        thinkingSprite.height = viewH * 1.1;
     }
 
     async function showThinkingEffect({ instant = false, signal = null } = {}) {
@@ -612,15 +718,18 @@ export function createStoryEffectsManager({
             setTurnEffect('thinking');
             return;
         }
-        if (norm !== 'shakesmall' && norm !== 'shakelarge') return;
+        if (norm !== 'shakesmall' && norm !== 'shakelarge' && norm !== 'earthquake') return;
         if (!storyPixiRoot || storyPixiRoot.destroyed) return;
 
         stopShake();
-        const isLarge = norm === 'shakelarge';
-        const durMs = isLarge ? 520 : 360;
-        const ampX = isLarge ? 18 : 7;
-        const ampY = isLarge ? 12 : 5;
-        const freqHz = isLarge ? 32 : 28;
+        // Native StoryBgUnit::setEffect() keyframe sequences (Cocos +Y up -> negated for Pixi +Y down)
+        const stepMs = norm === 'shakesmall' ? 100 : 60;
+        const keyframes = norm === 'shakesmall'
+            ? [[-7, 2], [7, -2], [-3, -1], [5, 4], [0, 0]]
+            : norm === 'shakelarge'
+                ? [[2, 3], [-5, -9], [3, 6], [6, 0], [0, 0]]
+                : [[15, -3], [-21, 9], [17, -21], [-18, 15], [9, 20], [14, 0], [-3, 0], [0, 0]];
+        const durMs = keyframes.length * stepMs;
         const myGen = generation;
 
         let start = 0;
@@ -637,10 +746,13 @@ export function createStoryEffectsManager({
                 shakeRafId = 0;
                 return;
             }
-            const decay = 1 - t;
-            const phase = (elapsed / 1000) * freqHz * Math.PI * 2;
-            const dx = Math.sin(phase) * ampX * decay;
-            const dy = Math.cos(phase * 1.37) * ampY * decay;
+            const scaled = t * keyframes.length;
+            const segIdx = Math.min(keyframes.length - 1, Math.floor(scaled));
+            const frac = scaled - segIdx;
+            const prev = segIdx === 0 ? [0, 0] : keyframes[segIdx - 1];
+            const next = keyframes[segIdx];
+            const dx = prev[0] + (next[0] - prev[0]) * frac;
+            const dy = prev[1] + (next[1] - prev[1]) * frac;
             storyPixiRoot.position.set(dx, dy);
             shakeRafId = requestAnimationFrame(step);
         };
@@ -672,87 +784,48 @@ export function createStoryEffectsManager({
         stopFlash();
 
         const makeKeyframes = () => {
-            if (norm === 'flashwhite1') {
-                return {
-                    dur: 240,
-                    frames: [
-                        { backgroundColor: 'rgba(255, 255, 255, 0.88)', offset: 0 },
-                        { backgroundColor: 'rgba(255, 255, 255, 0)', offset: 1 }
-                    ]
-                };
-            }
-            if (norm === 'flashwhite2') {
-                return {
-                    dur: 420,
-                    frames: [
-                        { backgroundColor: 'rgba(255, 255, 255, 0.88)', offset: 0 },
-                        { backgroundColor: 'rgba(255, 255, 255, 0)', offset: 0.42 },
-                        { backgroundColor: 'rgba(255, 255, 255, 0.88)', offset: 0.52 },
-                        { backgroundColor: 'rgba(255, 255, 255, 0)', offset: 1 }
-                    ]
-                };
-            }
-            if (norm === 'flashwhiteslow1') {
-                return {
-                    dur: 1350,
-                    frames: [
-                        { backgroundColor: 'rgba(255, 255, 255, 0)', offset: 0 },
-                        { backgroundColor: 'rgba(255, 255, 255, 0.96)', offset: 0.12 },
-                        { backgroundColor: 'rgba(255, 255, 255, 0.96)', offset: 0.22 },
-                        { backgroundColor: 'rgba(255, 255, 255, 0)', offset: 1 }
-                    ]
-                };
-            }
-            if (norm === 'flashwhiteslow2') {
-                return {
-                    dur: 1800,
-                    frames: [
-                        { backgroundColor: 'rgba(255, 255, 255, 0)', offset: 0 },
-                        { backgroundColor: 'rgba(255, 255, 255, 0.94)', offset: 0.1 },
-                        { backgroundColor: 'rgba(255, 255, 255, 0)', offset: 0.44 },
-                        { backgroundColor: 'rgba(255, 255, 255, 0.96)', offset: 0.56 },
-                        { backgroundColor: 'rgba(255, 255, 255, 0)', offset: 1 }
-                    ]
-                };
-            }
-            if (norm === 'flashred1') {
-                return {
-                    dur: 260,
-                    frames: [
-                        { backgroundColor: 'rgba(220, 24, 24, 0.72)', offset: 0 },
-                        { backgroundColor: 'rgba(220, 24, 24, 0)', offset: 1 }
-                    ]
-                };
-            }
-            if (norm === 'flashred2') {
-                return {
-                    dur: 460,
-                    frames: [
-                        { backgroundColor: 'rgba(220, 24, 24, 0.72)', offset: 0 },
-                        { backgroundColor: 'rgba(220, 24, 24, 0)', offset: 0.42 },
-                        { backgroundColor: 'rgba(220, 24, 24, 0.72)', offset: 0.52 },
-                        { backgroundColor: 'rgba(220, 24, 24, 0)', offset: 1 }
-                    ]
-                };
-            }
             if (norm === 'explosion') {
+                // Native StoryEffectUnit::setEffectExplosion: FadeIn(0.1) -> FadeOut(1.3)
                 return {
-                    dur: 650,
+                    dur: 1400,
                     frames: [
-                        { backgroundColor: 'rgba(255, 248, 220, 0.96)', offset: 0 },
-                        { backgroundColor: 'rgba(255, 232, 180, 0.65)', offset: 0.25 },
-                        { backgroundColor: 'rgba(255, 248, 220, 0)', offset: 1 }
+                        { backgroundColor: 'rgba(255, 255, 255, 0)', offset: 0 },
+                        { backgroundColor: 'rgba(255, 255, 255, 1)', offset: 100 / 1400 },
+                        { backgroundColor: 'rgba(255, 255, 255, 0)', offset: 1 }
                     ]
                 };
             }
-            return null;
+            // Native StoryEffectUnit::setEffectFlash:
+            // Normal: FadeIn(0.05) -> Delay(0.05) -> FadeOut(0.05) = 150ms per cycle
+            // Slow:   FadeIn(0.4)  -> Delay(0.45) -> FadeOut(0.4)  = 1250ms per cycle
+            const isSlow = norm.includes('slow');
+            const isDouble = norm.endsWith('2');
+            const rgb = norm.includes('black')
+                ? '0, 0, 0'
+                : norm.includes('red')
+                    ? '255, 0, 0'
+                    : '255, 255, 255';
+            const fadeMs = isSlow ? 400 : 50;
+            const holdMs = isSlow ? 450 : 50;
+            const cycleMs = fadeMs * 2 + holdMs;
+            const totalMs = cycleMs * (isDouble ? 2 : 1);
+            const frames = [];
+            const cycles = isDouble ? 2 : 1;
+            for (let c = 0; c < cycles; c++) {
+                const base = c * cycleMs;
+                frames.push({ backgroundColor: `rgba(${rgb}, 0)`, offset: base / totalMs });
+                frames.push({ backgroundColor: `rgba(${rgb}, 1)`, offset: (base + fadeMs) / totalMs });
+                frames.push({ backgroundColor: `rgba(${rgb}, 1)`, offset: (base + fadeMs + holdMs) / totalMs });
+            }
+            frames.push({ backgroundColor: `rgba(${rgb}, 0)`, offset: 1 });
+            return { dur: totalMs, frames };
         };
 
         const spec = makeKeyframes();
         if (!spec || typeof flashEffectEl.animate !== 'function') return;
         activeFlashAnim = flashEffectEl.animate(spec.frames, {
             duration: spec.dur,
-            easing: 'ease-out',
+            easing: 'linear',
             fill: 'none'
         });
         activeFlashAnim.onfinish = () => {
@@ -933,6 +1006,87 @@ export function createStoryEffectsManager({
         });
     }
 
+    // --- 6b. Camera Pan (`general/camera_pan.ExportJson`) ---
+
+    async function playCameraPanTransition({ oldSpec, newSpec, onCompleteSwap, signal = null } = {}) {
+        const myGen = generation;
+        const url = `${resourceBase}/image_native/effect/story/general/camera_pan.ExportJson`;
+        let armAssets = null;
+        try {
+            armAssets = await getOrLoadArmature(url, null, signal);
+        } catch (err) {
+            if (err?.name === 'AbortError') return true;
+            return false;
+        }
+        if (myGen !== generation || signal?.aborted) return true;
+
+        const entry = mountArmature(armAssets, { isBack: true, zIndex: 2 });
+        if (!entry) return false;
+
+        const viewH = window.VIEWPORT?.viewH || 576;
+        const makeBgDisplay = (spec) => {
+            if (spec?.kind === 'image' && spec.img) {
+                const tex = new PIXI.Texture(new PIXI.BaseTexture(spec.img));
+                entry.extraTextures.push(tex);
+                const sp = new PIXI.Sprite(tex);
+                sp.anchor.set(0.5);
+                const nw = tex.width || spec.img.naturalWidth || WORLD_W;
+                const nh = tex.height || spec.img.naturalHeight || 768;
+                sp.scale.set(Math.max(WORLD_W / nw, viewH / nh));
+                return sp;
+            }
+            const g = new PIXI.Graphics();
+            g.beginFill(spec?.color ?? 0x000000);
+            g.drawRect(-WORLD_W / 2 - 2, -viewH / 2 - 2, WORLD_W + 4, viewH + 4);
+            g.endFill();
+            return g;
+        };
+
+        const bindBgToBone = (boneName, spec) => {
+            const bone = entry.arm?.bones?.[boneName];
+            if (!bone) return;
+            const disp = makeBgDisplay(spec);
+            disp.visible = false;
+            bone.addChild(disp);
+            bone.displays.push(disp);
+        };
+        bindBgToBone('right_bg', oldSpec);
+        bindBgToBone('left_bg', newSpec);
+
+        await new Promise((resolve) => {
+            let done = false;
+            const finish = async () => {
+                if (done) return;
+                done = true;
+                clearTimeout(safetyTimer);
+                if (signal) signal.removeEventListener('abort', onAbort);
+                try { await onCompleteSwap?.(); } catch {}
+                destroyArmatureEntry(entry);
+                resolve();
+            };
+            const onAbort = () => {
+                void finish();
+            };
+            if (signal) signal.addEventListener('abort', onAbort, { once: true });
+            const safetyTimer = setTimeout(() => {
+                void finish();
+            }, 2200);
+
+            entry.arm.onFrameEvent = (evt) => {
+                if (String(evt || '').trim() === 'end_frame') {
+                    void finish();
+                }
+            };
+            entry.arm.play('action', false);
+            applyMovementScale(entry.arm);
+            entry.arm.update(0);
+            entry.arm.onMovementEvent = (evt) => {
+                if (evt === 'complete') void finish();
+            };
+        });
+        return true;
+    }
+
     // --- 7. Chapter Title Cards (`chapterIn` / `chapterOut`) ---
 
     async function playChapterIn(storyId, { signal = null } = {}) {
@@ -1101,10 +1255,16 @@ export function createStoryEffectsManager({
         playCharaEffect,
         clearCharaEffects,
         playWitchSpaceTransition,
+        playCameraPanTransition,
         playFilmCutTransition,
         playChapterIn,
         playChapterOut,
-        onViewportChange: syncThinkingSpriteSize,
+        onViewportChange: () => {
+            syncThinkingSpriteSize();
+            for (const entry of persistentArmatures.values()) {
+                syncArmatureDisplayVersion(entry);
+            }
+        },
         clearAll
     };
 }

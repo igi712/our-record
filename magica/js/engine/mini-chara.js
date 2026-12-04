@@ -638,7 +638,7 @@ export async function showMiniChara(miniCharaNo, options = {}) {
             }
             const dt = delta / 60;
             if (armature.alpha < 1) {
-                armature.alpha = Math.min(1, armature.alpha + dt / 0.3);
+                armature.alpha = Math.min(1, armature.alpha + dt / 0.25);
             }
             if (armature.playing) {
                 try { armature.update(dt); } catch {}

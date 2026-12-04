@@ -12,6 +12,20 @@ const WORLD_H = 768;
 const HOME16_H = 576;
 const ITEM_FADE_MS = 300;
 
+const BOUNCE_OUT_FN = (t) => {
+    if (t < 1 / 2.75) return 7.5625 * t * t;
+    if (t < 2 / 2.75) {
+        const u = t - 1.5 / 2.75;
+        return 7.5625 * u * u + 0.75;
+    }
+    if (t < 2.5 / 2.75) {
+        const u = t - 2.25 / 2.75;
+        return 7.5625 * u * u + 0.9375;
+    }
+    const u = t - 2.625 / 2.75;
+    return 7.5625 * u * u + 0.984375;
+};
+
 const EASING_FNS = {
     linear: (t) => t,
     easein: (t, p = 2) => Math.pow(t, p),
@@ -20,6 +34,15 @@ const EASING_FNS = {
     easesinein: (t) => 1 - Math.cos((t * Math.PI) / 2),
     easesineout: (t) => Math.sin((t * Math.PI) / 2),
     easesineinout: (t) => -(Math.cos(Math.PI * t) - 1) / 2,
+    easebackin: (t) => {
+        const c1 = 1.70158;
+        return t * t * ((c1 + 1) * t - c1);
+    },
+    easebackout: (t) => {
+        const c1 = 1.70158;
+        const u = t - 1;
+        return u * u * ((c1 + 1) * u + c1) + 1;
+    },
     easebackinout: (t) => {
         const c1 = 1.70158;
         const c2 = c1 * 1.525;
@@ -27,6 +50,10 @@ const EASING_FNS = {
             ? (Math.pow(2 * t, 2) * ((c2 + 1) * 2 * t - c2)) / 2
             : (Math.pow(2 * t - 2, 2) * ((c2 + 1) * (t * 2 - 2) + c2) + 2) / 2;
     },
+    easebouncein: (t) => 1 - BOUNCE_OUT_FN(1 - t),
+    easebounceout: BOUNCE_OUT_FN,
+    easebounceinout: (t) => (t < 0.5 ? (1 - BOUNCE_OUT_FN(1 - 2 * t)) * 0.5 : BOUNCE_OUT_FN(2 * t - 1) * 0.5 + 0.5),
+    easeexponentialin: (t) => (t <= 0 ? 0 : (t >= 1 ? 1 : Math.pow(2, 10 * (t - 1)))),
     easeexponentialout: (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t)),
     easeexponentialinout: (t) => {
         if (t <= 0) return 0;
@@ -95,16 +122,21 @@ function getTargetScale(rec) {
 function applyItemTransform(rec) {
     if (rec.destroyed) return;
     const sc = getTargetScale(rec);
+    const vp = window.VIEWPORT;
+    const viewH = vp?.viewH || HOME16_H;
     if (rec.isDom) {
         const el = rec.domEl;
         if (!el) return;
-        const viewH = window.VIEWPORT?.viewH || HOME16_H;
         let ox = WORLD_W / 2;
         let oy = viewH / 2;
         if (rec.anchor === 'skip') {
             // SKIP button rect in story_ui.json: right 51px (84x38), top 2.5% -> center at (931, viewH*0.025 + 19)
             ox = WORLD_W - 51 - 42;
             oy = viewH * 0.025 + 19;
+        } else if (rec.anchor === 'top') {
+            oy = 0;
+        } else if (rec.anchor === 'bottom') {
+            oy = viewH;
         }
         el.style.left = `${ox + rec.posX}px`;
         el.style.top = `${oy - rec.posY}px`;
@@ -116,8 +148,15 @@ function applyItemTransform(rec) {
 
     const sp = rec.sprite;
     if (!sp || sp.destroyed) return;
+    const viewTop = vp?.viewTop ?? ((WORLD_H - viewH) / 2);
+    let worldOriginY = WORLD_H / 2;
+    if (rec.anchor === 'top') {
+        worldOriginY = viewTop;
+    } else if (rec.anchor === 'bottom') {
+        worldOriginY = viewTop + viewH;
+    }
     sp.x = (WORLD_W / 2) + rec.posX;
-    sp.y = (WORLD_H / 2) - rec.posY;
+    sp.y = worldOriginY - rec.posY;
     sp.rotation = (rec.rotation * Math.PI) / 180;
     sp.scale.set(sc);
 }
@@ -218,7 +257,7 @@ export function createStoryItemManager({ pixiBackContainer, pixiFrontContainer, 
         }
         await runTween(rec, ITEM_FADE_MS, (k) => {
             applyItemAlpha(rec, fromA * (1 - k));
-        }, EASING_FNS.easeout);
+        }, EASING_FNS.linear);
         destroyRecord(rec);
     }
 
@@ -235,32 +274,53 @@ export function createStoryItemManager({ pixiBackContainer, pixiFrontContainer, 
         }
 
         const tasks = [];
-        if (step.moveTo && typeof step.moveTo === 'object') {
+        if (step.moveBy && typeof step.moveBy === 'object' && !Array.isArray(step.moveBy)) {
+            const durMs = Math.max(0, Number(step.moveBy.duration || 0) * 1000);
+            const fromX = rec.posX;
+            const fromY = rec.posY;
+            const dx = Number(step.moveBy.posX || 0);
+            const dy = Number(step.moveBy.posY || 0);
+            const easing = resolveEasing(step.moveBy.easing, step.moveBy.easingParam);
+            tasks.push(runTween(rec, durMs, (k) => {
+                rec.posX = fromX + dx * k;
+                rec.posY = fromY + dy * k;
+                applyItemTransform(rec);
+            }, easing));
+        }
+        if (step.moveTo && typeof step.moveTo === 'object' && !Array.isArray(step.moveTo)) {
             const durMs = Math.max(0, Number(step.moveTo.duration || 0) * 1000);
             const fromX = rec.posX;
             const fromY = rec.posY;
+            const fromS = rec.userScale ?? 1;
             const hasX = step.moveTo.posX !== undefined;
             const hasY = step.moveTo.posY !== undefined;
+            const hasS = step.moveTo.scale !== undefined;
             const toX = hasX ? Number(step.moveTo.posX) : fromX;
             const toY = hasY ? Number(step.moveTo.posY) : fromY;
+            const toS = hasS ? Number(step.moveTo.scale) : fromS;
             const easing = resolveEasing(step.moveTo.easing, step.moveTo.easingParam);
             tasks.push(runTween(rec, durMs, (k) => {
                 if (hasX) rec.posX = fromX + (toX - fromX) * k;
                 if (hasY) rec.posY = fromY + (toY - fromY) * k;
+                if (hasS) rec.userScale = fromS + (toS - fromS) * k;
                 applyItemTransform(rec);
             }, easing));
         }
-        if (step.scaleTo && typeof step.scaleTo === 'object') {
+        if (step.scaleTo && typeof step.scaleTo === 'object' && !Array.isArray(step.scaleTo)) {
             const durMs = Math.max(0, Number(step.scaleTo.duration || 0) * 1000);
             const fromS = rec.userScale ?? 1;
             const toS = Number(step.scaleTo.scale ?? fromS);
+            const hasY = step.scaleTo.posY !== undefined;
+            const fromY = rec.posY;
+            const toY = hasY ? Number(step.scaleTo.posY) : fromY;
             const easing = resolveEasing(step.scaleTo.easing, step.scaleTo.easingParam);
             tasks.push(runTween(rec, durMs, (k) => {
                 rec.userScale = fromS + (toS - fromS) * k;
+                if (hasY) rec.posY = fromY + (toY - fromY) * k;
                 applyItemTransform(rec);
             }, easing));
         }
-        if (step.fadeTo && typeof step.fadeTo === 'object') {
+        if (step.fadeTo && typeof step.fadeTo === 'object' && !Array.isArray(step.fadeTo)) {
             const durMs = Math.max(0, Number(step.fadeTo.duration || 0) * 1000);
             const fromA = rec.currentAlpha ?? 1;
             const toA = Math.max(0, Math.min(1, Number(step.fadeTo.opacity ?? 255) / 255));
@@ -342,6 +402,7 @@ export function createStoryItemManager({ pixiBackContainer, pixiFrontContainer, 
                         try { nextLayer.container.sortChildren?.(); } catch {}
                     }
                 }
+                if (it.anchor !== undefined) existing.anchor = String(it.anchor || '').trim().toLowerCase();
                 if (it.posX !== undefined) existing.posX = Number(it.posX) || 0;
                 if (it.posY !== undefined) existing.posY = Number(it.posY) || 0;
                 if (it.scale !== undefined) existing.userScale = Number(it.scale) || 1;

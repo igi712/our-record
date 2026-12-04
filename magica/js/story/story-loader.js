@@ -129,7 +129,7 @@ export function extractStoryAssetManifest(storyJson) {
             }
 
             if (turn.chapterIn) hasChapterCard = true;
-            for (const tc of [turn.turnChangeIn, turn.turnChangeOut]) {
+            for (const tc of [turn.turnChangeIn, turn.turnChangeOut, turn.questTurnChangeIn, turn.questTurnChangeOut]) {
                 if (typeof tc !== 'string') continue;
                 const logoMatch = tc.match(/logo_([a-z0-9]+)/i);
                 if (logoMatch) logos.add(logoMatch[1].toLowerCase());
@@ -165,12 +165,14 @@ export function extractStoryAssetManifest(storyJson) {
                 while ((match = tagRe.exec(textField)) !== null) {
                     const tag = match[1].toLowerCase();
                     const val = match[2];
-                    if (tag === 'chara') {
+                    if (tag === 'chara' || tag === 'live2dname') {
                         const parts = val.split(':');
-                        const cmd = parts.slice(1).join(':').trim();
-                        const vfMatch = cmd.match(/^voiceFull_(.+)$/i);
-                        if (vfMatch && isValidAudioName(vfMatch[1])) {
-                            voiceFulls.add(vfMatch[1].trim());
+                        for (const rawCmd of parts.slice(1)) {
+                            const cmd = rawCmd.trim();
+                            const vfMatch = cmd.match(/^voiceFull_(.+)$/i);
+                            if (vfMatch && isValidAudioName(vfMatch[1])) {
+                                voiceFulls.add(vfMatch[1].trim());
+                            }
                         }
                         continue;
                     }
@@ -239,6 +241,7 @@ export function extractStoryAssetManifest(storyJson) {
     }
 
     return {
+        version: Number.isFinite(Number(storyJson?.version)) ? Number(storyJson.version) : 0,
         turnCount,
         groupCount: groups.length,
         bgs: [...bgs],
@@ -318,12 +321,27 @@ async function fetchExportJsonTextMaybeGzip(url, signal) {
  * Load a CocosStudio `.ExportJson` (or `.ExportJson.gz`) armature and its `.plist`/`.png` textures
  * into `{ json, textures, particles }` ready for `new CocosStudioArmature(...)`.
  */
-export async function loadStoryArmatureAssets(exportJsonUrl, signal) {
+export async function loadStoryArmatureAssets(exportJsonUrl, signal, { fetchExpansion = false } = {}) {
     const cleanUrl = String(exportJsonUrl || '').trim();
     const baseDir = cleanUrl.slice(0, cleanUrl.lastIndexOf('/') + 1);
     const jsonName = cleanUrl.slice(cleanUrl.lastIndexOf('/') + 1).replace(/\.gz$/i, '') || 'armature.ExportJson';
     const jsonText = await fetchExportJsonTextMaybeGzip(cleanUrl, signal);
     const json = JSON.parse(jsonText);
+
+    let displayVersion = null;
+    if (fetchExpansion && /\.ExportJson(\.gz)?$/i.test(cleanUrl)) {
+        const expUrl = cleanUrl.replace(/\.ExportJson(\.gz)?$/i, '.ExpansionJson');
+        try {
+            const expResp = await fetch(expUrl, { signal });
+            if (expResp.ok) {
+                const expData = await expResp.json();
+                const dv = Number(expData?.displayVersion);
+                if (Number.isFinite(dv)) displayVersion = dv;
+            }
+        } catch (err) {
+            if (err?.name === 'AbortError' || signal?.aborted) throw err;
+        }
+    }
 
     const plistPaths = (Array.isArray(json?.config_file_path) ? json.config_file_path : [])
         .filter((p) => typeof p === 'string' && /\.plist$/i.test(p));
@@ -360,7 +378,9 @@ export async function loadStoryArmatureAssets(exportJsonUrl, signal) {
     }))).filter(Boolean);
 
     const jsonFile = new File([jsonText], jsonName, { type: 'application/json' });
-    return loadCocosStudioFromLocalFiles([jsonFile, ...plistFiles, ...pngFiles]);
+    const loaded = await loadCocosStudioFromLocalFiles([jsonFile, ...plistFiles, ...pngFiles]);
+    loaded.displayVersion = displayVersion;
+    return loaded;
 }
 
 const TINY_PNG_B64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=';
@@ -496,7 +516,7 @@ async function preloadLive2DModel(resourceBase, charaId, usage, signal) {
 async function preloadArmature(resourceBase, filePath, signal) {
     const rel = normalizeResourceRelPath(filePath);
     const jsonUrl = `${resourceBase}/${rel}`;
-    return loadStoryArmatureAssets(jsonUrl, signal);
+    return loadStoryArmatureAssets(jsonUrl, signal, { fetchExpansion: true });
 }
 
 async function runPool(tasks, concurrency, signal) {

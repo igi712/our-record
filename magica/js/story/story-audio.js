@@ -326,14 +326,14 @@ export function createStoryAudioManager({ resourceBase } = {}) {
         bgmPlayer.play();
     }
 
-    function fadeOutBgm(durationMs = 1000) {
+    function fadeOutBgm(durationMs = 1500) {
         cancelBgmFadeTimer();
         if (!bgmPlayer || bgmPlayer.closed) {
             bgmToken++;
             currentBgmName = null;
             return;
         }
-        const ms = Math.max(50, Number(durationMs) || 1000);
+        const ms = Math.max(50, Number(durationMs) || 1500);
         const targetPlayer = bgmPlayer;
         const myToken = bgmToken;
 
