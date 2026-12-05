@@ -82,9 +82,10 @@ export function updateUILayer() {
     const loadingEl = document.getElementById('loading');
     if (loadingEl) {
         const rightPx = Math.max(0, winW - (x + activeW));
-        const bottomPx = Math.max(0, winH - (y + activeH)) + Math.round(20 * Math.min(1, scale));
+        const bottomPx = Math.max(0, winH - (y + activeH)) + 20 * scale;
         loadingEl.style.right = `${rightPx}px`;
         loadingEl.style.bottom = `${bottomPx}px`;
+        loadingEl.style.transform = `scale(${scale})`;
     }
 
     if (webcamEl) {
@@ -135,16 +136,29 @@ function showTapEffect(e) {
         container.style.position = 'fixed';
         container.style.overflow = 'hidden';
         container.style.pointerEvents = 'none';
-        container.style.transformOrigin = '0 0';
         container.style.zIndex = '1000100';
         document.body.appendChild(container);
     }
 
     container.style.left = `${vx}px`;
     container.style.top = `${vy}px`;
-    container.style.width = `${viewport.viewW}px`;
-    container.style.height = `${viewport.viewH}px`;
-    container.style.transform = `scale(${scale})`;
+    container.style.width = `${activeW}px`;
+    container.style.height = `${activeH}px`;
+
+    let stage = container.querySelector('.tapEffectStage');
+    if (!stage) {
+        stage = document.createElement('div');
+        stage.className = 'tapEffectStage';
+        stage.style.position = 'absolute';
+        stage.style.left = '0';
+        stage.style.top = '0';
+        stage.style.transformOrigin = '0 0';
+        stage.style.pointerEvents = 'none';
+        container.appendChild(stage);
+    }
+    stage.style.width = `${viewport.viewW}px`;
+    stage.style.height = `${viewport.viewH}px`;
+    stage.style.transform = `scale(${scale})`;
 
     const size = 256;
     const effect = document.createElement('div');
@@ -165,7 +179,7 @@ function showTapEffect(e) {
     effect.appendChild(e3);
 
     activeTapEffect = effect;
-    container.appendChild(effect);
+    stage.appendChild(effect);
 
     activeTapTimeout = setTimeout(() => {
         effect.remove();
