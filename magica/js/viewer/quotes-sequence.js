@@ -109,8 +109,13 @@ class HcaVoicePlayer {
         this.hcaBlobUrl = null;
         this.base = null;
         this.playToken = 0;
+        this.loading = false;
         this.getHcaRuntime = typeof getHcaRuntime === 'function' ? getHcaRuntime : null;
         this.getVoiceVolume = typeof getVoiceVolume === 'function' ? getVoiceVolume : () => 1;
+    }
+
+    isActive() {
+        return this.loading || (this.player !== null && !this.player.closed);
     }
 
     async resolveBase() {
@@ -162,56 +167,63 @@ class HcaVoicePlayer {
     async play(fileName, { onAnalyserReady, onEnded } = {}) {
         await this.stop();
         const token = ++this.playToken;
-        await this.initDecoder();
+        this.loading = true;
+        try {
+            await this.initDecoder();
 
-        let decrypted = voiceCache.get(fileName);
-        if (!decrypted) {
-            const base = await this.resolveBase();
-            const response = await fetch(`${base}/${fileName}`);
-            if (!response.ok) throw new Error(`Failed to load voice ${fileName}: ${response.status}`);
+            let decrypted = voiceCache.get(fileName);
+            if (!decrypted) {
+                const base = await this.resolveBase();
+                const response = await fetch(`${base}/${fileName}`);
+                if (!response.ok) throw new Error(`Failed to load voice ${fileName}: ${response.status}`);
 
-            const encrypted = new Uint8Array(await response.arrayBuffer());
-            decrypted = await this.worker.decrypt(encrypted, KEY1, KEY2);
-            voiceCache.set(fileName, decrypted);
-        }
-
-        const targetVolume = this.getVoiceVolume();
-        const player = await this.hcaModule.HCAWebAudioLoopPlayer.create(decrypted, this.worker, targetVolume);
-        if (token !== this.playToken) {
-            await stopPlayer(player);
-            return;
-        }
-
-        // HCAWebAudioLoopPlayer connects straight to its gain node.  Insert an
-        // analyser in that path to drive ParamMouthOpenY from the actual voice.
-        const analyser = player.audioCtx.createAnalyser();
-        analyser.fftSize = 1024;
-        analyser.smoothingTimeConstant = 0.65;
-        player.bufSrc.disconnect();
-        player.bufSrc.connect(analyser);
-        analyser.connect(player.gainNode);
-        player.volume = this.getVoiceVolume();
-        player.bufSrc.loop = false;
-        player.playInBackground = true;
-        player.bufSrc.onended = () => {
-            // Always close the finished AudioContext and remove its visibilitychange listener.
-            stopPlayer(player);
-            if (token !== this.playToken) return;
-            if (this.player === player) {
-                this.player = null;
-                this.analyser = null;
+                const encrypted = new Uint8Array(await response.arrayBuffer());
+                decrypted = await this.worker.decrypt(encrypted, KEY1, KEY2);
+                voiceCache.set(fileName, decrypted);
             }
-            onEnded?.();
-        };
 
-        this.player = player;
-        this.analyser = analyser;
-        onAnalyserReady?.(analyser, new Uint8Array(analyser.frequencyBinCount));
-        player.play();
+            const targetVolume = this.getVoiceVolume();
+            const player = await this.hcaModule.HCAWebAudioLoopPlayer.create(decrypted, this.worker, targetVolume);
+            if (token !== this.playToken) {
+                await stopPlayer(player);
+                return;
+            }
+
+            // HCAWebAudioLoopPlayer connects straight to its gain node.  Insert an
+            // analyser in that path to drive ParamMouthOpenY from the actual voice.
+            const analyser = player.audioCtx.createAnalyser();
+            analyser.fftSize = 1024;
+            analyser.smoothingTimeConstant = 0.65;
+            player.bufSrc.disconnect();
+            player.bufSrc.connect(analyser);
+            analyser.connect(player.gainNode);
+            player.volume = this.getVoiceVolume();
+            player.bufSrc.loop = false;
+            player.playInBackground = true;
+            player.bufSrc.onended = () => {
+                // Always close the finished AudioContext and remove its visibilitychange listener.
+                stopPlayer(player);
+                if (token !== this.playToken) return;
+                if (this.player === player) {
+                    this.player = null;
+                    this.analyser = null;
+                }
+                onEnded?.();
+            };
+
+            this.player = player;
+            this.analyser = analyser;
+            if (token === this.playToken) this.loading = false;
+            onAnalyserReady?.(analyser, new Uint8Array(analyser.frequencyBinCount));
+            player.play();
+        } finally {
+            if (token === this.playToken) this.loading = false;
+        }
     }
 
     async stop() {
         ++this.playToken;
+        this.loading = false;
         const player = this.player;
         this.player = null;
         this.analyser = null;
@@ -237,17 +249,33 @@ const OUTFIT_GROUP_STEP_DELAYS_MS = {
 };
 
 export class ScenarioSequencePlayer {
-    constructor({ controller, controllers, subtitleElement, stepDelayMs = 0, getHcaRuntime = null, getVoiceVolume = null } = {}) {
+    constructor({ controller, controllers, subtitleElement, stepDelayMs = 0, getHcaRuntime = null, getVoiceVolume = null, onActivityChange = null } = {}) {
         this.controller = controller || null;
         this.controllers = controllers || new Map();
         this.subtitleElement = subtitleElement;
         this.stepDelayMs = stepDelayMs;
         this.voice = new HcaVoicePlayer({ getHcaRuntime, getVoiceVolume });
+        this.onActivityChange = typeof onActivityChange === 'function' ? onActivityChange : null;
+        this._active = false;
         this.timer = null;
         this.buttonResetTimeout = null;
         this.runToken = 0;
         this.activeAnalyser = null;
         this.activeBuffer = null;
+    }
+
+    _setActive(active) {
+        const next = Boolean(active);
+        if (this._active === next) return;
+        this._active = next;
+        try { this.onActivityChange?.(next); } catch {}
+    }
+
+    _maybeCompleteIfIdle(token) {
+        if (token !== this.runToken) return;
+        if (!this.timer && !this.voice.isActive()) {
+            this._setActive(false);
+        }
     }
 
     setVolume(level) {
@@ -340,13 +368,18 @@ export class ScenarioSequencePlayer {
     playGroup(group, groupName = 'group') {
         if (!Array.isArray(group)) throw new Error(`Scenario ${groupName} is not an action list`);
         this.stop();
+        if (group.length === 0) return;
+        this._setActive(true);
         const token = this.runToken;
         const steps = group.slice();
 
         const runNext = () => {
             if (token !== this.runToken) return;
             const step = steps.shift();
-            if (!step) return;
+            if (!step) {
+                this._maybeCompleteIfIdle(token);
+                return;
+            }
             this.applyStep(step, token, steps, runNext, groupName);
         };
         runNext();
@@ -376,6 +409,7 @@ export class ScenarioSequencePlayer {
         try {
             document.querySelectorAll('.voiceBtn.current').forEach(b => b.classList.remove('current'));
         } catch (e) {}
+        this._setActive(false);
     }
 
     resumeAudio() {
@@ -412,13 +446,22 @@ export class ScenarioSequencePlayer {
 
     applyStep(step, token, remainingSteps, runNext, groupName = 'group') {
         const actions = Array.isArray(step?.chara) ? step.chara : [];
-        if (actions.length === 0) return;
+        if (actions.length === 0) {
+            if (remainingSteps && remainingSteps.length > 0 && typeof runNext === 'function') {
+                runNext();
+            } else {
+                this._maybeCompleteIfIdle(token);
+            }
+            return;
+        }
 
         const firstAction = actions[0];
         if (firstAction.textHomeStatus === 'Clear') {
             this.clearSubtitle();
             if (remainingSteps && remainingSteps.length > 0 && typeof runNext === 'function') {
                 runNext();
+            } else {
+                this._maybeCompleteIfIdle(token);
             }
             return;
         }
@@ -499,11 +542,13 @@ export class ScenarioSequencePlayer {
                     const delay = toMilliseconds(rawTurn) + extraDelay;
                     if (delay > 0) {
                         this.timer = setTimeout(() => {
+                            this.timer = null;
                             if (token === this.runToken) runNext();
                         }, delay);
                     }
                 }
             }
+            this._maybeCompleteIfIdle(token);
         };
 
         if (voiceFile) {
@@ -539,12 +584,16 @@ export class ScenarioSequencePlayer {
                         if (autoTurnLast) {
                             const delay = toMilliseconds(autoTurnLast);
                             this.timer = setTimeout(() => {
+                                this.timer = null;
                                 if (token === this.runToken) runNext();
                             }, delay);
+                            return;
                         } else if (!autoTurnFirst) {
                             runNext();
+                            return;
                         }
                     }
+                    this._maybeCompleteIfIdle(token);
                 }
             }).catch((error) => {
                 console.warn('[quotes] voice playback error:', error);

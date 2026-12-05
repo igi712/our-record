@@ -29,14 +29,20 @@ const CHARA_FRONT_ONESHOT_EFFECTS = new Set([
     '7003_damage02'
 ]);
 
-const CHARA_FRONT_LOOP_EFFECTS = new Set(['ef_adv_07', 'ef_adv_08']);
-
 const CHARA_BACK_LOOP_EFFECTS = new Set([
+    'ef_adv_07',
+    'ef_adv_08',
     'kimochiaura',
     '7004_kimochiaura01',
     '7005_kimochiaura02',
     'shizuku_darkaura'
 ]);
+
+// Native StoryCharaUnit::setEffect Cocos Vec2(0, -50) / Vec2(0, -80) (+Y up -> +Y down in PIXI)
+const CHARA_EFFECT_Y_OFFSET = Object.freeze({
+    ef_adv_07: 50,
+    ef_adv_08: 80
+});
 
 function applyMovementScale(armature) {
     const sc = Number(armature?.currentMovement?.sc);
@@ -855,12 +861,16 @@ export function createStoryEffectsManager({
         }
         if (myGen !== generation || signal?.aborted) return;
 
+        const isEmotion = armName.startsWith('emotion_');
         const pos = getWorldPos?.() || { x: WORLD_W / 2 };
+        // Native StoryCharaSpriteBase::emotionEffect adds +30 Cocos Y-up (-30 PIXI Y-down) at 1.0 scale
+        // (RelativeUIUtility::getScreenRatio() is min(visibleH / 576, 1.0) === 1.0 for 576..768).
+        const yOffset = isEmotion ? -30 : (CHARA_EFFECT_Y_OFFSET[armName] || 0);
         const entry = mountArmature(armAssets, {
             isBack,
             zIndex: isBack ? 5 : 30,
             x: pos.x,
-            y: WORLD_H / 2
+            y: WORLD_H / 2 + yOffset
         });
         if (!entry) return;
 
@@ -900,10 +910,9 @@ export function createStoryEffectsManager({
             spawnCharaArmature(norm, { actorKey, isBack: false, isLoop: false, getWorldPos, signal });
             return;
         }
-        if (CHARA_FRONT_LOOP_EFFECTS.has(norm) || CHARA_BACK_LOOP_EFFECTS.has(norm)) {
+        if (CHARA_BACK_LOOP_EFFECTS.has(norm)) {
             clearCharaEffects(actorKey);
-            const isBack = CHARA_BACK_LOOP_EFFECTS.has(norm);
-            spawnCharaArmature(norm, { actorKey, isBack, isLoop: true, getWorldPos, signal });
+            spawnCharaArmature(norm, { actorKey, isBack: true, isLoop: true, getWorldPos, signal });
             return;
         }
         console.warn(`[story-effects] Unrecognized chara effect "${rawEffectName}"`);
@@ -1044,8 +1053,12 @@ export function createStoryEffectsManager({
             if (!bone) return;
             const disp = makeBgDisplay(spec);
             disp.visible = false;
+            // Replace display index 0 (baked testbg_01.png / testbg_02.png placeholder)
+            if (bone.displays?.[0] && bone.displays[0].parent === bone) {
+                bone.removeChild(bone.displays[0]);
+            }
             bone.addChild(disp);
-            bone.displays.push(disp);
+            bone.displays[0] = disp;
         };
         bindBgToBone('right_bg', oldSpec);
         bindBgToBone('left_bg', newSpec);

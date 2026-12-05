@@ -7,6 +7,7 @@ import { fetchScenarioJson, checkScenarioUrlExists, getDualUnitConfig } from '..
 import { repoUrl } from '../paths.js';
 import { getHcaRuntime, getVoiceVolume, onVoiceVolumeChange, startSe, stopSfx } from './audio.js';
 import { playTransformVfx, stopVfx } from './vfx.js';
+import { setBackgroundActivity } from './background-runtime.js';
 
 export const WORLD_W = 1024;
 export const WORLD_H = 768;
@@ -42,6 +43,19 @@ let activeVoicePrefix = '00';
 let activeScenarioUrl = '';
 let outfitChangeToken = 0;
 let modelFadeToken = 0;
+let stageTransitionCount = 0;
+
+function beginStageTransition() {
+    if (++stageTransitionCount === 1) {
+        setBackgroundActivity('stage-transition', true);
+    }
+}
+
+function endStageTransition() {
+    if (stageTransitionCount > 0 && --stageTransitionCount === 0) {
+        setBackgroundActivity('stage-transition', false);
+    }
+}
 
 let charaAttributes = {};
 let charaAttributesLoaded = false;
@@ -62,7 +76,8 @@ export function getScenarioPlayer() {
             controller: null,
             subtitleElement: document.getElementById('subtitle'),
             getHcaRuntime,
-            getVoiceVolume
+            getVoiceVolume,
+            onActivityChange: (active) => setBackgroundActivity('quote-sequence', active)
         });
         onVoiceVolumeChange((level) => scenarioPlayer?.setVolume(level));
         window.scenarioPlayer = scenarioPlayer;
@@ -293,9 +308,17 @@ export function fadeModelTo(model, ms, toAlpha, onDone, onCancel) {
     const token = modelFadeToken;
     const from = filter.alpha;
     const start = performance.now();
+    let settled = false;
+    beginStageTransition();
+    const finishFade = (cb) => {
+        if (settled) return;
+        settled = true;
+        endStageTransition();
+        if (cb) cb();
+    };
     const tick = () => {
         if (!model || model.destroyed || token !== modelFadeToken) {
-            if (onCancel) onCancel();
+            finishFade(onCancel);
             return;
         }
         const t = Math.min(1, (performance.now() - start) / ms);
@@ -313,7 +336,7 @@ export function fadeModelTo(model, ms, toAlpha, onDone, onCancel) {
                     if (!remaining.length) model.filterArea = null;
                 }
             }
-            if (onDone) onDone();
+            finishFade(onDone);
         }
     };
     tick();
@@ -539,60 +562,65 @@ export async function performOutfitSwap(
         onScenarioLoaded = null
     } = {}
 ) {
-    const l2d = String(live2dId).padStart(2, '0');
-    const modelId = buildModelId(charaId, l2d);
+    beginStageTransition();
+    try {
+        const l2d = String(live2dId).padStart(2, '0');
+        const modelId = buildModelId(charaId, l2d);
 
-    stopVoice();
-    const scenarioPromise = loadScenarioForOutfit(charaId, l2d, token);
+        stopVoice();
+        const scenarioPromise = loadScenarioForOutfit(charaId, l2d, token);
 
-    let isDualUnit = false;
-    if (skipVfxIfDual) {
-        isDualUnit = state.dualMode
-            || (await getDualUnitConfig(charaId, l2d)).isDual
-            || (await getDualUnitConfig(charaId, '00')).isDual;
-    }
-
-    await preloadModelToRam(modelId, { showConnecting });
-    if (token !== outfitChangeToken) return false;
-
-    if (!skipVfxIfDual || !isDualUnit) {
-        startSe(OUTFIT_SFX_REL, { trackAsSfx: true });
-        playTransformVfx(state.currentModel?.x ?? vfxDefaultX);
-        await new Promise((resolve) => setTimeout(resolve, 500));
-        if (token !== outfitChangeToken) return false;
-    }
-
-    const loadedOk = await loadOutfitModels(charaId, l2d, token, null, null, null, { showConnecting });
-    if (!loadedOk || token !== outfitChangeToken) return false;
-
-    if (applyDefaultMotionAndFace) {
-        let bestExpression = null;
-        const fileList = ramFolderCache.get(modelId);
-        if (fileList) {
-            const jsonFile = fileList.find((f) => f.webkitRelativePath === 'model.model3.json');
-            if (jsonFile) {
-                const modelJson = JSON.parse(await jsonFile.text());
-                bestExpression = findDefaultExpression(modelJson?.FileReferences?.Expressions ?? []);
-            }
+        let isDualUnit = false;
+        if (skipVfxIfDual) {
+            isDualUnit = state.dualMode
+                || (await getDualUnitConfig(charaId, l2d)).isDual
+                || (await getDualUnitConfig(charaId, '00')).isDual;
         }
-        const seqPlayer = getScenarioPlayer();
-        const activeControllers = seqPlayer.controllers?.size > 0
-            ? Array.from(new Set(seqPlayer.controllers.values()))
-            : (state.currentController ? [state.currentController] : []);
-        activeControllers.forEach((ctrl) => {
-            if (!ctrl) return;
-            if (bestExpression && typeof ctrl.setExpressionByName === 'function') {
-                ctrl.setExpressionByName(bestExpression);
-            }
-            const motionIndex = ctrl.motionIndexByNumber?.get(0) ?? 0;
-            try { ctrl.startMotion(ctrl.defaultMotionGroup, motionIndex); } catch {}
-        });
-    }
 
-    const scenarioData = await scenarioPromise;
-    if (token !== outfitChangeToken) return false;
-    if (onScenarioLoaded && scenarioData) {
-        onScenarioLoaded(scenarioData);
+        await preloadModelToRam(modelId, { showConnecting });
+        if (token !== outfitChangeToken) return false;
+
+        if (!skipVfxIfDual || !isDualUnit) {
+            startSe(OUTFIT_SFX_REL, { trackAsSfx: true });
+            playTransformVfx(state.currentModel?.x ?? vfxDefaultX);
+            await new Promise((resolve) => setTimeout(resolve, 500));
+            if (token !== outfitChangeToken) return false;
+        }
+
+        const loadedOk = await loadOutfitModels(charaId, l2d, token, null, null, null, { showConnecting });
+        if (!loadedOk || token !== outfitChangeToken) return false;
+
+        if (applyDefaultMotionAndFace) {
+            let bestExpression = null;
+            const fileList = ramFolderCache.get(modelId);
+            if (fileList) {
+                const jsonFile = fileList.find((f) => f.webkitRelativePath === 'model.model3.json');
+                if (jsonFile) {
+                    const modelJson = JSON.parse(await jsonFile.text());
+                    bestExpression = findDefaultExpression(modelJson?.FileReferences?.Expressions ?? []);
+                }
+            }
+            const seqPlayer = getScenarioPlayer();
+            const activeControllers = seqPlayer.controllers?.size > 0
+                ? Array.from(new Set(seqPlayer.controllers.values()))
+                : (state.currentController ? [state.currentController] : []);
+            activeControllers.forEach((ctrl) => {
+                if (!ctrl) return;
+                if (bestExpression && typeof ctrl.setExpressionByName === 'function') {
+                    ctrl.setExpressionByName(bestExpression);
+                }
+                const motionIndex = ctrl.motionIndexByNumber?.get(0) ?? 0;
+                try { ctrl.startMotion(ctrl.defaultMotionGroup, motionIndex); } catch {}
+            });
+        }
+
+        const scenarioData = await scenarioPromise;
+        if (token !== outfitChangeToken) return false;
+        if (onScenarioLoaded && scenarioData) {
+            onScenarioLoaded(scenarioData);
+        }
+        return true;
+    } finally {
+        endStageTransition();
     }
-    return true;
 }

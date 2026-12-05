@@ -363,15 +363,17 @@ window.addEventListener('resize', updateViewport);
 
 PIXI.live2d.Live2DModel.registerTicker(PIXI.Ticker);
 
-document.addEventListener('visibilitychange', () => {
+if (!window.__QUOTES_CONFIG) {
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            app.ticker.stop();
+        } else {
+            app.ticker.start();
+        }
+    });
     if (document.hidden) {
         app.ticker.stop();
-    } else {
-        app.ticker.start();
     }
-});
-if (document.hidden) {
-    app.ticker.stop();
 }
 
 window.app = app;

@@ -253,7 +253,12 @@ export function createStoryAudioManager({ resourceBase } = {}) {
         }
     }
 
-    async function stopBgm({ fadeMs = 350 } = {}) {
+    // Native StorySoundUnit::onBgm uses SoundManager::bgmPlayFade (1500ms fade-in/out)
+    // and SoundManager::bgmStop (500ms fade-out).
+    const BGM_STOP_FADE_MS = 500;
+    const BGM_PLAY_FADE_MS = 1500;
+
+    async function stopBgm({ fadeMs = BGM_STOP_FADE_MS } = {}) {
         cancelBgmFadeTimer();
         bgmToken++;
         currentBgmName = null;
@@ -267,7 +272,7 @@ export function createStoryAudioManager({ resourceBase } = {}) {
     async function playBgm(rawName) {
         const name = normalizeAudioKey(rawName);
         if (!name || name.toLowerCase() === 'stop') {
-            await stopBgm({ fadeMs: 350 });
+            await stopBgm({ fadeMs: BGM_STOP_FADE_MS });
             return;
         }
         if (disposed) return;
@@ -304,7 +309,8 @@ export function createStoryAudioManager({ resourceBase } = {}) {
         if (bgmPlayer) {
             const oldPlayer = bgmPlayer;
             bgmPlayer = null;
-            await safeStopHcaPlayer(oldPlayer, { fadeMs: 60 });
+            // Crossfade out the previous BGM concurrently with the new BGM's 1500ms fade-in
+            safeStopHcaPlayer(oldPlayer, { fadeMs: BGM_PLAY_FADE_MS }).catch(() => {});
         }
 
         if (token !== bgmToken || disposed) {
@@ -320,7 +326,7 @@ export function createStoryAudioManager({ resourceBase } = {}) {
             const now = bgmPlayer.audioCtx.currentTime;
             bgmPlayer.gainNode.gain.setValueAtTime(0, now);
             if (targetVol > 0) {
-                bgmPlayer.gainNode.gain.linearRampToValueAtTime(targetVol, now + 0.015);
+                bgmPlayer.gainNode.gain.linearRampToValueAtTime(targetVol, now + BGM_PLAY_FADE_MS / 1000);
             }
         }
         bgmPlayer.play();

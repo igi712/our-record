@@ -9,6 +9,7 @@
 
 import { repoUrl } from '../paths.js';
 import { getBgmVolume } from './audio.js';
+import { setBackgroundActivity } from './background-runtime.js';
 
 const DEFAULT_REMOTE_MOVIE_BASE = 'https://raw.githubusercontent.com/igi712/ma-re-data/main/resource/movie';
 const LOCAL_MOVIE_PROBE_FILE = 'other/op_movie.usm';
@@ -1077,17 +1078,20 @@ export function playUsmMovie(moviePathOrUrl, options = {}) {
             if (audioCtx && audioCtx.state === 'running') {
                 audioCtx.suspend().catch(() => {});
             }
+            setBackgroundActivity('usm-movie', false);
         } else {
             totalPausedPerfMs += performance.now() - pauseStartPerfMs;
             if (audioCtx && audioCtx.state === 'suspended') {
                 audioCtx.resume().catch(() => {});
             }
+            setBackgroundActivity('usm-movie', true);
         }
     };
 
     const stop = async ({ skipped = false, error = null, fadeMs = FADE_OUT_MS } = {}) => {
         if (stopped) return;
         stopped = true;
+        setBackgroundActivity('usm-movie', false);
         abortController.abort();
 
         if (rafId) {
@@ -1170,6 +1174,7 @@ export function playUsmMovie(moviePathOrUrl, options = {}) {
     };
 
     activeSession = { stop };
+    setBackgroundActivity('usm-movie', true);
 
     window.addEventListener('mrv2:viewportChange', syncBoundsHandler);
     window.addEventListener('resize', syncBoundsHandler);

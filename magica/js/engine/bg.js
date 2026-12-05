@@ -4,6 +4,7 @@ import { CocosStudioArmature } from '../../../lib/cocos-to-pixi.js';
 import { resolveMaReAssetsBase } from '../viewer/model.js';
 import { loadCocosBackgroundAssets, DEFAULT_HOME_BG_FILE } from '../home-bg.js';
 import { repoUrl } from '../paths.js';
+import { setBackgroundActivity } from './background-runtime.js';
 
 const WORLD_W = 1024;
 const WORLD_H = 768;
@@ -344,6 +345,7 @@ export async function changeBg(bgInput = 'bg/web/web_0015.ExportJson', { visible
 
     if (canCrossfade) {
         const fadeId = ++bgFadeToken;
+        setBackgroundActivity('bg-transition', true);
         let start = null;
         let fadePromise = null;
         if (waitForCrossfade) {
@@ -352,6 +354,9 @@ export async function changeBg(bgInput = 'bg/web/web_0015.ExportJson', { visible
             });
         }
         const finishNow = () => {
+            if (fadeId === bgFadeToken) {
+                setBackgroundActivity('bg-transition', false);
+            }
             if (bgFadeResolve) {
                 const resolveFade = bgFadeResolve;
                 bgFadeResolve = null;
@@ -370,6 +375,9 @@ export async function changeBg(bgInput = 'bg/web/web_0015.ExportJson', { visible
                 requestAnimationFrame(step);
             } else {
                 finishOutgoingBgFade(keepBaseTextures);
+                if (fadeId === bgFadeToken) {
+                    setBackgroundActivity('bg-transition', false);
+                }
             }
         };
         requestAnimationFrame(step);

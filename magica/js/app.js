@@ -1,11 +1,13 @@
 // magica/js/app.js — SPA bootstrapper for /magica/index.html
 
+import { initBackgroundRuntime } from './engine/background-runtime.js';
 import { initCommonEvents } from './engine/common-events.js';
 import { preloadCoreSe } from './engine/audio.js';
 import { getScenarioPlayer, loadCharaAttributes } from './engine/l2d-stage.js';
 import { initRouter } from './router.js';
 
 async function init() {
+    initBackgroundRuntime();
     document.body.classList.add('connecting');
 
     const uiLayer = document.getElementById('ui-layer');

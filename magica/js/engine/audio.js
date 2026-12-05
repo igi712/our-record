@@ -11,6 +11,7 @@ export const SE_MAP = Object.freeze({
     1001: '1001_decision_l_hca.hca',
     1002: '1002_decision_s_hca.hca',
     1003: '1003_cancel_hca.hca',
+    1004: '1004_adv_word_hca.hca',
     1008: '1008_decision_ss_hca.hca'
 });
 

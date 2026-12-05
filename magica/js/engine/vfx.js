@@ -2,6 +2,7 @@
 
 import { loadCocosStudioAssets, CocosStudioArmature } from '../../../lib/cocos-to-pixi.js';
 import { magicaUrl } from '../paths.js';
+import { setBackgroundActivity } from './background-runtime.js';
 
 const TRANSFORM_VFX_URL = magicaUrl('resource/image_native/effect/story/ef_adv_05.ExportJson');
 
@@ -46,10 +47,16 @@ export async function playTransformVfx(x) {
         window.cameraContainer.addChild(effectArmature);
         effectArmature.play('action', false);
         activeEffectArmature = effectArmature;
+        setBackgroundActivity('transform-vfx', true);
 
         const updateTick = (delta) => {
             if (!effectArmature || effectArmature.destroyed) {
                 window.app?.ticker?.remove(updateTick);
+                if (activeEffectArmature === effectArmature) {
+                    activeEffectArmature = null;
+                    activeEffectTick = null;
+                    setBackgroundActivity('transform-vfx', false);
+                }
                 return;
             }
             if (effectArmature.playing) {
@@ -58,6 +65,11 @@ export async function playTransformVfx(x) {
                 } catch (err) {
                     console.error('[vfx] Error updating effect:', err);
                     window.app?.ticker?.remove(updateTick);
+                    if (activeEffectArmature === effectArmature) {
+                        activeEffectArmature = null;
+                        activeEffectTick = null;
+                        setBackgroundActivity('transform-vfx', false);
+                    }
                 }
             } else {
                 window.app?.ticker?.remove(updateTick);
@@ -68,6 +80,7 @@ export async function playTransformVfx(x) {
                 if (activeEffectArmature === effectArmature) {
                     activeEffectArmature = null;
                     activeEffectTick = null;
+                    setBackgroundActivity('transform-vfx', false);
                 }
             }
         };
@@ -93,6 +106,7 @@ function stopActiveArmature() {
         } catch {}
         activeEffectArmature = null;
     }
+    setBackgroundActivity('transform-vfx', false);
 }
 
 export function stopVfx() {

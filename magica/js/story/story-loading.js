@@ -4,6 +4,8 @@
 // bottom-right animation (loading_icon.png bubbles + "Loading..." and loading_char.png
 // running Kyubey, each a 2x4 8-frame sprite sheet).
 
+import { setBackgroundActivity } from '../engine/background-runtime.js';
+
 const FADE_MS = 240;
 
 // 2x4 sprite sheet frame geometry. loading_icon.png is 542x283 (cropped 1px short of 284),
@@ -187,6 +189,7 @@ export function showStoryLoading() {
     window.addEventListener('resize', syncLoadingBounds);
 
     isVisible = true;
+    setBackgroundActivity('story-loading', true);
     startAnimation();
 
     // Force reflow so the CSS opacity transition runs cleanly
@@ -199,6 +202,7 @@ export function showStoryLoading() {
 export function hideStoryLoading() {
     if (!overlayEl || !isVisible) return Promise.resolve();
     isVisible = false;
+    setBackgroundActivity('story-loading', false);
 
     if (summaryCloseResolver) {
         const resolve = summaryCloseResolver;
@@ -231,6 +235,7 @@ export function showStoryPreloadSummary(title, bodyText) {
     ensureOverlayDom();
     if (indicatorEl) indicatorEl.style.display = 'none';
     stopAnimation();
+    setBackgroundActivity('story-loading', false);
     if (summaryTitleEl) summaryTitleEl.textContent = title;
     if (summaryBodyEl) summaryBodyEl.textContent = bodyText;
     if (summaryEl) summaryEl.classList.add('visible');
