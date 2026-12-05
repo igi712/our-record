@@ -1,5 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@400;600&family=Open+Sans:wght@400;600&display=swap');
 
+/* Match the original game UI: suppress the browser's blue tap flash. */
+* {
+    -webkit-tap-highlight-color: transparent;
+}
+
 body {
     margin: 0;
     overflow: hidden;

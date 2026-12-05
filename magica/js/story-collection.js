@@ -45,7 +45,7 @@ function captureStoryCollectionUiState() {
     const scrollTopByTab = { ...(prev.scrollTopByTab || {}) };
 
     for (const tabKey of renderedTabs) {
-        const tabEl = document.getElementById(tabKey);
+        const tabEl = root.querySelector(`#${tabKey}`);
         if (!tabEl) continue;
         const openKeys = [];
         tabEl.querySelectorAll('.chapterTitleWrap[data-chapter]').forEach((hdr) => {
@@ -55,11 +55,11 @@ function captureStoryCollectionUiState() {
             if (sec?.classList.contains('on')) openKeys.push(key);
         });
         openChaptersByTab[tabKey] = openKeys;
-        const wrap = document.getElementById(`${tabKey}HiddenWrap`);
+        const wrap = root.querySelector(`#${tabKey}HiddenWrap`);
         if (wrap) scrollTopByTab[tabKey] = wrap.scrollTop;
     }
 
-    const tabScrollEl = document.getElementById('storyTabScroll');
+    const tabScrollEl = root.querySelector('#storyTabScroll');
     const state = {
         activeTab,
         tabScrollTop: tabScrollEl ? tabScrollEl.scrollTop : (prev.tabScrollTop || 0),
@@ -73,13 +73,14 @@ function captureStoryCollectionUiState() {
 }
 
 function restoreStoryCollectionScroll(state) {
-    if (!state) return;
+    const root = document.getElementById('StoryCollection');
+    if (!state || !root) return;
     const apply = () => {
-        const tabScrollEl = document.getElementById('storyTabScroll');
+        const tabScrollEl = root.querySelector('#storyTabScroll');
         if (tabScrollEl && Number.isFinite(state.tabScrollTop)) {
             tabScrollEl.scrollTop = state.tabScrollTop;
         }
-        const activeScrollEl = document.getElementById(`${activeTab}HiddenWrap`);
+        const activeScrollEl = root.querySelector(`#${activeTab}HiddenWrap`);
         const savedY = state.scrollTopByTab?.[activeTab];
         if (activeScrollEl && Number.isFinite(savedY)) {
             activeScrollEl.scrollTop = savedY;
@@ -228,6 +229,7 @@ export async function handleStoryPlayback(storyIds, meta = {}) {
     }
 
     const token = storyCollectionToken;
+    const root = document.getElementById('StoryCollection');
     const savedUiState = captureStoryCollectionUiState();
     stopBgm({ fadeMs: 220 }).catch((e) => console.warn('[story-collection] stopBgm error:', e));
     setStoryCollectionHash(ids, Number(meta.startTurn) || 0);
@@ -236,7 +238,7 @@ export async function handleStoryPlayback(storyIds, meta = {}) {
         await playStory(ids, meta);
         if (token === storyCollectionToken) {
             setStoryCollectionHash(null);
-            document.getElementById('middlePlayBtn')?.classList.toggle('on', Boolean(getStoryBookmark()));
+            root.querySelector('#middlePlayBtn')?.classList.toggle('on', Boolean(getStoryBookmark()));
             restoreStoryCollectionScroll(savedUiState);
             startBgm(COLLECTION_BGM, { autoplay: true }).catch((e) =>
                 console.warn('[story-collection] BGM resume error:', e)
@@ -246,7 +248,7 @@ export async function handleStoryPlayback(storyIds, meta = {}) {
         console.warn('[story-collection] Story playback failed:', ids[0], err);
         if (token === storyCollectionToken) {
             setStoryCollectionHash(null);
-            document.getElementById('middlePlayBtn')?.classList.toggle('on', Boolean(getStoryBookmark()));
+            root.querySelector('#middlePlayBtn')?.classList.toggle('on', Boolean(getStoryBookmark()));
             restoreStoryCollectionScroll(savedUiState);
             startBgm(COLLECTION_BGM, { autoplay: true }).catch((e) =>
                 console.warn('[story-collection] BGM resume error:', e)
@@ -716,10 +718,10 @@ function setupStoryCollectionView(catalog) {
         continuousPlay = false;
     }
 
-    const contBtn = document.getElementById('continuousPlayBtn');
-    const midBtn = document.getElementById('middlePlayBtn');
-    const listWrap = document.getElementById('listWrap');
-    const listTitle = document.getElementById('listTitle');
+    const contBtn = root.querySelector('#continuousPlayBtn');
+    const midBtn = root.querySelector('#middlePlayBtn');
+    const listWrap = root.querySelector('#listWrap');
+    const listTitle = root.querySelector('#listTitle');
     const tabBtns = root.querySelectorAll('#tabBtn .btn');
 
     contBtn?.classList.toggle('on', continuousPlay);
@@ -749,7 +751,7 @@ function setupStoryCollectionView(catalog) {
 
     const savedOpenKeys = savedState?.openChaptersByTab?.[activeTab];
     if (Array.isArray(savedOpenKeys) && savedOpenKeys.length > 0) {
-        const tabContainer = document.getElementById(activeTab);
+        const tabContainer = root.querySelector(`#${activeTab}`);
         if (tabContainer) {
             for (const chapterKey of savedOpenKeys) {
                 const sectionList = tabContainer.getElementsByClassName(`chapterId${chapterKey}`)[0];
@@ -764,7 +766,7 @@ function setupStoryCollectionView(catalog) {
     restoreStoryCollectionScroll(savedState);
 
     // Drag-to-scroll on tab sidebar and each tab's list container
-    attachDragScroll(document.getElementById('storyTabScroll'), signal);
+    attachDragScroll(root.querySelector('#storyTabScroll'), signal);
     root.querySelectorAll('.listMain .hiddenWrap').forEach((wrap) => {
         attachDragScroll(wrap, signal);
     });
@@ -811,7 +813,7 @@ function setupStoryCollectionView(catalog) {
     }, { signal });
 
     // Sidebar clicks (category tabs, movie buttons, MagiRepo)
-    const tabList = document.getElementById('tabBtn');
+    const tabList = root.querySelector('#tabBtn');
     tabList?.addEventListener('click', (e) => {
         const btn = e.target.closest('#tabBtn .btn');
         if (!btn || isDragScrollActive()) return;
@@ -842,7 +844,7 @@ function setupStoryCollectionView(catalog) {
         activeTab = nextWrap;
         renderTabContent(activeTab, catalog);
 
-        const hiddenWrap = document.getElementById(`${activeTab}HiddenWrap`);
+        const hiddenWrap = root.querySelector(`#${activeTab}HiddenWrap`);
         if (hiddenWrap) hiddenWrap.scrollTop = 0;
         captureStoryCollectionUiState();
     }, { signal });
@@ -855,7 +857,7 @@ function setupStoryCollectionView(catalog) {
 
         const chapterKey = header.dataset.chapter;
         if (!chapterKey) return;
-        const tabContainer = document.getElementById(activeTab);
+        const tabContainer = root.querySelector(`#${activeTab}`);
         if (!tabContainer) return;
 
         const sectionList = tabContainer.getElementsByClassName(`chapterId${chapterKey}`)[0];
@@ -868,7 +870,7 @@ function setupStoryCollectionView(catalog) {
         if (galleryBtn) galleryBtn.classList.toggle('on', isOpen);
 
         if (isOpen) {
-            const scrollContainer = document.getElementById(`${activeTab}HiddenWrap`);
+            const scrollContainer = root.querySelector(`#${activeTab}HiddenWrap`);
             const wrapEl = header.closest('.wrap');
             if (scrollContainer && wrapEl) {
                 scrollContainer.scrollTop = Math.max(0, wrapEl.offsetTop - 20);
