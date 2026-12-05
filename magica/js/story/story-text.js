@@ -88,7 +88,7 @@ export function resolveStoryColor(colorNameOrRgb) {
  *   - `directives`: `{ atTokenIndex: number, tag: string, value: string }[]`
  *
  * Handles:
- *   - `@` newline delimiters
+ *   - `@` / `＠`, actual line endings, and escaped `\\n` / `\\r\\n` newlines
  *   - `[textColor:content]` inline color tags (e.g. `[textBlack:...]`, `[textRed:...]`)
  *   - `[name]` / `[playerName]` player name substitution
  *   - `[freeze:N]` / inline audio & effect directives stripped cleanly from display text
@@ -106,8 +106,13 @@ export function parseStoryTextWithDirectives(rawText) {
     let currentFontSize = null;
 
     const pushPlain = (str, color, fontSize = currentFontSize) => {
-        for (const ch of str) {
-            if (ch === '@' || ch === '\n') {
+        for (let i = 0; i < str.length; i++) {
+            const ch = str[i];
+            if (ch === '@' || ch === '＠' || ch === '\n' || ch === '\r') {
+                if (ch === '\r' && str[i + 1] === '\n') i++;
+                tokens.push({ type: 'br' });
+            } else if (ch === '\\' && (str[i + 1] === 'n' || (str[i + 1] === 'r' && str[i + 2] === '\\' && str[i + 3] === 'n'))) {
+                i += str[i + 1] === 'n' ? 1 : 3;
                 tokens.push({ type: 'br' });
             } else {
                 tokens.push({ type: 'char', text: ch, color, fontSize });

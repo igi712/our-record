@@ -70,7 +70,11 @@ function setMenuOpen(open, { chrome = true } = {}) {
     const sideMenuBg = document.getElementById('sideMenuBg');
     if (!sideMenu) return;
 
-    const isMyPage = window.location.hash.startsWith('#/MyPage');
+    const hash = window.location.hash;
+    // The router defaults an empty, "#", or "#/" hash to MyPage. Keep the
+    // menu choreography in sync so a bare mobile entry still reveals the
+    // MyPage controls when the side menu closes.
+    const isMyPage = !hash || hash === '#' || hash === '#/' || hash.startsWith('#/MyPage');
 
     if (open) {
         sideMenu.classList.remove('close');

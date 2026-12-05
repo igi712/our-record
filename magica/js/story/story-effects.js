@@ -641,6 +641,12 @@ export function createStoryEffectsManager({
         turnEffectEl.style.backgroundImage = '';
     }
 
+    function clearTurnEffectArmature() {
+        if (!turnEffectEntry) return;
+        destroyArmatureEntry(turnEffectEntry);
+        turnEffectEntry = null;
+    }
+
     async function setTurnEffect(rawName, { instant = false, signal = null } = {}) {
         const norm = normalizeTurnEffectName(rawName);
         if (norm === 'shakesmall') {
@@ -648,12 +654,8 @@ export function createStoryEffectsManager({
             return;
         }
 
-        if (turnEffectEntry) {
-            destroyArmatureEntry(turnEffectEntry);
-            turnEffectEntry = null;
-        }
-
         if (norm === 'stop') {
+            clearTurnEffectArmature();
             clearDomTurnEffect(instant);
             clearThinkingEffect(instant);
             clearTurnEffectFilter();
@@ -662,16 +664,12 @@ export function createStoryEffectsManager({
 
         if (norm === 'thinking') {
             clearDomTurnEffect(true);
-            clearTurnEffectFilter();
             await showThinkingEffect({ instant, signal });
             return;
         }
 
-        clearThinkingEffect(true);
-        clearTurnEffectFilter();
-
         if (TURN_ARMATURE_EFFECTS.has(norm)) {
-            clearDomTurnEffect(true);
+            clearTurnEffectArmature();
             const myGen = generation;
             const url = `${resourceBase}/image_native/effect/story/${norm}.ExportJson`;
             try {
@@ -690,15 +688,16 @@ export function createStoryEffectsManager({
             return;
         }
 
-        if (!turnEffectEl) return;
-        turnEffectEl.style.transitionDuration = instant ? '0ms' : '280ms';
-        turnEffectEl.className = 'storyTurnEffectLayer';
-        turnEffectEl.style.backgroundImage = '';
-
         if (norm === 'blackframe') {
+            if (!turnEffectEl) return;
+            clearThinkingEffect(true);
+            clearDomTurnEffect(instant);
             turnEffectEl.style.backgroundImage = `url("${BLACK_FRAME_URL}")`;
             turnEffectEl.classList.add('active', 'effect-frame');
         } else if (norm === 'sepiaframe') {
+            if (!turnEffectEl) return;
+            clearThinkingEffect(true);
+            clearDomTurnEffect(instant);
             applyTurnEffectFilter('sepia');
             turnEffectEl.style.backgroundImage = `url("${SEPIA_FRAME_URL}")`;
             turnEffectEl.classList.add('active', 'effect-frame', 'effect-sepia');

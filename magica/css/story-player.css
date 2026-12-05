@@ -549,9 +549,9 @@
 #storyPlayerOverlay .storySpeechText {
     position: absolute;
     left: 57px;
-    right: 68px;
+    right: 0;
     top: 74px;
-    bottom: 18px;
+    bottom: 0;
     color: #5b524b;
     font-size: 29px;
     line-height: 1.38;
@@ -564,7 +564,7 @@
     left: 112px;
     right: 112px;
     top: 64px;
-    bottom: 30px;
+    bottom: 12px;
     font-size: 30px;
 }
 

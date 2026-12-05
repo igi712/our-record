@@ -198,6 +198,9 @@ class MiniCharArmature extends CocosStudioArmature {
             return;
         }
 
+        const scale = Number(movement.sc);
+        this.animationScale = (Number.isFinite(scale) && scale > 0) ? scale : 1;
+
         if (!this._playingSelfUnique) {
             this.returnToMov = null;
         }
@@ -253,6 +256,9 @@ class MiniCharArmature extends CocosStudioArmature {
         if (this.onMovementEvent) {
             try { this.onMovementEvent('start', this.currentMovement.name); } catch {}
         }
+
+        // play() hides stale displays; apply frame 0 now so movement changes do not render a blank tick.
+        this.update(0);
     }
 
     update(dt) {
@@ -334,8 +340,10 @@ class MiniCharArmature extends CocosStudioArmature {
                 ? (frame - prevKey.fi) / (nextKey.fi - prevKey.fi)
                 : 0;
 
-            const tween = prevKey.tweenFrame !== false;
-            const t = tween ? this.getTweenPercent(ratio, prevKey.twE ?? 0) : 0;
+            const twE = prevKey.twE ?? 0;
+            const tween = prevKey.tweenFrame !== false && twE !== -2
+                && (prevKey.dI ?? 0) >= 0 && (nextKey.dI ?? 0) >= 0;
+            const t = tween ? this.getTweenPercent(ratio, twE) : 0;
 
             bone.localX = bone.setupX + prevKey.x + t * (nextKey.x - prevKey.x);
             bone.localY = bone.setupY + prevKey.y + t * (nextKey.y - prevKey.y);
