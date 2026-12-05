@@ -92,6 +92,40 @@ export function normalizeResourceRelPath(rawPath) {
         .replace(/^resource\//i, '');
 }
 
+const CHARA_EFFECT_ARMATURES = new Set([
+    'ef_adv_01',
+    'ef_adv_05',
+    'ef_adv_07',
+    'ef_adv_08',
+    'ef_adv_09',
+    'emotion_angry_0',
+    'emotion_angry_1',
+    'emotion_joy_0',
+    'emotion_sad_0',
+    'emotion_surprise_0',
+    '7000_attack01',
+    '7001_attack02',
+    '7002_damage01',
+    '7003_damage02',
+    '7004_kimochiaura01',
+    '7005_kimochiaura02',
+    'kimochiaura',
+    'shizuku_darkaura'
+]);
+
+function collectCharaEffectArmatures(rawEffect, armaturesSet) {
+    const norm = String(rawEffect || '').trim().toLowerCase().replace(/^effect_/, '');
+    if (!norm) return;
+    if (norm === '7006_ribbon') {
+        armaturesSet.add('image_native/effect/story/7006_ribbon_back.ExportJson');
+        armaturesSet.add('image_native/effect/story/7006_ribbon_front.ExportJson');
+        return;
+    }
+    if (CHARA_EFFECT_ARMATURES.has(norm)) {
+        armaturesSet.add(`image_native/effect/story/${norm}.ExportJson`);
+    }
+}
+
 /**
  * Walk every turn in a parsed scenario JSON and extract all deduplicated asset references.
  */
@@ -172,6 +206,8 @@ export function extractStoryAssetManifest(storyJson) {
                             const vfMatch = cmd.match(/^voiceFull_(.+)$/i);
                             if (vfMatch && isValidAudioName(vfMatch[1])) {
                                 voiceFulls.add(vfMatch[1].trim());
+                            } else if (/^effect_/i.test(cmd)) {
+                                collectCharaEffectArmatures(cmd, armatures);
                             }
                         }
                         continue;
@@ -232,6 +268,7 @@ export function extractStoryAssetManifest(storyJson) {
                             }
                         }
                     }
+                    if (ch.effect) collectCharaEffectArmatures(ch.effect, armatures);
                     if (isValidAudioName(ch.voice)) voices.add(ch.voice.trim());
                     if (isValidAudioName(ch.voiceFull)) voiceFulls.add(ch.voiceFull.trim());
                     if (isValidAudioName(ch.voiceFullAuto)) voiceFulls.add(ch.voiceFullAuto.trim());

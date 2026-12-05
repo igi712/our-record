@@ -195,7 +195,12 @@ export function createStoryEffectsManager({
     let tickerFn = null;
     let shakeRafId = 0;
     let activeFlashAnim = null;
+    let partAssets = null;
     let generation = 0;
+
+    function setPartAssets(assets) {
+        partAssets = assets || null;
+    }
 
     function ensureTicker() {
         if (tickerFn || !window.app?.ticker) return;
@@ -222,6 +227,12 @@ export function createStoryEffectsManager({
 
     async function getOrLoadArmature(url, preloaded = null, signal = null, opts = undefined) {
         if (preloaded) return preloaded;
+        if (partAssets?.armatures && resourceBase && url.startsWith(`${resourceBase}/`)) {
+            const rel = normalizeResourceRelPath(url.slice(resourceBase.length + 1));
+            if (partAssets.armatures.has(rel)) {
+                return partAssets.armatures.get(rel);
+            }
+        }
         if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
         if (!armatureAssetCache.has(url)) {
             const p = loadStoryArmatureAssets(url, signal, opts)
@@ -799,8 +810,9 @@ export function createStoryEffectsManager({
                 };
             }
             // Native StoryEffectUnit::setEffectFlash:
-            // Normal: FadeIn(0.05) -> Delay(0.05) -> FadeOut(0.05) = 150ms per cycle
-            // Slow:   FadeIn(0.4)  -> Delay(0.45) -> FadeOut(0.4)  = 1250ms per cycle
+            // [FadeIn(s), Delay(0.05), FadeOut(s), Delay(gap)] per cycle
+            // Normal: fade=0.05, hold=0.05, gap=0     -> 150ms per cycle
+            // Slow:   fade=0.4,  hold=0.05, gap=0.4   -> 850ms visible (1x), 2100ms total (2x)
             const isSlow = norm.includes('slow');
             const isDouble = norm.endsWith('2');
             const rgb = norm.includes('black')
@@ -809,18 +821,19 @@ export function createStoryEffectsManager({
                     ? '255, 0, 0'
                     : '255, 255, 255';
             const fadeMs = isSlow ? 400 : 50;
-            const holdMs = isSlow ? 450 : 50;
-            const cycleMs = fadeMs * 2 + holdMs;
-            const totalMs = cycleMs * (isDouble ? 2 : 1);
-            const frames = [];
+            const holdMs = 50;
+            const gapMs = isSlow ? 400 : 0;
+            const pulseMs = fadeMs * 2 + holdMs;
             const cycles = isDouble ? 2 : 1;
+            const totalMs = cycles * pulseMs + (cycles > 1 ? gapMs * (cycles - 1) : 0);
+            const frames = [];
             for (let c = 0; c < cycles; c++) {
-                const base = c * cycleMs;
+                const base = c * (pulseMs + gapMs);
                 frames.push({ backgroundColor: `rgba(${rgb}, 0)`, offset: base / totalMs });
                 frames.push({ backgroundColor: `rgba(${rgb}, 1)`, offset: (base + fadeMs) / totalMs });
                 frames.push({ backgroundColor: `rgba(${rgb}, 1)`, offset: (base + fadeMs + holdMs) / totalMs });
+                frames.push({ backgroundColor: `rgba(${rgb}, 0)`, offset: (base + pulseMs) / totalMs });
             }
-            frames.push({ backgroundColor: `rgba(${rgb}, 0)`, offset: 1 });
             return { dur: totalMs, frames };
         };
 
@@ -847,7 +860,7 @@ export function createStoryEffectsManager({
         charaLoopVfx.delete(actorKey);
     }
 
-    async function spawnCharaArmature(armName, { actorKey, isBack, isLoop, getWorldPos, signal }) {
+    async function spawnCharaArmature(armName, { actorKey, isBack, isLoop, getWorldPos, signal, prewarmSec = 0 }) {
         const myGen = generation;
         const url = `${resourceBase}/image_native/effect/story/${armName}.ExportJson`;
         let armAssets;
@@ -888,6 +901,12 @@ export function createStoryEffectsManager({
             }
             set.add(entry);
             playAnimationList(entry, armAssets, ['action']);
+            if (prewarmSec > 0 && entry.arm && !entry.arm.destroyed) {
+                const steps = Math.round(prewarmSec * 30);
+                for (let s = 0; s < steps; s++) {
+                    try { entry.arm.update(1 / 30); } catch { break; }
+                }
+            }
         } else {
             playAnimationList(entry, armAssets, ['action'], {
                 onSequenceComplete: () => destroyArmatureEntry(entry)
@@ -895,27 +914,27 @@ export function createStoryEffectsManager({
         }
     }
 
-    function playCharaEffect(actorKey, rawEffectName, getWorldPos, { signal = null } = {}) {
+    function playCharaEffect(actorKey, rawEffectName, getWorldPos, { signal = null, prewarmSec = 0 } = {}) {
         const norm = normalizeCharaEffectName(rawEffectName);
         if (norm === 'stop') {
             clearCharaEffects(actorKey);
-            return;
+            return Promise.resolve();
         }
         if (norm === '7006_ribbon') {
-            spawnCharaArmature('7006_ribbon_back', { actorKey, isBack: true, isLoop: false, getWorldPos, signal });
-            spawnCharaArmature('7006_ribbon_front', { actorKey, isBack: false, isLoop: false, getWorldPos, signal });
-            return;
+            return Promise.all([
+                spawnCharaArmature('7006_ribbon_back', { actorKey, isBack: true, isLoop: false, getWorldPos, signal }),
+                spawnCharaArmature('7006_ribbon_front', { actorKey, isBack: false, isLoop: false, getWorldPos, signal })
+            ]);
         }
         if (CHARA_FRONT_ONESHOT_EFFECTS.has(norm)) {
-            spawnCharaArmature(norm, { actorKey, isBack: false, isLoop: false, getWorldPos, signal });
-            return;
+            return spawnCharaArmature(norm, { actorKey, isBack: false, isLoop: false, getWorldPos, signal });
         }
         if (CHARA_BACK_LOOP_EFFECTS.has(norm)) {
             clearCharaEffects(actorKey);
-            spawnCharaArmature(norm, { actorKey, isBack: true, isLoop: true, getWorldPos, signal });
-            return;
+            return spawnCharaArmature(norm, { actorKey, isBack: true, isLoop: true, getWorldPos, signal, prewarmSec });
         }
         console.warn(`[story-effects] Unrecognized chara effect "${rawEffectName}"`);
+        return Promise.resolve();
     }
 
     // --- 6. Special Transitions: Witch Space (`ef_adv_03`) & Film Cut (`film_cut`) ---
@@ -1257,6 +1276,7 @@ export function createStoryEffectsManager({
     }
 
     return {
+        setPartAssets,
         applyArmatureList,
         deleteArmatureList,
         setTurnEffect,

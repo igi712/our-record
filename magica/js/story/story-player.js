@@ -42,6 +42,26 @@ const NARRATION_FADE_MS = 500;
 const DEFAULT_NARRATION_COVER_OPACITY = 185;
 const NARRATION_VIGNETTE_URL = magicaUrl('resource/image_native/story/narration.png');
 const STORY_CHOICES_STORAGE_KEY = 'mrStorySelectedChoices';
+const STORY_AUTO_SESSION_KEY = 'mrStoryAutoMode';
+
+let persistedAutoMode = false;
+
+function loadSessionAutoMode() {
+    try {
+        const raw = sessionStorage.getItem(STORY_AUTO_SESSION_KEY);
+        if (raw !== null) {
+            persistedAutoMode = raw === '1';
+        }
+    } catch {}
+    return persistedAutoMode;
+}
+
+function saveSessionAutoMode(enabled) {
+    persistedAutoMode = !!enabled;
+    try {
+        sessionStorage.setItem(STORY_AUTO_SESSION_KEY, persistedAutoMode ? '1' : '0');
+    } catch {}
+}
 
 function loadSelectedChoiceIds() {
     try {
@@ -774,29 +794,32 @@ async function runCurtainTransition(dom, kind, customTimeSec, direction, { asset
     }
 
     if (isRoll) {
-        dom.curtain.style.transitionProperty = 'clip-path, opacity';
+        dom.curtain.classList.add('roll-mode');
+        dom.curtain.style.clipPath = '';
+        dom.curtain.style.transitionProperty = 'none';
+        dom.curtain.style.transitionDuration = '0ms';
+        dom.curtain.style.opacity = '1';
+        dom.curtain.style.transform = direction === 'in' ? 'translateX(100%)' : 'translateX(0%)';
+        void dom.curtain.offsetWidth;
+        dom.curtain.style.transitionProperty = 'transform';
         dom.curtain.style.transitionDuration = `${durationMs}ms`;
-        if (direction === 'in') {
-            dom.curtain.style.clipPath = 'inset(0 100% 0 0)';
-            dom.curtain.style.opacity = '1';
-            void dom.curtain.offsetWidth;
-            dom.curtain.style.clipPath = 'inset(0 0 0 0)';
-        } else {
-            dom.curtain.style.clipPath = 'inset(0 0 0 0)';
-            dom.curtain.style.opacity = '1';
-            void dom.curtain.offsetWidth;
-            dom.curtain.style.clipPath = 'inset(0 0 0 100%)';
-        }
+        dom.curtain.style.transitionTimingFunction = 'linear';
+        dom.curtain.style.transform = direction === 'in' ? 'translateX(0%)' : 'translateX(-100%)';
         await waitMs(durationMs, signal);
         if (direction === 'out') {
+            dom.curtain.style.transitionProperty = 'none';
             dom.curtain.style.transitionDuration = '0ms';
             dom.curtain.style.opacity = '0';
-            dom.curtain.style.clipPath = '';
+            dom.curtain.style.transform = '';
+            dom.curtain.classList.remove('roll-mode');
         }
     } else {
+        dom.curtain.classList.remove('roll-mode');
+        dom.curtain.style.transform = '';
         dom.curtain.style.clipPath = '';
         dom.curtain.style.transitionProperty = 'opacity';
         dom.curtain.style.transitionDuration = `${durationMs}ms`;
+        dom.curtain.style.transitionTimingFunction = 'linear';
         void dom.curtain.offsetWidth;
         dom.curtain.style.opacity = direction === 'in' ? '1' : '0';
         await waitMs(durationMs, signal);
@@ -1092,7 +1115,7 @@ export async function playStory(storyIds, meta = {}) {
     let dom = null;
 
     const storyLog = [];
-    let autoMode = false;
+    let autoMode = loadSessionAutoMode();
     let autoAdvanceTimer = 0;
     let autoWaitToken = 0;
     let logOpen = false;
@@ -1225,6 +1248,7 @@ export async function playStory(storyIds, meta = {}) {
     const toggleAutoMode = () => {
         if (stopped || !dom) return;
         autoMode = !autoMode;
+        saveSessionAutoMode(autoMode);
         dom.autoBtn.classList.toggle('active', autoMode);
         if (autoMode) {
             scheduleAutoAdvanceIfReady();
@@ -1293,6 +1317,7 @@ export async function playStory(storyIds, meta = {}) {
         onPauseResume: closePauseModal,
         onPauseExit: stop
     });
+    dom.autoBtn.classList.toggle('active', autoMode);
     const storyPixiRoot = new PIXI.Container();
     const storyBgContainer = new PIXI.Container();
     const storyCharaBackFxContainer = new PIXI.Container();
@@ -1314,9 +1339,10 @@ export async function playStory(storyIds, meta = {}) {
         domFrontLayer: dom.frontItemLayer
     });
     const charaManager = createStoryCharaManager(storyCharaContainer, {
-        onCharaEffect: (actorKey, effName, getPosFn) => {
-            effectsManager?.playCharaEffect(actorKey, effName, getPosFn, { signal: partController?.signal });
-        },
+        onCharaEffect: (actorKey, effName, getPosFn, opts) => effectsManager?.playCharaEffect(actorKey, effName, getPosFn, {
+            signal: partController?.signal,
+            prewarmSec: opts?.isBehindCurtain ? 0.30 : 0
+        }),
         onCharaDestroyed: (actorKey) => {
             effectsManager?.clearCharaEffects(actorKey);
         }
@@ -1705,6 +1731,7 @@ export async function playStory(storyIds, meta = {}) {
             if (stopped || signal.aborted) break;
 
             audioManager.setPartAssets(bundle.assets);
+            effectsManager.setPartAssets(bundle.assets);
             console.info(`[story-player] Loaded part ${partIdx + 1}/${ids.length}: ${storyId}`, bundle.stats);
 
             // Mount PIXI containers & DOM stage behind the Loading screen on first part
@@ -1743,8 +1770,9 @@ export async function playStory(storyIds, meta = {}) {
             hideAvDialogue(dom);
             hideNarrationLayer(dom, { instant: true });
             hideFnarrationLayer(dom, { instant: true });
-            dom.curtain.classList.remove('white');
+            dom.curtain.classList.remove('white', 'roll-mode');
             dom.curtain.style.clipPath = '';
+            dom.curtain.style.transform = '';
             dom.curtainLogo.classList.remove('visible');
             dom.curtainLogo.removeAttribute('src');
             dom.curtain.style.transitionDuration = '0ms';
@@ -1979,8 +2007,9 @@ export async function playStory(storyIds, meta = {}) {
                 resetFnarrationState();
                 narrationLogName = '';
                 fnarrationLogName = '';
-                dom.curtain.classList.remove('white');
+                dom.curtain.classList.remove('white', 'roll-mode');
                 dom.curtain.style.clipPath = '';
+                dom.curtain.style.transform = '';
                 dom.curtainLogo.classList.remove('visible');
                 dom.curtainLogo.removeAttribute('src');
                 dom.curtain.style.transitionDuration = '0ms';
@@ -2770,7 +2799,14 @@ export async function playStory(storyIds, meta = {}) {
                         if (applyPendingSkipIfNeeded()) continue;
                         if (stopped || signal.aborted || partSignal.aborted) break;
                     }
-                    await waitAutoTurnDelay(Math.max(0, Number(turn.autoTurnLast)) * 1000, turnSignal, skippableAutoTurn);
+                    let autoLastMs = Math.max(0, Number(turn.autoTurnLast)) * 1000;
+                    // Native 30fps command dispatch + synchronous Live2D creation places the next turn's
+                    // chara crossfade & dialogue box at/after peak white (400ms FadeIn + 50ms Hold) on
+                    // non-text slow-flash transition turns (e.g. flashWhiteSlow1 + autoTurnLast: 0.1).
+                    if (!hasText && turn.flashEffect && String(turn.flashEffect).toLowerCase().includes('slow')) {
+                        autoLastMs = Math.max(autoLastMs, 450);
+                    }
+                    await waitAutoTurnDelay(autoLastMs, turnSignal, skippableAutoTurn);
                     if (applyPendingSkipIfNeeded()) continue;
                 } else if (hasAutoTurnFirst) {
                     if (activeTypewriter) {

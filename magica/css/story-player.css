@@ -695,7 +695,7 @@
     background: #000000;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.35s linear, clip-path 0.35s linear;
+    transition: opacity 0.35s linear;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -703,6 +703,30 @@
 
 #storyPlayerOverlay .storyCurtain.white {
     background: #ffffff;
+}
+
+#storyPlayerOverlay .storyCurtain.roll-mode {
+    left: -14.0625%;
+    right: auto;
+    width: 128.125%;
+    background: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0) 0%,
+        rgba(0, 0, 0, 1) 10.16%,
+        rgba(0, 0, 0, 1) 89.84%,
+        rgba(0, 0, 0, 0) 100%
+    );
+    will-change: transform;
+}
+
+#storyPlayerOverlay .storyCurtain.roll-mode.white {
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 1) 10.16%,
+        rgba(255, 255, 255, 1) 89.84%,
+        rgba(255, 255, 255, 0) 100%
+    );
 }
 
 #storyPlayerOverlay .storyCurtainLogo {

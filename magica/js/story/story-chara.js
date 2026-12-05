@@ -10,6 +10,7 @@ const HOME16_H = 576;
 const STORY_POS_X = { 0: 216, 1: 512, 2: 808 };
 
 const CHARA_FADE_IN_MS = 200;
+const CHARA_FADE_IN_DELAY_MS = 100;
 const CHARA_FADE_OUT_MS = 200;
 const CHARA_EVICT_FADE_MS = 200;
 const CHARA_REPOS_FADE_OUT_MS = 200;
@@ -424,9 +425,8 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
         dyingActors.add(actor);
     }
 
-    async function fadeOutAndDestroy(actor, durationMs = CHARA_FADE_OUT_MS, instant = false) {
+    async function runEvictedFadeOutAndDestroy(actor, durationMs = CHARA_FADE_OUT_MS, instant = false) {
         if (!actor || actor.destroyed) return;
-        detachForExit(actor);
         if (instant || !actor.display?.visible) {
             destroyActor(actor);
             return;
@@ -434,8 +434,14 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
         const fromAlpha = actor.currentAlpha ?? 1;
         await runTween(actor, durationMs, (k) => {
             setActorAlpha(actor, fromAlpha * (1 - k));
-        }, EASING_FNS.easeout);
+        }, EASING_FNS.linear);
         destroyActor(actor);
+    }
+
+    async function fadeOutAndDestroy(actor, durationMs = CHARA_FADE_OUT_MS, instant = false) {
+        if (!actor || actor.destroyed) return;
+        detachForExit(actor);
+        await runEvictedFadeOutAndDestroy(actor, durationMs, instant);
     }
 
     async function slideOutAndDestroy(actor, targetOffsetX, durationMs, easingFn, instant = false) {
@@ -832,7 +838,7 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
         return actor;
     }
 
-    function applyEntranceVisual(actor, ch, { isBehindCurtain, animations }) {
+    function applyEntranceVisual(actor, ch, { isBehindCurtain, animations, skipFadeDelay = false }) {
         const eff = normalizeEffectName(ch.effect);
         // Sync motion clock to t=0 right as fade-in begins so motion & fade-in start together
         if (!actor.isSprite && actor.display && !actor.display.destroyed) {
@@ -877,16 +883,22 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
             return;
         }
 
-        // Standard soft entrance fade-in (~165ms)
+        // Native StoryCharaUnit::onPos calls fadeIn(0.1f) -> Delay(0.1s) + FadeIn(0.2s)
         actor.offsetX = 0;
         applyActorTransform(actor);
         setActorAlpha(actor, 0);
-        animations.push(runTween(actor, CHARA_FADE_IN_MS, (k) => {
-            setActorAlpha(actor, k);
-        }));
+        animations.push((async () => {
+            if (!skipFadeDelay && CHARA_FADE_IN_DELAY_MS > 0) {
+                await runTween(actor, CHARA_FADE_IN_DELAY_MS, () => {});
+                if (actor.destroyed) return;
+            }
+            await runTween(actor, CHARA_FADE_IN_MS, (k) => {
+                setActorAlpha(actor, k);
+            }, EASING_FNS.linear);
+        })());
     }
 
-    function applyTurnAnimationsAndEffects(actor, ch, { isBehindCurtain, animations }) {
+    function applyTurnAnimationsAndEffects(actor, ch, { isBehindCurtain, animations, setupPromises = null }) {
         const eff = normalizeEffectName(ch.effect);
 
         if (eff === 'shake' || eff === 'shakemodeloffset') {
@@ -928,7 +940,10 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
         } else if (eff === 'fadeout') {
             animations.push(fadeOutAndDestroy(actor, CHARA_FADE_OUT_MS, isBehindCurtain));
         } else if (eff && eff !== 'shake' && eff !== 'shakemodeloffset' && !eff.startsWith('slidein')) {
-            onCharaEffect?.(actor.key, eff, () => computeActorLayout(actor));
+            const fxPromise = onCharaEffect?.(actor.key, eff, () => computeActorLayout(actor), { isBehindCurtain });
+            if (isBehindCurtain && fxPromise && typeof fxPromise.then === 'function' && Array.isArray(setupPromises)) {
+                setupPromises.push(fxPromise);
+            }
         }
 
         if (ch.action && typeof ch.action === 'object') {
@@ -973,18 +988,18 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
         for (const [key, pos] of plannedSlotByKey) {
             if (pos != null) claimedSlots.add(pos);
         }
-        const evictPromises = [];
+        const pendingEvictions = [];
         for (const [pos, occupantKey] of slotOccupants.entries()) {
             if (!claimedSlots.has(pos)) continue;
             const plannedForOccupant = plannedSlotByKey.get(occupantKey);
             const stayingInSameSlot = plannedForOccupant === pos && !exitingKeys.has(occupantKey);
             if (stayingInSameSlot) continue;
-            // Occupant wasn't moved elsewhere or explicitly exiting -> replace it cleanly
+            // Occupant wasn't moved elsewhere or explicitly exiting -> detach slot now, fade out once new chara is ready
             const occupant = actors.get(occupantKey);
             if (occupant && !exitingKeys.has(occupantKey)) {
-                // Keep only if another active entry shares the exact same key (re-placed sprite id handled below)
                 if (!plannedSlotByKey.has(occupantKey)) {
-                    evictPromises.push(fadeOutAndDestroy(occupant, CHARA_EVICT_FADE_MS, isBehindCurtain));
+                    detachForExit(occupant);
+                    pendingEvictions.push(occupant);
                 }
             }
         }
@@ -1004,8 +1019,9 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
 
             let existing = actors.get(key) || null;
             if (existing && isSpriteChara(ch) && existing.id !== idStr && !isExit) {
-                // Reusing `sprite_0` for a different texture ID: evict previous sprite
-                evictPromises.push(fadeOutAndDestroy(existing, CHARA_EVICT_FADE_MS, isBehindCurtain));
+                // Reusing `sprite_0` for a different texture ID: evict previous sprite once replacement is ready
+                detachForExit(existing);
+                pendingEvictions.push(existing);
                 existing = null;
             }
 
@@ -1040,12 +1056,13 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
         if (spawnJobs.length > 0) {
             await Promise.all(spawnJobs);
             if (myGen !== generation || signal?.aborted) {
-                await Promise.allSettled(evictPromises);
+                for (const evicted of pendingEvictions) destroyActor(evicted);
                 return { hasDeferredEntrances: false, runDeferredEntrances: async () => {}, entrancePromise: Promise.resolve() };
             }
         }
 
-        const immediateAnims = [...evictPromises];
+        const immediateAnims = [];
+        const setupPromises = [];
 
         // Apply state updates to existing actors (expression, motion, slot/pos moves, params)
         for (const { actor, ch } of existingUpdates) {
@@ -1101,7 +1118,7 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
             if (!actor.isSprite) {
                 applyLive2DParams(actor, ch);
             }
-            applyTurnAnimationsAndEffects(actor, ch, { isBehindCurtain, animations: immediateAnims });
+            applyTurnAnimationsAndEffects(actor, ch, { isBehindCurtain, animations: immediateAnims, setupPromises });
         }
 
         // Apply state + warm-up to newly spawned actors while still hidden
@@ -1120,14 +1137,23 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
             if (!deferEntrance) {
                 const eff = normalizeEffectName(ch.effect);
                 if ((eff && !eff.startsWith('slidein') && eff !== 'fadeout') || ch.action) {
-                    applyTurnAnimationsAndEffects(actor, ch, { isBehindCurtain, animations: immediateAnims });
+                    applyTurnAnimationsAndEffects(actor, ch, { isBehindCurtain, animations: immediateAnims, setupPromises });
                 }
+            }
+        }
+
+        if (setupPromises.length > 0) {
+            await Promise.allSettled(setupPromises);
+            if (myGen !== generation || signal?.aborted) {
+                for (const evicted of pendingEvictions) destroyActor(evicted);
+                return { hasDeferredEntrances: false, runDeferredEntrances: async () => {}, entrancePromise: Promise.resolve() };
             }
         }
 
         if (initialMotionPromises.length > 0) {
             await Promise.all(initialMotionPromises);
             if (myGen !== generation || signal?.aborted) {
+                for (const evicted of pendingEvictions) destroyActor(evicted);
                 return { hasDeferredEntrances: false, runDeferredEntrances: async () => {}, entrancePromise: Promise.resolve() };
             }
         }
@@ -1156,8 +1182,14 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
         if (spawnedNew.length > 0) {
             await new Promise((resolve) => requestAnimationFrame(resolve));
             if (myGen !== generation || signal?.aborted) {
+                for (const evicted of pendingEvictions) destroyActor(evicted);
                 return { hasDeferredEntrances: false, runDeferredEntrances: async () => {}, entrancePromise: Promise.resolve(), exitPromise: Promise.resolve() };
             }
+        }
+
+        // Start slot eviction fade-outs now that replacement models are spawned and settled
+        for (const evicted of pendingEvictions) {
+            immediateAnims.push(runEvictedFadeOutAndDestroy(evicted, CHARA_EVICT_FADE_MS, isBehindCurtain));
         }
 
         const exitPromise = immediateAnims.length ? Promise.allSettled(immediateAnims) : Promise.resolve();
@@ -1168,7 +1200,7 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
                 const deferredAnims = [];
                 for (const { actor, ch } of spawnedNew) {
                     if (actor.destroyed) continue;
-                    applyEntranceVisual(actor, ch, { isBehindCurtain: false, animations: deferredAnims });
+                    applyEntranceVisual(actor, ch, { isBehindCurtain: false, animations: deferredAnims, skipFadeDelay: true });
                     if (ch.action) {
                         deferredAnims.push(runActionStep(actor, ch.action));
                     }
