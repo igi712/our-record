@@ -727,6 +727,8 @@
 #StoryCollection #listWrap #event .wrap.WITCH .sectionListWrap .storyWrap .branchStoryChara img,
 #StoryCollection #listWrap #special .wrap.BRANCH .sectionListWrap .storyWrap .branchStoryChara img,
 #StoryCollection #listWrap #special .wrap.WITCH .sectionListWrap .storyWrap .branchStoryChara img {
+  width: 100%;
+  height: 100%;
   position: absolute;
   top: 0;
   left: 0;

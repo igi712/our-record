@@ -125,8 +125,8 @@ function showTapEffect(e) {
         activeTapTimeout = null;
     }
 
-    const clickX = e.clientX - vx;
-    const clickY = e.clientY - vy;
+    const clickX = (e.clientX - vx) / scale;
+    const clickY = (e.clientY - vy) / scale;
 
     let container = document.getElementById('tapEffectContainer');
     if (!container) {
@@ -135,14 +135,16 @@ function showTapEffect(e) {
         container.style.position = 'fixed';
         container.style.overflow = 'hidden';
         container.style.pointerEvents = 'none';
+        container.style.transformOrigin = '0 0';
         container.style.zIndex = '1000100';
         document.body.appendChild(container);
     }
 
     container.style.left = `${vx}px`;
     container.style.top = `${vy}px`;
-    container.style.width = `${activeW}px`;
-    container.style.height = `${activeH}px`;
+    container.style.width = `${viewport.viewW}px`;
+    container.style.height = `${viewport.viewH}px`;
+    container.style.transform = `scale(${scale})`;
 
     const size = 256;
     const effect = document.createElement('div');

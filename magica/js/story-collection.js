@@ -4,7 +4,7 @@ import { repoUrl, magicaUrl } from './paths.js';
 import { changeBg, preloadBg, setBgPortrait, setBgWebcamVideo } from './engine/bg.js';
 import { startBgm, stopBgm } from './engine/audio.js';
 import { playUsmMovie, stopUsmMovie, isUsmMoviePlaying } from './engine/usm-player.js';
-import { playStory, stopStoryPlayer, isStoryPlaying } from './story/story-player.js';
+import { playStory, stopStoryPlayer, isStoryPlaying, getStoryBookmark } from './story/story-player.js';
 import {
     setStageContext,
     setStageXOffset,
@@ -236,6 +236,7 @@ export async function handleStoryPlayback(storyIds, meta = {}) {
         await playStory(ids, meta);
         if (token === storyCollectionToken) {
             setStoryCollectionHash(null);
+            document.getElementById('middlePlayBtn')?.classList.toggle('on', Boolean(getStoryBookmark()));
             restoreStoryCollectionScroll(savedUiState);
             startBgm(COLLECTION_BGM, { autoplay: true }).catch((e) =>
                 console.warn('[story-collection] BGM resume error:', e)
@@ -245,6 +246,7 @@ export async function handleStoryPlayback(storyIds, meta = {}) {
         console.warn('[story-collection] Story playback failed:', ids[0], err);
         if (token === storyCollectionToken) {
             setStoryCollectionHash(null);
+            document.getElementById('middlePlayBtn')?.classList.toggle('on', Boolean(getStoryBookmark()));
             restoreStoryCollectionScroll(savedUiState);
             startBgm(COLLECTION_BGM, { autoplay: true }).catch((e) =>
                 console.warn('[story-collection] BGM resume error:', e)
@@ -721,7 +723,7 @@ function setupStoryCollectionView(catalog) {
     const tabBtns = root.querySelectorAll('#tabBtn .btn');
 
     contBtn?.classList.toggle('on', continuousPlay);
-    midBtn?.classList.remove('on');
+    midBtn?.classList.toggle('on', Boolean(getStoryBookmark()));
 
     // Restore previous tab, open accordions, and scroll position (or default to "main")
     const savedState = loadStoryCollectionUiState();
@@ -792,6 +794,16 @@ function setupStoryCollectionView(catalog) {
     midBtn?.addEventListener('click', (e) => {
         e.preventDefault();
         if (isDragScrollActive()) return;
+        const bookmark = getStoryBookmark();
+        if (bookmark) {
+            handleStoryPlayback(bookmark.storyIds, {
+                startPart: bookmark.partIndex,
+                startGroup: bookmark.groupKey,
+                startTurn: bookmark.turnIndex,
+                resumed: true
+            });
+            return;
+        }
         openStoryNoticePopup({
             title: 'Story Confirmation',
             message: 'There is no story bookmark available.'

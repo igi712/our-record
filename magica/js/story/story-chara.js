@@ -960,7 +960,7 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
         }
         const list = Array.isArray(charaList) ? charaList : [];
         if (list.length === 0) {
-            return { hasDeferredEntrances: false, runDeferredEntrances: async () => {}, entrancePromise: Promise.resolve() };
+            return { hasDeferredEntrances: false, hasImmediateEntrance: false, runDeferredEntrances: async () => {}, entrancePromise: Promise.resolve() };
         }
 
         const myGen = generation;
@@ -1211,6 +1211,7 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
             };
             return {
                 hasDeferredEntrances: true,
+                hasImmediateEntrance: false,
                 runDeferredEntrances,
                 entrancePromise: exitPromise,
                 exitPromise
@@ -1229,6 +1230,7 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
 
         return {
             hasDeferredEntrances: false,
+            hasImmediateEntrance: !isBehindCurtain && spawnedNew.length > 0,
             runDeferredEntrances: async () => {},
             entrancePromise,
             exitPromise

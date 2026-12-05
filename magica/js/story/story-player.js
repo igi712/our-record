@@ -34,15 +34,52 @@ const BG_CROSSFADE_MS = 500;
 const BG_CAMERA_PAN_MS = 420;
 const CHARA_POST_BG_CROSSFADE_DELAY_MS = 200;
 const CHARA_POST_FADEOUT_DELAY_MS = 100;
+const CHARA_PRE_DIALOGUE_LEAD_MS = 150;
 const NARRATION_POST_FADEOUT_DELAY_MS = 250;
 const NARRATION_TEXT_FADEOUT_MS = 80;
 const DIALOGUE_PRE_TYPE_DELAY_MS = 100;
-const DIALOGUE_ARROW_DELAY_MS = 200;
+const DIALOGUE_ARROW_DELAY_MS = 100;
 const NARRATION_FADE_MS = 500;
 const DEFAULT_NARRATION_COVER_OPACITY = 185;
 const NARRATION_VIGNETTE_URL = magicaUrl('resource/image_native/story/narration.png');
 const STORY_CHOICES_STORAGE_KEY = 'mrStorySelectedChoices';
 const STORY_AUTO_SESSION_KEY = 'mrStoryAutoMode';
+const STORY_BOOKMARK_STORAGE_KEY = 'mrStoryBookmark';
+
+export function getStoryBookmark() {
+    try {
+        const raw = localStorage.getItem(STORY_BOOKMARK_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.storyIds) || parsed.storyIds.length === 0) return null;
+        return {
+            storyIds: parsed.storyIds.map(String).filter(Boolean),
+            partIndex: Math.max(0, Math.floor(Number(parsed.partIndex) || 0)),
+            turnIndex: Math.max(0, Math.floor(Number(parsed.turnIndex) || 0)),
+            groupKey: typeof parsed.groupKey === 'string' && parsed.groupKey ? parsed.groupKey : 'group_1'
+        };
+    } catch {
+        return null;
+    }
+}
+
+export function saveStoryBookmark(bookmark) {
+    if (!bookmark || !Array.isArray(bookmark.storyIds) || bookmark.storyIds.length === 0) return;
+    try {
+        localStorage.setItem(STORY_BOOKMARK_STORAGE_KEY, JSON.stringify({
+            storyIds: bookmark.storyIds.map(String).filter(Boolean),
+            partIndex: Math.max(0, Math.floor(Number(bookmark.partIndex) || 0)),
+            turnIndex: Math.max(0, Math.floor(Number(bookmark.turnIndex) || 0)),
+            groupKey: typeof bookmark.groupKey === 'string' && bookmark.groupKey ? bookmark.groupKey : 'group_1'
+        }));
+    } catch {}
+}
+
+export function clearStoryBookmark() {
+    try {
+        localStorage.removeItem(STORY_BOOKMARK_STORAGE_KEY);
+    } catch {}
+}
 
 let persistedAutoMode = false;
 
@@ -347,7 +384,7 @@ function createStageDom({
     logStage.appendChild(logCloseBtn);
     logOverlay.appendChild(logStage);
 
-    // Pause dialog (`PAUSE`) modal
+    // Pause dialog (`PAUSE`) modal — native Magia Record popup frame (bg_popup + title ribbon + b_white buttons)
     const pauseOverlay = document.createElement('div');
     pauseOverlay.className = 'storyPauseOverlay';
     pauseOverlay.addEventListener('click', (e) => {
@@ -360,24 +397,24 @@ function createStageDom({
     pauseCard.className = 'storyPauseCard';
     const pauseTitle = document.createElement('h3');
     pauseTitle.className = 'storyPauseTitle';
-    pauseTitle.textContent = 'Story Paused';
-    const pauseMsg = document.createElement('p');
+    pauseTitle.textContent = 'Pause Story';
+    const pauseMsg = document.createElement('div');
     pauseMsg.className = 'storyPauseMsg';
-    pauseMsg.textContent = 'Resume playback or return to the Story Archive?';
+    pauseMsg.innerHTML = 'Pause watching this story?<br>Next time, you can resume from where you left off.<br>*If saved data already exists, it will be overwritten.';
     const pauseActions = document.createElement('div');
     pauseActions.className = 'storyPauseActions';
     const pauseResumeBtn = document.createElement('button');
     pauseResumeBtn.type = 'button';
-    pauseResumeBtn.className = 'storyPauseResumeBtn se_decide';
-    pauseResumeBtn.textContent = 'Resume';
+    pauseResumeBtn.className = 'storyPauseActionBtn storyPauseNoBtn se_cancel';
+    pauseResumeBtn.textContent = 'No';
     pauseResumeBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         onPauseResume();
     });
     const pauseExitBtn = document.createElement('button');
     pauseExitBtn.type = 'button';
-    pauseExitBtn.className = 'storyPauseExitBtn se_cancel';
-    pauseExitBtn.textContent = 'Exit Story';
+    pauseExitBtn.className = 'storyPauseActionBtn storyPauseYesBtn se_decide';
+    pauseExitBtn.textContent = 'Yes';
     pauseExitBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         onPauseExit();
@@ -1152,12 +1189,12 @@ export async function playStory(storyIds, meta = {}) {
         }
     };
 
-    const pushLogEntry = ({ kind, speaker = '', text = '' }) => {
+    const pushLogEntry = ({ kind, pos = 'left', speaker = '', text = '' }) => {
         const { tokens } = parseStoryTextWithDirectives(String(text || ''));
         if (tokens.length === 0) return;
         const hasVisibleChar = tokens.some((t) => t.type === 'char' && t.text.trim().length > 0);
         if (!hasVisibleChar && !speaker) return;
-        storyLog.push({ kind, speaker: String(speaker || '').trim(), tokens });
+        storyLog.push({ kind, pos, speaker: String(speaker || '').trim(), tokens });
         if (storyLog.length > 400) storyLog.shift();
     };
 
@@ -1175,9 +1212,11 @@ export async function playStory(storyIds, meta = {}) {
             if (myToken !== autoWaitToken || !autoMode || logOpen || pauseOpen || selectOpen || stopped || !tapResolver) {
                 return;
             }
+            // Native unvoiced turns run onMessageEnd (0.1s) + autoTime (1.3s) plus 30fps command
+            // dispatch overhead (~285ms/turn net after our 100ms pre-type delay).
             const delayMs = ctx.hasVoice
                 ? 900
-                : 1720;
+                : 1685;
             autoAdvanceTimer = setTimeout(() => {
                 autoAdvanceTimer = 0;
                 if (myToken !== autoWaitToken || !autoMode || logOpen || pauseOpen || selectOpen || stopped || !tapResolver) {
@@ -1206,38 +1245,39 @@ export async function playStory(storyIds, meta = {}) {
             dom.pauseOverlay.classList.remove('visible');
         }
         dom.logScroll.textContent = '';
-        if (storyLog.length === 0) {
-            const empty = document.createElement('div');
-            empty.className = 'storyLogEmpty';
-            empty.textContent = 'No story log entries yet.';
-            dom.logScroll.appendChild(empty);
-        } else {
-            for (const entry of storyLog) {
-                const item = document.createElement('div');
-                item.className = `storyLogItem kind-${entry.kind}`;
-                if (entry.kind === 'dialogue') {
-                    if (entry.speaker) {
-                        const spEl = document.createElement('div');
-                        spEl.className = 'storyLogSpeaker';
-                        spEl.textContent = entry.speaker;
-                        item.appendChild(spEl);
-                    } else {
-                        item.classList.add('no-name');
-                    }
-                    const body = document.createElement('div');
-                    renderStoryTokens(body, entry.tokens, entry.tokens.length);
-                    item.appendChild(body);
+        for (const entry of storyLog) {
+            const item = document.createElement('div');
+            if (entry.kind === 'dialogue') {
+                const posClass = entry.pos === 'right'
+                    ? 'pos-right'
+                    : (entry.pos === 'center' ? 'pos-center' : (entry.pos === 'etc' ? 'pos-etc' : 'pos-left'));
+                item.className = `storyLogItem kind-dialogue ${posClass}`;
+                if (entry.speaker) {
+                    const spEl = document.createElement('div');
+                    spEl.className = 'storyLogSpeaker';
+                    spEl.textContent = entry.speaker;
+                    item.appendChild(spEl);
                 } else {
-                    if (entry.speaker) {
-                        const spEl = document.createElement('div');
-                        spEl.className = 'storyLogSpeaker';
-                        spEl.textContent = entry.speaker;
-                        item.appendChild(spEl);
-                    }
-                    renderStoryTokens(item, entry.tokens, entry.tokens.length);
+                    item.classList.add('no-name');
                 }
-                dom.logScroll.appendChild(item);
+                const body = document.createElement('div');
+                body.className = 'storyLogBody';
+                renderStoryTokens(body, entry.tokens, entry.tokens.length);
+                item.appendChild(body);
+            } else {
+                item.className = `storyLogItem kind-${entry.kind}`;
+                if (entry.speaker) {
+                    const spEl = document.createElement('div');
+                    spEl.className = 'storyLogSpeaker';
+                    spEl.textContent = entry.speaker;
+                    item.appendChild(spEl);
+                }
+                const body = document.createElement('div');
+                body.className = 'storyLogBody';
+                renderStoryTokens(body, entry.tokens, entry.tokens.length);
+                item.appendChild(body);
             }
+            dom.logScroll.appendChild(item);
         }
         logOpen = true;
         dom.logOverlay.classList.add('visible');
@@ -1306,6 +1346,23 @@ export async function playStory(storyIds, meta = {}) {
         }
     };
 
+    const startPartIdx = Math.min(ids.length - 1, Math.max(0, Math.floor(Number(meta?.startPart) || 0)));
+    let currentPartIdx = startPartIdx;
+    let currentTurnIdx = Math.max(0, Math.floor(Number(meta?.startTurn) || 0));
+    let currentBookmarkGroupKey = typeof meta?.startGroup === 'string' && meta.startGroup ? meta.startGroup : 'group_1';
+    let pausedByUser = false;
+
+    const pauseAndExit = () => {
+        pausedByUser = true;
+        saveStoryBookmark({
+            storyIds: ids,
+            partIndex: currentPartIdx,
+            turnIndex: 0,
+            groupKey: 'group_1'
+        });
+        stop();
+    };
+
     activeSession = { stop, meta, ids };
 
     dom = createStageDom({
@@ -1315,7 +1372,7 @@ export async function playStory(storyIds, meta = {}) {
         onPauseClick: () => (pauseOpen ? closePauseModal() : openPauseModal()),
         onLogClose: closeLogModal,
         onPauseResume: closePauseModal,
-        onPauseExit: stop
+        onPauseExit: pauseAndExit
     });
     dom.autoBtn.classList.toggle('active', autoMode);
     const storyPixiRoot = new PIXI.Container();
@@ -1710,9 +1767,10 @@ export async function playStory(storyIds, meta = {}) {
             }
         });
 
-        for (let partIdx = 0; partIdx < ids.length; partIdx++) {
+        for (let partIdx = startPartIdx; partIdx < ids.length; partIdx++) {
+            currentPartIdx = partIdx;
             if (stopped || signal.aborted) break;
-            if (partIdx > 0) {
+            if (partIdx > startPartIdx) {
                 await audioManager.stopAll({ fadeMs: 120 });
                 await stopUsmMovie({ fadeMs: 0 });
             }
@@ -1781,7 +1839,10 @@ export async function playStory(storyIds, meta = {}) {
             await hideStoryLoading();
             if (stopped || signal.aborted || partSignal.aborted) continue;
 
-            let currentGroupKey = 'group_1';
+            let currentGroupKey = (partIdx === startPartIdx && typeof meta?.startGroup === 'string' && getStoryGroup(bundle.json, meta.startGroup).length > 0)
+                ? meta.startGroup
+                : 'group_1';
+            currentBookmarkGroupKey = currentGroupKey;
             let turns = getStoryGroup(bundle.json, currentGroupKey);
             const skipTransitionMap = new Map();
             if (Array.isArray(bundle.json?.skipTransitionList)) {
@@ -1953,7 +2014,7 @@ export async function playStory(storyIds, meta = {}) {
             };
 
             let i = 0;
-            const requestedStartTurn = partIdx === 0 ? Math.max(0, Math.floor(Number(meta?.startTurn) || 0)) : 0;
+            const requestedStartTurn = partIdx === startPartIdx ? Math.max(0, Math.floor(Number(meta?.startTurn) || 0)) : 0;
             if (requestedStartTurn > 0 && requestedStartTurn < turns.length) {
                 let lastBg = '';
                 let lastBgm = '';
@@ -2020,6 +2081,8 @@ export async function playStory(storyIds, meta = {}) {
                 if (applyPendingSkipIfNeeded()) continue;
                 if (stopped || signal.aborted || partSignal.aborted) break;
                 const turnSignal = activeGroupController.signal;
+                currentTurnIdx = i;
+                currentBookmarkGroupKey = currentGroupKey;
                 const turn = turns[i++];
                 if (!turn || Array.isArray(turn) || typeof turn !== 'object') continue;
 
@@ -2063,7 +2126,17 @@ export async function playStory(storyIds, meta = {}) {
                     ? performance.now() + Math.max(0, Number(turn.autoTurnFirst)) * 1000
                     : null;
 
-                // 2. turnChangeIn / questTurnChangeIn (curtain closes over previous scene BEFORE swapping BG/chara/text)
+                // 2. Native CommandPriority order: se (0x4a) and bgmFadeOut (0x48) execute BEFORE
+                // turnChangeIn (0x44), so transition SEs (e.g. 7208_wander_into on whiteIn) play
+                // as the curtain closes rather than after it finishes closing.
+                if (turn.se !== undefined) {
+                    audioManager.playSe(turn.se).catch(() => {});
+                }
+                if (turn.bgmFadeOut != null && Number(turn.bgmFadeOut) > 0) {
+                    audioManager.fadeOutBgm(Number(turn.bgmFadeOut));
+                }
+
+                // 2b. turnChangeIn / questTurnChangeIn (curtain closes over previous scene BEFORE swapping BG/chara/text)
                 const curtainClosed = Boolean(turnChangeIn);
                 if (turnChangeIn) {
                     await runCurtainTransition(dom, turnChangeIn, turn.turnChangeInTime, 'in', {
@@ -2082,10 +2155,7 @@ export async function playStory(storyIds, meta = {}) {
                     itemManager.clearAll();
                 }
 
-                // Dispatch turn-level BGM, surround, jingle, and SE
-                if (turn.bgmFadeOut != null && Number(turn.bgmFadeOut) > 0) {
-                    audioManager.fadeOutBgm(Number(turn.bgmFadeOut));
-                }
+                // Dispatch turn-level BGM, surround, and jingle (priority 0xc/0xb, after turnChangeIn)
                 if (turn.bgm !== undefined) {
                     audioManager.playBgm(turn.bgm).catch(() => {});
                 }
@@ -2094,9 +2164,6 @@ export async function playStory(storyIds, meta = {}) {
                 }
                 if (turn.jingle !== undefined) {
                     audioManager.playJingle(turn.jingle).catch(() => {});
-                }
-                if (turn.se !== undefined) {
-                    audioManager.playSe(turn.se).catch(() => {});
                 }
 
                 // 3. Apply persistent state & visual updates
@@ -2301,9 +2368,17 @@ export async function playStory(storyIds, meta = {}) {
                     }
                 }
 
-                const deferItemsAfterCurtainOut = hasCurtainOut && !curtainClosed;
+                const willEnterNarration = !curtainClosed && (
+                    turn.narrationEffect === 'in' ||
+                    ((turn.narration !== undefined || turn.progressNarration !== undefined) && !narrationActive)
+                );
+                const deferItemsAfterPostReveal = !curtainClosed && (
+                    hasCurtainOut ||
+                    Boolean(turn.flashEffect) ||
+                    willEnterNarration
+                );
                 let pendingItemPromise = null;
-                if (Array.isArray(turn.item) && turn.item.length > 0 && !deferItemsAfterCurtainOut) {
+                if (Array.isArray(turn.item) && turn.item.length > 0 && !deferItemsAfterPostReveal) {
                     if (curtainClosed) {
                         await itemManager.applyTurnItems(turn.item, bundle.assets, resourceBase, {
                             isBehindCurtain: true,
@@ -2488,18 +2563,25 @@ export async function playStory(storyIds, meta = {}) {
                     if (stopped || signal.aborted || partSignal.aborted) break;
                 }
 
-                // Post-reveal turn-level one-shot effects (`item` on curtainOut, `bgEffect`, `flashEffect`) & `chapterIn`
-                if (deferItemsAfterCurtainOut && Array.isArray(turn.item) && turn.item.length > 0) {
-                    pendingItemPromise = itemManager.applyTurnItems(turn.item, bundle.assets, resourceBase, {
-                        isBehindCurtain: false,
-                        signal: partSignal
-                    });
-                }
+                // Post-reveal turn-level one-shot effects (`bgEffect`, `flashEffect`, deferred `item`) & `chapterIn`
                 if (turn.bgEffect) {
                     effectsManager.playBgEffect(turn.bgEffect);
                 }
                 if (turn.flashEffect) {
                     effectsManager.playFlashEffect(turn.flashEffect);
+                }
+                if (deferItemsAfterPostReveal && Array.isArray(turn.item) && turn.item.length > 0) {
+                    // In native StoryTurnQueueBase, flashEffect is dispatched before item commands
+                    // (~5 frames / ~167ms), so fast flashes (150ms) finish before item actions begin.
+                    if (turn.flashEffect && !hasCurtainOut) {
+                        await waitMs(160, turnSignal);
+                        if (applyPendingSkipIfNeeded()) continue;
+                        if (stopped || signal.aborted || partSignal.aborted) break;
+                    }
+                    pendingItemPromise = itemManager.applyTurnItems(turn.item, bundle.assets, resourceBase, {
+                        isBehindCurtain: false,
+                        signal: partSignal
+                    });
                 }
                 if (armatureWaitPromise) {
                     await armatureWaitPromise;
@@ -2644,10 +2726,22 @@ export async function playStory(storyIds, meta = {}) {
                 let turnLogCharCount = 0;
 
                 if (activeDlgText !== null) {
+                    // In native StoryTurnQueueBase (1 cmd / 30fps frame), chara onPos starts
+                    // eviction fadeOut(200ms) + new fadeIn(Delay 100ms + 200ms) ~4-5 frames
+                    // (~150ms) before text* opens the dialogue box.
+                    if (charaResult?.hasImmediateEntrance) {
+                        await waitMs(CHARA_PRE_DIALOGUE_LEAD_MS, turnSignal);
+                        if (applyPendingSkipIfNeeded()) continue;
+                        if (stopped || signal.aborted || partSignal.aborted) break;
+                    }
                     hasText = true;
                     narrationActive = false;
                     const activeSpeaker = dialogueText !== null ? dialogueSpeaker : avSpeaker;
-                    pushLogEntry({ kind: 'dialogue', speaker: activeSpeaker, text: activeDlgText });
+                    const logPos = (dialogueText !== null && turn.text !== undefined
+                        && turn.textLeft === undefined && turn.textRight === undefined && turn.textCenter === undefined)
+                        ? 'etc'
+                        : (activeDlgPos || 'left');
+                    pushLogEntry({ kind: 'dialogue', pos: logPos, speaker: activeSpeaker, text: activeDlgText });
                     turnLogCharCount = parseStoryTextWithDirectives(activeDlgText).tokens.length;
                     if (dialogueText !== null) {
                         const replacingBox = dom.speechBox.classList.contains('visible');
@@ -2801,10 +2895,11 @@ export async function playStory(storyIds, meta = {}) {
                     }
                     let autoLastMs = Math.max(0, Number(turn.autoTurnLast)) * 1000;
                     // Native 30fps command dispatch + synchronous Live2D creation places the next turn's
-                    // chara crossfade & dialogue box at/after peak white (400ms FadeIn + 50ms Hold) on
-                    // non-text slow-flash transition turns (e.g. flashWhiteSlow1 + autoTurnLast: 0.1).
+                    // chara crossfade right around peak white (~350ms into 400ms FadeIn + 50ms Hold) and
+                    // its dialogue box ~150ms later (via CHARA_PRE_DIALOGUE_LEAD_MS) on non-text slow-flash
+                    // transition turns (e.g. flashWhiteSlow1 + autoTurnLast: 0.1).
                     if (!hasText && turn.flashEffect && String(turn.flashEffect).toLowerCase().includes('slow')) {
-                        autoLastMs = Math.max(autoLastMs, 450);
+                        autoLastMs = Math.max(autoLastMs, 350);
                     }
                     await waitAutoTurnDelay(autoLastMs, turnSignal, skippableAutoTurn);
                     if (applyPendingSkipIfNeeded()) continue;
@@ -2826,7 +2921,12 @@ export async function playStory(storyIds, meta = {}) {
                         await waitAutoTurnDelay(remainingMs, turnSignal, skippableAutoTurn);
                         if (applyPendingSkipIfNeeded()) continue;
                     }
-                } else if (hasText || turn.chapterIn) {
+                } else if (hasText || turn.chapterIn || (!isBehindCurtain && pendingItemPromise)) {
+                    if (!hasText && pendingItemPromise) {
+                        await pendingItemPromise;
+                        if (applyPendingSkipIfNeeded()) continue;
+                        if (stopped || signal.aborted || partSignal.aborted) break;
+                    }
                     await waitForTap(turnSignal, {
                         textPromise: activeTypewriter?.promise || Promise.resolve(),
                         voiceDonePromise: turnVoiceStatus?.allEndedPromise || Promise.resolve(),
@@ -2844,6 +2944,14 @@ export async function playStory(storyIds, meta = {}) {
                     }
                     if (applyPendingSkipIfNeeded()) continue;
                 } else {
+                    const parallelVisuals = [];
+                    if (pendingItemPromise) parallelVisuals.push(pendingItemPromise);
+                    if (charaResult?.exitPromise) parallelVisuals.push(charaResult.exitPromise);
+                    if (parallelVisuals.length > 0) {
+                        await Promise.allSettled(parallelVisuals);
+                        if (applyPendingSkipIfNeeded()) continue;
+                        if (stopped || signal.aborted || partSignal.aborted) break;
+                    }
                     // Pure setup/transition turn with no text and no autoTurnLast
                     await waitMs(60, turnSignal);
                     if (applyPendingSkipIfNeeded()) continue;
@@ -2851,6 +2959,12 @@ export async function playStory(storyIds, meta = {}) {
             }
             partSignal.removeEventListener('abort', onPartAbortForGroup);
             dom.skipBtn.classList.remove('disabled');
+        }
+        if (!pausedByUser && !stopped) {
+            const bm = getStoryBookmark();
+            if (meta?.resumed || (bm && bm.storyIds[0] === ids[0])) {
+                clearStoryBookmark();
+            }
         }
     } finally {
         stopped = true;

@@ -572,8 +572,9 @@
    adv_point 100x100 @ 0,0 scaled 0.5 -> 50x50; adv_shadow 70x70 @ 102,0 scaled 0.5 -> 35x35) */
 #storyPlayerOverlay .storyNextIndicator {
     position: absolute;
-    right: 24px;
-    bottom: 2px;
+    /* Native StoryMessageUnit::onMessageEnd: normal = (boxW - 51, 20); armature origin is (25, 16) from bottom-right */
+    right: 26px;
+    bottom: 4px;
     width: 50px;
     height: 64px;
     opacity: 0;
@@ -581,8 +582,9 @@
 }
 
 #storyPlayerOverlay .storySpeechBox.style-shout .storyNextIndicator {
-    right: 86px;
-    bottom: 24px;
+    /* Native StoryMessageUnit::onMessageEnd (textBg == shout): (boxW - 62, 50) */
+    right: 37px;
+    bottom: 34px;
 }
 
 #storyPlayerOverlay .storyNextIndicator.visible {
@@ -946,13 +948,13 @@
 
 #storyPlayerOverlay .storyLogOverlay {
     z-index: 70;
-    background-color: rgba(0, 0, 0, 0.76);
+    background-color: rgba(0, 0, 0, 0.52);
 }
 
 #storyPlayerOverlay .storyPauseOverlay,
 #storyPlayerOverlay .storyInputOverlay {
     z-index: 75;
-    background-color: rgba(0, 0, 0, 0.65);
+    background-color: rgba(0, 0, 0, 0.52);
 }
 
 #storyPlayerOverlay .storyLogOverlay.visible,
@@ -987,17 +989,14 @@
 
 #storyPlayerOverlay .storyLogScroll {
     position: absolute;
-    left: 120px;
-    right: 56px;
-    top: 26px;
-    bottom: 26px;
+    inset: 0;
     overflow-y: auto;
     overflow-x: hidden;
     scrollbar-width: none;
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    padding: 12px 0 24px;
+    gap: 18px;
+    padding: 20px 0 32px;
     cursor: grab;
 }
 
@@ -1007,78 +1006,164 @@
 
 #storyPlayerOverlay .storyLogEmpty {
     margin: auto;
-    color: rgba(255, 255, 255, 0.68);
+    color: rgba(255, 255, 255, 0.72);
     font-size: 22px;
     text-align: center;
 }
 
+/* Native StoryLogUnit::addMessage bubbles:
+   - left: adv_log_l.png (762x153)
+   - right: adv_log_l.png horizontally flipped (setFlippedX(true))
+   - center: adv_log_ce.png (761x191, top-center tail)
+   - etc: adv_log_etc.png (844x203)
+   Speaker name is Color3B(0xfc, 0x52, 0x83) (#fc5283); body text is Color3B(0x5a, 0x5a, 0x5a) (#5a5a5a). */
 #storyPlayerOverlay .storyLogItem.kind-dialogue {
     position: relative;
-    width: 762px;
-    min-height: 153px;
     flex-shrink: 0;
-    margin: 0 auto;
+    isolation: isolate;
+    color: #5a5a5a;
+    font-size: 25px;
+    line-height: 1.42;
+    word-break: break-word;
+}
+
+#storyPlayerOverlay .storyLogItem.kind-dialogue::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
     background-image: url('../resource/image_native/story/story_ui_sprites00.png');
     background-repeat: no-repeat;
     background-size: 2008px 1251px;
+}
+
+#storyPlayerOverlay .storyLogItem.kind-dialogue.pos-left {
+    width: 762px;
+    min-height: 153px;
+    margin-left: 50px;
+    margin-right: auto;
+    padding: 58px 52px 22px 72px;
+}
+
+#storyPlayerOverlay .storyLogItem.kind-dialogue.pos-left::before {
     background-position: -1px -817px;
-    padding: 52px 46px 24px 66px;
-    color: #5b524b;
-    font-size: 22px;
-    line-height: 1.38;
-    word-break: break-word;
+}
+
+#storyPlayerOverlay .storyLogItem.kind-dialogue.pos-right {
+    width: 762px;
+    min-height: 153px;
+    margin-left: auto;
+    margin-right: 50px;
+    padding: 58px 72px 22px 52px;
+}
+
+#storyPlayerOverlay .storyLogItem.kind-dialogue.pos-right::before {
+    background-position: -1px -817px;
+    transform: scaleX(-1);
+}
+
+#storyPlayerOverlay .storyLogItem.kind-dialogue.pos-center {
+    width: 761px;
+    min-height: 191px;
+    margin: 0 auto;
+    padding: 96px 52px 22px 72px;
+}
+
+#storyPlayerOverlay .storyLogItem.kind-dialogue.pos-center::before {
+    background-position: -849px -814px;
+}
+
+#storyPlayerOverlay .storyLogItem.kind-dialogue.pos-etc {
+    width: 844px;
+    min-height: 203px;
+    margin: 0 auto;
+    padding: 64px 56px 24px 56px;
+}
+
+#storyPlayerOverlay .storyLogItem.kind-dialogue.pos-etc::before {
+    background-position: -961px -1px;
 }
 
 #storyPlayerOverlay .storyLogItem.kind-dialogue .storyLogSpeaker {
     position: absolute;
-    left: 70px;
-    top: 14px;
-    font-size: 20px;
+    left: 72px;
+    top: 18px;
+    font-size: 25px;
     font-weight: 600;
-    color: #ffffff;
-    max-width: 340px;
+    line-height: 1.2;
+    color: #fc5283;
+    max-width: 580px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-#storyPlayerOverlay .storyLogItem.kind-dialogue.no-name {
-    padding-top: 30px;
+#storyPlayerOverlay .storyLogItem.kind-dialogue.pos-right .storyLogSpeaker {
+    left: auto;
+    right: 72px;
+    text-align: right;
 }
 
+#storyPlayerOverlay .storyLogItem.kind-dialogue.pos-center .storyLogSpeaker {
+    left: 72px;
+    top: 56px;
+}
+
+#storyPlayerOverlay .storyLogItem.kind-dialogue.pos-etc .storyLogSpeaker {
+    left: 56px;
+    top: 22px;
+}
+
+#storyPlayerOverlay .storyLogItem.kind-dialogue.no-name {
+    display: flex;
+    align-items: center;
+    padding-top: 22px;
+    padding-bottom: 22px;
+}
+
+#storyPlayerOverlay .storyLogItem.kind-dialogue.pos-center.no-name {
+    padding-top: 60px;
+}
+
+/* Native StoryLogUnit::addNarrationMessage box: adv_log_na.png (794x72 Scale9Sprite),
+   speaker name Color4B(0xa4, 0x71, 0x22, 0xff) (#a47122), centered white text. */
 #storyPlayerOverlay .storyLogItem.kind-narration {
     width: 794px;
     min-height: 72px;
     flex-shrink: 0;
     margin: 0 auto;
-    padding: 16px 48px;
-    background: rgba(24, 20, 32, 0.72);
-    border-top: 1px solid rgba(255, 255, 255, 0.22);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+    border-width: 22px;
+    border-style: solid;
+    border-image: url('../resource/image_native/story/adv_log_na.png') 22 fill stretch;
+    padding: 4px 20px;
     color: #ffffff;
-    font-size: 21px;
-    line-height: 1.4;
+    font-size: 25px;
+    line-height: 1.48;
     text-align: center;
     word-break: break-word;
 }
 
 #storyPlayerOverlay .storyLogItem.kind-narration .storyLogSpeaker {
-    font-size: 18px;
+    font-size: 25px;
     font-weight: 600;
-    color: #f3d796;
+    line-height: 1.25;
+    color: #a47122;
     margin-bottom: 6px;
 }
 
 #storyPlayerOverlay .storyLogItem.kind-choice {
-    width: 762px;
+    width: 794px;
+    min-height: 72px;
     flex-shrink: 0;
     margin: 0 auto;
-    padding: 14px 36px;
-    background: rgba(247, 232, 198, 0.92);
-    border: 2px solid #c5a367;
-    border-radius: 10px;
-    color: #5b4328;
-    font-size: 21px;
+    border-width: 22px;
+    border-style: solid;
+    border-image: url('../resource/image_native/story/adv_log_na.png') 22 fill stretch;
+    padding: 4px 20px;
+    color: #f3d796;
+    font-size: 24px;
+    line-height: 1.42;
     text-align: center;
 }
 
@@ -1089,6 +1174,7 @@
     bottom: 8.68%;
     width: 45px;
     height: 46px;
+    z-index: 5;
     padding: 0;
     border: none;
     background-color: transparent;
@@ -1103,7 +1189,7 @@
     transform: scale(0.95);
 }
 
-/* Pause & InputText Confirmation Cards */
+/* Pause & InputText Confirmation Popups */
 #storyPlayerOverlay .storyPauseStage,
 #storyPlayerOverlay .storyInputStage {
     display: flex;
@@ -1111,7 +1197,129 @@
     justify-content: center;
 }
 
-#storyPlayerOverlay .storyPauseCard,
+/* Native Magia Record popup frame (bg_popup.png 22px 9-slice + title ribbon + b_white buttons) */
+#storyPlayerOverlay .storyPauseCard {
+    width: 655px;
+    min-height: 348px;
+    position: relative;
+    background-color: #ffffff;
+    border-width: 20px;
+    border-style: solid;
+    border-radius: 22px;
+    border-image: url('../resource/image_web/common/popup/bg_popup.png') 22 fill stretch;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 16px 14px;
+    text-align: center;
+    color: #555555;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+#storyPlayerOverlay .storyPauseTitle {
+    width: 532px;
+    height: 43px;
+    margin: 0 auto;
+    background: url('../resource/image_web/common/popup/bg_popup_title_c.png') left top repeat;
+    position: relative;
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 43px;
+    text-align: center;
+}
+
+#storyPlayerOverlay .storyPauseTitle::before,
+#storyPlayerOverlay .storyPauseTitle::after {
+    content: "";
+    width: 40px;
+    height: 43px;
+    position: absolute;
+    top: 0;
+}
+
+#storyPlayerOverlay .storyPauseTitle::before {
+    background: url('../resource/image_web/common/popup/bg_popup_title_l.png') left top no-repeat;
+    left: -38px;
+}
+
+#storyPlayerOverlay .storyPauseTitle::after {
+    background: url('../resource/image_web/common/popup/bg_popup_title_r.png') left top no-repeat;
+    right: -38px;
+}
+
+#storyPlayerOverlay .storyPauseMsg {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 16px 12px;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.55;
+    color: #555555;
+}
+
+#storyPlayerOverlay .storyPauseActions {
+    display: flex;
+    justify-content: center;
+    gap: 56px;
+    padding-bottom: 4px;
+}
+
+#storyPlayerOverlay .storySkipBtn,
+#storyPlayerOverlay .storyHudCircleBtn,
+#storyPlayerOverlay .storyLogCloseBtn,
+#storyPlayerOverlay .storyPauseActionBtn {
+    outline: none;
+}
+
+#storyPlayerOverlay .storyPauseActionBtn {
+    min-width: 190px;
+    height: 64px;
+    padding: 0 35px;
+    position: relative;
+    isolation: isolate;
+    border: none;
+    background: url('../resource/image_web/common/btn/btn_white_c.png') center top no-repeat;
+    background-size: calc(100% - 62px) 64px;
+    color: #a47122;
+    font-family: inherit;
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 64px;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+}
+
+#storyPlayerOverlay .storyPauseActionBtn::before,
+#storyPlayerOverlay .storyPauseActionBtn::after {
+    content: "";
+    width: 35px;
+    height: 64px;
+    position: absolute;
+    top: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+#storyPlayerOverlay .storyPauseActionBtn::before {
+    left: 0;
+    background: url('../resource/image_web/common/btn/btn_white_l.png') left top no-repeat;
+}
+
+#storyPlayerOverlay .storyPauseActionBtn::after {
+    right: 0;
+    background: url('../resource/image_web/common/btn/btn_white_r.png') left top no-repeat;
+}
+
+#storyPlayerOverlay .storyPauseActionBtn:active {
+    transform: scale(0.96);
+}
+
 #storyPlayerOverlay .storyInputCard {
     width: 460px;
     padding: 28px 32px;
@@ -1163,55 +1371,6 @@
 }
 
 #storyPlayerOverlay .storyInputSubmitBtn:active {
-    transform: scale(0.96);
-}
-
-#storyPlayerOverlay .storyPauseTitle {
-    margin: 0 0 10px;
-    font-size: 24px;
-    font-weight: 600;
-    color: #6b4e2b;
-}
-
-#storyPlayerOverlay .storyPauseMsg {
-    margin: 0 0 24px;
-    font-size: 18px;
-    font-weight: 600;
-    line-height: 1.4;
-    color: #5b524b;
-}
-
-#storyPlayerOverlay .storyPauseActions {
-    display: flex;
-    justify-content: center;
-    gap: 18px;
-}
-
-#storyPlayerOverlay .storyPauseResumeBtn,
-#storyPlayerOverlay .storyPauseExitBtn {
-    min-width: 164px;
-    padding: 11px 22px;
-    border-radius: 8px;
-    font-family: inherit;
-    font-size: 17px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-#storyPlayerOverlay .storyPauseResumeBtn {
-    border: 2px solid #c8a25a;
-    background: linear-gradient(180deg, #fff3d6 0%, #e6c687 100%);
-    color: #533a1a;
-}
-
-#storyPlayerOverlay .storyPauseExitBtn {
-    border: 2px solid #d46a8c;
-    background: linear-gradient(180deg, #f58fb0 0%, #d44d7a 100%);
-    color: #ffffff;
-}
-
-#storyPlayerOverlay .storyPauseResumeBtn:active,
-#storyPlayerOverlay .storyPauseExitBtn:active {
     transform: scale(0.96);
 }
 
