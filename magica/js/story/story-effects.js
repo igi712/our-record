@@ -15,18 +15,23 @@ const SEPIA_FRAME_URL = magicaUrl('resource/image_native/story/sepiaFrame.png');
 const TURN_ARMATURE_EFFECTS = new Set(['ef_adv_02', 'ef_adv_06', 'ef_adv_10']);
 
 const CHARA_FRONT_ONESHOT_EFFECTS = new Set([
-    'ef_adv_01',
     'ef_adv_05',
     'ef_adv_09',
-    'emotion_angry_0',
-    'emotion_angry_1',
-    'emotion_joy_0',
-    'emotion_sad_0',
-    'emotion_surprise_0',
     '7000_attack01',
     '7001_attack02',
     '7002_damage01',
     '7003_damage02'
+]);
+
+// Native StoryCharaSpriteBase::emotionEffect and witchSencingEffect (ef_adv_01)
+// attach with localZOrder = -1 so they render behind the character mesh.
+const CHARA_BACK_ONESHOT_EFFECTS = new Set([
+    'ef_adv_01',
+    'emotion_angry_0',
+    'emotion_angry_1',
+    'emotion_joy_0',
+    'emotion_sad_0',
+    'emotion_surprise_0'
 ]);
 
 const CHARA_BACK_LOOP_EFFECTS = new Set([
@@ -34,12 +39,23 @@ const CHARA_BACK_LOOP_EFFECTS = new Set([
     'ef_adv_08',
     'kimochiaura',
     '7004_kimochiaura01',
-    '7005_kimochiaura02',
+    '7005_kimochiaura02'
+]);
+
+const CHARA_FRONT_LOOP_EFFECTS = new Set([
     'shizuku_darkaura'
 ]);
 
-// Native StoryCharaUnit::setEffect Cocos Vec2(0, -50) / Vec2(0, -80) (+Y up -> +Y down in PIXI)
+// Native StoryCharaUnit::setEffect / StoryCharaSpriteBase::witchSencingEffect offsets
+// (Cocos +Y up -> negated for PIXI +Y down):
+// - ef_adv_01: Cocos (-100, +150) -> PIXI (-100, -150)
+// - ef_adv_07: Cocos (0, -50) -> PIXI (0, +50)
+// - ef_adv_08: Cocos (0, -80) -> PIXI (0, +80)
+const CHARA_EFFECT_X_OFFSET = Object.freeze({
+    ef_adv_01: -100
+});
 const CHARA_EFFECT_Y_OFFSET = Object.freeze({
+    ef_adv_01: -150,
     ef_adv_07: 50,
     ef_adv_08: 80
 });
@@ -171,6 +187,7 @@ function normalizeCharaEffectName(raw) {
  */
 export function createStoryEffectsManager({
     storyPixiRoot,
+    bgContainer = null,
     pixiBackContainer,
     pixiFrontContainer,
     turnEffectEl,
@@ -188,6 +205,8 @@ export function createStoryEffectsManager({
     const charaLoopVfx = new Map(); // actorKey -> Set<entry>
 
     let turnEffectEntry = null;
+    const dyingTurnEffectEntries = new Set();
+    const activeDimmers = new Set();
     let thinkingSprite = null;
     let thinkingFadeRaf = 0;
     let turnEffectFilter = null;
@@ -641,10 +660,116 @@ export function createStoryEffectsManager({
         turnEffectEl.style.backgroundImage = '';
     }
 
-    function clearTurnEffectArmature() {
+    function fadeArmatureAlpha(entry, fromAlpha, toAlpha, durMs, onDone = null) {
+        if (!entry || entry.destroyed || !entry.arm || entry.arm.destroyed) {
+            onDone?.();
+            return;
+        }
+        if (entry.fadeRafId) {
+            cancelAnimationFrame(entry.fadeRafId);
+            entry.fadeRafId = 0;
+        }
+        entry.arm.alpha = fromAlpha;
+        if (durMs <= 0) {
+            entry.arm.alpha = toAlpha;
+            onDone?.();
+            return;
+        }
+        const myGen = generation;
+        let start = 0;
+        const step = (now) => {
+            if (entry.destroyed || !entry.arm || entry.arm.destroyed || myGen !== generation) {
+                entry.fadeRafId = 0;
+                return;
+            }
+            if (!start) start = now;
+            const t = Math.min(1, (now - start) / durMs);
+            entry.arm.alpha = fromAlpha + (toAlpha - fromAlpha) * t;
+            if (t >= 1) {
+                entry.fadeRafId = 0;
+                onDone?.();
+                return;
+            }
+            entry.fadeRafId = requestAnimationFrame(step);
+        };
+        entry.fadeRafId = requestAnimationFrame(step);
+    }
+
+    function clearTurnEffectArmature(instant = false) {
         if (!turnEffectEntry) return;
-        destroyArmatureEntry(turnEffectEntry);
+        const entry = turnEffectEntry;
         turnEffectEntry = null;
+        if (instant || !entry.arm || entry.arm.destroyed) {
+            if (entry.fadeRafId) {
+                cancelAnimationFrame(entry.fadeRafId);
+                entry.fadeRafId = 0;
+            }
+            destroyArmatureEntry(entry);
+            return;
+        }
+        // Native StoryEffectUnit::stopAnimation: FadeOut(0.2f) then removeChild
+        dyingTurnEffectEntries.add(entry);
+        fadeArmatureAlpha(entry, entry.arm.alpha, 0, 200, () => {
+            dyingTurnEffectEntries.delete(entry);
+            destroyArmatureEntry(entry);
+        });
+    }
+
+    function playWitchSensingDimmer() {
+        // Native StoryCharaSpriteBase::witchSencingEffect (0x00ca8be4):
+        // Black LayerColor at LayoutOrder = 3 (behind characters at 4, above BG/turnEffect at 0..2):
+        // FadeTo(0.1s, 0xaa) -> DelayTime(0.3s) -> FadeTo(0.3s, 0) -> remove
+        if (!pixiBackContainer || pixiBackContainer.destroyed) return;
+        const g = new PIXI.Graphics();
+        g.beginFill(0x000000);
+        g.drawRect(-32, -32, WORLD_W + 64, WORLD_H + 64);
+        g.endFill();
+        g.alpha = 0;
+        g.zIndex = 20;
+        pixiBackContainer.addChild(g);
+        try { pixiBackContainer.sortChildren?.(); } catch {}
+
+        const rec = { gfx: g, rafId: 0, destroyed: false };
+        activeDimmers.add(rec);
+        const myGen = generation;
+        const peakAlpha = 0xaa / 255;
+        let start = 0;
+
+        const destroyDimmer = () => {
+            if (rec.destroyed) return;
+            rec.destroyed = true;
+            if (rec.rafId) {
+                cancelAnimationFrame(rec.rafId);
+                rec.rafId = 0;
+            }
+            activeDimmers.delete(rec);
+            if (rec.gfx && !rec.gfx.destroyed) {
+                try { if (rec.gfx.parent) rec.gfx.parent.removeChild(rec.gfx); } catch {}
+                try { rec.gfx.destroy(); } catch {}
+            }
+        };
+        rec.destroy = destroyDimmer;
+
+        const step = (now) => {
+            if (rec.destroyed || myGen !== generation || !rec.gfx || rec.gfx.destroyed) {
+                destroyDimmer();
+                return;
+            }
+            if (!start) start = now;
+            const elapsed = now - start;
+            if (elapsed < 100) {
+                rec.gfx.alpha = peakAlpha * (elapsed / 100);
+            } else if (elapsed < 400) {
+                rec.gfx.alpha = peakAlpha;
+            } else if (elapsed < 700) {
+                rec.gfx.alpha = peakAlpha * (1 - (elapsed - 400) / 300);
+            } else {
+                destroyDimmer();
+                return;
+            }
+            rec.rafId = requestAnimationFrame(step);
+        };
+        rec.rafId = requestAnimationFrame(step);
     }
 
     async function setTurnEffect(rawName, { instant = false, signal = null } = {}) {
@@ -655,7 +780,7 @@ export function createStoryEffectsManager({
         }
 
         if (norm === 'stop') {
-            clearTurnEffectArmature();
+            clearTurnEffectArmature(instant);
             clearDomTurnEffect(instant);
             clearThinkingEffect(instant);
             clearTurnEffectFilter();
@@ -669,16 +794,21 @@ export function createStoryEffectsManager({
         }
 
         if (TURN_ARMATURE_EFFECTS.has(norm)) {
-            clearTurnEffectArmature();
+            clearTurnEffectArmature(true);
             const myGen = generation;
             const url = `${resourceBase}/image_native/effect/story/${norm}.ExportJson`;
             try {
                 const armAssets = await getOrLoadArmature(url, null, signal);
                 if (myGen !== generation || signal?.aborted) return;
-                const entry = mountArmature(armAssets, { isBack: false, zIndex: 35 });
+                // Native StoryEffectUnit::setAnimation uses LayoutOrder = 2 (behind characters at LayoutOrder = 4)
+                // and fades in over 0.3s (setOpacity(0) -> FadeIn(0.3f)).
+                const entry = mountArmature(armAssets, { isBack: true, zIndex: 15 });
                 if (entry) {
                     turnEffectEntry = entry;
                     playAnimationList(entry, armAssets, ['action']);
+                    if (!instant) {
+                        fadeArmatureAlpha(entry, 0, 1, 300);
+                    }
                 }
             } catch (err) {
                 if (err?.name !== 'AbortError') {
@@ -714,13 +844,16 @@ export function createStoryEffectsManager({
 
     // --- 3. bgEffect (screen shake) ---
 
+    const getShakeTarget = () => bgContainer || storyPixiRoot;
+
     function stopShake() {
         if (shakeRafId) {
             cancelAnimationFrame(shakeRafId);
             shakeRafId = 0;
         }
-        if (storyPixiRoot && !storyPixiRoot.destroyed) {
-            storyPixiRoot.position.set(0, 0);
+        const target = getShakeTarget();
+        if (target && !target.destroyed) {
+            target.position.set(0, 0);
         }
     }
 
@@ -735,41 +868,50 @@ export function createStoryEffectsManager({
             return;
         }
         if (norm !== 'shakesmall' && norm !== 'shakelarge' && norm !== 'earthquake') return;
-        if (!storyPixiRoot || storyPixiRoot.destroyed) return;
+        const target = getShakeTarget();
+        if (!target || target.destroyed) return;
 
         stopShake();
-        // Native StoryBgUnit::setEffect() keyframe sequences (Cocos +Y up -> negated for Pixi +Y down)
-        const stepMs = norm === 'shakesmall' ? 100 : 60;
+        // Native StoryBgUnit::setEffect() (0x00cbe19c) MoveTo sequences on BG sprite only
+        // (Cocos +Y up -> negated for Pixi +Y down):
+        // - shakeSmall: 60ms/step, 5 steps (300ms)
+        // - shakeLarge: 60ms/step, 10 steps (600ms)
+        // - earthquake: 100ms/step, 4 steps, RepeatForever until "stop"
+        const loop = norm === 'earthquake';
+        const stepMs = loop ? 100 : 60;
         const keyframes = norm === 'shakesmall'
-            ? [[-7, 2], [7, -2], [-3, -1], [5, 4], [0, 0]]
+            ? [[2, 3], [-5, -9], [3, 6], [-3, -6], [0, 0]]
             : norm === 'shakelarge'
-                ? [[2, 3], [-5, -9], [3, 6], [6, 0], [0, 0]]
-                : [[15, -3], [-21, 9], [17, -21], [-18, 15], [9, 20], [14, 0], [-3, 0], [0, 0]];
+                ? [[15, -3], [-21, 9], [17, -21], [-18, 15], [15, -15], [9, 20], [-20, -14], [9, 9], [-3, 3], [0, 0]]
+                : [[-7, 2], [7, -2], [-3, -1], [5, 4]];
         const durMs = keyframes.length * stepMs;
         const myGen = generation;
 
         let start = 0;
         const step = (now) => {
-            if (myGen !== generation || !storyPixiRoot || storyPixiRoot.destroyed) {
+            if (myGen !== generation || !target || target.destroyed) {
                 shakeRafId = 0;
                 return;
             }
             if (!start) start = now;
             const elapsed = now - start;
-            const t = Math.min(1, elapsed / durMs);
-            if (t >= 1) {
-                storyPixiRoot.position.set(0, 0);
+            if (!loop && elapsed >= durMs) {
+                target.position.set(0, 0);
                 shakeRafId = 0;
                 return;
             }
-            const scaled = t * keyframes.length;
+            const cycle = loop ? Math.floor(elapsed / durMs) : 0;
+            const cycleElapsed = loop ? (elapsed % durMs) : elapsed;
+            const scaled = (cycleElapsed / durMs) * keyframes.length;
             const segIdx = Math.min(keyframes.length - 1, Math.floor(scaled));
             const frac = scaled - segIdx;
-            const prev = segIdx === 0 ? [0, 0] : keyframes[segIdx - 1];
+            const prev = segIdx === 0
+                ? (cycle === 0 ? [0, 0] : keyframes[keyframes.length - 1])
+                : keyframes[segIdx - 1];
             const next = keyframes[segIdx];
             const dx = prev[0] + (next[0] - prev[0]) * frac;
             const dy = prev[1] + (next[1] - prev[1]) * frac;
-            storyPixiRoot.position.set(dx, dy);
+            target.position.set(dx, dy);
             shakeRafId = requestAnimationFrame(step);
         };
         shakeRafId = requestAnimationFrame(step);
@@ -875,13 +1017,17 @@ export function createStoryEffectsManager({
 
         const isEmotion = armName.startsWith('emotion_');
         const pos = getWorldPos?.() || { x: WORLD_W / 2 };
-        // Native StoryCharaSpriteBase::emotionEffect adds +30 Cocos Y-up (-30 PIXI Y-down) at 1.0 scale
-        // (RelativeUIUtility::getScreenRatio() is min(visibleH / 576, 1.0) === 1.0 for 576..768).
+        // Native StoryCharaSpriteBase::emotionEffect adds +30 Cocos Y-up (-30 PIXI Y-down) at 1.0 scale;
+        // witchSencingEffect (ef_adv_01) adds (-100, +150) Cocos -> (-100, -150) PIXI plus a LayoutOrder=3 dimmer.
+        const xOffset = CHARA_EFFECT_X_OFFSET[armName] || 0;
         const yOffset = isEmotion ? -30 : (CHARA_EFFECT_Y_OFFSET[armName] || 0);
+        if (armName === 'ef_adv_01') {
+            playWitchSensingDimmer();
+        }
         const entry = mountArmature(armAssets, {
             isBack,
-            zIndex: isBack ? 5 : 30,
-            x: pos.x,
+            zIndex: isBack ? (isLoop ? 25 : 30) : 30,
+            x: pos.x + xOffset,
             y: WORLD_H / 2 + yOffset
         });
         if (!entry) return;
@@ -928,9 +1074,16 @@ export function createStoryEffectsManager({
         if (CHARA_FRONT_ONESHOT_EFFECTS.has(norm)) {
             return spawnCharaArmature(norm, { actorKey, isBack: false, isLoop: false, getWorldPos, signal });
         }
+        if (CHARA_BACK_ONESHOT_EFFECTS.has(norm)) {
+            return spawnCharaArmature(norm, { actorKey, isBack: true, isLoop: false, getWorldPos, signal });
+        }
         if (CHARA_BACK_LOOP_EFFECTS.has(norm)) {
             clearCharaEffects(actorKey);
             return spawnCharaArmature(norm, { actorKey, isBack: true, isLoop: true, getWorldPos, signal, prewarmSec });
+        }
+        if (CHARA_FRONT_LOOP_EFFECTS.has(norm)) {
+            clearCharaEffects(actorKey);
+            return spawnCharaArmature(norm, { actorKey, isBack: false, isLoop: true, getWorldPos, signal, prewarmSec });
         }
         console.warn(`[story-effects] Unrecognized chara effect "${rawEffectName}"`);
         return Promise.resolve();
@@ -979,9 +1132,15 @@ export function createStoryEffectsManager({
             const onAbort = () => finish();
             if (signal) signal.addEventListener('abort', onAbort, { once: true });
 
+            // Native StoryBgUnit::changeBg swaps BG on ef_adv_03's `bgChange` frame event (frame 80 / 60fps ≈ 1333ms).
+            entry.arm.onFrameEvent = (evt) => {
+                if (String(evt || '').trim() === 'bgChange' && !done && !signal?.aborted) {
+                    void doSwap();
+                }
+            };
             const swapTimer = setTimeout(() => {
                 if (!done && !signal?.aborted) void doSwap();
-            }, 560);
+            }, 1450);
             const safetyTimer = setTimeout(async () => {
                 await doSwap();
                 finish();
@@ -1243,9 +1402,25 @@ export function createStoryEffectsManager({
         clearTurnEffectFilter();
 
         if (turnEffectEntry) {
+            if (turnEffectEntry.fadeRafId) {
+                cancelAnimationFrame(turnEffectEntry.fadeRafId);
+                turnEffectEntry.fadeRafId = 0;
+            }
             destroyArmatureEntry(turnEffectEntry);
             turnEffectEntry = null;
         }
+        for (const entry of [...dyingTurnEffectEntries]) {
+            if (entry.fadeRafId) {
+                cancelAnimationFrame(entry.fadeRafId);
+                entry.fadeRafId = 0;
+            }
+            destroyArmatureEntry(entry);
+        }
+        dyingTurnEffectEntries.clear();
+        for (const rec of [...activeDimmers]) {
+            rec.destroy?.();
+        }
+        activeDimmers.clear();
         if (activeChapter) {
             destroyArmatureEntry(activeChapter.entry);
             activeChapter = null;

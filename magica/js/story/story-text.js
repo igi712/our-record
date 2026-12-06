@@ -372,9 +372,9 @@ export function startTypewriter(containerEl, rawText, { charsPerSec = 50, onDire
         resolveDone?.();
     };
 
+    const NATIVE_CMD_FRAME_MS = 1000 / 30;
     const tick = (now) => {
         if (finished || cancelled) return;
-        if (!startTime) startTime = now;
 
         if (pausedUntilMs > 0) {
             if (now < pausedUntilMs) {
@@ -383,6 +383,39 @@ export function startTypewriter(containerEl, rawText, { charsPerSec = 50, onDire
             }
             pausedUntilMs = 0;
         }
+
+        // Native StoryDataParseJson splits leading inline directives (atTokenIndex === 0)
+        // into separate StoryTurnQueueBase commands dispatched 1 per 30fps frame BEFORE textAdd.
+        if (nextDirectiveIdx < directives.length && directives[nextDirectiveIdx].atTokenIndex === 0) {
+            const d = directives[nextDirectiveIdx++];
+            if (d.tag === 'wait') {
+                const waitSec = Number(d.value);
+                if (Number.isFinite(waitSec) && waitSec > 0) {
+                    const waitMs = Math.round(waitSec * 1000);
+                    pausedUntilMs = now + waitMs;
+                    if (total === 0) {
+                        waitTimer = setTimeout(() => {
+                            waitTimer = 0;
+                            if (!finished && !cancelled) rafId = requestAnimationFrame(tick);
+                        }, waitMs);
+                        return;
+                    }
+                    rafId = requestAnimationFrame(tick);
+                    return;
+                }
+            } else {
+                if (onDirective) {
+                    try {
+                        onDirective(d);
+                    } catch {}
+                }
+                pausedUntilMs = now + NATIVE_CMD_FRAME_MS;
+                rafId = requestAnimationFrame(tick);
+                return;
+            }
+        }
+
+        if (!startTime) startTime = now;
 
         const activeElapsedSec = Math.max(0, (now - startTime - totalPausedMs) / 1000);
         const count = total === 0

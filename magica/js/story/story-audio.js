@@ -77,10 +77,9 @@ export function createStoryAudioManager({ resourceBase } = {}) {
     let bgmToken = 0;
     let bgmFadeTimer = null;
 
-    // Surround state (looping bed or one-shot SFX)
-    let surroundPlayer = null;
-    let currentSurroundName = null;
-    let surroundToken = 0;
+    // Surround state (concurrent looping beds or one-shot SFX)
+    const surroundPlayers = new Map(); // name -> HCAWebAudioLoopPlayer
+    let surroundStopGen = 0;
     const activeSurroundOneShots = new Set();
 
     // One-shot SE & jingle sources
@@ -142,11 +141,13 @@ export function createStoryAudioManager({ resourceBase } = {}) {
             g.cancelScheduledValues(now);
             g.setValueAtTime(vol, now);
         }
-        if (surroundPlayer && !surroundPlayer.closed && surroundPlayer.gainNode && surroundPlayer.audioCtx?.state !== 'closed') {
-            const now = surroundPlayer.audioCtx.currentTime;
-            const g = surroundPlayer.gainNode.gain;
-            g.cancelScheduledValues(now);
-            g.setValueAtTime(vol, now);
+        for (const player of surroundPlayers.values()) {
+            if (player && !player.closed && player.gainNode && player.audioCtx?.state !== 'closed') {
+                const now = player.audioCtx.currentTime;
+                const g = player.gainNode.gain;
+                g.cancelScheduledValues(now);
+                g.setValueAtTime(vol, now);
+            }
         }
     });
 
@@ -387,31 +388,31 @@ export function createStoryAudioManager({ resourceBase } = {}) {
         }
     }
 
-    async function stopSurround({ fadeMs = 350 } = {}) {
-        surroundToken++;
-        currentSurroundName = null;
+    async function stopSurround({ fadeMs = 30 } = {}) {
+        surroundStopGen++;
         for (const src of activeSurroundOneShots) {
             stopBufferSourceSafely(src);
         }
         activeSurroundOneShots.clear();
-        if (surroundPlayer) {
-            const oldPlayer = surroundPlayer;
-            surroundPlayer = null;
-            await safeStopHcaPlayer(oldPlayer, { fadeMs });
+        if (surroundPlayers.size > 0) {
+            const oldPlayers = [...surroundPlayers.values()];
+            surroundPlayers.clear();
+            await Promise.allSettled(oldPlayers.map((p) => safeStopHcaPlayer(p, { fadeMs })));
         }
     }
 
     async function playSurround(rawName) {
         const name = normalizeAudioKey(rawName);
         if (!name || name.toLowerCase() === 'stop') {
-            await stopSurround({ fadeMs: 350 });
+            await stopSurround({ fadeMs: 30 });
             return;
         }
         if (disposed) return;
 
-        const token = ++surroundToken;
+        // Native StorySoundUnit::onSurround allows concurrent surrounds with 0ms fade (we use 15ms/30ms WebAudio anti-pop ramps).
+        const stopGen = surroundStopGen;
         const decrypted = await getDecryptedBytes('surround', name);
-        if (!decrypted || token !== surroundToken || disposed) return;
+        if (!decrypted || stopGen !== surroundStopGen || disposed) return;
 
         let isLooping = false;
         let hcaModule = null;
@@ -427,15 +428,16 @@ export function createStoryAudioManager({ resourceBase } = {}) {
             return;
         }
 
-        if (token !== surroundToken || disposed) return;
+        if (stopGen !== surroundStopGen || disposed) return;
 
         if (isLooping) {
-            if (name === currentSurroundName && surroundPlayer && !surroundPlayer.closed) {
+            const existing = surroundPlayers.get(name);
+            if (existing && !existing.closed) {
                 try {
-                    if (surroundPlayer.audioCtx?.state === 'suspended') {
-                        await surroundPlayer.audioCtx.resume().catch(() => {});
+                    if (existing.audioCtx?.state === 'suspended') {
+                        await existing.audioCtx.resume().catch(() => {});
                     }
-                    surroundPlayer.play();
+                    existing.play();
                 } catch {}
                 return;
             }
@@ -448,39 +450,32 @@ export function createStoryAudioManager({ resourceBase } = {}) {
                 return;
             }
 
-            if (token !== surroundToken || disposed) {
+            if (stopGen !== surroundStopGen || disposed) {
                 await safeStopHcaPlayer(newPlayer, { fadeMs: 0 });
                 return;
             }
 
-            if (surroundPlayer) {
-                const oldPlayer = surroundPlayer;
-                surroundPlayer = null;
-                await safeStopHcaPlayer(oldPlayer, { fadeMs: 100 });
+            const prevSame = surroundPlayers.get(name);
+            if (prevSame && !prevSame.closed) {
+                safeStopHcaPlayer(prevSame, { fadeMs: 30 }).catch(() => {});
             }
 
-            if (token !== surroundToken || disposed) {
-                await safeStopHcaPlayer(newPlayer, { fadeMs: 0 });
-                return;
-            }
-
-            surroundPlayer = newPlayer;
-            currentSurroundName = name;
-            surroundPlayer.playInBackground = true;
+            surroundPlayers.set(name, newPlayer);
+            newPlayer.playInBackground = true;
             const targetVol = getSeVolume();
-            if (surroundPlayer.gainNode && surroundPlayer.audioCtx) {
-                const now = surroundPlayer.audioCtx.currentTime;
-                surroundPlayer.gainNode.gain.setValueAtTime(0, now);
+            if (newPlayer.gainNode && newPlayer.audioCtx) {
+                const now = newPlayer.audioCtx.currentTime;
+                newPlayer.gainNode.gain.setValueAtTime(0, now);
                 if (targetVol > 0) {
-                    surroundPlayer.gainNode.gain.linearRampToValueAtTime(targetVol, now + 0.15);
+                    newPlayer.gainNode.gain.linearRampToValueAtTime(targetVol, now + 0.015);
                 }
             }
-            surroundPlayer.play();
+            newPlayer.play();
         } else {
             const ctx = getSeContext();
-            if (!ctx || token !== surroundToken || disposed) return;
+            if (!ctx || stopGen !== surroundStopGen || disposed) return;
             const buffer = await decodeAudioBuffer('surround', name, ctx, seDecodedCache);
-            if (!buffer || token !== surroundToken || disposed) return;
+            if (!buffer || stopGen !== surroundStopGen || disposed) return;
             playOneShotOnSeContext(buffer, activeSurroundOneShots);
         }
     }
@@ -704,9 +699,11 @@ export function createStoryAudioManager({ resourceBase } = {}) {
         try {
             if (bgmPlayer?.audioCtx?.state === 'suspended') bgmPlayer.audioCtx.resume().catch(() => {});
         } catch {}
-        try {
-            if (surroundPlayer?.audioCtx?.state === 'suspended') surroundPlayer.audioCtx.resume().catch(() => {});
-        } catch {}
+        for (const player of surroundPlayers.values()) {
+            try {
+                if (player?.audioCtx?.state === 'suspended') player.audioCtx.resume().catch(() => {});
+            } catch {}
+        }
     }
 
     async function stopAll({ fadeMs = 120 } = {}) {

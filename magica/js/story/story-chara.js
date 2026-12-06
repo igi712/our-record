@@ -22,7 +22,7 @@ const SHAKE_STEP_MS = 60;
 // Native StoryCharaSpriteBase::shake() / shakeModelOffset() keyframe sequences (Cocos +Y up -> negated for Pixi +Y down)
 const CHARA_SHAKE_KEYFRAMES = [
     [15, 12],
-    [-15, -12],
+    [-15, 0],
     [12, 12],
     [-12, 0],
     [0, 0]
@@ -679,20 +679,33 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
         const sprite = isSpriteChara(ch);
 
         if (sprite) {
-            let img = assets?.charaSprites?.get(idStr) || null;
+            const hasCutIn = ch.cutInId != null && Number.isFinite(Number(ch.cutInId));
+            const spriteKey = hasCutIn
+                ? `${idStr}_${String(Number(ch.cutInId)).padStart(2, '0')}`
+                : idStr;
+            let img = assets?.charaSprites?.get(spriteKey) || null;
             if (!img) {
-                try {
-                    img = await loadImageSoft(`${resourceBase}/image_native/chara/chara_${idStr}_b.png`, signal);
-                } catch (err) {
-                    if (err?.name === 'AbortError') return null;
+                const candidates = hasCutIn
+                    ? [
+                        `${resourceBase}/image_native/chara/chara_${spriteKey}_b.png`,
+                        `${resourceBase}/image_native/chara/chara_${idStr}_b.png`,
+                        `${resourceBase}/image_native/chara/chara_${idStr}_00_b.png`
+                    ]
+                    : [
+                        `${resourceBase}/image_native/chara/chara_${idStr}_b.png`,
+                        `${resourceBase}/image_native/chara/chara_${idStr}_00_b.png`
+                    ];
+                for (const url of candidates) {
                     try {
-                        img = await loadImageSoft(`${resourceBase}/image_native/chara/chara_${idStr}_00_b.png`, signal);
-                    } catch (fallbackErr) {
-                        if (fallbackErr?.name !== 'AbortError') {
-                            console.warn(`[story-chara] Missing/failed static sprite ${idStr} (${key})`);
-                        }
-                        return null;
+                        img = await loadImageSoft(url, signal);
+                        break;
+                    } catch (err) {
+                        if (err?.name === 'AbortError') return null;
                     }
+                }
+                if (!img) {
+                    console.warn(`[story-chara] Missing/failed static sprite ${spriteKey} (${key})`);
+                    return null;
                 }
             }
             if (myGen !== generation || signal?.aborted) return null;
@@ -705,6 +718,7 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
             const actor = {
                 key,
                 id: idStr,
+                spriteKey,
                 live2dName: typeof ch.live2dName === 'string' ? ch.live2dName.trim() : '',
                 isSprite: true,
                 isNew: true,
@@ -1018,8 +1032,13 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
             const isExit = eff === 'fadeout' || eff.startsWith('slideout') || Boolean(ch.slideOut);
 
             let existing = actors.get(key) || null;
-            if (existing && isSpriteChara(ch) && existing.id !== idStr && !isExit) {
-                // Reusing `sprite_0` for a different texture ID: evict previous sprite once replacement is ready
+            const spriteKey = isSpriteChara(ch)
+                ? (ch.cutInId != null && Number.isFinite(Number(ch.cutInId))
+                    ? `${idStr}_${String(Number(ch.cutInId)).padStart(2, '0')}`
+                    : idStr)
+                : idStr;
+            if (existing && isSpriteChara(ch) && (existing.spriteKey || existing.id) !== spriteKey && !isExit) {
+                // Reusing `sprite_0`/`sprite_1` for a different texture ID or cutInId: evict previous sprite once replacement is ready
                 detachForExit(existing);
                 pendingEvictions.push(existing);
                 existing = null;

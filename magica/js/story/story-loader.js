@@ -246,7 +246,11 @@ export function extractStoryAssetManifest(storyJson) {
                         const idStr = String(ch.id);
                         const isSprite = typeof ch.name === 'string' && /^sprite_/i.test(ch.name.trim());
                         if (isSprite) {
-                            charaSprites.add(idStr);
+                            const hasCutIn = ch.cutInId != null && Number.isFinite(Number(ch.cutInId));
+                            const spriteKey = hasCutIn
+                                ? `${idStr}_${String(Number(ch.cutInId)).padStart(2, '0')}`
+                                : idStr;
+                            charaSprites.add(spriteKey);
                         } else {
                             charaIds.add(idStr);
                             let usage = charaUsage.get(idStr);
@@ -573,7 +577,7 @@ async function fetchStoryJson(resourceBase, storyId, signal) {
     try {
         const enResp = await fetch(enUrl, { signal });
         if (enResp && enResp.ok) {
-            return { json: await enResp.json(), storyUrl: enUrl };
+            return { json: await enResp.json(), storyUrl: enUrl, storySource: 'en-download' };
         }
     } catch (err) {
         if (err?.name === 'AbortError' || signal?.aborted) throw err;
@@ -585,7 +589,7 @@ async function fetchStoryJson(resourceBase, storyId, signal) {
     if (!fallbackResp.ok) {
         throw new Error(`Failed to fetch story JSON (${fallbackResp.status}): ${storyId}`);
     }
-    return { json: await fallbackResp.json(), storyUrl: fallbackUrl };
+    return { json: await fallbackResp.json(), storyUrl: fallbackUrl, storySource: 'ma-re-data' };
 }
 
 /**
@@ -595,7 +599,7 @@ async function fetchStoryJson(resourceBase, storyId, signal) {
 export async function preloadStory(storyId, { signal, onProgress } = {}) {
     const startMs = performance.now();
     const resourceBase = await resolveStoryResourceBase();
-    const { json, storyUrl } = await fetchStoryJson(resourceBase, storyId, signal);
+    const { json, storyUrl, storySource } = await fetchStoryJson(resourceBase, storyId, signal);
     const manifest = extractStoryAssetManifest(json);
 
     const assets = {
@@ -677,20 +681,34 @@ export async function preloadStory(storyId, { signal, onProgress } = {}) {
         });
     }
 
-    for (const spriteId of manifest.charaSprites) {
+    for (const spriteKey of manifest.charaSprites) {
         jobs.push({
-            label: `sprite:${spriteId}`,
+            label: `sprite:${spriteKey}`,
             run: async () => {
-                const primaryUrl = `${resourceBase}/image_native/chara/chara_${spriteId}_b.png`;
-                try {
-                    const img = await loadImage(primaryUrl, signal);
-                    assets.charaSprites.set(spriteId, img);
-                } catch (err) {
-                    if (err?.name === 'AbortError') throw err;
-                    const fallbackUrl = `${resourceBase}/image_native/chara/chara_${spriteId}_00_b.png`;
-                    const img = await loadImage(fallbackUrl, signal);
-                    assets.charaSprites.set(spriteId, img);
+                const hasSuffix = spriteKey.includes('_');
+                const baseId = hasSuffix ? spriteKey.split('_')[0] : spriteKey;
+                const candidates = hasSuffix
+                    ? [
+                        `${resourceBase}/image_native/chara/chara_${spriteKey}_b.png`,
+                        `${resourceBase}/image_native/chara/chara_${baseId}_b.png`,
+                        `${resourceBase}/image_native/chara/chara_${baseId}_00_b.png`
+                    ]
+                    : [
+                        `${resourceBase}/image_native/chara/chara_${baseId}_b.png`,
+                        `${resourceBase}/image_native/chara/chara_${baseId}_00_b.png`
+                    ];
+                let lastErr = null;
+                for (const url of candidates) {
+                    try {
+                        const img = await loadImage(url, signal);
+                        assets.charaSprites.set(spriteKey, img);
+                        return;
+                    } catch (err) {
+                        if (err?.name === 'AbortError') throw err;
+                        lastErr = err;
+                    }
                 }
+                if (lastErr) throw lastErr;
             }
         });
     }
@@ -745,6 +763,7 @@ export async function preloadStory(storyId, { signal, onProgress } = {}) {
     return {
         storyId,
         storyUrl,
+        storySource,
         json,
         manifest,
         assets,

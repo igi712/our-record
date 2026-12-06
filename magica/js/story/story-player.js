@@ -38,12 +38,12 @@ const CHARA_PRE_DIALOGUE_LEAD_MS = 150;
 const NARRATION_POST_FADEOUT_DELAY_MS = 250;
 const NARRATION_TEXT_FADEOUT_MS = 80;
 const DIALOGUE_PRE_TYPE_DELAY_MS = 100;
-const DIALOGUE_ARROW_DELAY_MS = 100;
+const DIALOGUE_ARROW_DELAY_MS = 133;
 const NARRATION_FADE_MS = 500;
 const DEFAULT_NARRATION_COVER_OPACITY = 185;
 const NARRATION_VIGNETTE_URL = magicaUrl('resource/image_native/story/narration.png');
 const STORY_CHOICES_STORAGE_KEY = 'mrStorySelectedChoices';
-const STORY_AUTO_SESSION_KEY = 'mrStoryAutoMode';
+const STORY_AUTO_MODE_STORAGE_KEY = 'mrStoryAutoMode';
 const STORY_BOOKMARK_STORAGE_KEY = 'mrStoryBookmark';
 
 export function getStoryBookmark() {
@@ -83,9 +83,16 @@ export function clearStoryBookmark() {
 
 let persistedAutoMode = false;
 
-function loadSessionAutoMode() {
+function loadAutoMode() {
     try {
-        const raw = sessionStorage.getItem(STORY_AUTO_SESSION_KEY);
+        let raw = localStorage.getItem(STORY_AUTO_MODE_STORAGE_KEY);
+        if (raw === null) {
+            // Carry forward the previous session-only preference once.
+            raw = sessionStorage.getItem(STORY_AUTO_MODE_STORAGE_KEY);
+            if (raw !== null) {
+                localStorage.setItem(STORY_AUTO_MODE_STORAGE_KEY, raw);
+            }
+        }
         if (raw !== null) {
             persistedAutoMode = raw === '1';
         }
@@ -93,10 +100,10 @@ function loadSessionAutoMode() {
     return persistedAutoMode;
 }
 
-function saveSessionAutoMode(enabled) {
+function saveAutoMode(enabled) {
     persistedAutoMode = !!enabled;
     try {
-        sessionStorage.setItem(STORY_AUTO_SESSION_KEY, persistedAutoMode ? '1' : '0');
+        localStorage.setItem(STORY_AUTO_MODE_STORAGE_KEY, persistedAutoMode ? '1' : '0');
     } catch {}
 }
 
@@ -284,12 +291,16 @@ function createStageDom({
     const selectOverlay = document.createElement('div');
     selectOverlay.className = 'storySelectOverlay';
 
-    dialogueLayer.appendChild(narrationWrap);
-    dialogueLayer.appendChild(fnarrationBox);
     dialogueLayer.appendChild(speechBox);
     dialogueLayer.appendChild(avBox);
     stage.appendChild(dialogueLayer);
     stage.appendChild(selectOverlay);
+
+    // Scaled 1024 x viewH narration stage (native LayoutOrder = 14, above flash at 10 & dialogue at 8)
+    const narrationStage = document.createElement('div');
+    narrationStage.className = 'storyNarrationStage';
+    narrationStage.appendChild(narrationWrap);
+    narrationStage.appendChild(fnarrationBox);
 
     // Scaled 1024 x viewH stage for front items (`messageFront`, `top`, `anchor: "skip"`)
     const frontItemStage = document.createElement('div');
@@ -459,12 +470,13 @@ function createStageDom({
     inputOverlay.appendChild(inputStage);
 
     overlay.appendChild(turnEffectLayer);
+    overlay.appendChild(stage);
+    overlay.appendChild(flashLayer);
     overlay.appendChild(narrationBg);
     overlay.appendChild(fnarrationCover);
     overlay.appendChild(narrationCover);
-    overlay.appendChild(stage);
+    overlay.appendChild(narrationStage);
     overlay.appendChild(frontItemStage);
-    overlay.appendChild(flashLayer);
     overlay.appendChild(curtain);
     overlay.appendChild(hudStage);
     overlay.appendChild(logOverlay);
@@ -474,6 +486,7 @@ function createStageDom({
     return {
         overlay,
         stage,
+        narrationStage,
         frontItemStage,
         frontItemLayer,
         hudStage,
@@ -1152,7 +1165,7 @@ export async function playStory(storyIds, meta = {}) {
     let dom = null;
 
     const storyLog = [];
-    let autoMode = loadSessionAutoMode();
+    let autoMode = loadAutoMode();
     let autoAdvanceTimer = 0;
     let autoWaitToken = 0;
     let logOpen = false;
@@ -1288,7 +1301,7 @@ export async function playStory(storyIds, meta = {}) {
     const toggleAutoMode = () => {
         if (stopped || !dom) return;
         autoMode = !autoMode;
-        saveSessionAutoMode(autoMode);
+        saveAutoMode(autoMode);
         dom.autoBtn.classList.toggle('active', autoMode);
         if (autoMode) {
             scheduleAutoAdvanceIfReady();
@@ -1463,7 +1476,7 @@ export async function playStory(storyIds, meta = {}) {
     };
 
     const syncHandler = () => {
-        syncStageBounds(dom.overlay, [dom.stage, dom.frontItemStage, dom.hudStage, dom.logStage, dom.pauseStage, dom.inputStage]);
+        syncStageBounds(dom.overlay, [dom.stage, dom.narrationStage, dom.frontItemStage, dom.hudStage, dom.logStage, dom.pauseStage, dom.inputStage]);
         syncPixiContainers();
     };
 
@@ -1754,6 +1767,7 @@ export async function playStory(storyIds, meta = {}) {
         audioManager = createStoryAudioManager({ resourceBase });
         effectsManager = createStoryEffectsManager({
             storyPixiRoot,
+            bgContainer: storyBgContainer,
             pixiBackContainer: storyCharaBackFxContainer,
             pixiFrontContainer: storyCharaFrontFxContainer,
             turnEffectEl: dom.turnEffectLayer,
@@ -1788,6 +1802,7 @@ export async function playStory(storyIds, meta = {}) {
             const bundle = await preloadStory(storyId, { signal });
             if (stopped || signal.aborted) break;
 
+            dom.overlay.classList.toggle('story-jp-font', bundle.storySource !== 'en-download');
             audioManager.setPartAssets(bundle.assets);
             effectsManager.setPartAssets(bundle.assets);
             console.info(`[story-player] Loaded part ${partIdx + 1}/${ids.length}: ${storyId}`, bundle.stats);
@@ -1805,7 +1820,7 @@ export async function playStory(storyIds, meta = {}) {
                         window.cameraContainer.addChild(storyPixiRoot);
                     }
                 }
-                syncStageBounds(dom.overlay, [dom.stage, dom.frontItemStage, dom.hudStage, dom.logStage, dom.pauseStage, dom.inputStage]);
+                syncStageBounds(dom.overlay, [dom.stage, dom.narrationStage, dom.frontItemStage, dom.hudStage, dom.logStage, dom.pauseStage, dom.inputStage]);
                 syncPixiContainers();
                 document.body.appendChild(dom.overlay);
                 window.addEventListener('mrv2:viewportChange', syncHandler);
@@ -2726,10 +2741,10 @@ export async function playStory(storyIds, meta = {}) {
                 let turnLogCharCount = 0;
 
                 if (activeDlgText !== null) {
-                    // In native StoryTurnQueueBase (1 cmd / 30fps frame), chara onPos starts
-                    // eviction fadeOut(200ms) + new fadeIn(Delay 100ms + 200ms) ~4-5 frames
+                    // In native StoryTurnQueueBase (1 cmd / 30fps frame), chara onPos and
+                    // post-curtain turn commands (bgm/chara/name/textBg) run ~4-5 frames
                     // (~150ms) before text* opens the dialogue box.
-                    if (charaResult?.hasImmediateEntrance) {
+                    if (charaResult?.hasImmediateEntrance || hasCurtainOut) {
                         await waitMs(CHARA_PRE_DIALOGUE_LEAD_MS, turnSignal);
                         if (applyPendingSkipIfNeeded()) continue;
                         if (stopped || signal.aborted || partSignal.aborted) break;

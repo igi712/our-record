@@ -80,7 +80,7 @@
     border: 2px solid #b49a68;
     border-radius: 10px;
     color: #f4efe6;
-    font-family: 'Open Sans', 'M PLUS 1', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
     font-weight: 600;
     font-size: 14px;
     line-height: 1.5;
@@ -125,7 +125,7 @@
     border-radius: 6px;
     background: linear-gradient(180deg, #f3e0b5 0%, #c8a25a 100%);
     color: #4a3519;
-    font-family: 'Open Sans', 'M PLUS 1', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
     font-weight: 600;
     font-size: 14px;
     cursor: pointer;
@@ -155,6 +155,7 @@
 }
 
 #storyPlayerOverlay .storyStage,
+#storyPlayerOverlay .storyNarrationStage,
 #storyPlayerOverlay .storyHudStage {
     position: absolute;
     left: 0;
@@ -165,7 +166,7 @@
     overflow: hidden;
     background: transparent;
     box-sizing: border-box;
-    font-family: 'Open Sans', 'M PLUS 1', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
     font-weight: 600;
     pointer-events: none;
 }
@@ -174,12 +175,18 @@
     z-index: 40;
 }
 
+#storyPlayerOverlay .storyNarrationStage {
+    z-index: 46;
+}
+
 #storyPlayerOverlay .storyHudStage {
     z-index: 60;
 }
 
 #storyPlayerOverlay .storyStage,
 #storyPlayerOverlay .storyStage *,
+#storyPlayerOverlay .storyNarrationStage,
+#storyPlayerOverlay .storyNarrationStage *,
 #storyPlayerOverlay .storyHudStage,
 #storyPlayerOverlay .storyHudStage * {
     box-sizing: border-box;
@@ -211,7 +218,7 @@
 #storyPlayerOverlay .storyNarrationBg {
     position: absolute;
     inset: 0;
-    z-index: 34;
+    z-index: 43;
     overflow: hidden;
     opacity: 0;
     transition: opacity 0.5s ease;
@@ -235,7 +242,7 @@
 #storyPlayerOverlay .storyFnarrationCover {
     position: absolute;
     inset: 0;
-    z-index: 35;
+    z-index: 44;
     background-color: rgba(0, 0, 0, 0);
     background-position: center center;
     background-repeat: no-repeat;
@@ -247,7 +254,7 @@
 #storyPlayerOverlay .storyNarrationCover {
     position: absolute;
     inset: 0;
-    z-index: 36;
+    z-index: 45;
     background-color: rgba(0, 0, 0, 0);
     transition: background-color 0.5s ease;
     pointer-events: none;
@@ -665,7 +672,7 @@
     height: 576px;
     transform-origin: 0 0;
     overflow: hidden;
-    z-index: 45;
+    z-index: 48;
     pointer-events: none;
 }
 
@@ -681,11 +688,11 @@
     pointer-events: none;
 }
 
-/* Layer 4c: Screen Flash Layer (`flashEffect`) */
+/* Layer 4c: Screen Flash Layer (`flashEffect`, native LayoutOrder = 10: above dialogue at 8, below narration at 14) */
 #storyPlayerOverlay .storyFlashLayer {
     position: absolute;
     inset: 0;
-    z-index: 48;
+    z-index: 42;
     background-color: rgba(0, 0, 0, 0);
     pointer-events: none;
 }
@@ -975,7 +982,7 @@
     transform-origin: 0 0;
     overflow: hidden;
     box-sizing: border-box;
-    font-family: 'Open Sans', 'M PLUS 1', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
     font-weight: 600;
 }
 
@@ -1495,4 +1502,30 @@
         opacity: 0;
     }
 }
+
+/* JP fallback stories (loaded from ma-re-data, not en-download):
+   Use full-width-kana Japanese Gothic ('Noto Sans JP' / 'Yu Gothic',
+   never condensed 'Yu Gothic UI') at Medium (500) weight to match native JP TT-Gothic MB101 M. */
+#storyPlayerOverlay.story-jp-font .storyStage,
+#storyPlayerOverlay.story-jp-font .storyNarrationStage,
+#storyPlayerOverlay.story-jp-font .storyLogScroll {
+    font-family: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+    font-weight: 500;
+}
+
+#storyPlayerOverlay.story-jp-font .storySpeechText,
+#storyPlayerOverlay.story-jp-font .storySpeakerName,
+#storyPlayerOverlay.story-jp-font .storyAvName,
+#storyPlayerOverlay.story-jp-font .storyAvText,
+#storyPlayerOverlay.story-jp-font .storyChoiceBtn,
+#storyPlayerOverlay.story-jp-font .storyLogItem.kind-dialogue .storyLogSpeaker,
+#storyPlayerOverlay.story-jp-font .storyLogItem.kind-narration .storyLogSpeaker {
+    font-weight: 500;
+}
+
+#storyPlayerOverlay.story-jp-font .storyLogEmpty {
+    font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    font-weight: 600;
+}
+
 
