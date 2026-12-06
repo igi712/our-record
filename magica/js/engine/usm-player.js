@@ -877,10 +877,10 @@ function syncOverlayBounds(overlay) {
     const vp = window.VIEWPORT;
     if (camera && vp) {
         const scale = camera.scale?.x ?? 1;
-        overlay.style.left = `${camera.x}px`;
-        overlay.style.top = `${camera.y}px`;
-        overlay.style.width = `${vp.viewW * scale}px`;
-        overlay.style.height = `${vp.viewH * scale}px`;
+        overlay.style.left = `${Math.floor(camera.x)}px`;
+        overlay.style.top = `${Math.floor(camera.y)}px`;
+        overlay.style.width = `${Math.ceil(vp.viewW * scale)}px`;
+        overlay.style.height = `${Math.ceil(vp.viewH * scale)}px`;
     } else {
         overlay.style.left = '0px';
         overlay.style.top = '0px';
@@ -1017,17 +1017,8 @@ export function playUsmMovie(moviePathOrUrl, options = {}) {
     let rafId = 0;
     let stopped = false;
     let pointerDownPos = null;
-    let connectingShown = false;
-
-    const setConnecting = (on) => {
-        if (on && !connectingShown) {
-            connectingShown = true;
-            document.body.classList.add('connecting');
-        } else if (!on && connectingShown) {
-            connectingShown = false;
-            document.body.classList.remove('connecting');
-        }
-    };
+    const fadeInMs = typeof options.fadeInMs === 'number' ? Math.max(0, options.fadeInMs) : FADE_IN_MS;
+    const defaultFadeOutMs = typeof options.fadeOutMs === 'number' ? Math.max(0, options.fadeOutMs) : FADE_OUT_MS;
 
     const syncBoundsHandler = () => syncOverlayBounds(overlay);
 
@@ -1088,7 +1079,7 @@ export function playUsmMovie(moviePathOrUrl, options = {}) {
         }
     };
 
-    const stop = async ({ skipped = false, error = null, fadeMs = FADE_OUT_MS } = {}) => {
+    const stop = async ({ skipped = false, error = null, fadeMs = defaultFadeOutMs } = {}) => {
         if (stopped) return;
         stopped = true;
         setBackgroundActivity('usm-movie', false);
@@ -1104,8 +1095,6 @@ export function playUsmMovie(moviePathOrUrl, options = {}) {
         window.removeEventListener('keydown', onKeyDown, true);
         overlay.removeEventListener('pointerdown', onPointerDown);
         overlay.removeEventListener('pointerup', onPointerUp);
-
-        setConnecting(false);
 
         for (const src of activeAudioSources) {
             try { src.onended = null; } catch {}
@@ -1130,6 +1119,8 @@ export function playUsmMovie(moviePathOrUrl, options = {}) {
         videoDecoder = null;
 
         if (fadeMs > 0) {
+            overlay.style.transitionDuration = `${fadeMs}ms`;
+            void overlay.offsetWidth;
             overlay.classList.remove('visible');
             await new Promise((r) => setTimeout(r, fadeMs));
         }
@@ -1182,10 +1173,16 @@ export function playUsmMovie(moviePathOrUrl, options = {}) {
     overlay.addEventListener('pointerdown', onPointerDown);
     overlay.addEventListener('pointerup', onPointerUp);
 
-    // Reveal black backdrop with game-faithful fade-in.
-    void overlay.offsetWidth;
-    overlay.classList.add('visible');
-    setConnecting(true);
+    // Reveal black backdrop with optional fade-in (instant inside StoryPlayer, 260ms over menus).
+    if (fadeInMs <= 0) {
+        overlay.style.transitionDuration = '0ms';
+        void overlay.offsetWidth;
+        overlay.classList.add('visible');
+    } else {
+        overlay.style.transitionDuration = `${fadeInMs}ms`;
+        void overlay.offsetWidth;
+        overlay.classList.add('visible');
+    }
 
     const startPlaybackIfReady = () => {
         if (playbackStarted || stopped) return;
@@ -1194,7 +1191,6 @@ export function playUsmMovie(moviePathOrUrl, options = {}) {
         if (!enoughVideo || !enoughAudio) return;
 
         playbackStarted = true;
-        setConnecting(false);
         if (hasAudio && audioCtx) {
             if (audioCtx.state === 'suspended') {
                 audioCtx.resume().catch(() => {});
@@ -1341,7 +1337,7 @@ export function playUsmMovie(moviePathOrUrl, options = {}) {
     // Start streaming pipeline asynchronously.
     (async () => {
         try {
-            const fadePromise = sleepAbortable(FADE_IN_MS, signal);
+            const fadePromise = fadeInMs > 0 ? sleepAbortable(fadeInMs, signal) : Promise.resolve();
             const opened = await openMovieByteSource(moviePathOrUrl, signal);
             await fadePromise;
             if (stopped || signal.aborted) return;

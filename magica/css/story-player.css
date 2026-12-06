@@ -41,6 +41,24 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
+    opacity: 0;
+}
+
+#storyLoadingOverlay .storyLoadingIndicator.visible {
+    opacity: 1;
+}
+
+#storyExitCurtain {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 14600;
+    background: #000000;
+    opacity: 1;
+    pointer-events: none;
+    transition: opacity 0.6s ease-in;
 }
 
 #storyLoadingOverlay .storyLoadingBubbles {

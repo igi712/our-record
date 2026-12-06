@@ -9,10 +9,15 @@ import { magicaUrl } from '../paths.js';
 import { getPlayerName, setPlayerName } from '../popups.js';
 import { setBgVisible } from '../engine/bg.js';
 import { setTapEffectSuppressed } from '../engine/common-events.js';
-import { playUsmMovie, stopUsmMovie, isUsmMoviePlaying } from '../engine/usm-player.js';
+import { playUsmMovie, stopUsmMovie, isUsmMoviePlaying, resolveMovieBase } from '../engine/usm-player.js';
 import { setBackgroundActivity } from '../engine/background-runtime.js';
 import { preloadStory, resolveStoryResourceBase } from './story-loader.js';
-import { showStoryLoading, hideStoryLoading } from './story-loading.js';
+import {
+    showStoryLoading,
+    hideStoryLoading,
+    showStoryExitCurtain,
+    fadeOutStoryExitCurtain
+} from './story-loading.js';
 import {
     startTypewriter,
     startNarrationReveal,
@@ -1141,7 +1146,7 @@ export function isStoryPlaying() {
 
 export function stopStoryPlayer() {
     if (!activeSession) return;
-    activeSession.stop();
+    activeSession.stop({ immediate: true });
 }
 
 /**
@@ -1161,6 +1166,7 @@ export async function playStory(storyIds, meta = {}) {
     let activeLipSync = null;
     let audioManager = null;
     let stopped = false;
+    let externalStop = false;
     let partController = null;
     let dom = null;
 
@@ -1336,7 +1342,8 @@ export async function playStory(storyIds, meta = {}) {
         skipHandlerFn();
     };
 
-    const stop = () => {
+    const stop = ({ immediate = false } = {}) => {
+        if (immediate) externalStop = true;
         if (stopped) return;
         stopped = true;
         syncStoryBackgroundActivity();
@@ -1792,8 +1799,10 @@ export async function playStory(storyIds, meta = {}) {
             partController = new AbortController();
             const partSignal = partController.signal;
 
-            // Show native Loading screen while fetching & preloading this part
-            await showStoryLoading();
+            // Show native Loading screen (fade menu to black first on initial UI launch,
+            // instant on black between parts or direct URL entry).
+            const shouldFadeBackdrop = partIdx === startPartIdx && !meta?.fromUrl;
+            await showStoryLoading({ fadeBackdrop: shouldFadeBackdrop, fadeMs: 500 });
             if (stopped || signal.aborted) break;
 
             // Hide underlying SPA menu + Cocos BG/world while Story Player owns the viewport
@@ -1801,6 +1810,9 @@ export async function playStory(storyIds, meta = {}) {
 
             const bundle = await preloadStory(storyId, { signal });
             if (stopped || signal.aborted) break;
+            if (bundle.manifest?.movies?.length > 0) {
+                resolveMovieBase().catch(() => {});
+            }
 
             const isJpStory = bundle.storySource !== 'en-download';
             dom.overlay.classList.toggle('story-jp-font', isJpStory);
@@ -1883,9 +1895,15 @@ export async function playStory(storyIds, meta = {}) {
             dom.curtainLogo.removeAttribute('src');
             dom.curtain.style.transitionDuration = '0ms';
             dom.curtain.style.opacity = '1';
+            dom.hudStage.style.visibility = 'hidden';
 
-            await hideStoryLoading();
+            await hideStoryLoading({ instant: true });
             if (stopped || signal.aborted || partSignal.aborted) continue;
+
+            // Brief black screen between LoadingScreen exit and StoryView::preloadFinished()
+            await waitMs(120, partSignal);
+            if (stopped || signal.aborted || partSignal.aborted) continue;
+            dom.hudStage.style.visibility = '';
 
             let currentGroupKey = (partIdx === startPartIdx && typeof meta?.startGroup === 'string' && getStoryGroup(bundle.json, meta.startGroup).length > 0)
                 ? meta.startGroup
@@ -2648,11 +2666,19 @@ export async function playStory(storyIds, meta = {}) {
                         void stopUsmMovie({ fadeMs: 0 });
                     };
                     partSignal.addEventListener('abort', onAbortMovie, { once: true });
+                    // Native StoryMovieUnit::onMovie calls StoryView::onButtonVisible(false)
+                    // before starting CriMovieLayer, then restores buttons in its callback.
+                    const prevHudVisibility = dom.hudStage.style.visibility;
+                    dom.hudStage.style.visibility = 'hidden';
                     try {
-                        await playUsmMovie(movieRel);
+                        await playUsmMovie(movieRel, {
+                            fadeInMs: 0,
+                            fadeOutMs: 0
+                        });
                     } catch (err) {
                         console.warn(`[story-player] Movie playback failed for "${rawMovie}":`, err?.message || err);
                     } finally {
+                        dom.hudStage.style.visibility = prevHudVisibility;
                         partSignal.removeEventListener('abort', onAbortMovie);
                     }
                     if (stopped || signal.aborted || partSignal.aborted) break;
@@ -3033,6 +3059,11 @@ export async function playStory(storyIds, meta = {}) {
             activeTypewriter.cancel();
             activeTypewriter = null;
         }
+        const showExitFade = !externalStop && Boolean(dom.overlay.parentNode);
+        if (showExitFade) {
+            dom.hudStage.style.visibility = 'hidden';
+            showStoryExitCurtain();
+        }
         if (audioManager) {
             await audioManager.dispose();
             audioManager = null;
@@ -3054,8 +3085,16 @@ export async function playStory(storyIds, meta = {}) {
         if (dom.overlay.parentNode) {
             dom.overlay.parentNode.removeChild(dom.overlay);
         }
-        restoreUnderlyingScene();
-        await hideStoryLoading();
+        await hideStoryLoading({ instant: showExitFade });
+        if (showExitFade) {
+            await new Promise((r) => setTimeout(r, 300));
+            restoreUnderlyingScene();
+            if (!externalStop) {
+                fadeOutStoryExitCurtain(550);
+            }
+        } else {
+            restoreUnderlyingScene();
+        }
         activeSession = null;
     }
 }

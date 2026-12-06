@@ -37,19 +37,77 @@ let animRafId = 0;
 let animStartTime = 0;
 let lastBubblesFrame = -1;
 let lastKyubeyFrame = -1;
+let showTimer = 0;
 let hideTimer = 0;
 let summaryCloseResolver = null;
+let exitCurtainEl = null;
+let exitCurtainTimer = 0;
 
-function syncLoadingBounds() {
-    if (!overlayEl || !stageEl) return;
+function applyViewportBounds(el) {
+    if (!el) return;
     const camera = window.cameraContainer;
     const vp = window.VIEWPORT;
     if (camera && vp) {
         const scale = camera.scale?.x ?? 1;
-        overlayEl.style.left = `${camera.x}px`;
-        overlayEl.style.top = `${camera.y}px`;
-        overlayEl.style.width = `${vp.viewW * scale}px`;
-        overlayEl.style.height = `${vp.viewH * scale}px`;
+        el.style.left = `${Math.floor(camera.x)}px`;
+        el.style.top = `${Math.floor(camera.y)}px`;
+        el.style.width = `${Math.ceil(vp.viewW * scale)}px`;
+        el.style.height = `${Math.ceil(vp.viewH * scale)}px`;
+    } else {
+        el.style.left = '0px';
+        el.style.top = '0px';
+        el.style.width = '100vw';
+        el.style.height = '100vh';
+    }
+}
+
+function syncExitCurtainBounds() {
+    applyViewportBounds(exitCurtainEl);
+}
+
+export function clearStoryExitCurtain() {
+    if (exitCurtainTimer) {
+        clearTimeout(exitCurtainTimer);
+        exitCurtainTimer = 0;
+    }
+    window.removeEventListener('mrv2:viewportChange', syncExitCurtainBounds);
+    window.removeEventListener('resize', syncExitCurtainBounds);
+    if (exitCurtainEl) {
+        exitCurtainEl.remove();
+        exitCurtainEl = null;
+    }
+}
+
+export function showStoryExitCurtain() {
+    clearStoryExitCurtain();
+    exitCurtainEl = document.createElement('div');
+    exitCurtainEl.id = 'storyExitCurtain';
+    exitCurtainEl.style.transition = 'none';
+    exitCurtainEl.style.opacity = '1';
+    applyViewportBounds(exitCurtainEl);
+    window.addEventListener('mrv2:viewportChange', syncExitCurtainBounds);
+    window.addEventListener('resize', syncExitCurtainBounds);
+    document.body.appendChild(exitCurtainEl);
+}
+
+export function fadeOutStoryExitCurtain(fadeMs = 600) {
+    const el = exitCurtainEl;
+    if (!el) return;
+    el.style.transition = `opacity ${Math.max(0, fadeMs)}ms ease-in`;
+    void el.offsetWidth;
+    el.style.opacity = '0';
+    exitCurtainTimer = setTimeout(() => {
+        clearStoryExitCurtain();
+    }, Math.max(0, fadeMs) + 40);
+}
+
+function syncLoadingBounds() {
+    if (!overlayEl || !stageEl) return;
+    applyViewportBounds(overlayEl);
+    const camera = window.cameraContainer;
+    const vp = window.VIEWPORT;
+    if (camera && vp) {
+        const scale = camera.scale?.x ?? 1;
         stageEl.style.width = `${vp.viewW}px`;
         stageEl.style.height = `${vp.viewH}px`;
         stageEl.style.transform = `scale(${scale})`;
@@ -57,10 +115,6 @@ function syncLoadingBounds() {
         const w = window.innerWidth || 1024;
         const h = window.innerHeight || 576;
         const scale = Math.min(w / 1024, h / 576);
-        overlayEl.style.left = '0px';
-        overlayEl.style.top = '0px';
-        overlayEl.style.width = '100vw';
-        overlayEl.style.height = '100vh';
         stageEl.style.width = '1024px';
         stageEl.style.height = '576px';
         stageEl.style.transform = `scale(${scale})`;
@@ -170,7 +224,12 @@ export function isStoryLoadingVisible() {
     return isVisible;
 }
 
-export function showStoryLoading() {
+export function showStoryLoading({ fadeBackdrop = true, fadeMs = 500 } = {}) {
+    clearStoryExitCurtain();
+    if (showTimer) {
+        clearTimeout(showTimer);
+        showTimer = 0;
+    }
     if (hideTimer) {
         clearTimeout(hideTimer);
         hideTimer = 0;
@@ -178,7 +237,10 @@ export function showStoryLoading() {
 
     ensureOverlayDom();
     if (summaryEl) summaryEl.classList.remove('visible');
-    if (indicatorEl) indicatorEl.style.display = '';
+    if (indicatorEl) {
+        indicatorEl.style.display = '';
+        indicatorEl.classList.remove('visible');
+    }
 
     if (!overlayEl.parentNode) {
         document.body.appendChild(overlayEl);
@@ -190,17 +252,43 @@ export function showStoryLoading() {
 
     isVisible = true;
     setBackgroundActivity('story-loading', true);
-    startAnimation();
 
-    // Force reflow so the CSS opacity transition runs cleanly
+    if (!fadeBackdrop || fadeMs <= 0) {
+        overlayEl.style.transition = 'none';
+        overlayEl.classList.add('visible');
+        void overlayEl.offsetWidth;
+        if (indicatorEl) indicatorEl.classList.add('visible');
+        startAnimation();
+        return Promise.resolve();
+    }
+
+    overlayEl.classList.remove('visible');
+    overlayEl.style.transition = `opacity ${fadeMs}ms ease-in`;
     void overlayEl.offsetWidth;
     overlayEl.classList.add('visible');
 
-    return new Promise((resolve) => setTimeout(resolve, FADE_MS));
+    return new Promise((resolve) => {
+        showTimer = setTimeout(() => {
+            showTimer = 0;
+            if (isVisible) {
+                if (indicatorEl) indicatorEl.classList.add('visible');
+                startAnimation();
+            }
+            resolve();
+        }, fadeMs);
+    });
 }
 
-export function hideStoryLoading() {
-    if (!overlayEl || !isVisible) return Promise.resolve();
+export function hideStoryLoading({ instant = false } = {}) {
+    if (showTimer) {
+        clearTimeout(showTimer);
+        showTimer = 0;
+    }
+    if (hideTimer) {
+        clearTimeout(hideTimer);
+        hideTimer = 0;
+    }
+    if (!overlayEl || (!isVisible && !overlayEl.parentNode)) return Promise.resolve();
     isVisible = false;
     setBackgroundActivity('story-loading', false);
 
@@ -210,14 +298,27 @@ export function hideStoryLoading() {
         resolve();
     }
 
-    overlayEl.classList.remove('visible');
+    stopAnimation();
+    if (indicatorEl) indicatorEl.classList.remove('visible');
     window.removeEventListener('mrv2:viewportChange', syncLoadingBounds);
     window.removeEventListener('resize', syncLoadingBounds);
+
+    if (instant) {
+        overlayEl.style.transition = 'none';
+        overlayEl.classList.remove('visible');
+        if (summaryEl) summaryEl.classList.remove('visible');
+        if (overlayEl.parentNode) {
+            overlayEl.parentNode.removeChild(overlayEl);
+        }
+        return Promise.resolve();
+    }
+
+    overlayEl.style.transition = `opacity ${FADE_MS}ms ease`;
+    overlayEl.classList.remove('visible');
 
     return new Promise((resolve) => {
         hideTimer = setTimeout(() => {
             hideTimer = 0;
-            stopAnimation();
             if (summaryEl) summaryEl.classList.remove('visible');
             if (overlayEl && overlayEl.parentNode) {
                 overlayEl.parentNode.removeChild(overlayEl);
