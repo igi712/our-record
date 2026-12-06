@@ -436,12 +436,14 @@
     transform: translateY(0);
 }
 
-/* Standard Magia Record Dialogue Box (sliced from story_ui_sprites00.png: 2008 x 1251) */
+/* Standard Magia Record Dialogue Box (sliced from story_ui_sprites00.png: 2008 x 1251)
+   Native StoryMessageUnit centerY = viewH * 0.5 - 173 (Cocos +Y up -> top: calc(50% + 173px) in CSS),
+   so on 4:3 (768px) it sits higher from the bottom edge than on 16:9 (576px). */
 #storyPlayerOverlay .storySpeechBox {
     position: absolute;
     left: 50%;
-    bottom: 10px;
-    transform: translateX(-50%);
+    top: calc(50% + 173px);
+    transform: translate(-50%, -50%);
     width: 844px;
     height: 198px;
     background-image: url('../resource/image_native/story/story_ui_sprites00.png');
@@ -479,11 +481,11 @@
     background-position: -1px -615px;
 }
 
-/* Shout speech bubble (story_ui_fukidashi_02_r.png: 956 x 206 at 1,1) */
+/* Shout speech bubble (story_ui_fukidashi_02_r.png: 956 x 206 at 1,1; native shifts centerY -10 Cocos -> +10px CSS) */
 #storyPlayerOverlay .storySpeechBox.style-shout {
     width: 956px;
     height: 206px;
-    bottom: 8px;
+    top: calc(50% + 183px);
     background-position: -1px -1px;
 }
 
@@ -493,25 +495,25 @@
 
 @keyframes storyShoutShake {
     0% {
-        transform: translate(-50%, 0px);
+        transform: translate(-50%, -50%);
     }
     16.67% {
-        transform: translate(calc(-50% + 30px), 0px);
+        transform: translate(calc(-50% + 30px), -50%);
     }
     33.33% {
-        transform: translate(calc(-50% - 40px), 20px);
+        transform: translate(calc(-50% - 40px), calc(-50% + 20px));
     }
     50% {
-        transform: translate(calc(-50% + 60px), -10px);
+        transform: translate(calc(-50% + 60px), calc(-50% - 10px));
     }
     66.67% {
-        transform: translate(calc(-50% - 20px), 10px);
+        transform: translate(calc(-50% - 20px), calc(-50% + 10px));
     }
     83.33% {
-        transform: translate(calc(-50% + 10px), 40px);
+        transform: translate(calc(-50% + 10px), calc(-50% + 40px));
     }
     100% {
-        transform: translate(-50%, 0px);
+        transform: translate(-50%, -50%);
     }
 }
 
@@ -1526,6 +1528,90 @@
 #storyPlayerOverlay.story-jp-font .storyLogEmpty {
     font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
     font-weight: 600;
+}
+
+/* JP fallback dialogue box layout (native JP story_ui_sprites00_jp.png 2048x2048 & StoryMessageUnit.asm coords:
+   normal 574x178, shout 627x204, nameplate 16px/25px @ y=+57, body 27px/38px max-width 410px) */
+#storyPlayerOverlay.story-jp-font .storySpeechBox {
+    width: 574px;
+    height: 178px;
+    background-image: url('../resource/image_native/story/story_ui_sprites00_jp.png');
+    background-size: 2048px 2048px;
+}
+
+#storyPlayerOverlay.story-jp-font .storySpeechBox.pos-left.has-name {
+    background-position: -1313px -329px;
+}
+
+#storyPlayerOverlay.story-jp-font .storySpeechBox.pos-left.no-name {
+    background-position: 0 -661px;
+}
+
+#storyPlayerOverlay.story-jp-font .storySpeechBox.pos-right.has-name {
+    background-position: -576px -661px;
+}
+
+#storyPlayerOverlay.story-jp-font .storySpeechBox.pos-right.no-name {
+    background-position: -1152px -661px;
+}
+
+#storyPlayerOverlay.story-jp-font .storySpeechBox.pos-center.has-name {
+    background-position: -629px -841px;
+}
+
+#storyPlayerOverlay.story-jp-font .storySpeechBox.pos-center.no-name {
+    background-position: -1205px -841px;
+}
+
+#storyPlayerOverlay.story-jp-font .storySpeechBox.style-shout {
+    width: 627px;
+    height: 204px;
+    background-position: 0 -841px;
+}
+
+#storyPlayerOverlay.story-jp-font .storySpeakerName {
+    /* Cocos y=+57 -> centerY=32, minus CSS line-height half-leading (~4.5px) */
+    top: 15px;
+    height: 25px;
+    line-height: 25px;
+    font-size: 16px;
+    max-width: 220px;
+}
+
+#storyPlayerOverlay.story-jp-font .storySpeechBox.pos-left .storySpeakerName {
+    left: 72px;
+    right: auto;
+    text-align: left;
+}
+
+#storyPlayerOverlay.story-jp-font .storySpeechBox.pos-right .storySpeakerName {
+    left: auto;
+    right: 72px;
+    text-align: right;
+}
+
+#storyPlayerOverlay.story-jp-font .storySpeechBox.pos-center .storySpeakerName {
+    left: 232px;
+    right: auto;
+    text-align: left;
+}
+
+#storyPlayerOverlay.story-jp-font .storySpeechText {
+    /* Cocos y=+20 -> top=69, minus CSS half-leading ((38 - 27)/2 = 5.5px) -> 62px */
+    left: 65px;
+    right: 99px;
+    top: 62px;
+    font-size: 27px;
+    line-height: 38px;
+}
+
+#storyPlayerOverlay.story-jp-font .storySpeechBox.style-shout .storySpeechText {
+    /* Cocos y=+30 -> top=72, minus CSS half-leading -> 65px */
+    left: 107px;
+    right: 110px;
+    top: 65px;
+    font-size: 27px;
+    line-height: 38px;
 }
 
 

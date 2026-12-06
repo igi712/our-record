@@ -1802,7 +1802,40 @@ export async function playStory(storyIds, meta = {}) {
             const bundle = await preloadStory(storyId, { signal });
             if (stopped || signal.aborted) break;
 
-            dom.overlay.classList.toggle('story-jp-font', bundle.storySource !== 'en-download');
+            const isJpStory = bundle.storySource !== 'en-download';
+            dom.overlay.classList.toggle('story-jp-font', isJpStory);
+            if (isJpStory && document.fonts?.load && bundle.json?.story) {
+                // Pre-fetch all Google Fonts unicode-range subsets for kanji/kana in this part
+                // while the Loading screen is up so glyphs never flash in a fallback font mid-typewriter.
+                const chars = new Set();
+                const addStr = (s) => {
+                    if (typeof s !== 'string') return;
+                    for (const ch of s) {
+                        if (ch.charCodeAt(0) > 0x7f) chars.add(ch);
+                    }
+                };
+                for (const group of Object.values(bundle.json.story)) {
+                    if (!Array.isArray(group)) continue;
+                    for (const t of group) {
+                        if (!t || typeof t !== 'object') continue;
+                        addStr(t.textLeft); addStr(t.textRight); addStr(t.textCenter);
+                        addStr(t.nameLeft); addStr(t.nameRight); addStr(t.nameCenter);
+                        addStr(t.narration); addStr(t.nameNarration); addStr(t.Fnarration);
+                        addStr(t.textAvLeft); addStr(t.textAvRight); addStr(t.textAvCenter);
+                        if (Array.isArray(t.select)) {
+                            for (const opt of t.select) addStr(opt?.textSelect);
+                        }
+                    }
+                }
+                if (chars.size > 0) {
+                    const sample = [...chars].join('');
+                    await Promise.race([
+                        document.fonts.load('500 27px "Noto Sans JP"', sample).catch(() => {}),
+                        new Promise((r) => setTimeout(r, 2000))
+                    ]);
+                    if (stopped || signal.aborted) break;
+                }
+            }
             audioManager.setPartAssets(bundle.assets);
             effectsManager.setPartAssets(bundle.assets);
             console.info(`[story-player] Loaded part ${partIdx + 1}/${ids.length}: ${storyId}`, bundle.stats);
