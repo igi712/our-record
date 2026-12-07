@@ -3,7 +3,7 @@
 import { CocosStudioArmature } from '../../../lib/cocos-to-pixi.js';
 import { magicaUrl } from '../paths.js';
 import { collectCocosBaseTextures, disposeCocosAssets } from '../engine/bg.js';
-import { loadStoryArmatureAssets, normalizeResourceRelPath } from './story-loader.js';
+import { EN_DOWNLOAD_RESOURCE_BASE, loadStoryArmatureAssets, normalizeResourceRelPath } from './story-loader.js';
 
 const WORLD_W = 1024;
 const WORLD_H = 768;
@@ -397,10 +397,15 @@ export function createStoryEffectsManager({
             }
 
             const preloaded = preloadedAssets?.armatures?.get(spec.filePath) || null;
-            const url = `${resourceBase}/${normalizeResourceRelPath(spec.filePath)}`;
+            const rel = normalizeResourceRelPath(spec.filePath);
+            const enUrl = `${EN_DOWNLOAD_RESOURCE_BASE}/${rel}`;
+            const fallbackUrl = `${resourceBase}/${rel}`;
             let armAssets;
             try {
-                armAssets = await getOrLoadArmature(url, preloaded, signal, { fetchExpansion: true });
+                armAssets = await getOrLoadArmature(enUrl, preloaded, signal, {
+                    fetchExpansion: true,
+                    fallbackExportJsonUrl: enUrl !== fallbackUrl ? fallbackUrl : null
+                });
             } catch (err) {
                 if (err?.name === 'AbortError') return { waitPromise: null };
                 console.warn(`[story-effects] Failed to load armature "${spec.filePath}":`, err?.message || err);

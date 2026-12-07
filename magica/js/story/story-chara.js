@@ -581,6 +581,12 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
             actor.lipSyncCurrent = openVal;
             ctrl.setMouthOpen?.(openVal, false);
         }
+        if (ch.lipSynch !== undefined) {
+            actor.lipSynchEnabled = Number(ch.lipSynch) !== 0;
+        }
+        if (ch.dollLipSynch !== undefined) {
+            actor.dollLipSynchEnabled = Number(ch.dollLipSynch) === 1;
+        }
         if (ch.dollMouthOpen !== undefined) {
             const dollVal = Number(ch.dollMouthOpen) ? 1 : 0;
             actor.dollMouthHeldOpen = dollVal === 1;
@@ -838,6 +844,8 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
             lipSyncRafId: 0,
             lipSyncToken: 0,
             lipSyncCurrent: 0,
+            lipSynchEnabled: true,
+            dollLipSynchEnabled: false,
             audioLipSyncActive: false,
             audioLipSyncDoll: false,
             textLipSyncDoll: false,
@@ -1278,6 +1286,17 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
         return null;
     }
 
+    function getLipSynchState(actorKeyOrChara) {
+        const key = typeof actorKeyOrChara === 'string'
+            ? actorKeyOrChara
+            : resolveActorKey(actorKeyOrChara);
+        const actor = key ? actors.get(key) : null;
+        return {
+            mainLipSynch: actor ? actor.lipSynchEnabled !== false : true,
+            dollLipSynch: actor ? Boolean(actor.dollLipSynchEnabled) : false
+        };
+    }
+
     function startAudioLipSync(actorKeyOrChara, analyser, freqBuf, { dollLipSynch = false } = {}) {
         const key = typeof actorKeyOrChara === 'string'
             ? actorKeyOrChara
@@ -1319,13 +1338,17 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
             return { stop: () => {} };
         }
 
-        // `lipSynch` defaults to 1 per turn unless explicitly disabled on this turn
+        // `lipSynch` / `dollLipSynch` persist on the actor across turns (StoryCharaLive2DSprite::setLipSynch)
         actor.inlineLipSynchDisabled = false;
         const turnEntry = Array.isArray(charaList)
             ? charaList.find((c) => c && typeof c === 'object' && (getCharaKey(c) === actor.key || String(c.id) === actor.id))
             : null;
-        const useDoll = Boolean(turnEntry && Number(turnEntry.dollLipSynch) === 1);
-        const useMain = !(turnEntry && Number(turnEntry.lipSynch) === 0);
+        const useDoll = turnEntry && turnEntry.dollLipSynch !== undefined
+            ? Number(turnEntry.dollLipSynch) === 1
+            : Boolean(actor.dollLipSynchEnabled);
+        const useMain = turnEntry && turnEntry.lipSynch !== undefined
+            ? Number(turnEntry.lipSynch) !== 0
+            : actor.lipSynchEnabled !== false;
         if (!useMain && !useDoll) {
             return { stop: () => {} };
         }
@@ -1516,6 +1539,7 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
                 if (!actor.isSprite) applyLive2DParams(actor, { soulGem: Number(arg) });
             } else if (kind === 'lipsynch') {
                 const enable = Number(arg) !== 0;
+                actor.lipSynchEnabled = enable;
                 actor.inlineLipSynchDisabled = !enable;
                 if (!enable && actor.audioLipSyncActive) {
                     cancelActorLipSync(actor);
@@ -1542,6 +1566,7 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
         clearAll,
         onViewportChange,
         resolveActorKey,
+        getLipSynchState,
         startAudioLipSync,
         startTextLipSync,
         stopAllLipSync,

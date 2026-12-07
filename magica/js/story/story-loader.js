@@ -337,12 +337,62 @@ async function fetchArrayBuffer(url, signal) {
     return resp.arrayBuffer();
 }
 
-async function fetchExportJsonTextMaybeGzip(url, signal) {
-    let resp = await fetch(url, { signal });
-    if (!resp.ok && !/\.gz$/i.test(url)) {
-        resp = await fetch(`${url}.gz`, { signal });
+async function fetchTextWithFallback(primaryUrl, fallbackUrl, signal) {
+    try {
+        const resp = await fetch(primaryUrl, { signal });
+        if (resp && resp.ok) return await resp.text();
+    } catch (err) {
+        if (err?.name === 'AbortError' || signal?.aborted) throw err;
     }
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${url}`);
+    if (fallbackUrl && fallbackUrl !== primaryUrl) {
+        try {
+            const resp = await fetch(fallbackUrl, { signal });
+            if (resp && resp.ok) return await resp.text();
+        } catch (err) {
+            if (err?.name === 'AbortError' || signal?.aborted) throw err;
+        }
+    }
+    return null;
+}
+
+async function fetchBlobWithFallback(primaryUrl, fallbackUrl, signal) {
+    try {
+        const resp = await fetch(primaryUrl, { signal });
+        if (resp && resp.ok) return await resp.blob();
+    } catch (err) {
+        if (err?.name === 'AbortError' || signal?.aborted) throw err;
+    }
+    if (fallbackUrl && fallbackUrl !== primaryUrl) {
+        try {
+            const resp = await fetch(fallbackUrl, { signal });
+            if (resp && resp.ok) return await resp.blob();
+        } catch (err) {
+            if (err?.name === 'AbortError' || signal?.aborted) throw err;
+        }
+    }
+    return null;
+}
+
+async function fetchExportJsonResponseMaybeGzip(url, signal) {
+    try {
+        let resp = await fetch(url, { signal });
+        if (resp && resp.ok) return resp;
+        if (!/\.gz$/i.test(url)) {
+            resp = await fetch(`${url}.gz`, { signal });
+            if (resp && resp.ok) return resp;
+        }
+    } catch (err) {
+        if (err?.name === 'AbortError' || signal?.aborted) throw err;
+    }
+    return null;
+}
+
+async function fetchExportJsonTextMaybeGzip(url, signal, fallbackUrl = null) {
+    let resp = await fetchExportJsonResponseMaybeGzip(url, signal);
+    if (!resp && fallbackUrl && fallbackUrl !== url) {
+        resp = await fetchExportJsonResponseMaybeGzip(fallbackUrl, signal);
+    }
+    if (!resp || !resp.ok) throw new Error(`HTTP 404: ${url}`);
 
     const buf = await resp.arrayBuffer();
     const bytes = new Uint8Array(buf);
@@ -358,44 +408,76 @@ async function fetchExportJsonTextMaybeGzip(url, signal) {
     return text.replace(/\0+$/, '').trim();
 }
 
+function collectMissingSpriteFrames(json, loadedFrameNames) {
+    const missing = new Set();
+    const armatures = Array.isArray(json?.armature_data) ? json.armature_data : [];
+    for (const arm of armatures) {
+        const bones = Array.isArray(arm?.bone_data) ? arm.bone_data : [];
+        for (const bone of bones) {
+            const displays = Array.isArray(bone?.display_data) ? bone.display_data : [];
+            for (const disp of displays) {
+                if (!disp || Number(disp.displayType ?? 0) !== 0 || !disp.name) continue;
+                const name = String(disp.name);
+                if (!loadedFrameNames.has(name) && !loadedFrameNames.has(`${name}.png`)) {
+                    missing.add(name);
+                }
+            }
+        }
+    }
+    return missing;
+}
+
 /**
  * Load a CocosStudio `.ExportJson` (or `.ExportJson.gz`) armature and its `.plist`/`.png` textures
  * into `{ json, textures, particles }` ready for `new CocosStudioArmature(...)`.
  */
-export async function loadStoryArmatureAssets(exportJsonUrl, signal, { fetchExpansion = false } = {}) {
+export async function loadStoryArmatureAssets(exportJsonUrl, signal, { fetchExpansion = false, fallbackExportJsonUrl = null } = {}) {
     const cleanUrl = String(exportJsonUrl || '').trim();
+    const cleanFallback = fallbackExportJsonUrl ? String(fallbackExportJsonUrl).trim() : '';
     const baseDir = cleanUrl.slice(0, cleanUrl.lastIndexOf('/') + 1);
+    const fallbackBaseDir = cleanFallback && cleanFallback !== cleanUrl
+        ? cleanFallback.slice(0, cleanFallback.lastIndexOf('/') + 1)
+        : '';
     const jsonName = cleanUrl.slice(cleanUrl.lastIndexOf('/') + 1).replace(/\.gz$/i, '') || 'armature.ExportJson';
-    const jsonText = await fetchExportJsonTextMaybeGzip(cleanUrl, signal);
+    const jsonText = await fetchExportJsonTextMaybeGzip(cleanUrl, signal, cleanFallback || null);
     const json = JSON.parse(jsonText);
 
     let displayVersion = null;
     if (fetchExpansion && /\.ExportJson(\.gz)?$/i.test(cleanUrl)) {
-        const expUrl = cleanUrl.replace(/\.ExportJson(\.gz)?$/i, '.ExpansionJson');
-        try {
-            const expResp = await fetch(expUrl, { signal });
-            if (expResp.ok) {
-                const expData = await expResp.json();
+        const expRel = jsonName.replace(/\.ExportJson$/i, '.ExpansionJson');
+        const expText = await fetchTextWithFallback(
+            `${baseDir}${expRel}`,
+            fallbackBaseDir ? `${fallbackBaseDir}${expRel}` : null,
+            signal
+        );
+        if (expText) {
+            try {
+                const expData = JSON.parse(expText);
                 const dv = Number(expData?.displayVersion);
                 if (Number.isFinite(dv)) displayVersion = dv;
-            }
-        } catch (err) {
-            if (err?.name === 'AbortError' || signal?.aborted) throw err;
+            } catch {}
         }
     }
 
     const plistPaths = (Array.isArray(json?.config_file_path) ? json.config_file_path : [])
         .filter((p) => typeof p === 'string' && /\.plist$/i.test(p));
     const pngNames = new Set();
+    const loadedFrameNames = new Set();
 
-    const plistFiles = (await Promise.all(plistPaths.map(async (plistPath) => {
+    const loadSinglePlist = async (plistPath) => {
+        const xml = await fetchTextWithFallback(
+            `${baseDir}${plistPath}`,
+            fallbackBaseDir ? `${fallbackBaseDir}${plistPath}` : null,
+            signal
+        );
+        if (!xml) return null;
         try {
-            const pResp = await fetch(`${baseDir}${plistPath}`, { signal });
-            if (!pResp.ok) return null;
-            const xml = await pResp.text();
             const parsed = parsePlist(xml);
             if (parsed?.frames) {
                 pngNames.add(parsed.metadata?.textureFileName || plistPath.replace(/\.plist$/i, '.png'));
+                for (const frameKey of Object.keys(parsed.frames)) {
+                    loadedFrameNames.add(frameKey);
+                }
             } else if (!parsed?.textureImageData && parsed?.textureFileName) {
                 pngNames.add(parsed.textureFileName);
             }
@@ -404,18 +486,42 @@ export async function loadStoryArmatureAssets(exportJsonUrl, signal, { fetchExpa
             if (err?.name === 'AbortError' || signal?.aborted) throw err;
             return null;
         }
-    }))).filter(Boolean);
+    };
+
+    const plistFiles = (await Promise.all(plistPaths.map(loadSinglePlist))).filter(Boolean);
+
+    // EN repacks (e.g. adv_eve_1030 in en-download) occasionally spill wider sprites onto
+    // an extra numbered sheet (adv_eve_10305.plist) omitted from config_file_path.
+    let missingFrames = collectMissingSpriteFrames(json, loadedFrameNames);
+    if (missingFrames.size > 0) {
+        const armStem = jsonName.replace(/\.ExportJson$/i, '');
+        let maxSheetIdx = -1;
+        for (const p of plistPaths) {
+            if (p.startsWith(armStem)) {
+                const suffix = p.slice(armStem.length, -'.plist'.length);
+                if (/^\d+$/.test(suffix)) {
+                    maxSheetIdx = Math.max(maxSheetIdx, Number(suffix));
+                }
+            }
+        }
+        if (maxSheetIdx >= 0) {
+            for (let extra = maxSheetIdx + 1; extra <= maxSheetIdx + 2 && missingFrames.size > 0; extra++) {
+                const extraFile = await loadSinglePlist(`${armStem}${extra}.plist`);
+                if (!extraFile) break;
+                plistFiles.push(extraFile);
+                missingFrames = collectMissingSpriteFrames(json, loadedFrameNames);
+            }
+        }
+    }
 
     const pngFiles = (await Promise.all([...pngNames].map(async (pngName) => {
-        try {
-            const resp = await fetch(`${baseDir}${pngName}`, { signal });
-            if (!resp.ok) return null;
-            const blob = await resp.blob();
-            return new File([blob], pngName, { type: 'image/png' });
-        } catch (err) {
-            if (err?.name === 'AbortError' || signal?.aborted) throw err;
-            return null;
-        }
+        const blob = await fetchBlobWithFallback(
+            `${baseDir}${pngName}`,
+            fallbackBaseDir ? `${fallbackBaseDir}${pngName}` : null,
+            signal
+        );
+        if (!blob) return null;
+        return new File([blob], pngName, { type: 'image/png' });
     }))).filter(Boolean);
 
     const jsonFile = new File([jsonText], jsonName, { type: 'application/json' });
@@ -556,8 +662,12 @@ async function preloadLive2DModel(resourceBase, charaId, usage, signal) {
 
 async function preloadArmature(resourceBase, filePath, signal) {
     const rel = normalizeResourceRelPath(filePath);
-    const jsonUrl = `${resourceBase}/${rel}`;
-    return loadStoryArmatureAssets(jsonUrl, signal, { fetchExpansion: true });
+    const enUrl = `${EN_DOWNLOAD_RESOURCE_BASE}/${rel}`;
+    const fallbackUrl = `${resourceBase}/${rel}`;
+    return loadStoryArmatureAssets(enUrl, signal, {
+        fetchExpansion: true,
+        fallbackExportJsonUrl: enUrl !== fallbackUrl ? fallbackUrl : null
+    });
 }
 
 async function runPool(tasks, concurrency, signal) {
