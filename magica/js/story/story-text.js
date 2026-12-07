@@ -96,10 +96,11 @@ export function resolveStoryColor(colorNameOrRgb) {
 export function parseStoryTextWithDirectives(rawText) {
     if (!rawText || typeof rawText !== 'string') return { tokens: [], directives: [] };
 
-    // Replace player name tags if present
+    // Replace player name tags (both bracketed `[userName]` and bare `userName`)
     const playerName = getPlayerName();
     const src = rawText
-        .replace(/\[(?:playerName|userName|name)\]/gi, playerName);
+        .replace(/\[(?:playerName|userName|name)\]/gi, playerName)
+        .replace(/userName/g, playerName);
 
     const tokens = [];
     const directives = [];

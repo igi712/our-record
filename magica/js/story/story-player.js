@@ -321,11 +321,10 @@ function createStageDom({
     // Full-bleed transition curtain (above dialogue/items/flash, below HUD)
     const curtain = document.createElement('div');
     curtain.className = 'storyCurtain';
-    const curtainLogo = document.createElement('img');
-    curtainLogo.className = 'storyCurtainLogo';
-    curtainLogo.alt = '';
-    curtainLogo.draggable = false;
-    curtain.appendChild(curtainLogo);
+
+    // Scaled 1024 x viewH faction logo curtain stage (native scale 1.0, fixed-center clip wipes)
+    const curtainLogoStage = document.createElement('div');
+    curtainLogoStage.className = 'storyCurtainLogoStage';
 
     // Scaled 1024 x viewH HUD stage (stays visible above fade curtains)
     const hudStage = document.createElement('div');
@@ -483,6 +482,7 @@ function createStageDom({
     overlay.appendChild(narrationStage);
     overlay.appendChild(frontItemStage);
     overlay.appendChild(curtain);
+    overlay.appendChild(curtainLogoStage);
     overlay.appendChild(hudStage);
     overlay.appendChild(logOverlay);
     overlay.appendChild(pauseOverlay);
@@ -514,7 +514,8 @@ function createStageDom({
         avText,
         selectOverlay,
         curtain,
-        curtainLogo,
+        curtainLogoStage,
+        activeCurtainLogo: null,
         skipBtn,
         logBtn,
         autoBtn,
@@ -799,6 +800,26 @@ async function applyPixiBackground(bgContainer, bgState, bgName, assets, resourc
     return { fadePromise: Promise.resolve() };
 }
 
+function clearCurtainLogos(dom) {
+    if (!dom) return;
+    if (dom.curtainLogoStage) {
+        dom.curtainLogoStage.innerHTML = '';
+    }
+    dom.activeCurtainLogo = null;
+}
+
+function createCurtainLogoWrap(logoUrl) {
+    const wrap = document.createElement('div');
+    wrap.className = 'storyCurtainLogoWrap';
+    const img = document.createElement('img');
+    img.className = 'storyCurtainLogo';
+    img.alt = '';
+    img.draggable = false;
+    img.src = logoUrl;
+    wrap.appendChild(img);
+    return wrap;
+}
+
 async function runCurtainTransition(dom, kind, customTimeSec, direction, { assets = null, resourceBase = '', effectsManager = null, signal = null } = {}) {
     if (!kind || signal?.aborted) return;
     const raw = String(kind).trim();
@@ -820,32 +841,169 @@ async function runCurtainTransition(dom, kind, customTimeSec, direction, { asset
         void effectsManager.playFilmCutTransition({ signal });
     }
 
-    if (faction) {
-        const preloadedLogo = assets?.logos?.get(faction);
-        const logoUrl = preloadedLogo?.src || (resourceBase ? `${resourceBase}/image_native/effect/story/logo_${faction}.png` : '');
-        if (logoUrl && dom.curtainLogo) {
-            if (direction === 'out') {
-                if (!dom.curtainLogo.classList.contains('visible')) {
-                    dom.curtainLogo.src = logoUrl;
-                    void dom.curtainLogo.offsetWidth;
-                    dom.curtainLogo.classList.add('visible');
-                    await waitMs(400, signal);
-                    if (signal?.aborted) return;
-                    await waitMs(isRoll ? 800 : 1000, signal);
-                    if (signal?.aborted) return;
-                }
-                dom.curtainLogo.classList.remove('visible');
-                await waitMs(400, signal);
-                if (signal?.aborted) return;
-            } else if (direction === 'in') {
-                dom.curtainLogo.src = logoUrl;
-                void dom.curtainLogo.offsetWidth;
-                dom.curtainLogo.classList.add('visible');
-            }
+    const preloadedLogo = faction ? assets?.logos?.get(faction) : null;
+    const logoUrl = faction
+        ? (preloadedLogo?.src || (resourceBase ? `${resourceBase}/image_native/effect/story/logo_${faction}.png` : ''))
+        : '';
+
+    // Native StoryTurnChangeUnit faction logo transitions (`rollInLogo_*`, `rollOutLogo_*`, `fadeInLogo_*`, `fadeOutLogo_*`):
+    // Logos render at native 1.0 scale centered in 1024xviewH, clipped right-to-left while staying visually fixed.
+    if (faction && logoUrl && dom.curtainLogoStage) {
+        if (isRoll && direction === 'in') {
+            clearCurtainLogos(dom);
+            const logoWrap = createCurtainLogoWrap(logoUrl);
+            logoWrap.style.opacity = '1';
+            logoWrap.style.transition = 'none';
+            logoWrap.style.clipPath = 'inset(0% 0% 0% 100%)';
+            dom.curtainLogoStage.appendChild(logoWrap);
+            dom.activeCurtainLogo = logoWrap;
+
+            dom.curtain.classList.add('roll-mode');
+            dom.curtain.style.clipPath = '';
+            dom.curtain.style.transitionProperty = 'none';
+            dom.curtain.style.transitionDuration = '0ms';
+            dom.curtain.style.opacity = '1';
+            dom.curtain.style.transform = 'translateX(100%)';
+            void dom.curtain.offsetWidth;
+            void logoWrap.offsetWidth;
+
+            dom.curtain.style.transitionProperty = 'transform';
+            dom.curtain.style.transitionDuration = `${durationMs}ms`;
+            dom.curtain.style.transitionTimingFunction = 'linear';
+            dom.curtain.style.transform = 'translateX(0%)';
+
+            logoWrap.style.transition = `clip-path ${durationMs}ms linear`;
+            logoWrap.style.clipPath = 'inset(0% 0% 0% 0%)';
+            await waitMs(durationMs, signal);
+            if (signal?.aborted) return;
+            // Native setEffectRollInLogo built-in holdDelay = 0.2s
+            await waitMs(200, signal);
+            return;
         }
-    } else if (direction === 'in' && dom.curtainLogo) {
-        dom.curtainLogo.classList.remove('visible');
-        dom.curtainLogo.removeAttribute('src');
+
+        if (isRoll && direction === 'out') {
+            // Phase 1: 1.0s simultaneous right-to-left split wipe from previous logo (if any) into new logo
+            const oldLogo = dom.activeCurtainLogo;
+            const newLogo = createCurtainLogoWrap(logoUrl);
+            newLogo.style.opacity = '1';
+            newLogo.style.transition = 'none';
+            newLogo.style.clipPath = 'inset(0% 0% 0% 100%)';
+            dom.curtainLogoStage.appendChild(newLogo);
+            dom.activeCurtainLogo = newLogo;
+
+            dom.curtain.classList.add('roll-mode');
+            dom.curtain.style.clipPath = '';
+            dom.curtain.style.transitionProperty = 'none';
+            dom.curtain.style.transitionDuration = '0ms';
+            dom.curtain.style.opacity = '1';
+            dom.curtain.style.transform = 'translateX(0%)';
+            void newLogo.offsetWidth;
+
+            if (oldLogo) {
+                oldLogo.style.transition = 'none';
+                oldLogo.style.clipPath = 'inset(0% 0% 0% 0%)';
+                void oldLogo.offsetWidth;
+                oldLogo.style.transition = 'clip-path 1000ms linear';
+                oldLogo.style.clipPath = 'inset(0% 100% 0% 0%)';
+            }
+            newLogo.style.transition = 'clip-path 1000ms linear';
+            newLogo.style.clipPath = 'inset(0% 0% 0% 0%)';
+            await waitMs(1000, signal);
+            if (oldLogo && oldLogo.parentNode) oldLogo.parentNode.removeChild(oldLogo);
+            if (signal?.aborted) return;
+
+            // Phase 2: Native setEffectRollOutLogo built-in holdDelay = 0.8s
+            await waitMs(800, signal);
+            if (signal?.aborted) return;
+
+            // Phase 3: Roll out new logo + curtain together right-to-left
+            dom.curtain.style.transitionProperty = 'transform';
+            dom.curtain.style.transitionDuration = `${durationMs}ms`;
+            dom.curtain.style.transitionTimingFunction = 'linear';
+            dom.curtain.style.transform = 'translateX(-100%)';
+
+            newLogo.style.transition = `clip-path ${durationMs}ms linear`;
+            newLogo.style.clipPath = 'inset(0% 100% 0% 0%)';
+            await waitMs(durationMs, signal);
+
+            dom.curtain.style.transitionProperty = 'none';
+            dom.curtain.style.transitionDuration = '0ms';
+            dom.curtain.style.opacity = '0';
+            dom.curtain.style.transform = '';
+            dom.curtain.classList.remove('roll-mode');
+            clearCurtainLogos(dom);
+            return;
+        }
+
+        if (!isRoll && direction === 'in') {
+            clearCurtainLogos(dom);
+            dom.curtain.classList.remove('roll-mode');
+            dom.curtain.style.transform = '';
+            dom.curtain.style.clipPath = '';
+            dom.curtain.style.transitionProperty = 'opacity';
+            dom.curtain.style.transitionDuration = `${durationMs}ms`;
+            dom.curtain.style.transitionTimingFunction = 'linear';
+            void dom.curtain.offsetWidth;
+            dom.curtain.style.opacity = '1';
+            await waitMs(durationMs, signal);
+            if (signal?.aborted) return;
+
+            const logoWrap = createCurtainLogoWrap(logoUrl);
+            logoWrap.style.opacity = '0';
+            logoWrap.style.transition = 'none';
+            dom.curtainLogoStage.appendChild(logoWrap);
+            dom.activeCurtainLogo = logoWrap;
+            void logoWrap.offsetWidth;
+            logoWrap.style.transition = 'opacity 400ms linear';
+            logoWrap.style.opacity = '1';
+            await waitMs(400, signal);
+            if (signal?.aborted) return;
+            await waitMs(200, signal);
+            return;
+        }
+
+        if (!isRoll && direction === 'out') {
+            // Native setEffectFadeOutLogo: fade out previous logo (if any) & fade in new logo (0.4s) -> hold 1.0s -> fade out logo (0.4s) -> fade out curtain
+            const oldLogo = dom.activeCurtainLogo;
+            const newLogo = createCurtainLogoWrap(logoUrl);
+            newLogo.style.opacity = '0';
+            newLogo.style.transition = 'none';
+            dom.curtainLogoStage.appendChild(newLogo);
+            dom.activeCurtainLogo = newLogo;
+            void newLogo.offsetWidth;
+
+            if (oldLogo) {
+                oldLogo.style.transition = 'opacity 400ms linear';
+                oldLogo.style.opacity = '0';
+            }
+            newLogo.style.transition = 'opacity 400ms linear';
+            newLogo.style.opacity = '1';
+            await waitMs(400, signal);
+            if (oldLogo && oldLogo.parentNode) oldLogo.parentNode.removeChild(oldLogo);
+            if (signal?.aborted) return;
+
+            await waitMs(1000, signal);
+            if (signal?.aborted) return;
+
+            newLogo.style.transition = 'opacity 400ms linear';
+            newLogo.style.opacity = '0';
+            await waitMs(400, signal);
+            clearCurtainLogos(dom);
+            if (signal?.aborted) return;
+
+            dom.curtain.classList.remove('roll-mode');
+            dom.curtain.style.transform = '';
+            dom.curtain.style.clipPath = '';
+            dom.curtain.style.transitionProperty = 'opacity';
+            dom.curtain.style.transitionDuration = `${durationMs}ms`;
+            dom.curtain.style.transitionTimingFunction = 'linear';
+            void dom.curtain.offsetWidth;
+            dom.curtain.style.opacity = '0';
+            await waitMs(durationMs, signal);
+            return;
+        }
+    } else if (direction === 'in') {
+        clearCurtainLogos(dom);
     }
 
     if (isRoll) {
@@ -880,9 +1038,8 @@ async function runCurtainTransition(dom, kind, customTimeSec, direction, { asset
         await waitMs(durationMs, signal);
     }
 
-    if (direction === 'out' && dom.curtainLogo) {
-        dom.curtainLogo.classList.remove('visible');
-        dom.curtainLogo.removeAttribute('src');
+    if (direction === 'out') {
+        clearCurtainLogos(dom);
     }
 }
 
@@ -1499,7 +1656,7 @@ export async function playStory(storyIds, meta = {}) {
     };
 
     const syncHandler = () => {
-        syncStageBounds(dom.overlay, [dom.stage, dom.narrationStage, dom.frontItemStage, dom.hudStage, dom.logStage, dom.pauseStage, dom.inputStage]);
+        syncStageBounds(dom.overlay, [dom.stage, dom.narrationStage, dom.frontItemStage, dom.curtainLogoStage, dom.hudStage, dom.logStage, dom.pauseStage, dom.inputStage]);
         syncPixiContainers();
     };
 
@@ -1887,7 +2044,7 @@ export async function playStory(storyIds, meta = {}) {
                         window.cameraContainer.addChild(storyPixiRoot);
                     }
                 }
-                syncStageBounds(dom.overlay, [dom.stage, dom.narrationStage, dom.frontItemStage, dom.hudStage, dom.logStage, dom.pauseStage, dom.inputStage]);
+                syncStageBounds(dom.overlay, [dom.stage, dom.narrationStage, dom.frontItemStage, dom.curtainLogoStage, dom.hudStage, dom.logStage, dom.pauseStage, dom.inputStage]);
                 syncPixiContainers();
                 document.body.appendChild(dom.overlay);
                 window.addEventListener('mrv2:viewportChange', syncHandler);
@@ -1913,8 +2070,7 @@ export async function playStory(storyIds, meta = {}) {
             dom.curtain.classList.remove('white', 'roll-mode');
             dom.curtain.style.clipPath = '';
             dom.curtain.style.transform = '';
-            dom.curtainLogo.classList.remove('visible');
-            dom.curtainLogo.removeAttribute('src');
+            clearCurtainLogos(dom);
             dom.curtain.style.transitionDuration = '0ms';
             dom.curtain.style.opacity = '1';
             dom.hudStage.style.visibility = 'hidden';
@@ -2159,8 +2315,7 @@ export async function playStory(storyIds, meta = {}) {
                 dom.curtain.classList.remove('white', 'roll-mode');
                 dom.curtain.style.clipPath = '';
                 dom.curtain.style.transform = '';
-                dom.curtainLogo.classList.remove('visible');
-                dom.curtainLogo.removeAttribute('src');
+                clearCurtainLogos(dom);
                 dom.curtain.style.transitionDuration = '0ms';
                 dom.curtain.style.opacity = '0';
                 return true;
@@ -3027,7 +3182,7 @@ export async function playStory(storyIds, meta = {}) {
                         await waitAutoTurnDelay(remainingMs, turnSignal, skippableAutoTurn);
                         if (applyPendingSkipIfNeeded()) continue;
                     }
-                } else if (hasText || turn.chapterIn || (!isBehindCurtain && pendingItemPromise)) {
+                } else if (hasText || turn.chapterIn || turnChangeOut || (!isBehindCurtain && pendingItemPromise)) {
                     if (!hasText && pendingItemPromise) {
                         await pendingItemPromise;
                         if (applyPendingSkipIfNeeded()) continue;

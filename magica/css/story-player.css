@@ -759,17 +759,35 @@
     );
 }
 
-#storyPlayerOverlay .storyCurtainLogo {
-    max-width: 360px;
-    max-height: 360px;
-    object-fit: contain;
-    opacity: 0;
+#storyPlayerOverlay .storyCurtainLogoStage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1024px;
+    height: 576px;
+    transform-origin: 0 0;
+    z-index: 51;
     pointer-events: none;
-    transition: opacity 0.4s linear;
+    overflow: hidden;
 }
 
-#storyPlayerOverlay .storyCurtainLogo.visible {
-    opacity: 1;
+#storyPlayerOverlay .storyCurtainLogoWrap {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    will-change: clip-path, opacity;
+}
+
+#storyPlayerOverlay .storyCurtainLogo {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    pointer-events: none;
 }
 
 /* Layer 6: HUD Controls (top-right SKIP + left LOG / AUTO / PAUSE) */
