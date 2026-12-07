@@ -7,6 +7,9 @@ import { getScenarioPlayer, loadCharaAttributes } from './engine/l2d-stage.js';
 import { initRouter } from './router.js';
 
 async function init() {
+    if (window.__MR_WEBGL_FAILED || !window.app || !window.cameraContainer) {
+        return;
+    }
     initBackgroundRuntime();
     document.body.classList.add('connecting');
 

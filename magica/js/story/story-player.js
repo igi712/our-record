@@ -1433,7 +1433,8 @@ export async function playStory(storyIds, meta = {}) {
     const charaManager = createStoryCharaManager(storyCharaContainer, {
         onCharaEffect: (actorKey, effName, getPosFn, opts) => effectsManager?.playCharaEffect(actorKey, effName, getPosFn, {
             signal: partController?.signal,
-            prewarmSec: opts?.isBehindCurtain ? 0.30 : 0
+            prewarmSec: opts?.isBehindCurtain ? 0.30 : 0,
+            waitForFrameEvent: opts?.waitForFrameEvent || null
         }),
         onCharaDestroyed: (actorKey) => {
             effectsManager?.clearCharaEffects(actorKey);

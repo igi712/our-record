@@ -1006,7 +1006,7 @@ export function createStoryEffectsManager({
         charaLoopVfx.delete(actorKey);
     }
 
-    async function spawnCharaArmature(armName, { actorKey, isBack, isLoop, getWorldPos, signal, prewarmSec = 0 }) {
+    async function spawnCharaArmature(armName, { actorKey, isBack, isLoop, getWorldPos, signal, prewarmSec = 0, waitForFrameEvent = null }) {
         const myGen = generation;
         const url = `${resourceBase}/image_native/effect/story/${armName}.ExportJson`;
         let armAssets;
@@ -1057,6 +1057,35 @@ export function createStoryEffectsManager({
                     try { entry.arm.update(1 / 30); } catch { break; }
                 }
             }
+        } else if (waitForFrameEvent) {
+            const targetEvt = String(waitForFrameEvent).trim();
+            await new Promise((resolve) => {
+                let resolved = false;
+                const finishWait = () => {
+                    if (resolved) return;
+                    resolved = true;
+                    clearTimeout(safetyTimer);
+                    if (signal) signal.removeEventListener('abort', onAbort);
+                    resolve();
+                };
+                const onAbort = () => {
+                    destroyArmatureEntry(entry);
+                    finishWait();
+                };
+                if (signal) signal.addEventListener('abort', onAbort, { once: true });
+                entry.arm.onFrameEvent = (evt) => {
+                    if (String(evt || '').trim() === targetEvt) {
+                        finishWait();
+                    }
+                };
+                const safetyTimer = setTimeout(finishWait, 900);
+                playAnimationList(entry, armAssets, ['action'], {
+                    onSequenceComplete: () => {
+                        destroyArmatureEntry(entry);
+                        finishWait();
+                    }
+                });
+            });
         } else {
             playAnimationList(entry, armAssets, ['action'], {
                 onSequenceComplete: () => destroyArmatureEntry(entry)
@@ -1064,7 +1093,7 @@ export function createStoryEffectsManager({
         }
     }
 
-    function playCharaEffect(actorKey, rawEffectName, getWorldPos, { signal = null, prewarmSec = 0 } = {}) {
+    function playCharaEffect(actorKey, rawEffectName, getWorldPos, { signal = null, prewarmSec = 0, waitForFrameEvent = null } = {}) {
         const norm = normalizeCharaEffectName(rawEffectName);
         if (norm === 'stop') {
             clearCharaEffects(actorKey);
@@ -1077,7 +1106,7 @@ export function createStoryEffectsManager({
             ]);
         }
         if (CHARA_FRONT_ONESHOT_EFFECTS.has(norm)) {
-            return spawnCharaArmature(norm, { actorKey, isBack: false, isLoop: false, getWorldPos, signal });
+            return spawnCharaArmature(norm, { actorKey, isBack: false, isLoop: false, getWorldPos, signal, waitForFrameEvent });
         }
         if (CHARA_BACK_ONESHOT_EFFECTS.has(norm)) {
             return spawnCharaArmature(norm, { actorKey, isBack: true, isLoop: false, getWorldPos, signal });

@@ -7,15 +7,34 @@ function getAppliedDPR() { return Math.max(1, Math.min(MAX_DPR, window.devicePix
 
 const viewerBgState = { type: 'home', color: 0x000000 };
 
-const app = new PIXI.Application({
-    backgroundColor: viewerBgState.color,
-    autoStart: true,
-    sharedTicker: true,
-    view: document.getElementById('canvas'),
-    antialias: false,
-    autoDensity: true,
-    resolution: getAppliedDPR()
-});
+let app;
+try {
+    app = new PIXI.Application({
+        backgroundColor: viewerBgState.color,
+        autoStart: true,
+        sharedTicker: true,
+        view: document.getElementById('canvas'),
+        antialias: false,
+        autoDensity: true,
+        resolution: getAppliedDPR()
+    });
+} catch (err) {
+    window.__MR_WEBGL_FAILED = true;
+    const notice = document.createElement('div');
+    notice.setAttribute('role', 'alert');
+    notice.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:#000;color:#e5e5e5;font:16px/1.5 system-ui,-apple-system,sans-serif;text-align:center;';
+    const box = document.createElement('div');
+    box.style.maxWidth = '460px';
+    const title = document.createElement('strong');
+    title.style.cssText = 'display:block;font-size:18px;margin-bottom:8px;color:#fff;';
+    title.textContent = 'WebGL is unavailable';
+    const msg = document.createTextNode('WebGL is required to render Live2D models. Try enabling graphics acceleration in your browser settings or restarting your browser.');
+    box.appendChild(title);
+    box.appendChild(msg);
+    notice.appendChild(box);
+    document.body.appendChild(notice);
+    throw err;
+}
 // Hint to the browser/canvas to use smooth scaling
 if (app.renderer && app.renderer.view && app.renderer.view.style) app.renderer.view.style.imageRendering = 'auto';
 // Ensure the page doesn't scroll due to canvas backing size on some mobile browsers

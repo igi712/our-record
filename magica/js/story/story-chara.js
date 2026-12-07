@@ -988,6 +988,7 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
         const myGen = generation;
         const exitingKeys = new Set();
         const plannedSlotByKey = new Map();
+        const transformClaimedSlots = new Set();
 
         // Pre-scan slot claims and explicit exits so actors moving away aren't mistakenly evicted
         for (const ch of list) {
@@ -999,7 +1000,11 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
                 continue;
             }
             if (ch.pos !== undefined) {
-                plannedSlotByKey.set(key, Number(ch.pos));
+                const slotPos = Number(ch.pos);
+                plannedSlotByKey.set(key, slotPos);
+                if (eff === 'ef_adv_05' && !actors.has(key)) {
+                    transformClaimedSlots.add(slotPos);
+                }
             } else if (actors.has(key)) {
                 plannedSlotByKey.set(key, actors.get(key).slotPos);
             }
@@ -1011,6 +1016,12 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
             if (pos != null) claimedSlots.add(pos);
         }
         const pendingEvictions = [];
+        const transformEvictionsBySlot = new Map();
+        const destroyAllPendingEvictions = () => {
+            for (const evicted of pendingEvictions) destroyActor(evicted);
+            for (const evicted of transformEvictionsBySlot.values()) destroyActor(evicted);
+            transformEvictionsBySlot.clear();
+        };
         for (const [pos, occupantKey] of slotOccupants.entries()) {
             if (!claimedSlots.has(pos)) continue;
             const plannedForOccupant = plannedSlotByKey.get(occupantKey);
@@ -1021,7 +1032,11 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
             if (occupant && !exitingKeys.has(occupantKey)) {
                 if (!plannedSlotByKey.has(occupantKey)) {
                     detachForExit(occupant);
-                    pendingEvictions.push(occupant);
+                    if (transformClaimedSlots.has(pos)) {
+                        transformEvictionsBySlot.set(pos, occupant);
+                    } else {
+                        pendingEvictions.push(occupant);
+                    }
                 }
             }
         }
@@ -1083,7 +1098,7 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
         if (spawnJobs.length > 0) {
             await Promise.all(spawnJobs);
             if (myGen !== generation || signal?.aborted) {
-                for (const evicted of pendingEvictions) destroyActor(evicted);
+                destroyAllPendingEvictions();
                 return { hasDeferredEntrances: false, runDeferredEntrances: async () => {}, entrancePromise: Promise.resolve() };
             }
         }
@@ -1161,9 +1176,10 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
                 if (motionPromise) initialMotionPromises.push(motionPromise);
             }
             // Run non-slide effects immediately when behind curtain / non-deferred
+            // (ef_adv_05 transformation is sequenced below on its `transform` frame event)
             if (!deferEntrance) {
                 const eff = normalizeEffectName(ch.effect);
-                if ((eff && !eff.startsWith('slidein') && eff !== 'fadeout') || ch.action) {
+                if ((eff && eff !== 'ef_adv_05' && !eff.startsWith('slidein') && eff !== 'fadeout') || (ch.action && eff !== 'ef_adv_05')) {
                     applyTurnAnimationsAndEffects(actor, ch, { isBehindCurtain, animations: immediateAnims, setupPromises });
                 }
             }
@@ -1172,7 +1188,7 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
         if (setupPromises.length > 0) {
             await Promise.allSettled(setupPromises);
             if (myGen !== generation || signal?.aborted) {
-                for (const evicted of pendingEvictions) destroyActor(evicted);
+                destroyAllPendingEvictions();
                 return { hasDeferredEntrances: false, runDeferredEntrances: async () => {}, entrancePromise: Promise.resolve() };
             }
         }
@@ -1180,7 +1196,7 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
         if (initialMotionPromises.length > 0) {
             await Promise.all(initialMotionPromises);
             if (myGen !== generation || signal?.aborted) {
-                for (const evicted of pendingEvictions) destroyActor(evicted);
+                destroyAllPendingEvictions();
                 return { hasDeferredEntrances: false, runDeferredEntrances: async () => {}, entrancePromise: Promise.resolve() };
             }
         }
@@ -1209,7 +1225,7 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
         if (spawnedNew.length > 0) {
             await new Promise((resolve) => requestAnimationFrame(resolve));
             if (myGen !== generation || signal?.aborted) {
-                for (const evicted of pendingEvictions) destroyActor(evicted);
+                destroyAllPendingEvictions();
                 return { hasDeferredEntrances: false, runDeferredEntrances: async () => {}, entrancePromise: Promise.resolve(), exitPromise: Promise.resolve() };
             }
         }
@@ -1219,18 +1235,69 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
             immediateAnims.push(runEvictedFadeOutAndDestroy(evicted, CHARA_EVICT_FADE_MS, isBehindCurtain));
         }
 
+        // Native StoryCharaUnit::onPos + StoryCharaSpriteBase::transformEffect (`ef_adv_05`):
+        // Keep old chara visible & new chara hidden while `ef_adv_05` ramps up; swap on `transform`
+        // frame event (fi: 30 / 60fps = 500ms) and unblock the turn queue right then.
+        const runTransformEntrance = async (actor, ch, { behindCurtain, animations, execSignal }) => {
+            const oldActor = transformEvictionsBySlot.get(actor.slotPos) || null;
+            transformEvictionsBySlot.delete(actor.slotPos);
+            if (behindCurtain) {
+                if (oldActor && !oldActor.destroyed) destroyActor(oldActor);
+                applyEntranceVisual(actor, ch, { isBehindCurtain: true, animations, skipFadeDelay: true });
+                if (ch.action && typeof ch.action === 'object') {
+                    animations.push(runActionStep(actor, ch.action));
+                }
+                return;
+            }
+            const fxPromise = onCharaEffect?.(actor.key, 'ef_adv_05', () => computeActorLayout(actor), {
+                isBehindCurtain: false,
+                waitForFrameEvent: 'transform'
+            });
+            if (fxPromise && typeof fxPromise.then === 'function') {
+                await fxPromise;
+            }
+            if (myGen !== generation || execSignal?.aborted || signal?.aborted) {
+                if (oldActor && !oldActor.destroyed) destroyActor(oldActor);
+                return;
+            }
+            if (oldActor && !oldActor.destroyed) {
+                animations.push(runEvictedFadeOutAndDestroy(oldActor, CHARA_FADE_OUT_MS, false));
+            }
+            if (!actor.destroyed) {
+                applyEntranceVisual(actor, ch, { isBehindCurtain: false, animations, skipFadeDelay: true });
+                if (ch.action && typeof ch.action === 'object') {
+                    animations.push(runActionStep(actor, ch.action));
+                }
+            }
+        };
+
         const exitPromise = immediateAnims.length ? Promise.allSettled(immediateAnims) : Promise.resolve();
 
         if (deferEntrance && spawnedNew.length > 0) {
             const runDeferredEntrances = async (execSignal) => {
-                if (myGen !== generation || execSignal?.aborted || signal?.aborted) return;
+                if (myGen !== generation || execSignal?.aborted || signal?.aborted) {
+                    destroyAllPendingEvictions();
+                    return;
+                }
                 const deferredAnims = [];
+                const transformJobs = [];
                 for (const { actor, ch } of spawnedNew) {
                     if (actor.destroyed) continue;
+                    if (normalizeEffectName(ch.effect) === 'ef_adv_05') {
+                        transformJobs.push(runTransformEntrance(actor, ch, {
+                            behindCurtain: false,
+                            animations: deferredAnims,
+                            execSignal
+                        }));
+                        continue;
+                    }
                     applyEntranceVisual(actor, ch, { isBehindCurtain: false, animations: deferredAnims, skipFadeDelay: true });
                     if (ch.action) {
                         deferredAnims.push(runActionStep(actor, ch.action));
                     }
+                }
+                if (transformJobs.length > 0) {
+                    await Promise.all(transformJobs);
                 }
                 if (deferredAnims.length > 0) {
                     await Promise.allSettled(deferredAnims);
@@ -1246,10 +1313,33 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
         }
 
         const spawnAnims = [];
+        const transformJobs = [];
         for (const { actor, ch } of spawnedNew) {
             if (actor.destroyed) continue;
+            if (normalizeEffectName(ch.effect) === 'ef_adv_05') {
+                transformJobs.push(runTransformEntrance(actor, ch, {
+                    behindCurtain: isBehindCurtain,
+                    animations: spawnAnims,
+                    execSignal: signal
+                }));
+                continue;
+            }
             applyEntranceVisual(actor, ch, { isBehindCurtain, animations: spawnAnims });
         }
+        if (transformJobs.length > 0) {
+            await Promise.all(transformJobs);
+            if (myGen !== generation || signal?.aborted) {
+                destroyAllPendingEvictions();
+                return { hasDeferredEntrances: false, hasImmediateEntrance: false, runDeferredEntrances: async () => {}, entrancePromise: Promise.resolve(), exitPromise };
+            }
+        }
+        // Clean up any leftover deferred evictions if their replacement failed to spawn
+        for (const evicted of transformEvictionsBySlot.values()) {
+            if (!evicted.destroyed) {
+                spawnAnims.push(runEvictedFadeOutAndDestroy(evicted, CHARA_EVICT_FADE_MS, isBehindCurtain));
+            }
+        }
+        transformEvictionsBySlot.clear();
 
         const entrancePromise = spawnAnims.length
             ? Promise.allSettled(spawnAnims)
