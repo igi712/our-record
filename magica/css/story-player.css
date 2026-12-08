@@ -342,24 +342,28 @@
     max-width: none;
 }
 
-/* Scene 0 Floating Narration (`Fnarration` / `progressFnarration`) */
+/* Scene 0 Floating Narration (`Fnarration` / `progressFnarration`)
+   Native StoryFreeNarrationUnit: m_bgCover is a LayerColor sized to (FnarrationWidth x FnarrationHeight)
+   positioned in 1024 x viewH via FnarrationAnchor + (FnarrationX, FnarrationY), fading 500ms in/out. */
 #storyPlayerOverlay .storyFnarrationBox {
     position: absolute;
-    left: 512px;
-    top: 288px;
-    transform: translate(-50%, -50%);
-    max-width: 940px;
-    padding: 8px 16px;
+    left: 0;
+    top: 0;
+    width: 1024px;
+    height: 576px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-size: auto;
     pointer-events: none;
-    visibility: hidden;
+    opacity: 0;
+    transition: opacity 500ms linear;
 }
 
 #storyPlayerOverlay .storyFnarrationBox.visible {
-    visibility: visible;
-}
-
-#storyPlayerOverlay .storyFnarrationBox.anchor-top {
-    transform: translate(-50%, 0);
+    opacity: 1;
 }
 
 #storyPlayerOverlay .storyFnarrationText {
@@ -367,69 +371,95 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
-    gap: 20px;
+    gap: 16px;
     color: #ffffff;
-    font-size: 22px;
-    line-height: 1.4;
+    font-size: 19.8px;
+    line-height: 1.25;
     word-break: break-word;
     transition: opacity 0.08s ease;
 }
 
+#storyPlayerOverlay .storyFnarrationText.align-left {
+    align-items: flex-start;
+    text-align: left;
+}
+
+#storyPlayerOverlay .storyFnarrationText.align-right {
+    align-items: flex-end;
+    text-align: right;
+}
+
 #storyPlayerOverlay .storyFnarrationText.progress-mode {
-    display: flex;
+    display: block;
 }
 
 #storyPlayerOverlay .storyFnarrationText.fading-out {
     opacity: 0;
 }
 
-/* Scene 0 Bottom Subtitle Box (`textAvLeft` / `textAvRight` / `textAvCenter`) */
+/* Scene 0 Bottom Subtitle Box (`StorySubtitleUnit`: `textAvLeft` / `textAvRight` / `textAvCenter`).
+   Native Left/Center/Right share identical left-aligned layout over bg_adv_text gradient (top at viewH*0.5 + 70),
+   with `―Name―` above body text (maxLineWidth 692px) and `ef_adv_tap` caret at (textWidth + 30, -14). */
 #storyPlayerOverlay .storyAvBox {
     position: absolute;
     left: 0;
     right: 0;
+    top: calc(50% + 70px);
     bottom: 0;
-    padding: 26px 88px 22px;
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.56) 38%, rgba(0, 0, 0, 0.78) 100%);
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.34) 36%, rgba(0, 0, 0, 0.68) 100%);
     display: none;
-    flex-direction: column;
-    gap: 6px;
     pointer-events: none;
 }
 
 #storyPlayerOverlay .storyAvBox.visible {
-    display: flex;
+    display: block;
 }
 
-#storyPlayerOverlay .storyAvBox.pos-left {
+#storyPlayerOverlay .storyAvInner {
+    position: absolute;
+    left: 340px;
+    top: 72px;
+    max-width: 692px;
+    display: flex;
+    flex-direction: column;
     align-items: flex-start;
     text-align: left;
-}
-
-#storyPlayerOverlay .storyAvBox.pos-right {
-    align-items: flex-end;
-    text-align: right;
-}
-
-#storyPlayerOverlay .storyAvBox.pos-center {
-    align-items: center;
-    text-align: center;
+    gap: 6px;
 }
 
 #storyPlayerOverlay .storyAvName {
-    font-size: 20px;
+    font-size: 21px;
     font-weight: 600;
+    line-height: 1.25;
     color: #ffffff;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.8);
+    paint-order: stroke fill;
+    -webkit-text-stroke: 3.2px #000000;
+    text-shadow: none;
+}
+
+#storyPlayerOverlay .storyAvTextWrap {
+    position: relative;
+    display: inline-block;
+    max-width: 692px;
 }
 
 #storyPlayerOverlay .storyAvText {
-    font-size: 25px;
+    font-size: 23px;
     font-weight: 600;
-    line-height: 1.38;
+    line-height: 1.45;
     color: #ffffff;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.85);
+    paint-order: stroke fill;
+    -webkit-text-stroke: 3.2px #000000;
+    text-shadow: none;
     word-break: break-word;
+}
+
+/* Native StorySubtitleUnit::onMessageEnd: ef_adv_tap at (textWidth + 30, -14) relative to label bottom-left.
+   storyNextIndicator is 50x64 with armature origin at (25, 16) from bottom-left -> left +5px, bottom -30px. */
+#storyPlayerOverlay .storyAvTextWrap .storyNextIndicator {
+    right: auto;
+    left: calc(100% + 5px);
+    bottom: -30px;
 }
 
 #storyPlayerOverlay .storyNarrationText.fading-out {

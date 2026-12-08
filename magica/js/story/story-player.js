@@ -285,13 +285,28 @@ function createStageDom({
     speechBox.appendChild(nextIndicator);
 
     const avBox = document.createElement('div');
-    avBox.className = 'storyAvBox pos-center';
+    avBox.className = 'storyAvBox';
+    const avInner = document.createElement('div');
+    avInner.className = 'storyAvInner';
     const avName = document.createElement('div');
     avName.className = 'storyAvName';
+    const avTextWrap = document.createElement('div');
+    avTextWrap.className = 'storyAvTextWrap';
     const avText = document.createElement('div');
     avText.className = 'storyAvText';
-    avBox.appendChild(avName);
-    avBox.appendChild(avText);
+    const avNextIndicator = document.createElement('div');
+    avNextIndicator.className = 'storyNextIndicator';
+    const avNextShadow = document.createElement('div');
+    avNextShadow.className = 'storyNextShadow';
+    const avNextArrow = document.createElement('div');
+    avNextArrow.className = 'storyNextArrow';
+    avNextIndicator.appendChild(avNextShadow);
+    avNextIndicator.appendChild(avNextArrow);
+    avTextWrap.appendChild(avText);
+    avTextWrap.appendChild(avNextIndicator);
+    avInner.appendChild(avName);
+    avInner.appendChild(avTextWrap);
+    avBox.appendChild(avInner);
 
     const selectOverlay = document.createElement('div');
     selectOverlay.className = 'storySelectOverlay';
@@ -512,6 +527,7 @@ function createStageDom({
         avBox,
         avName,
         avText,
+        avNextIndicator,
         selectOverlay,
         curtain,
         curtainLogoStage,
@@ -1050,16 +1066,19 @@ function hideDialogue(dom) {
 
 function hideAvDialogue(dom) {
     dom.avBox.classList.remove('visible');
+    dom.avNextIndicator.classList.remove('visible');
     dom.avName.textContent = '';
     dom.avText.textContent = '';
 }
 
-function prepareAvBox(dom, { position, speaker, textColor, nameColor }) {
+function prepareAvBox(dom, { speaker, textColor, nameColor }) {
     hideDialogue(dom);
-    dom.avBox.className = `storyAvBox visible pos-${position}`;
+    dom.avBox.className = 'storyAvBox visible';
+    dom.avNextIndicator.classList.remove('visible');
     const resolvedText = resolveStoryColor(textColor) || '#ffffff';
     const resolvedName = resolveStoryColor(nameColor || textColor) || '#ffffff';
-    dom.avName.textContent = speaker || '';
+    // Native StorySubtitleUnit::createMessageArea wraps non-empty names symmetrically in horizontal bars.
+    dom.avName.textContent = speaker ? `\u2015${speaker}\u2015` : '';
     dom.avName.style.display = speaker ? '' : 'none';
     dom.avName.style.color = resolvedName;
     dom.avText.textContent = '';
@@ -1189,15 +1208,21 @@ async function hideNarrationLayer(dom, { instant = false, signal = null } = {}) 
 }
 
 function applyFnarrationCover(dom, state, assets, resourceBase, { instant = false } = {}) {
-    dom.fnarrationCover.style.transitionDuration = instant ? '0ms' : `${NARRATION_FADE_MS}ms`;
-    if (instant) void dom.fnarrationCover.offsetWidth;
+    // Native StoryFreeNarrationUnit: m_bgCover is the positioned (coverW x coverH) box itself,
+    // not a full-screen curtain; keep legacy fnarrationCover transparent.
+    dom.fnarrationCover.style.transitionDuration = '0ms';
+    dom.fnarrationCover.style.backgroundImage = '';
+    dom.fnarrationCover.style.backgroundColor = 'rgba(0, 0, 0, 0)';
+
+    dom.fnarrationBox.style.transitionDuration = instant ? '0ms' : `${NARRATION_FADE_MS}ms`;
+    if (instant) void dom.fnarrationBox.offsetWidth;
     if (state.coverBg) {
         const preloaded = assets?.bgs?.get(state.coverBg) || assets?.items?.get(state.coverBg);
         const rel = String(state.coverBg).replace(/^\/+/, '').replace(/^resource\//i, '');
         const url = preloaded?.src || `${resourceBase}/${rel}`;
-        dom.fnarrationCover.style.backgroundImage = `url("${url}")`;
+        dom.fnarrationBox.style.backgroundImage = `url("${url}")`;
     } else {
-        dom.fnarrationCover.style.backgroundImage = '';
+        dom.fnarrationBox.style.backgroundImage = '';
     }
     const alpha = Math.max(0, Math.min(1, Number(state.coverOpacity ?? 0) / 255));
     const coverCol = resolveStoryColor(state.coverColor) || '#000000';
@@ -1205,31 +1230,56 @@ function applyFnarrationCover(dom, state, assets, resourceBase, { instant = fals
         const r = parseInt(coverCol.slice(1, 3), 16);
         const g = parseInt(coverCol.slice(3, 5), 16);
         const b = parseInt(coverCol.slice(5, 7), 16);
-        dom.fnarrationCover.style.backgroundColor = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        dom.fnarrationBox.style.backgroundColor = `rgba(${r}, ${g}, ${b}, ${alpha})`;
     } else {
-        dom.fnarrationCover.style.backgroundColor = `rgba(0, 0, 0, ${alpha})`;
+        dom.fnarrationBox.style.backgroundColor = `rgba(0, 0, 0, ${alpha})`;
     }
 }
 
 function showFnarrationLayer(dom, state, assets, resourceBase, { progressMode = false, instant = false } = {}) {
     hideDialogue(dom);
     const viewH = window.VIEWPORT?.viewH || HOME16_H;
-    const isTop = state.anchor === 'top';
-    dom.fnarrationBox.classList.add('visible');
-    dom.fnarrationBox.classList.toggle('anchor-top', isTop);
-    dom.fnarrationBox.style.left = `${(WORLD_W / 2) + Number(state.x || 0)}px`;
-    dom.fnarrationBox.style.top = `${(viewH / 2) - Number(state.y || 0)}px`;
-    dom.fnarrationBox.style.width = state.width ? `${Math.min(940, Number(state.width))}px` : '';
-    dom.fnarrationBox.style.padding = state.lineMargin != null
-        ? `${Math.max(0, Number(state.lineMargin))}px 16px`
-        : '';
-    dom.fnarrationBox.style.minHeight = (state.height > 0 && state.height <= 768)
-        ? `${Number(state.height)}px`
-        : '';
+    const coverW = Number(state.width) > 0 ? Number(state.width) : WORLD_W;
+    const coverH = Number(state.height) > 0 ? Number(state.height) : viewH;
+    const offX = Number(state.x || 0);
+    const offY = Number(state.y || 0);
+    const leftPx = (WORLD_W - coverW) * 0.5 + offX;
+    let topPx;
+    if (state.anchor === 'top') {
+        topPx = -offY;
+    } else if (state.anchor === 'bottom') {
+        topPx = viewH - coverH - offY;
+    } else {
+        topPx = (viewH - coverH) * 0.5 - offY;
+    }
 
+    dom.fnarrationBox.style.left = `${leftPx}px`;
+    dom.fnarrationBox.style.top = `${topPx}px`;
+    dom.fnarrationBox.style.width = `${coverW}px`;
+    dom.fnarrationBox.style.height = `${coverH}px`;
+
+    // Native StoryFreeNarrationUnit applies scale = 0.9f to all narration labels.
+    const baseFs = Number(state.fontSize) > 0 ? Number(state.fontSize) : 22;
+    const scaledFs = baseFs * 0.9;
     dom.fnarrationText.classList.toggle('progress-mode', progressMode);
-    dom.fnarrationText.style.fontSize = state.fontSize ? `${Number(state.fontSize)}px` : '';
-    dom.fnarrationText.style.gap = state.lineSpace != null ? `${Math.max(6, Math.round(Number(state.lineSpace)))}px` : '';
+    dom.fnarrationText.classList.toggle('align-left', state.hAlignment === 'left');
+    dom.fnarrationText.classList.toggle('align-right', state.hAlignment === 'right');
+    dom.fnarrationText.style.fontSize = `${scaledFs.toFixed(2)}px`;
+    if (progressMode) {
+        const ls = state.lineSpace != null ? Number(state.lineSpace) : 20;
+        const lh = (baseFs + Math.max(0, ls - 8)) * 0.9;
+        dom.fnarrationText.style.lineHeight = `${lh.toFixed(2)}px`;
+        dom.fnarrationText.style.gap = '0px';
+        dom.fnarrationText.style.width = '100%';
+    } else {
+        const ls = state.lineSpace != null ? Number(state.lineSpace) : 24;
+        const lineBoxH = scaledFs * 1.25;
+        const step = (baseFs + ls) * 0.9;
+        dom.fnarrationText.style.lineHeight = `${lineBoxH.toFixed(2)}px`;
+        dom.fnarrationText.style.gap = `${Math.max(0, step - lineBoxH).toFixed(2)}px`;
+        dom.fnarrationText.style.width = `${WORLD_W}px`;
+    }
+    dom.fnarrationText.style.transform = state.posX ? `translateX(${Number(state.posX)}px)` : '';
 
     const txtCol = resolveStoryColor(state.textColorRGB || state.textColor) || '#ffffff';
     dom.fnarrationText.style.color = txtCol;
@@ -1237,37 +1287,39 @@ function showFnarrationLayer(dom, state, assets, resourceBase, { progressMode = 
     const outCol = resolveStoryColor(state.outlineColor) || '#000000';
     const ow = Number(state.outlineWeight ?? 0);
     if (ow > 0) {
-        dom.fnarrationText.style.textShadow =
-            `${ow}px 0 ${outCol}, -${ow}px 0 ${outCol}, 0 ${ow}px ${outCol}, 0 -${ow}px ${outCol}, ` +
-            `${ow}px ${ow}px ${outCol}, -${ow}px -${ow}px ${outCol}, ${ow}px -${ow}px ${outCol}, -${ow}px ${ow}px ${outCol}`;
+        dom.fnarrationText.style.webkitTextStroke = `${(ow * 2 * 0.9).toFixed(2)}px ${outCol}`;
+        dom.fnarrationText.style.paintOrder = 'stroke fill';
+        dom.fnarrationText.style.textShadow = 'none';
     } else {
+        dom.fnarrationText.style.webkitTextStroke = '';
+        dom.fnarrationText.style.paintOrder = '';
         dom.fnarrationText.style.textShadow = 'none';
     }
     applyFnarrationCover(dom, state, assets, resourceBase, { instant });
+    dom.fnarrationBox.classList.add('visible');
 }
 
 async function hideFnarrationLayer(dom, { instant = false, signal = null } = {}) {
     const hasVisual = dom.fnarrationBox.classList.contains('visible')
-        || dom.fnarrationText.childElementCount > 0
-        || (dom.fnarrationCover.style.backgroundColor && dom.fnarrationCover.style.backgroundColor !== 'rgba(0, 0, 0, 0)');
+        || dom.fnarrationText.childElementCount > 0;
     if (!hasVisual) return;
     if (instant) {
         dom.fnarrationText.textContent = '';
-        dom.fnarrationText.classList.remove('fading-out', 'progress-mode');
-        dom.fnarrationBox.classList.remove('visible', 'anchor-top');
-        dom.fnarrationCover.style.transitionDuration = '0ms';
-        dom.fnarrationCover.style.backgroundImage = '';
-        dom.fnarrationCover.style.backgroundColor = 'rgba(0, 0, 0, 0)';
+        dom.fnarrationText.classList.remove('fading-out', 'progress-mode', 'align-left', 'align-right');
+        dom.fnarrationBox.style.transitionDuration = '0ms';
+        dom.fnarrationBox.classList.remove('visible');
+        dom.fnarrationBox.style.backgroundImage = '';
+        dom.fnarrationBox.style.backgroundColor = 'rgba(0, 0, 0, 0)';
         return;
     }
     dom.fnarrationText.classList.add('fading-out');
-    dom.fnarrationCover.style.transitionDuration = `${NARRATION_FADE_MS}ms`;
-    dom.fnarrationCover.style.backgroundColor = 'rgba(0, 0, 0, 0)';
+    dom.fnarrationBox.style.transitionDuration = `${NARRATION_FADE_MS}ms`;
+    dom.fnarrationBox.classList.remove('visible');
     await waitMs(NARRATION_FADE_MS, signal);
     dom.fnarrationText.textContent = '';
-    dom.fnarrationText.classList.remove('fading-out', 'progress-mode');
-    dom.fnarrationBox.classList.remove('visible', 'anchor-top');
-    dom.fnarrationCover.style.backgroundImage = '';
+    dom.fnarrationText.classList.remove('fading-out', 'progress-mode', 'align-left', 'align-right');
+    dom.fnarrationBox.style.backgroundImage = '';
+    dom.fnarrationBox.style.backgroundColor = 'rgba(0, 0, 0, 0)';
 }
 
 function prepareDialogueBox(dom, { position, speaker, isShout }) {
@@ -2191,10 +2243,12 @@ export async function playStory(storyIds, meta = {}) {
                 coverOpacity: 110,
                 coverBg: '',
                 fontSize: 22,
-                width: 900,
-                height: 200,
+                width: 0,
+                height: 0,
                 x: 0,
                 y: 0,
+                posX: 0,
+                hAlignment: 'center',
                 lineSpace: 20,
                 lineMargin: 30,
                 textColor: 'textWhite',
@@ -2209,10 +2263,12 @@ export async function playStory(storyIds, meta = {}) {
                 fnarrationState.coverOpacity = 110;
                 fnarrationState.coverBg = '';
                 fnarrationState.fontSize = 22;
-                fnarrationState.width = 900;
-                fnarrationState.height = 200;
+                fnarrationState.width = 0;
+                fnarrationState.height = 0;
                 fnarrationState.x = 0;
                 fnarrationState.y = 0;
+                fnarrationState.posX = 0;
+                fnarrationState.hAlignment = 'center';
                 fnarrationState.lineSpace = 20;
                 fnarrationState.lineMargin = 30;
                 fnarrationState.textColor = 'textWhite';
@@ -2417,10 +2473,26 @@ export async function playStory(storyIds, meta = {}) {
                 if (turn.nameAvLeft !== undefined) avNames.left = resolveSpeakerName(turn.nameAvLeft);
                 if (turn.nameAvRight !== undefined) avNames.right = resolveSpeakerName(turn.nameAvRight);
                 if (turn.nameAvCenter !== undefined) avNames.center = resolveSpeakerName(turn.nameAvCenter);
-                if (turn.textAvColor !== undefined) textAvColor = String(turn.textAvColor || '');
-                if (turn.textAvColorRGB !== undefined) textAvColorRGB = String(turn.textAvColorRGB || '');
-                if (turn.nameAvColor !== undefined) nameAvColor = String(turn.nameAvColor || '');
-                if (turn.nameAvColorRGB !== undefined) nameAvColorRGB = String(turn.nameAvColorRGB || '');
+                if (turn.textAvColor !== undefined) {
+                    textAvColor = String(turn.textAvColor || '');
+                    textAvColorRGB = '';
+                    nameAvColor = '';
+                    nameAvColorRGB = '';
+                }
+                if (turn.textAvColorRGB !== undefined) {
+                    textAvColorRGB = String(turn.textAvColorRGB || '');
+                    textAvColor = '';
+                    nameAvColor = '';
+                    nameAvColorRGB = '';
+                }
+                if (turn.nameAvColor !== undefined) {
+                    nameAvColor = String(turn.nameAvColor || '');
+                    nameAvColorRGB = '';
+                }
+                if (turn.nameAvColorRGB !== undefined) {
+                    nameAvColorRGB = String(turn.nameAvColorRGB || '');
+                    nameAvColor = '';
+                }
                 if (turn.nameNarration !== undefined) narrationLogName = resolveSpeakerName(turn.nameNarration);
                 if (turn.nameFnarration !== undefined) fnarrationLogName = resolveSpeakerName(turn.nameFnarration);
 
@@ -2452,14 +2524,22 @@ export async function playStory(storyIds, meta = {}) {
                 if (turn.FnarrationCoverOpacity !== undefined) fnarrationState.coverOpacity = Number(turn.FnarrationCoverOpacity);
                 if (turn.FnarrationCoverBg !== undefined) fnarrationState.coverBg = String(turn.FnarrationCoverBg || '');
                 if (turn.FnarrationFontSize !== undefined) fnarrationState.fontSize = Number(turn.FnarrationFontSize) || 22;
-                if (turn.FnarrationWidth !== undefined) fnarrationState.width = Number(turn.FnarrationWidth) || 900;
-                if (turn.FnarrationHeight !== undefined) fnarrationState.height = Number(turn.FnarrationHeight) || 200;
+                if (turn.FnarrationWidth !== undefined) fnarrationState.width = Number(turn.FnarrationWidth) || 0;
+                if (turn.FnarrationHeight !== undefined) fnarrationState.height = Number(turn.FnarrationHeight) || 0;
                 if (turn.FnarrationX !== undefined) fnarrationState.x = Number(turn.FnarrationX) || 0;
                 if (turn.FnarrationY !== undefined) fnarrationState.y = Number(turn.FnarrationY) || 0;
+                if (turn.FnarrationPosX !== undefined) fnarrationState.posX = Number(turn.FnarrationPosX) || 0;
+                if (turn.FnarrationHAlignment !== undefined) fnarrationState.hAlignment = String(turn.FnarrationHAlignment || 'center').toLowerCase();
                 if (turn.FnarrationLineSpace !== undefined) fnarrationState.lineSpace = Number(turn.FnarrationLineSpace);
                 if (turn.FnarrationLineMargin !== undefined) fnarrationState.lineMargin = Number(turn.FnarrationLineMargin);
-                if (turn.FnarrationTextColor !== undefined) fnarrationState.textColor = String(turn.FnarrationTextColor || 'textWhite');
-                if (turn.FnarrationTextColorRGB !== undefined) fnarrationState.textColorRGB = String(turn.FnarrationTextColorRGB || '');
+                if (turn.FnarrationTextColor !== undefined) {
+                    fnarrationState.textColor = String(turn.FnarrationTextColor || 'textWhite');
+                    fnarrationState.textColorRGB = null;
+                }
+                if (turn.FnarrationTextColorRGB !== undefined) {
+                    fnarrationState.textColorRGB = String(turn.FnarrationTextColorRGB || '');
+                    fnarrationState.textColor = '';
+                }
                 if (turn.FnarrationOutlineColor !== undefined) fnarrationState.outlineColor = String(turn.FnarrationOutlineColor || 'textBlack');
                 if (turn.FnarrationOutlineWeight !== undefined) fnarrationState.outlineWeight = Number(turn.FnarrationOutlineWeight);
 
@@ -3079,6 +3159,11 @@ export async function playStory(storyIds, meta = {}) {
                             await waitMs(DIALOGUE_ARROW_DELAY_MS, partSignal);
                             if (!stopped && !signal.aborted && !partSignal.aborted && activeTypewriter === tw) {
                                 dom.nextIndicator.classList.add('visible');
+                            }
+                        } else if (avDialogueText !== null) {
+                            await waitMs(DIALOGUE_ARROW_DELAY_MS, partSignal);
+                            if (!stopped && !signal.aborted && !partSignal.aborted && activeTypewriter === tw) {
+                                dom.avNextIndicator.classList.add('visible');
                             }
                         }
                     });
