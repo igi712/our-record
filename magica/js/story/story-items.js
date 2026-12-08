@@ -6,98 +6,9 @@
 // with fade appear/hide, base64 data URLs, iPhoneXScale cover, and action tweens.
 
 import { normalizeResourceRelPath, EN_DOWNLOAD_RESOURCE_BASE } from './story-loader.js';
+import { WORLD_W, WORLD_H, HOME16_H, EASING_FNS, resolveEasing, normalizeZOrderKey, loadStoryImage } from './story-utils.js';
 
-const WORLD_W = 1024;
-const WORLD_H = 768;
-const HOME16_H = 576;
 const ITEM_FADE_MS = 300;
-
-const BOUNCE_OUT_FN = (t) => {
-    if (t < 1 / 2.75) return 7.5625 * t * t;
-    if (t < 2 / 2.75) {
-        const u = t - 1.5 / 2.75;
-        return 7.5625 * u * u + 0.75;
-    }
-    if (t < 2.5 / 2.75) {
-        const u = t - 2.25 / 2.75;
-        return 7.5625 * u * u + 0.9375;
-    }
-    const u = t - 2.625 / 2.75;
-    return 7.5625 * u * u + 0.984375;
-};
-
-const EASING_FNS = {
-    linear: (t) => t,
-    easein: (t, p = 2) => Math.pow(t, p),
-    easeout: (t, p = 2) => 1 - Math.pow(1 - t, p),
-    easeinout: (t, p = 2) => (t < 0.5 ? 0.5 * Math.pow(t * 2, p) : 1 - 0.5 * Math.pow((1 - t) * 2, p)),
-    easesinein: (t) => 1 - Math.cos((t * Math.PI) / 2),
-    easesineout: (t) => Math.sin((t * Math.PI) / 2),
-    easesineinout: (t) => -(Math.cos(Math.PI * t) - 1) / 2,
-    easebackin: (t) => {
-        const c1 = 1.70158;
-        return t * t * ((c1 + 1) * t - c1);
-    },
-    easebackout: (t) => {
-        const c1 = 1.70158;
-        const u = t - 1;
-        return u * u * ((c1 + 1) * u + c1) + 1;
-    },
-    easebackinout: (t) => {
-        const c1 = 1.70158;
-        const c2 = c1 * 1.525;
-        return t < 0.5
-            ? (Math.pow(2 * t, 2) * ((c2 + 1) * 2 * t - c2)) / 2
-            : (Math.pow(2 * t - 2, 2) * ((c2 + 1) * (t * 2 - 2) + c2) + 2) / 2;
-    },
-    easebouncein: (t) => 1 - BOUNCE_OUT_FN(1 - t),
-    easebounceout: BOUNCE_OUT_FN,
-    easebounceinout: (t) => (t < 0.5 ? (1 - BOUNCE_OUT_FN(1 - 2 * t)) * 0.5 : BOUNCE_OUT_FN(2 * t - 1) * 0.5 + 0.5),
-    easeexponentialin: (t) => (t <= 0 ? 0 : (t >= 1 ? 1 : Math.pow(2, 10 * (t - 1)))),
-    easeexponentialout: (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t)),
-    easeexponentialinout: (t) => {
-        if (t <= 0) return 0;
-        if (t >= 1) return 1;
-        return t < 0.5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2;
-    }
-};
-
-function resolveEasing(name, param) {
-    const key = String(name || '').trim().toLowerCase();
-    const fn = EASING_FNS[key] || EASING_FNS.linear;
-    return (t) => fn(Math.max(0, Math.min(1, t)), Number(param) > 0 ? Number(param) : 2);
-}
-
-function normalizeZOrder(raw) {
-    const lower = String(raw || '').trim().toLowerCase();
-    if (lower === 'messagebacl') return 'messageback';
-    return lower;
-}
-
-function loadImageSoft(url, signal) {
-    return new Promise((resolve, reject) => {
-        if (signal?.aborted) {
-            reject(new DOMException('Aborted', 'AbortError'));
-            return;
-        }
-        const img = new Image();
-        if (!url.startsWith('data:')) img.crossOrigin = 'anonymous';
-        const onAbort = () => {
-            img.src = '';
-            reject(new DOMException('Aborted', 'AbortError'));
-        };
-        if (signal) signal.addEventListener('abort', onAbort, { once: true });
-        img.onload = () => {
-            if (signal) signal.removeEventListener('abort', onAbort);
-            resolve(img);
-        };
-        img.onerror = () => {
-            if (signal) signal.removeEventListener('abort', onAbort);
-            reject(new Error(`Item image load failed: ${url}`));
-        };
-        img.src = url;
-    });
-}
 
 function detectMimeFromPath(rawPath, b64Head = '') {
     const lower = String(rawPath || '').toLowerCase();
@@ -335,21 +246,21 @@ export function createStoryItemManager({ pixiBackContainer, pixiFrontContainer, 
     async function loadItemImage(it, assets, resourceBase, signal) {
         if (it.base64) {
             const mime = detectMimeFromPath(it.path, it.base64);
-            return loadImageSoft(`data:${mime};base64,${it.base64}`, signal);
+            return loadStoryImage(`data:${mime};base64,${it.base64}`, signal);
         }
         const preloaded = assets?.items?.get(it.path);
         if (preloaded) return preloaded;
         const rel = normalizeResourceRelPath(it.path);
         try {
-            return await loadImageSoft(`${EN_DOWNLOAD_RESOURCE_BASE}/${rel}`, signal);
+            return await loadStoryImage(`${EN_DOWNLOAD_RESOURCE_BASE}/${rel}`, signal);
         } catch (err) {
             if (err?.name === 'AbortError') throw err;
         }
-        return loadImageSoft(`${resourceBase}/${rel}`, signal);
+        return loadStoryImage(`${resourceBase}/${rel}`, signal);
     }
 
     function resolvePlacementLayer(it) {
-        const zKey = normalizeZOrder(it.zOrder);
+        const zKey = normalizeZOrderKey(it.zOrder);
         const anchor = String(it.anchor || '').trim().toLowerCase();
         if (anchor === 'skip' || zKey === 'messagefront' || zKey === 'top') {
             return { isDom: true, container: domFrontLayer, zIndex: zKey === 'top' ? 30 : 20 };

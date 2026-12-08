@@ -5,7 +5,6 @@
 // curtain transitions, dialogue/narration/AV rendering, audio/lip-sync,
 // HUD (`LOG`, `AUTO`, `PAUSE`, `SKIP`), Backlog modal, and branching (`select`/`changeGroup`).
 
-import { magicaUrl } from '../paths.js';
 import { getPlayerName, setPlayerName } from '../popups.js';
 import { setBgVisible } from '../engine/bg.js';
 import { setTapEffectSuppressed } from '../engine/common-events.js';
@@ -22,25 +21,33 @@ import {
     startTypewriter,
     startNarrationReveal,
     parseStoryTextWithDirectives,
-    renderStoryTokens,
-    resolveStoryColor
+    renderStoryTokens
 } from './story-text.js';
 import { createStoryCharaManager } from './story-chara.js';
 import { createStoryAudioManager } from './story-audio.js';
 import { createStoryItemManager } from './story-items.js';
 import { createStoryEffectsManager } from './story-effects.js';
+import { waitMs } from './story-utils.js';
+import { clearPixiBg, syncPixiBgLayout, resolveBgSpec, applyPixiBackground } from './story-bg.js';
+import { DEFAULT_FADE_MS, clearCurtainLogos, runCurtainTransition } from './story-curtain.js';
+import {
+    NARRATION_FADE_MS,
+    DEFAULT_NARRATION_COVER_OPACITY,
+    createDefaultFnarrationState,
+    hideDialogue,
+    hideAvDialogue,
+    prepareAvBox,
+    setNarrationBg,
+    setNarrationCover,
+    showNarrationLayer,
+    hideNarrationLayer,
+    applyFnarrationCover,
+    showFnarrationLayer,
+    hideFnarrationLayer,
+    prepareDialogueBox
+} from './story-dialogue-ui.js';
+import { createStageDom, syncStageBounds, spawnNativeTapEffect } from './story-stage-dom.js';
 
-const WORLD_W = 1024;
-const HOME16_H = 576;
-const DEFAULT_FADE_MS = 400;
-const ROLL_FADE_MS = 400;
-const FAST_FADE_MS = 200;
-const BG_CROSSFADE_MS = 500;
-const BG_CAMERA_PAN_MS = 420;
-const BG_EXIT_WITCH_SPACE_MS = 1600;
-const EXIT_WITCH_SPACE_GRID = 50;
-const EXIT_WITCH_SPACE_WAVES = 5;
-const EXIT_WITCH_SPACE_AMPLITUDE = 12.0;
 const CHARA_POST_BG_CROSSFADE_DELAY_MS = 200;
 const CHARA_POST_FADEOUT_DELAY_MS = 100;
 const CHARA_PRE_DIALOGUE_LEAD_MS = 150;
@@ -48,9 +55,6 @@ const NARRATION_POST_FADEOUT_DELAY_MS = 250;
 const NARRATION_TEXT_FADEOUT_MS = 80;
 const DIALOGUE_PRE_TYPE_DELAY_MS = 100;
 const DIALOGUE_ARROW_DELAY_MS = 133;
-const NARRATION_FADE_MS = 500;
-const DEFAULT_NARRATION_COVER_OPACITY = 185;
-const NARRATION_VIGNETTE_URL = magicaUrl('resource/image_native/story/narration.png');
 const STORY_CHOICES_STORAGE_KEY = 'mrStorySelectedChoices';
 const STORY_AUTO_MODE_STORAGE_KEY = 'mrStoryAutoMode';
 const STORY_BOOKMARK_STORAGE_KEY = 'mrStoryBookmark';
@@ -136,1293 +140,139 @@ function saveSelectedChoiceId(altId) {
     } catch {}
 }
 
-const BLACK_BG_KEYWORDS = new Set([
-    'black',
-    'balck',
-    'blaxk',
-    'bllack',
-    'blac[textred:k]',
-    'blackframe',
-    'narration'
-]);
-
 let activeSession = null;
 
-// The overlay is integer-bounded (floor/ceil) and unscaled; only the 1024 x viewH UI/text stages get
-// transform: scale(). Full-bleed BG/vignette/cover/curtain layers must live directly in the overlay
-// (inset: 0) and dim via rgba() background-color, never opacity < 1: with fractional scale in
-// pillarboxed windows, Chromium rounds a scaled/opacity layer's GPU quad edge differently and leaves
-// an undimmed 1px fringe.
-function syncStageBounds(overlayEl, scaledStages) {
-    if (!overlayEl) return;
-    const camera = window.cameraContainer;
-    const vp = window.VIEWPORT;
-    if (camera && vp) {
-        const scale = camera.scale?.x ?? 1;
-        overlayEl.style.left = `${Math.floor(camera.x)}px`;
-        overlayEl.style.top = `${Math.floor(camera.y)}px`;
-        overlayEl.style.width = `${Math.ceil(vp.viewW * scale)}px`;
-        overlayEl.style.height = `${Math.ceil(vp.viewH * scale)}px`;
-        for (const el of scaledStages) {
-            if (!el) continue;
-            el.style.width = `${vp.viewW}px`;
-            el.style.height = `${vp.viewH}px`;
-            el.style.transform = `scale(${scale})`;
+async function preloadJpStoryFonts(bundle) {
+    if (!document.fonts?.load || !bundle?.json?.story) return;
+    // Pre-fetch all Google Fonts unicode-range subsets for kanji/kana in this part
+    // while the Loading screen is up so glyphs never flash in a fallback font mid-typewriter.
+    const chars = new Set();
+    const addStr = (s) => {
+        if (typeof s !== 'string') return;
+        for (const ch of s) {
+            if (ch.charCodeAt(0) > 0x7f) chars.add(ch);
         }
-    } else {
-        const w = window.innerWidth || 1024;
-        const h = window.innerHeight || 576;
-        const scale = Math.min(w / 1024, h / 576);
-        overlayEl.style.left = '0px';
-        overlayEl.style.top = '0px';
-        overlayEl.style.width = '100vw';
-        overlayEl.style.height = '100vh';
-        for (const el of scaledStages) {
-            if (!el) continue;
-            el.style.width = '1024px';
-            el.style.height = '576px';
-            el.style.transform = `scale(${scale})`;
+    };
+    for (const group of Object.values(bundle.json.story)) {
+        if (!Array.isArray(group)) continue;
+        for (const t of group) {
+            if (!t || typeof t !== 'object') continue;
+            addStr(t.textLeft); addStr(t.textRight); addStr(t.textCenter);
+            addStr(t.nameLeft); addStr(t.nameRight); addStr(t.nameCenter);
+            addStr(t.narration); addStr(t.nameNarration); addStr(t.Fnarration);
+            addStr(t.textAvLeft); addStr(t.textAvRight); addStr(t.textAvCenter);
+            if (Array.isArray(t.select)) {
+                for (const opt of t.select) addStr(opt?.textSelect);
+            }
         }
+    }
+    if (chars.size > 0) {
+        const sample = [...chars].join('');
+        await Promise.race([
+            document.fonts.load('500 27px "Noto Sans JP"', sample).catch(() => {}),
+            new Promise((r) => setTimeout(r, 2000))
+        ]);
     }
 }
 
-function attachDragScroll(scrollEl) {
-    if (!scrollEl) return;
-    let pointerDown = false;
-    let dragging = false;
-    let startY = 0;
-    let startScrollTop = 0;
-
-    scrollEl.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0) return;
-        pointerDown = true;
-        dragging = false;
-        startY = e.clientY;
-        startScrollTop = scrollEl.scrollTop;
-    });
-    scrollEl.addEventListener('pointermove', (e) => {
-        if (!pointerDown) return;
-        const dy = e.clientY - startY;
-        if (!dragging && Math.abs(dy) > 4) {
-            dragging = true;
-            scrollEl.style.cursor = 'grabbing';
+function startTurnVoices(turn, charaManager, audioManager, partSignal) {
+    // Turn-level voices are off-screen speakers/narration: actorKey null so they never
+    // drive on-stage lip-sync. Only chara[] voices bind to an actor.
+    const specs = [];
+    if (turn.voice) {
+        specs.push({ kind: 'voice', name: turn.voice, isAutoStop: false, actorKey: null });
+    }
+    if (turn.voiceFull) {
+        specs.push({ kind: 'voiceFull', name: turn.voiceFull, isAutoStop: false, actorKey: null });
+    }
+    if (turn.voiceFullAuto) {
+        specs.push({ kind: 'voiceFull', name: turn.voiceFullAuto, isAutoStop: true, actorKey: null });
+    }
+    if (Array.isArray(turn.chara)) {
+        for (const ch of turn.chara) {
+            if (!ch || typeof ch !== 'object') continue;
+            let kind = null;
+            let name = null;
+            let isAutoStop = false;
+            if (ch.voice) {
+                kind = 'voice';
+                name = ch.voice;
+            } else if (ch.voiceFull) {
+                kind = 'voiceFull';
+                name = ch.voiceFull;
+            } else if (ch.voiceFullAuto) {
+                kind = 'voiceFull';
+                name = ch.voiceFullAuto;
+                isAutoStop = true;
+            }
+            if (!name) continue;
+            const actorKey = charaManager.resolveActorKey(ch);
+            const lipState = actorKey
+                ? charaManager.getLipSynchState(actorKey)
+                : { mainLipSynch: true, dollLipSynch: false };
+            specs.push({
+                kind,
+                name,
+                isAutoStop,
+                actorKey,
+                mainLipSynch: ch.lipSynch !== undefined ? Number(ch.lipSynch) !== 0 : lipState.mainLipSynch,
+                dollLipSynch: ch.dollLipSynch !== undefined ? Number(ch.dollLipSynch) === 1 : lipState.dollLipSynch
+            });
         }
-        if (dragging) {
-            const scale = window.cameraContainer?.scale?.x || 1;
-            scrollEl.scrollTop = startScrollTop - dy / scale;
-        }
+    }
+
+    if (specs.length === 0) {
+        return {
+            hasVoice: false,
+            anyStartedPromise: Promise.resolve(false),
+            allEndedPromise: Promise.resolve()
+        };
+    }
+
+    const endedPromises = [];
+    const promises = specs.map((spec) => {
+        let lipHandle = null;
+        let resolveEnd = null;
+        endedPromises.push(new Promise((res) => { resolveEnd = res; }));
+        const onAbortVoice = () => resolveEnd?.();
+        if (partSignal) partSignal.addEventListener('abort', onAbortVoice, { once: true });
+
+        return audioManager.playVoice({
+            kind: spec.kind,
+            name: spec.name,
+            isAutoStop: spec.isAutoStop,
+            actorKey: spec.actorKey,
+            onAnalyserReady: (analyser, freqBuf) => {
+                if (spec.actorKey && (spec.mainLipSynch || spec.dollLipSynch)) {
+                    lipHandle = charaManager.startAudioLipSync(spec.actorKey, analyser, freqBuf, {
+                        dollLipSynch: spec.dollLipSynch && !spec.mainLipSynch
+                    });
+                }
+            },
+            onEnded: () => {
+                lipHandle?.stop();
+                lipHandle = null;
+                if (partSignal) partSignal.removeEventListener('abort', onAbortVoice);
+                resolveEnd?.();
+            }
+        }).then((started) => {
+            if (!started) {
+                if (partSignal) partSignal.removeEventListener('abort', onAbortVoice);
+                resolveEnd?.();
+            }
+            return started;
+        }).catch(() => {
+            if (partSignal) partSignal.removeEventListener('abort', onAbortVoice);
+            resolveEnd?.();
+            return false;
+        });
     });
-    const endDrag = () => {
-        pointerDown = false;
-        dragging = false;
-        scrollEl.style.cursor = 'grab';
-    };
-    scrollEl.addEventListener('pointerup', endDrag);
-    scrollEl.addEventListener('pointercancel', endDrag);
-    scrollEl.addEventListener('pointerleave', endDrag);
-}
-
-function createStageDom({
-    onSkipClick,
-    onLogClick,
-    onAutoClick,
-    onPauseClick,
-    onLogClose,
-    onPauseResume,
-    onPauseExit
-}) {
-    const overlay = document.createElement('div');
-    overlay.id = 'storyPlayerOverlay';
-    overlay.setAttribute('aria-label', 'Story playback');
-
-    const turnEffectLayer = document.createElement('div');
-    turnEffectLayer.className = 'storyTurnEffectLayer';
-
-    const narrationBg = document.createElement('div');
-    narrationBg.className = 'storyNarrationBg';
-
-    const fnarrationCover = document.createElement('div');
-    fnarrationCover.className = 'storyFnarrationCover';
-
-    const narrationCover = document.createElement('div');
-    narrationCover.className = 'storyNarrationCover';
-
-    // Scaled 1024 x viewH UI stage for dialogue, narration, Fnarration, AV subtitles & choices
-    const stage = document.createElement('div');
-    stage.className = 'storyStage';
-
-    const dialogueLayer = document.createElement('div');
-    dialogueLayer.className = 'storyDialogueLayer';
-
-    const narrationWrap = document.createElement('div');
-    narrationWrap.className = 'storyNarrationWrap';
-    const narrationText = document.createElement('div');
-    narrationText.className = 'storyNarrationText';
-    narrationWrap.appendChild(narrationText);
-
-    const fnarrationBox = document.createElement('div');
-    fnarrationBox.className = 'storyFnarrationBox';
-    const fnarrationText = document.createElement('div');
-    fnarrationText.className = 'storyFnarrationText';
-    fnarrationBox.appendChild(fnarrationText);
-
-    const speechBox = document.createElement('div');
-    speechBox.className = 'storySpeechBox pos-left has-name';
-
-    const speakerName = document.createElement('div');
-    speakerName.className = 'storySpeakerName';
-
-    const speechText = document.createElement('div');
-    speechText.className = 'storySpeechText';
-
-    const nextIndicator = document.createElement('div');
-    nextIndicator.className = 'storyNextIndicator';
-    const nextShadow = document.createElement('div');
-    nextShadow.className = 'storyNextShadow';
-    const nextArrow = document.createElement('div');
-    nextArrow.className = 'storyNextArrow';
-    nextIndicator.appendChild(nextShadow);
-    nextIndicator.appendChild(nextArrow);
-
-    speechBox.appendChild(speakerName);
-    speechBox.appendChild(speechText);
-    speechBox.appendChild(nextIndicator);
-
-    const avBox = document.createElement('div');
-    avBox.className = 'storyAvBox';
-    const avInner = document.createElement('div');
-    avInner.className = 'storyAvInner';
-    const avName = document.createElement('div');
-    avName.className = 'storyAvName';
-    const avTextWrap = document.createElement('div');
-    avTextWrap.className = 'storyAvTextWrap';
-    const avText = document.createElement('div');
-    avText.className = 'storyAvText';
-    const avNextIndicator = document.createElement('div');
-    avNextIndicator.className = 'storyNextIndicator';
-    const avNextShadow = document.createElement('div');
-    avNextShadow.className = 'storyNextShadow';
-    const avNextArrow = document.createElement('div');
-    avNextArrow.className = 'storyNextArrow';
-    avNextIndicator.appendChild(avNextShadow);
-    avNextIndicator.appendChild(avNextArrow);
-    avTextWrap.appendChild(avText);
-    avTextWrap.appendChild(avNextIndicator);
-    avInner.appendChild(avName);
-    avInner.appendChild(avTextWrap);
-    avBox.appendChild(avInner);
-
-    const selectOverlay = document.createElement('div');
-    selectOverlay.className = 'storySelectOverlay';
-
-    dialogueLayer.appendChild(speechBox);
-    dialogueLayer.appendChild(avBox);
-    stage.appendChild(dialogueLayer);
-    stage.appendChild(selectOverlay);
-
-    // Scaled 1024 x viewH narration stage (native LayoutOrder = 14, above flash at 10 & dialogue at 8)
-    const narrationStage = document.createElement('div');
-    narrationStage.className = 'storyNarrationStage';
-    narrationStage.appendChild(narrationWrap);
-    narrationStage.appendChild(fnarrationBox);
-
-    // Scaled 1024 x viewH stage for front items (`messageFront`, `top`, `anchor: "skip"`)
-    const frontItemStage = document.createElement('div');
-    frontItemStage.className = 'storyFrontItemStage';
-    const frontItemLayer = document.createElement('div');
-    frontItemLayer.className = 'storyFrontItemLayer';
-    frontItemStage.appendChild(frontItemLayer);
-
-    // Full-bleed flash overlay (`flashEffect`)
-    const flashLayer = document.createElement('div');
-    flashLayer.className = 'storyFlashLayer';
-
-    // Full-bleed transition curtain (above dialogue/items/flash, below HUD)
-    const curtain = document.createElement('div');
-    curtain.className = 'storyCurtain';
-
-    // Scaled 1024 x viewH faction logo curtain stage (native scale 1.0, fixed-center clip wipes)
-    const curtainLogoStage = document.createElement('div');
-    curtainLogoStage.className = 'storyCurtainLogoStage';
-
-    // Scaled 1024 x viewH HUD stage (stays visible above fade curtains)
-    const hudStage = document.createElement('div');
-    hudStage.className = 'storyHudStage';
-
-    const hudLayer = document.createElement('div');
-    hudLayer.className = 'storyHudLayer';
-
-    const skipBtn = document.createElement('button');
-    skipBtn.type = 'button';
-    skipBtn.className = 'storySkipBtn se_decide';
-    skipBtn.setAttribute('aria-label', 'Skip story');
-    skipBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        onSkipClick();
-    });
-
-    const logBtn = document.createElement('button');
-    logBtn.type = 'button';
-    logBtn.className = 'storyHudCircleBtn storyLogBtn se_decide';
-    logBtn.setAttribute('aria-label', 'Story backlog');
-    logBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        onLogClick();
-    });
-
-    const autoBtn = document.createElement('button');
-    autoBtn.type = 'button';
-    autoBtn.className = 'storyHudCircleBtn storyAutoBtn se_decide';
-    autoBtn.setAttribute('aria-label', 'Toggle auto advance');
-    autoBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        onAutoClick();
-    });
-
-    const pauseBtn = document.createElement('button');
-    pauseBtn.type = 'button';
-    pauseBtn.className = 'storyHudCircleBtn storyPauseBtn se_decide';
-    pauseBtn.setAttribute('aria-label', 'Pause story');
-    pauseBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        onPauseClick();
-    });
-
-    hudLayer.appendChild(skipBtn);
-    hudLayer.appendChild(logBtn);
-    hudLayer.appendChild(autoBtn);
-    hudLayer.appendChild(pauseBtn);
-    hudStage.appendChild(hudLayer);
-
-    // Backlog (`LOG`) modal
-    const logOverlay = document.createElement('div');
-    logOverlay.className = 'storyLogOverlay';
-    logOverlay.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (e.target === logOverlay) onLogClose();
-    });
-    const logStage = document.createElement('div');
-    logStage.className = 'storyLogStage';
-    const logScroll = document.createElement('div');
-    logScroll.className = 'storyLogScroll';
-    attachDragScroll(logScroll);
-    const logCloseBtn = document.createElement('button');
-    logCloseBtn.type = 'button';
-    logCloseBtn.className = 'storyLogCloseBtn se_cancel';
-    logCloseBtn.setAttribute('aria-label', 'Close backlog');
-    logCloseBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        onLogClose();
-    });
-    logStage.appendChild(logScroll);
-    logStage.appendChild(logCloseBtn);
-    logOverlay.appendChild(logStage);
-
-    // Pause dialog (`PAUSE`) modal — native Magia Record popup frame (bg_popup + title ribbon + b_white buttons)
-    const pauseOverlay = document.createElement('div');
-    pauseOverlay.className = 'storyPauseOverlay';
-    pauseOverlay.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (e.target === pauseOverlay) onPauseResume();
-    });
-    const pauseStage = document.createElement('div');
-    pauseStage.className = 'storyPauseStage';
-    const pauseCard = document.createElement('div');
-    pauseCard.className = 'storyPauseCard';
-    const pauseTitle = document.createElement('h3');
-    pauseTitle.className = 'storyPauseTitle';
-    pauseTitle.textContent = 'Pause Story';
-    const pauseMsg = document.createElement('div');
-    pauseMsg.className = 'storyPauseMsg';
-    pauseMsg.innerHTML = 'Pause watching this story?<br>Next time, you can resume from where you left off.<br>*If saved data already exists, it will be overwritten.';
-    const pauseActions = document.createElement('div');
-    pauseActions.className = 'storyPauseActions';
-    const pauseResumeBtn = document.createElement('button');
-    pauseResumeBtn.type = 'button';
-    pauseResumeBtn.className = 'storyPauseActionBtn storyPauseNoBtn se_cancel';
-    pauseResumeBtn.textContent = 'No';
-    pauseResumeBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        onPauseResume();
-    });
-    const pauseExitBtn = document.createElement('button');
-    pauseExitBtn.type = 'button';
-    pauseExitBtn.className = 'storyPauseActionBtn storyPauseYesBtn se_decide';
-    pauseExitBtn.textContent = 'Yes';
-    pauseExitBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        onPauseExit();
-    });
-    pauseActions.appendChild(pauseResumeBtn);
-    pauseActions.appendChild(pauseExitBtn);
-    pauseCard.appendChild(pauseTitle);
-    pauseCard.appendChild(pauseMsg);
-    pauseCard.appendChild(pauseActions);
-    pauseStage.appendChild(pauseCard);
-    pauseOverlay.appendChild(pauseStage);
-
-    const tapLayer = document.createElement('div');
-    tapLayer.className = 'storyTapLayer';
-    hudStage.appendChild(tapLayer);
-
-    // Player Name Input (`inputText`) modal
-    const inputOverlay = document.createElement('div');
-    inputOverlay.className = 'storyInputOverlay';
-    inputOverlay.addEventListener('click', (e) => {
-        e.stopPropagation();
-    });
-    const inputStage = document.createElement('div');
-    inputStage.className = 'storyInputStage';
-    const inputCard = document.createElement('form');
-    inputCard.className = 'storyInputCard';
-    const inputTitle = document.createElement('h3');
-    inputTitle.className = 'storyInputTitle';
-    inputTitle.textContent = 'Enter your name';
-    const inputField = document.createElement('input');
-    inputField.type = 'text';
-    inputField.className = 'storyInputField';
-    inputField.maxLength = 8;
-    const inputSubmitBtn = document.createElement('button');
-    inputSubmitBtn.type = 'submit';
-    inputSubmitBtn.className = 'storyInputSubmitBtn se_decide';
-    inputSubmitBtn.textContent = 'Confirm';
-    inputCard.appendChild(inputTitle);
-    inputCard.appendChild(inputField);
-    inputCard.appendChild(inputSubmitBtn);
-    inputStage.appendChild(inputCard);
-    inputOverlay.appendChild(inputStage);
-
-    overlay.appendChild(turnEffectLayer);
-    overlay.appendChild(stage);
-    overlay.appendChild(flashLayer);
-    overlay.appendChild(narrationBg);
-    overlay.appendChild(fnarrationCover);
-    overlay.appendChild(narrationCover);
-    overlay.appendChild(narrationStage);
-    overlay.appendChild(frontItemStage);
-    overlay.appendChild(curtain);
-    overlay.appendChild(curtainLogoStage);
-    overlay.appendChild(hudStage);
-    overlay.appendChild(logOverlay);
-    overlay.appendChild(pauseOverlay);
-    overlay.appendChild(inputOverlay);
 
     return {
-        overlay,
-        stage,
-        narrationStage,
-        frontItemStage,
-        frontItemLayer,
-        hudStage,
-        tapLayer,
-        turnEffectLayer,
-        flashLayer,
-        narrationWrap,
-        narrationBg,
-        fnarrationCover,
-        narrationCover,
-        narrationText,
-        fnarrationBox,
-        fnarrationText,
-        speechBox,
-        speakerName,
-        speechText,
-        nextIndicator,
-        avBox,
-        avName,
-        avTextWrap,
-        avText,
-        avNextIndicator,
-        selectOverlay,
-        curtain,
-        curtainLogoStage,
-        activeCurtainLogo: null,
-        skipBtn,
-        logBtn,
-        autoBtn,
-        pauseBtn,
-        logOverlay,
-        logStage,
-        logScroll,
-        logCloseBtn,
-        pauseOverlay,
-        pauseStage,
-        inputOverlay,
-        inputStage,
-        inputTitle,
-        inputCard,
-        inputField
+        hasVoice: true,
+        anyStartedPromise: Promise.all(promises).then((results) => results.some(Boolean)),
+        allEndedPromise: Promise.all(endedPromises).then(() => {})
     };
-}
-
-function waitMs(ms, signal) {
-    if (ms <= 0) return Promise.resolve();
-    return new Promise((resolve) => {
-        if (signal?.aborted) {
-            resolve();
-            return;
-        }
-        const onAbort = () => {
-            clearTimeout(timer);
-            resolve();
-        };
-        const timer = setTimeout(() => {
-            if (signal) signal.removeEventListener('abort', onAbort);
-            resolve();
-        }, ms);
-        if (signal) signal.addEventListener('abort', onAbort, { once: true });
-    });
-}
-
-function destroyPixiSlide(slide) {
-    if (!slide || slide.destroyed) return;
-    try { if (slide.parent) slide.parent.removeChild(slide); } catch {}
-    try {
-        if (slide.__mrIsSolidBg || slide.__mrBorrowedTexture) {
-            slide.destroy({ children: true });
-        } else {
-            slide.destroy({ children: true, texture: true, baseTexture: true });
-        }
-    } catch {}
-}
-
-function clearPixiBg(bgContainer, bgState) {
-    if (bgState) {
-        bgState.loadToken++;
-        bgState.fadeToken++;
-        bgState.currentSpec = null;
-        if (bgState.fadeRafId) {
-            cancelAnimationFrame(bgState.fadeRafId);
-            bgState.fadeRafId = 0;
-        }
-        if (bgState.fadeResolve) {
-            const resolve = bgState.fadeResolve;
-            bgState.fadeResolve = null;
-            resolve();
-        }
-    }
-    if (!bgContainer || bgContainer.destroyed) return;
-    while (bgContainer.children.length > 0) {
-        destroyPixiSlide(bgContainer.children[0]);
-    }
-}
-
-function syncPixiBgLayout(bgContainer) {
-    if (!bgContainer || bgContainer.destroyed) return;
-    const viewH = window.VIEWPORT?.viewH || HOME16_H;
-    for (const slide of bgContainer.children) {
-        if (!slide || slide.destroyed) continue;
-        if (slide.__mrIsSolidBg) {
-            slide.clear();
-            slide.beginFill(slide.__mrSolidColor ?? 0x000000);
-            slide.drawRect(-2, -2, WORLD_W + 4, viewH + 4);
-            slide.endFill();
-        } else {
-            slide.position.set(WORLD_W / 2, viewH / 2);
-            const nw = slide.__mrNaturalW || WORLD_W;
-            const nh = slide.__mrNaturalH || 768;
-            slide.scale.set(Math.max(WORLD_W / nw, viewH / nh));
-        }
-    }
-}
-
-function loadBgImageFallback(url, signal) {
-    return new Promise((resolve, reject) => {
-        if (signal?.aborted) {
-            reject(new DOMException('Aborted', 'AbortError'));
-            return;
-        }
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        const onAbort = () => {
-            img.src = '';
-            reject(new DOMException('Aborted', 'AbortError'));
-        };
-        if (signal) signal.addEventListener('abort', onAbort, { once: true });
-        img.onload = () => {
-            if (signal) signal.removeEventListener('abort', onAbort);
-            resolve(img);
-        };
-        img.onerror = () => {
-            if (signal) signal.removeEventListener('abort', onAbort);
-            reject(new Error(`BG load failed: ${url}`));
-        };
-        img.src = url;
-    });
-}
-
-async function resolveBgSpec(bgName, assets, resourceBase, signal) {
-    const raw = String(bgName || '').trim();
-    if (!raw) return { kind: 'solid', color: 0x000000 };
-    const lower = raw.toLowerCase();
-    if (lower === 'white') return { kind: 'solid', color: 0xffffff };
-    if (BLACK_BG_KEYWORDS.has(lower) || !/\.(jpg|jpeg|png|webp)$/i.test(raw)) {
-        return { kind: 'solid', color: 0x000000 };
-    }
-    let img = assets?.bgs?.get(raw) || null;
-    if (!img) {
-        try {
-            img = await loadBgImageFallback(`${resourceBase}/image_native/bg/story/${raw}`, signal);
-        } catch (err) {
-            if (err?.name === 'AbortError') throw err;
-            img = null;
-        }
-    }
-    return img ? { kind: 'image', img } : { kind: 'solid', color: 0x000000 };
-}
-
-async function applyPixiBackground(bgContainer, bgState, bgName, assets, resourceBase, { crossfade = false, cameraPan = false, exitWitchSpace = false, signal = null } = {}) {
-    if (!bgContainer || bgContainer.destroyed) return { fadePromise: Promise.resolve() };
-    const raw = String(bgName || '').trim();
-    if (!raw) return { fadePromise: Promise.resolve() };
-
-    const myLoadToken = ++bgState.loadToken;
-    const lower = raw.toLowerCase();
-    let slide;
-    let nextSpec = null;
-
-    if (lower === 'white' || BLACK_BG_KEYWORDS.has(lower)) {
-        const g = new PIXI.Graphics();
-        g.__mrIsSolidBg = true;
-        g.__mrSolidColor = lower === 'white' ? 0xffffff : 0x000000;
-        slide = g;
-        nextSpec = { kind: 'solid', color: g.__mrSolidColor };
-    } else if (!/\.(jpg|jpeg|png|webp)$/i.test(raw)) {
-        console.warn(`[story-player] Unrecognized background keyword "${raw}", falling back to black`);
-        const g = new PIXI.Graphics();
-        g.__mrIsSolidBg = true;
-        g.__mrSolidColor = 0x000000;
-        slide = g;
-        nextSpec = { kind: 'solid', color: 0x000000 };
-    } else {
-        let img = assets?.bgs?.get(raw) || null;
-        if (!img) {
-            console.warn(`[story-player] Background image not preloaded, loading fallback: ${raw}`);
-            try {
-                img = await loadBgImageFallback(`${resourceBase}/image_native/bg/story/${raw}`, signal);
-            } catch (err) {
-                if (err?.name === 'AbortError') return { fadePromise: Promise.resolve() };
-                console.warn(`[story-player] Failed to load background image "${raw}":`, err?.message || err);
-                img = null;
-            }
-        }
-        if (myLoadToken !== bgState.loadToken || bgContainer.destroyed || signal?.aborted) {
-            return { fadePromise: Promise.resolve() };
-        }
-
-        if (img) {
-            // Not PIXI.Texture.from(img): that registers in PIXI's global BaseTextureCache, which
-            // destroy({ texture: true, baseTexture: true }) would then corrupt for other users of img.
-            const tex = new PIXI.Texture(new PIXI.BaseTexture(img));
-            const sp = new PIXI.Sprite(tex);
-            sp.anchor.set(0.5, 0.5);
-            sp.__mrNaturalW = tex.width || img.naturalWidth || WORLD_W;
-            sp.__mrNaturalH = tex.height || img.naturalHeight || 768;
-            slide = sp;
-            nextSpec = { kind: 'image', img };
-        } else {
-            const g = new PIXI.Graphics();
-            g.__mrIsSolidBg = true;
-            g.__mrSolidColor = 0x000000;
-            slide = g;
-            nextSpec = { kind: 'solid', color: 0x000000 };
-        }
-    }
-
-    if ((crossfade || cameraPan || exitWitchSpace) && bgContainer.children.length > 0) {
-        bgState.currentSpec = nextSpec;
-        const myFadeToken = ++bgState.fadeToken;
-        if (bgState.fadeRafId) {
-            cancelAnimationFrame(bgState.fadeRafId);
-            bgState.fadeRafId = 0;
-        }
-        if (bgState.fadeResolve) {
-            const prevResolve = bgState.fadeResolve;
-            bgState.fadeResolve = null;
-            prevResolve();
-        }
-        // Keep only the most recent underlying slide during quick taps
-        while (bgContainer.children.length > 1) {
-            destroyPixiSlide(bgContainer.children[0]);
-        }
-        const prevSlide = bgContainer.children[0];
-        if (prevSlide) {
-            prevSlide.alpha = 1;
-        }
-        let wavePlane = null;
-        let waveVertBuf = null;
-        let waveOrigVerts = null;
-        if (exitWitchSpace) {
-            // Native StoryBgUnit::setBgChangeEffect("exitWitchSpace"):
-            // New BG sits behind old BG; old BG fades out over 1.6s with
-            // EaseOut(Waves3D(1.6s, Size(50,50), waves=5, amp=12.0), 2.0) in 3D perspective.
-            slide.alpha = 1;
-            bgContainer.addChildAt(slide, 0);
-            if (prevSlide && !prevSlide.destroyed && !prevSlide.__mrIsSolidBg && prevSlide.texture && typeof PIXI !== 'undefined' && PIXI.SimplePlane) {
-                try {
-                    const plane = new PIXI.SimplePlane(prevSlide.texture, EXIT_WITCH_SPACE_GRID + 1, EXIT_WITCH_SPACE_GRID + 1);
-                    const nw = prevSlide.__mrNaturalW || prevSlide.texture.width || WORLD_W;
-                    const nh = prevSlide.__mrNaturalH || prevSlide.texture.height || 768;
-                    plane.__mrNaturalW = nw;
-                    plane.__mrNaturalH = nh;
-                    plane.__mrBorrowedTexture = true;
-                    plane.pivot.set(nw * 0.5, nh * 0.5);
-                    plane.alpha = 1;
-                    prevSlide.visible = false;
-                    bgContainer.addChild(plane);
-                    wavePlane = plane;
-                    waveVertBuf = plane.geometry.getBuffer('aVertexPosition');
-                    waveOrigVerts = waveVertBuf?.data ? new Float32Array(waveVertBuf.data) : null;
-                } catch {
-                    wavePlane = null;
-                    waveVertBuf = null;
-                    waveOrigVerts = null;
-                    prevSlide.visible = true;
-                }
-            }
-        } else {
-            slide.alpha = 0;
-            bgContainer.addChild(slide);
-        }
-        syncPixiBgLayout(bgContainer);
-
-        const panOffset = cameraPan ? 90 : 0;
-        const durMs = exitWitchSpace
-            ? BG_EXIT_WITCH_SPACE_MS
-            : (cameraPan ? BG_CAMERA_PAN_MS : BG_CROSSFADE_MS);
-        if (cameraPan && !slide.__mrIsSolidBg) {
-            slide.x = (WORLD_W / 2) + panOffset;
-        }
-
-        const fadePromise = new Promise((resolve) => {
-            let done = false;
-            const cleanupWavePlane = () => {
-                if (wavePlane && !wavePlane.destroyed) {
-                    destroyPixiSlide(wavePlane);
-                }
-                wavePlane = null;
-                waveVertBuf = null;
-                waveOrigVerts = null;
-            };
-            const finish = () => {
-                if (done) return;
-                done = true;
-                cleanupWavePlane();
-                if (!slide.destroyed && !slide.__mrIsSolidBg) slide.x = WORLD_W / 2;
-                if (bgState.fadeResolve === finish) bgState.fadeResolve = null;
-                if (signal) signal.removeEventListener('abort', onAbort);
-                resolve();
-            };
-            const onAbort = () => {
-                if (myFadeToken === bgState.fadeToken && bgState.fadeRafId) {
-                    cancelAnimationFrame(bgState.fadeRafId);
-                    bgState.fadeRafId = 0;
-                }
-                cleanupWavePlane();
-                if (exitWitchSpace && prevSlide && !prevSlide.destroyed && prevSlide !== slide) {
-                    destroyPixiSlide(prevSlide);
-                }
-                finish();
-            };
-            bgState.fadeResolve = finish;
-            if (signal?.aborted) {
-                onAbort();
-                return;
-            }
-            if (signal) signal.addEventListener('abort', onAbort, { once: true });
-
-            let start = 0;
-            const step = (now) => {
-                if (myFadeToken !== bgState.fadeToken || bgContainer.destroyed || slide.destroyed || signal?.aborted) {
-                    finish();
-                    return;
-                }
-                if (!start) start = now;
-                const linear = Math.min(1, (now - start) / durMs);
-                if (exitWitchSpace) {
-                    if (wavePlane && !wavePlane.destroyed && waveVertBuf && waveOrigVerts) {
-                        wavePlane.alpha = 1 - linear;
-                        const viewH = window.VIEWPORT?.viewH || HOME16_H;
-                        const zEye = viewH / 1.1566;
-                        // Cocos EaseOut(rate=2.0): pow(t, 1 / 2.0) = sqrt(t); 5 waves * 2*PI = 10*PI
-                        const phase = Math.sqrt(linear) * Math.PI * 2 * EXIT_WITCH_SPACE_WAVES;
-                        const halfW = wavePlane.__mrNaturalW * 0.5;
-                        const halfH = wavePlane.__mrNaturalH * 0.5;
-                        const sc = wavePlane.scale.x || 1;
-                        const data = waveVertBuf.data;
-                        for (let k = 0; k < data.length; k += 2) {
-                            const ox = waveOrigVerts[k];
-                            const oy = waveOrigVerts[k + 1];
-                            const vx = (WORLD_W * 0.5) + (ox - halfW) * sc;
-                            const vy = (viewH * 0.5) + (oy - halfH) * sc;
-                            // Cocos2d-x Waves3D::update (+Y up -> viewH - vy):
-                            // v.z = sin(phase + (v.x + v.y) * 0.01) * 12.0
-                            const z = Math.sin(phase + (vx + (viewH - vy)) * 0.01) * EXIT_WITCH_SPACE_AMPLITUDE;
-                            const persp = zEye / (zEye - z);
-                            data[k] = halfW + (ox - halfW) * persp;
-                            data[k + 1] = halfH + (oy - halfH) * persp;
-                        }
-                        waveVertBuf.update();
-                    } else if (prevSlide && !prevSlide.destroyed) {
-                        prevSlide.alpha = 1 - linear;
-                    }
-                } else {
-                    const eased = cameraPan ? Math.sin((linear * Math.PI) / 2) : linear;
-                    slide.alpha = eased;
-                    if (cameraPan) {
-                        if (!slide.__mrIsSolidBg) slide.x = (WORLD_W / 2) + panOffset * (1 - eased);
-                        if (prevSlide && !prevSlide.destroyed && !prevSlide.__mrIsSolidBg) {
-                            prevSlide.x = (WORLD_W / 2) - panOffset * eased;
-                        }
-                    }
-                }
-                if (linear < 1) {
-                    bgState.fadeRafId = requestAnimationFrame(step);
-                } else {
-                    bgState.fadeRafId = 0;
-                    for (let i = bgContainer.children.length - 1; i >= 0; i -= 1) {
-                        const ch = bgContainer.children[i];
-                        if (ch !== slide) destroyPixiSlide(ch);
-                    }
-                    finish();
-                }
-            };
-            bgState.fadeRafId = requestAnimationFrame(step);
-        });
-        return { fadePromise };
-    }
-
-    clearPixiBg(bgContainer, bgState);
-    bgState.currentSpec = nextSpec;
-    bgContainer.addChild(slide);
-    syncPixiBgLayout(bgContainer);
-    return { fadePromise: Promise.resolve() };
-}
-
-function clearCurtainLogos(dom) {
-    if (!dom) return;
-    if (dom.curtainLogoStage) {
-        dom.curtainLogoStage.innerHTML = '';
-    }
-    dom.activeCurtainLogo = null;
-}
-
-function createCurtainLogoWrap(logoUrl) {
-    const wrap = document.createElement('div');
-    wrap.className = 'storyCurtainLogoWrap';
-    const img = document.createElement('img');
-    img.className = 'storyCurtainLogo';
-    img.alt = '';
-    img.draggable = false;
-    img.src = logoUrl;
-    wrap.appendChild(img);
-    return wrap;
-}
-
-async function runCurtainTransition(dom, kind, customTimeSec, direction, { assets = null, resourceBase = '', effectsManager = null, signal = null } = {}) {
-    if (!kind || signal?.aborted) return;
-    const raw = String(kind).trim();
-    const lower = raw.toLowerCase();
-    const isWhite = lower.includes('white');
-    const isFast = lower.includes('fast');
-    const isRoll = lower.includes('roll');
-    const isFilm = lower.includes('film');
-    const logoMatch = raw.match(/logo_([a-z0-9]+)/i);
-    const faction = logoMatch ? logoMatch[1].toLowerCase() : null;
-
-    const durationMs = Number.isFinite(Number(customTimeSec)) && Number(customTimeSec) >= 0
-        ? Math.round(Number(customTimeSec) * 1000)
-        : (isFast ? FAST_FADE_MS : (isRoll ? ROLL_FADE_MS : DEFAULT_FADE_MS));
-
-    dom.curtain.classList.toggle('white', isWhite);
-
-    if (isFilm && effectsManager) {
-        void effectsManager.playFilmCutTransition({ signal });
-    }
-
-    const preloadedLogo = faction ? assets?.logos?.get(faction) : null;
-    const logoUrl = faction
-        ? (preloadedLogo?.src || (resourceBase ? `${resourceBase}/image_native/effect/story/logo_${faction}.png` : ''))
-        : '';
-
-    // Native StoryTurnChangeUnit faction logo transitions (`rollInLogo_*`, `rollOutLogo_*`, `fadeInLogo_*`, `fadeOutLogo_*`):
-    // Logos render at native 1.0 scale centered in 1024xviewH, clipped right-to-left while staying visually fixed.
-    if (faction && logoUrl && dom.curtainLogoStage) {
-        if (isRoll && direction === 'in') {
-            clearCurtainLogos(dom);
-            const logoWrap = createCurtainLogoWrap(logoUrl);
-            logoWrap.style.opacity = '1';
-            logoWrap.style.transition = 'none';
-            logoWrap.style.clipPath = 'inset(0% 0% 0% 100%)';
-            dom.curtainLogoStage.appendChild(logoWrap);
-            dom.activeCurtainLogo = logoWrap;
-
-            dom.curtain.classList.add('roll-mode');
-            dom.curtain.style.clipPath = '';
-            dom.curtain.style.transitionProperty = 'none';
-            dom.curtain.style.transitionDuration = '0ms';
-            dom.curtain.style.opacity = '1';
-            dom.curtain.style.transform = 'translateX(100%)';
-            void dom.curtain.offsetWidth;
-            void logoWrap.offsetWidth;
-
-            dom.curtain.style.transitionProperty = 'transform';
-            dom.curtain.style.transitionDuration = `${durationMs}ms`;
-            dom.curtain.style.transitionTimingFunction = 'linear';
-            dom.curtain.style.transform = 'translateX(0%)';
-
-            logoWrap.style.transition = `clip-path ${durationMs}ms linear`;
-            logoWrap.style.clipPath = 'inset(0% 0% 0% 0%)';
-            await waitMs(durationMs, signal);
-            if (signal?.aborted) return;
-            // Native setEffectRollInLogo built-in holdDelay = 0.2s
-            await waitMs(200, signal);
-            return;
-        }
-
-        if (isRoll && direction === 'out') {
-            // Phase 1: 1.0s simultaneous right-to-left split wipe from previous logo (if any) into new logo
-            const oldLogo = dom.activeCurtainLogo;
-            const newLogo = createCurtainLogoWrap(logoUrl);
-            newLogo.style.opacity = '1';
-            newLogo.style.transition = 'none';
-            newLogo.style.clipPath = 'inset(0% 0% 0% 100%)';
-            dom.curtainLogoStage.appendChild(newLogo);
-            dom.activeCurtainLogo = newLogo;
-
-            dom.curtain.classList.add('roll-mode');
-            dom.curtain.style.clipPath = '';
-            dom.curtain.style.transitionProperty = 'none';
-            dom.curtain.style.transitionDuration = '0ms';
-            dom.curtain.style.opacity = '1';
-            dom.curtain.style.transform = 'translateX(0%)';
-            void newLogo.offsetWidth;
-
-            if (oldLogo) {
-                oldLogo.style.transition = 'none';
-                oldLogo.style.clipPath = 'inset(0% 0% 0% 0%)';
-                void oldLogo.offsetWidth;
-                oldLogo.style.transition = 'clip-path 1000ms linear';
-                oldLogo.style.clipPath = 'inset(0% 100% 0% 0%)';
-            }
-            newLogo.style.transition = 'clip-path 1000ms linear';
-            newLogo.style.clipPath = 'inset(0% 0% 0% 0%)';
-            await waitMs(1000, signal);
-            if (oldLogo && oldLogo.parentNode) oldLogo.parentNode.removeChild(oldLogo);
-            if (signal?.aborted) return;
-
-            // Phase 2: Native setEffectRollOutLogo built-in holdDelay = 0.8s
-            await waitMs(800, signal);
-            if (signal?.aborted) return;
-
-            // Phase 3: Roll out new logo + curtain together right-to-left
-            dom.curtain.style.transitionProperty = 'transform';
-            dom.curtain.style.transitionDuration = `${durationMs}ms`;
-            dom.curtain.style.transitionTimingFunction = 'linear';
-            dom.curtain.style.transform = 'translateX(-100%)';
-
-            newLogo.style.transition = `clip-path ${durationMs}ms linear`;
-            newLogo.style.clipPath = 'inset(0% 100% 0% 0%)';
-            await waitMs(durationMs, signal);
-
-            dom.curtain.style.transitionProperty = 'none';
-            dom.curtain.style.transitionDuration = '0ms';
-            dom.curtain.style.opacity = '0';
-            dom.curtain.style.transform = '';
-            dom.curtain.classList.remove('roll-mode');
-            clearCurtainLogos(dom);
-            return;
-        }
-
-        if (!isRoll && direction === 'in') {
-            clearCurtainLogos(dom);
-            dom.curtain.classList.remove('roll-mode');
-            dom.curtain.style.transform = '';
-            dom.curtain.style.clipPath = '';
-            dom.curtain.style.transitionProperty = 'opacity';
-            dom.curtain.style.transitionDuration = `${durationMs}ms`;
-            dom.curtain.style.transitionTimingFunction = 'linear';
-            void dom.curtain.offsetWidth;
-            dom.curtain.style.opacity = '1';
-            await waitMs(durationMs, signal);
-            if (signal?.aborted) return;
-
-            const logoWrap = createCurtainLogoWrap(logoUrl);
-            logoWrap.style.opacity = '0';
-            logoWrap.style.transition = 'none';
-            dom.curtainLogoStage.appendChild(logoWrap);
-            dom.activeCurtainLogo = logoWrap;
-            void logoWrap.offsetWidth;
-            logoWrap.style.transition = 'opacity 400ms linear';
-            logoWrap.style.opacity = '1';
-            await waitMs(400, signal);
-            if (signal?.aborted) return;
-            await waitMs(200, signal);
-            return;
-        }
-
-        if (!isRoll && direction === 'out') {
-            // Native setEffectFadeOutLogo: fade out previous logo (if any) & fade in new logo (0.4s) -> hold 1.0s -> fade out logo (0.4s) -> fade out curtain
-            const oldLogo = dom.activeCurtainLogo;
-            const newLogo = createCurtainLogoWrap(logoUrl);
-            newLogo.style.opacity = '0';
-            newLogo.style.transition = 'none';
-            dom.curtainLogoStage.appendChild(newLogo);
-            dom.activeCurtainLogo = newLogo;
-            void newLogo.offsetWidth;
-
-            if (oldLogo) {
-                oldLogo.style.transition = 'opacity 400ms linear';
-                oldLogo.style.opacity = '0';
-            }
-            newLogo.style.transition = 'opacity 400ms linear';
-            newLogo.style.opacity = '1';
-            await waitMs(400, signal);
-            if (oldLogo && oldLogo.parentNode) oldLogo.parentNode.removeChild(oldLogo);
-            if (signal?.aborted) return;
-
-            await waitMs(1000, signal);
-            if (signal?.aborted) return;
-
-            newLogo.style.transition = 'opacity 400ms linear';
-            newLogo.style.opacity = '0';
-            await waitMs(400, signal);
-            clearCurtainLogos(dom);
-            if (signal?.aborted) return;
-
-            dom.curtain.classList.remove('roll-mode');
-            dom.curtain.style.transform = '';
-            dom.curtain.style.clipPath = '';
-            dom.curtain.style.transitionProperty = 'opacity';
-            dom.curtain.style.transitionDuration = `${durationMs}ms`;
-            dom.curtain.style.transitionTimingFunction = 'linear';
-            void dom.curtain.offsetWidth;
-            dom.curtain.style.opacity = '0';
-            await waitMs(durationMs, signal);
-            return;
-        }
-    } else if (direction === 'in') {
-        clearCurtainLogos(dom);
-    }
-
-    if (isRoll) {
-        dom.curtain.classList.add('roll-mode');
-        dom.curtain.style.clipPath = '';
-        dom.curtain.style.transitionProperty = 'none';
-        dom.curtain.style.transitionDuration = '0ms';
-        dom.curtain.style.opacity = '1';
-        dom.curtain.style.transform = direction === 'in' ? 'translateX(100%)' : 'translateX(0%)';
-        void dom.curtain.offsetWidth;
-        dom.curtain.style.transitionProperty = 'transform';
-        dom.curtain.style.transitionDuration = `${durationMs}ms`;
-        dom.curtain.style.transitionTimingFunction = 'linear';
-        dom.curtain.style.transform = direction === 'in' ? 'translateX(0%)' : 'translateX(-100%)';
-        await waitMs(durationMs, signal);
-        if (direction === 'out') {
-            dom.curtain.style.transitionProperty = 'none';
-            dom.curtain.style.transitionDuration = '0ms';
-            dom.curtain.style.opacity = '0';
-            dom.curtain.style.transform = '';
-            dom.curtain.classList.remove('roll-mode');
-        }
-    } else {
-        dom.curtain.classList.remove('roll-mode');
-        dom.curtain.style.transform = '';
-        dom.curtain.style.clipPath = '';
-        dom.curtain.style.transitionProperty = 'opacity';
-        dom.curtain.style.transitionDuration = `${durationMs}ms`;
-        dom.curtain.style.transitionTimingFunction = 'linear';
-        void dom.curtain.offsetWidth;
-        dom.curtain.style.opacity = direction === 'in' ? '1' : '0';
-        await waitMs(durationMs, signal);
-    }
-
-    if (direction === 'out') {
-        clearCurtainLogos(dom);
-    }
-}
-
-function hideDialogue(dom) {
-    dom.speechBox.classList.remove('visible', 'shout-shaking');
-    dom.nextIndicator.classList.remove('visible');
-}
-
-function hideAvDialogue(dom) {
-    dom.avBox.classList.remove('visible');
-    dom.avNextIndicator.classList.remove('visible');
-    dom.avNextIndicator.style.left = '';
-    dom.avName.textContent = '';
-    dom.avText.textContent = '';
-}
-
-function prepareAvBox(dom, { speaker, textColor, nameColor }) {
-    hideDialogue(dom);
-    dom.avBox.className = 'storyAvBox visible';
-    dom.avNextIndicator.classList.remove('visible');
-    dom.avNextIndicator.style.left = '';
-    const resolvedText = resolveStoryColor(textColor) || '#ffffff';
-    const resolvedName = resolveStoryColor(nameColor || textColor) || '#ffffff';
-    // Native StorySubtitleUnit::createMessageArea wraps non-empty names symmetrically in horizontal bars.
-    dom.avName.textContent = speaker ? `\u2015${speaker}\u2015` : '';
-    dom.avName.style.display = speaker ? '' : 'none';
-    dom.avName.style.color = resolvedName;
-    dom.avText.textContent = '';
-    dom.avText.style.color = resolvedText;
-}
-
-function setNarrationBg(dom, bgName, assets, resourceBase, { instant = false, crossfade = false, durationMs = NARRATION_FADE_MS } = {}) {
-    const raw = String(bgName || '').trim();
-    dom.narrationBg.style.transitionDuration = instant ? '0ms' : `${NARRATION_FADE_MS}ms`;
-    if (!raw) {
-        if (instant) {
-            dom.narrationBg.style.opacity = '0';
-            dom.narrationBg.textContent = '';
-        } else {
-            dom.narrationBg.style.opacity = '0';
-        }
-        return;
-    }
-
-    const slide = document.createElement('div');
-    slide.className = 'storyNarrationBgSlide';
-    slide.style.transitionDuration = `${durationMs}ms`;
-
-    const lower = raw.toLowerCase();
-    if (lower === 'narration') {
-        // narration.png is a transparent-center black vignette overlay (RGBA 0,0,0,1 -> 0,0,0,191)
-        slide.style.backgroundColor = 'transparent';
-        slide.style.backgroundImage = `url("${NARRATION_VIGNETTE_URL}")`;
-    } else if (lower === 'white') {
-        slide.style.backgroundColor = '#ffffff';
-    } else if (BLACK_BG_KEYWORDS.has(lower)) {
-        slide.style.backgroundColor = '#000000';
-    } else if (/\.(jpg|jpeg|png|webp)$/i.test(raw)) {
-        const preloaded = assets?.bgs?.get(raw);
-        if (!preloaded) {
-            console.warn(`[story-player] Narration background image not preloaded, using fallback URL: ${raw}`);
-        }
-        const url = preloaded?.src || `${resourceBase}/image_native/bg/story/${raw}`;
-        slide.style.backgroundColor = '#000000';
-        slide.style.backgroundImage = `url("${url}")`;
-    } else {
-        console.warn(`[story-player] Unrecognized narration background "${raw}", falling back to black`);
-        slide.style.backgroundColor = '#000000';
-    }
-
-    if (crossfade && dom.narrationBg.childElementCount > 0 && dom.narrationBg.style.opacity === '1') {
-        slide.classList.add('fade-in-init');
-        dom.narrationBg.appendChild(slide);
-        void slide.offsetWidth;
-        slide.classList.remove('fade-in-init');
-        setTimeout(() => {
-            while (dom.narrationBg.childElementCount > 1) {
-                dom.narrationBg.firstElementChild?.remove();
-            }
-        }, durationMs + 30);
-    } else {
-        dom.narrationBg.textContent = '';
-        dom.narrationBg.appendChild(slide);
-        if (instant) void dom.narrationBg.offsetWidth;
-        dom.narrationBg.style.opacity = '1';
-    }
-}
-
-function setNarrationCover(dom, opacityByte, { instant = false } = {}) {
-    const alpha = Math.max(0, Math.min(1, Number(opacityByte) / 255));
-    dom.narrationCover.style.transitionDuration = instant ? '0ms' : `${NARRATION_FADE_MS}ms`;
-    if (instant) void dom.narrationCover.offsetWidth;
-    dom.narrationCover.style.backgroundColor = `rgba(0, 0, 0, ${alpha})`;
-}
-
-function showNarrationLayer(dom, {
-    anchor,
-    coverOpacity,
-    fontSize,
-    lineSpace,
-    hAlign = 'center',
-    posX = 0,
-    lineMargin = null,
-    progressMode = false,
-    instant = false
-}) {
-    hideDialogue(dom);
-    dom.narrationWrap.classList.add('active');
-    dom.narrationWrap.classList.toggle('anchor-bottom', anchor === 'bottom');
-    dom.narrationCover.classList.toggle('anchor-bottom', anchor === 'bottom');
-    const isLeft = String(hAlign || '').toLowerCase() === 'left';
-    dom.narrationWrap.classList.toggle('align-left', isLeft);
-    dom.narrationText.classList.toggle('align-left', isLeft || progressMode);
-    dom.narrationText.style.marginLeft = isLeft && posX ? `${Number(posX)}px` : '';
-    dom.narrationText.style.fontSize = fontSize != null ? `${fontSize}px` : '';
-    dom.narrationText.style.visibility = fontSize === 0 ? 'hidden' : '';
-    dom.narrationText.style.gap = lineSpace != null ? `${Math.max(8, Math.round(lineSpace))}px` : '';
-    dom.narrationText.style.padding = lineMargin != null && isLeft ? `0 ${Number(lineMargin)}px 0 0` : '';
-    setNarrationCover(dom, coverOpacity, { instant });
-}
-
-async function hideNarrationLayer(dom, { instant = false, signal = null } = {}) {
-    const hasVisual = dom.narrationWrap.classList.contains('active')
-        || dom.narrationBg.childElementCount > 0
-        || dom.narrationBg.style.opacity === '1';
-    if (!hasVisual) return;
-    if (instant) {
-        dom.narrationText.textContent = '';
-        dom.narrationText.classList.remove('fading-out', 'align-left');
-        dom.narrationText.style.marginLeft = '';
-        dom.narrationText.style.padding = '';
-        dom.narrationText.style.visibility = '';
-        setNarrationBg(dom, '', null, '', { instant: true });
-        setNarrationCover(dom, 0, { instant: true });
-        dom.narrationCover.classList.remove('anchor-bottom');
-        dom.narrationWrap.classList.remove('active', 'anchor-bottom', 'align-left');
-        return;
-    }
-    dom.narrationText.classList.add('fading-out');
-    dom.narrationBg.style.transitionDuration = `${NARRATION_FADE_MS}ms`;
-    dom.narrationBg.style.opacity = '0';
-    setNarrationCover(dom, 0, { instant: false });
-    await waitMs(NARRATION_FADE_MS, signal);
-    dom.narrationText.textContent = '';
-    dom.narrationText.classList.remove('fading-out', 'align-left');
-    dom.narrationText.style.marginLeft = '';
-    dom.narrationText.style.padding = '';
-    dom.narrationText.style.visibility = '';
-    dom.narrationBg.textContent = '';
-    dom.narrationCover.classList.remove('anchor-bottom');
-    dom.narrationWrap.classList.remove('active', 'anchor-bottom', 'align-left');
-}
-
-function applyFnarrationCover(dom, state, assets, resourceBase, { instant = false } = {}) {
-    // Native StoryFreeNarrationUnit: m_bgCover is the positioned (coverW x coverH) box itself,
-    // not a full-screen curtain; keep legacy fnarrationCover transparent.
-    dom.fnarrationCover.style.transitionDuration = '0ms';
-    dom.fnarrationCover.style.backgroundImage = '';
-    dom.fnarrationCover.style.backgroundColor = 'rgba(0, 0, 0, 0)';
-
-    dom.fnarrationBox.style.transitionDuration = instant ? '0ms' : `${NARRATION_FADE_MS}ms`;
-    void dom.fnarrationBox.offsetWidth;
-    if (state.coverBg) {
-        const preloaded = assets?.bgs?.get(state.coverBg) || assets?.items?.get(state.coverBg);
-        const rel = String(state.coverBg).replace(/^\/+/, '').replace(/^resource\//i, '');
-        const url = preloaded?.src || `${resourceBase}/${rel}`;
-        dom.fnarrationBox.style.backgroundImage = `url("${url}")`;
-    } else {
-        dom.fnarrationBox.style.backgroundImage = '';
-    }
-    const alpha = Math.max(0, Math.min(1, Number(state.coverOpacity ?? 0) / 255));
-    const coverCol = resolveStoryColor(state.coverColor) || '#000000';
-    if (coverCol.startsWith('#') && coverCol.length === 7) {
-        const r = parseInt(coverCol.slice(1, 3), 16);
-        const g = parseInt(coverCol.slice(3, 5), 16);
-        const b = parseInt(coverCol.slice(5, 7), 16);
-        dom.fnarrationBox.style.backgroundColor = `rgba(${r}, ${g}, ${b}, ${alpha})`;
-    } else {
-        dom.fnarrationBox.style.backgroundColor = `rgba(0, 0, 0, ${alpha})`;
-    }
-}
-
-function showFnarrationLayer(dom, state, assets, resourceBase, { progressMode = false, instant = false } = {}) {
-    hideDialogue(dom);
-    const viewH = window.VIEWPORT?.viewH || HOME16_H;
-    const coverW = Number(state.width) > 0 ? Number(state.width) : WORLD_W;
-    const coverH = Number(state.height) > 0 ? Number(state.height) : viewH;
-    const offX = Number(state.x || 0);
-    const offY = Number(state.y || 0);
-    const leftPx = (WORLD_W - coverW) * 0.5 + offX;
-    let topPx;
-    if (state.anchor === 'top') {
-        topPx = -offY;
-    } else if (state.anchor === 'bottom') {
-        topPx = viewH - coverH - offY;
-    } else {
-        topPx = (viewH - coverH) * 0.5 - offY;
-    }
-
-    dom.fnarrationBox.style.left = `${leftPx}px`;
-    dom.fnarrationBox.style.top = `${topPx}px`;
-    dom.fnarrationBox.style.width = `${coverW}px`;
-    dom.fnarrationBox.style.height = `${coverH}px`;
-
-    // Native StoryFreeNarrationUnit applies scale = 0.9f to all narration labels.
-    const baseFs = Number(state.fontSize) > 0 ? Number(state.fontSize) : 22;
-    const scaledFs = baseFs * 0.9;
-    dom.fnarrationText.classList.toggle('progress-mode', progressMode);
-    dom.fnarrationText.classList.toggle('align-left', state.hAlignment === 'left');
-    dom.fnarrationText.classList.toggle('align-right', state.hAlignment === 'right');
-    dom.fnarrationText.style.fontSize = `${scaledFs.toFixed(2)}px`;
-    if (progressMode) {
-        const ls = state.lineSpace != null ? Number(state.lineSpace) : 20;
-        const lh = (baseFs + Math.max(0, ls - 8)) * 0.9;
-        dom.fnarrationText.style.lineHeight = `${lh.toFixed(2)}px`;
-        dom.fnarrationText.style.gap = '0px';
-        dom.fnarrationText.style.width = '100%';
-    } else {
-        const ls = state.lineSpace != null ? Number(state.lineSpace) : 24;
-        const lineBoxH = scaledFs * 1.25;
-        const step = (baseFs + ls) * 0.9;
-        dom.fnarrationText.style.lineHeight = `${lineBoxH.toFixed(2)}px`;
-        dom.fnarrationText.style.gap = `${Math.max(0, step - lineBoxH).toFixed(2)}px`;
-        dom.fnarrationText.style.width = `${WORLD_W}px`;
-    }
-    dom.fnarrationText.style.transform = state.posX ? `translateX(${Number(state.posX)}px)` : '';
-
-    const txtCol = resolveStoryColor(state.textColorRGB || state.textColor) || '#ffffff';
-    dom.fnarrationText.style.color = txtCol;
-
-    const outCol = resolveStoryColor(state.outlineColor) || '#000000';
-    const ow = Number(state.outlineWeight ?? 0);
-    if (ow > 0) {
-        dom.fnarrationText.style.webkitTextStroke = `${(ow * 2 * 0.9).toFixed(2)}px ${outCol}`;
-        dom.fnarrationText.style.paintOrder = 'stroke fill';
-        dom.fnarrationText.style.textShadow = 'none';
-    } else {
-        dom.fnarrationText.style.webkitTextStroke = '';
-        dom.fnarrationText.style.paintOrder = '';
-        dom.fnarrationText.style.textShadow = 'none';
-    }
-    applyFnarrationCover(dom, state, assets, resourceBase, { instant });
-    dom.fnarrationBox.classList.add('visible');
-}
-
-async function hideFnarrationLayer(dom, { instant = false, signal = null } = {}) {
-    const hasVisual = dom.fnarrationBox.classList.contains('visible')
-        || dom.fnarrationText.childElementCount > 0;
-    if (!hasVisual) return;
-    if (instant) {
-        dom.fnarrationText.textContent = '';
-        dom.fnarrationText.classList.remove('fading-out', 'progress-mode', 'align-left', 'align-right');
-        dom.fnarrationBox.style.transitionDuration = '0ms';
-        dom.fnarrationBox.classList.remove('visible');
-        dom.fnarrationBox.style.backgroundImage = '';
-        dom.fnarrationBox.style.backgroundColor = 'rgba(0, 0, 0, 0)';
-        return;
-    }
-    dom.fnarrationText.classList.add('fading-out');
-    dom.fnarrationBox.style.transitionDuration = `${NARRATION_FADE_MS}ms`;
-    dom.fnarrationBox.classList.remove('visible');
-    await waitMs(NARRATION_FADE_MS, signal);
-    dom.fnarrationText.textContent = '';
-    dom.fnarrationText.classList.remove('fading-out', 'progress-mode', 'align-left', 'align-right');
-    dom.fnarrationBox.style.backgroundImage = '';
-    dom.fnarrationBox.style.backgroundColor = 'rgba(0, 0, 0, 0)';
-}
-
-function prepareDialogueBox(dom, { position, speaker, isShout }) {
-    hideNarrationLayer(dom, { instant: true });
-    hideAvDialogue(dom);
-    const hasName = Boolean(speaker && !isShout);
-    dom.speechBox.className = 'storySpeechBox visible';
-    if (isShout) {
-        dom.speechBox.classList.add('style-shout');
-        void dom.speechBox.offsetWidth;
-        dom.speechBox.classList.add('shout-shaking');
-    } else {
-        dom.speechBox.classList.add(`pos-${position}`);
-        dom.speechBox.classList.add(hasName ? 'has-name' : 'no-name');
-    }
-    dom.speakerName.textContent = speaker || '';
-    dom.speechText.textContent = '';
-    dom.nextIndicator.classList.remove('visible');
 }
 
 function getStoryGroup(storyJson, groupKey = 'group_1') {
@@ -1651,15 +501,8 @@ export async function playStory(storyIds, meta = {}) {
         skipHandlerFn();
     };
 
-    const stop = ({ immediate = false } = {}) => {
-        if (immediate) externalStop = true;
-        if (stopped) return;
-        stopped = true;
-        syncStoryBackgroundActivity();
-        clearAutoTimer();
-        if (partController) partController.abort();
-        controller.abort();
-        audioManager?.stopAll({ fadeMs: 80 });
+    const stopActivePresentation = ({ fadeMs = 80, resolveAutoTurnSkip = true } = {}) => {
+        audioManager?.stopAll({ fadeMs });
         if (activeLipSync) {
             activeLipSync.stop();
             activeLipSync = null;
@@ -1668,11 +511,27 @@ export async function playStory(storyIds, meta = {}) {
             activeTypewriter.cancel();
             activeTypewriter = null;
         }
+        if (resolveAutoTurnSkip && autoTurnSkipResolver) {
+            const r = autoTurnSkipResolver;
+            autoTurnSkipResolver = null;
+            r();
+        }
         if (tapResolver) {
             const r = tapResolver;
             tapResolver = null;
             r();
         }
+    };
+
+    const stop = ({ immediate = false } = {}) => {
+        if (immediate) externalStop = true;
+        if (stopped) return;
+        stopped = true;
+        syncStoryBackgroundActivity();
+        clearAutoTimer();
+        if (partController) partController.abort();
+        controller.abort();
+        stopActivePresentation({ fadeMs: 80, resolveAutoTurnSkip: false });
     };
 
     const startPartIdx = Math.min(ids.length - 1, Math.max(0, Math.floor(Number(meta?.startPart) || 0)));
@@ -1735,48 +594,6 @@ export async function playStory(storyIds, meta = {}) {
         }
     });
 
-    const spawnNativeTapEffect = (e) => {
-        if (stopped || !dom.tapLayer) return;
-        const camera = window.cameraContainer;
-        const vp = window.VIEWPORT;
-        let x;
-        let y;
-        if (camera && vp) {
-            const scale = camera.scale?.x || 1;
-            const activeW = vp.viewW * scale;
-            const activeH = vp.viewH * scale;
-            if (e.clientX < camera.x || e.clientX > camera.x + activeW || e.clientY < camera.y || e.clientY > camera.y + activeH) {
-                return;
-            }
-            x = (e.clientX - camera.x) / scale;
-            y = (e.clientY - camera.y) / scale;
-        } else {
-            const w = window.innerWidth || 1024;
-            const h = window.innerHeight || 576;
-            const scale = Math.min(w / 1024, h / 576) || 1;
-            x = e.clientX / scale;
-            y = e.clientY / scale;
-        }
-
-        const fx = document.createElement('div');
-        fx.className = 'storyTapEffect';
-        fx.style.left = `${x}px`;
-        fx.style.top = `${y}px`;
-
-        const ring = document.createElement('div');
-        ring.className = 'storyTapRing';
-        const dots = document.createElement('div');
-        dots.className = 'storyTapDots';
-        const stars = document.createElement('div');
-        stars.className = 'storyTapStars';
-
-        fx.appendChild(ring);
-        fx.appendChild(dots);
-        fx.appendChild(stars);
-        dom.tapLayer.appendChild(fx);
-        setTimeout(() => fx.remove(), 480);
-    };
-
     const syncPixiContainers = () => {
         const vp = window.VIEWPORT;
         if (vp) {
@@ -1793,7 +610,7 @@ export async function playStory(storyIds, meta = {}) {
     };
 
     const syncHandler = () => {
-        syncStageBounds(dom.overlay, [dom.stage, dom.narrationStage, dom.frontItemStage, dom.curtainLogoStage, dom.hudStage, dom.logStage, dom.pauseStage, dom.inputStage]);
+        syncStageBounds(dom.overlay, [dom.stage, dom.narrationStage, dom.frontItemStage, dom.curtainLogoStage, dom.selectStage, dom.hudStage, dom.logStage, dom.pauseStage, dom.inputStage]);
         syncPixiContainers();
     };
 
@@ -1825,7 +642,7 @@ export async function playStory(storyIds, meta = {}) {
 
     const onOverlayPointerDown = (e) => {
         audioManager?.resume();
-        spawnNativeTapEffect(e);
+        if (!stopped) spawnNativeTapEffect(dom.tapLayer, e);
     };
 
     const onOverlayClick = (e) => {
@@ -2132,37 +949,9 @@ export async function playStory(storyIds, meta = {}) {
 
             const isJpStory = bundle.storySource !== 'en-download';
             dom.overlay.classList.toggle('story-jp-font', isJpStory);
-            if (isJpStory && document.fonts?.load && bundle.json?.story) {
-                // Pre-fetch all Google Fonts unicode-range subsets for kanji/kana in this part
-                // while the Loading screen is up so glyphs never flash in a fallback font mid-typewriter.
-                const chars = new Set();
-                const addStr = (s) => {
-                    if (typeof s !== 'string') return;
-                    for (const ch of s) {
-                        if (ch.charCodeAt(0) > 0x7f) chars.add(ch);
-                    }
-                };
-                for (const group of Object.values(bundle.json.story)) {
-                    if (!Array.isArray(group)) continue;
-                    for (const t of group) {
-                        if (!t || typeof t !== 'object') continue;
-                        addStr(t.textLeft); addStr(t.textRight); addStr(t.textCenter);
-                        addStr(t.nameLeft); addStr(t.nameRight); addStr(t.nameCenter);
-                        addStr(t.narration); addStr(t.nameNarration); addStr(t.Fnarration);
-                        addStr(t.textAvLeft); addStr(t.textAvRight); addStr(t.textAvCenter);
-                        if (Array.isArray(t.select)) {
-                            for (const opt of t.select) addStr(opt?.textSelect);
-                        }
-                    }
-                }
-                if (chars.size > 0) {
-                    const sample = [...chars].join('');
-                    await Promise.race([
-                        document.fonts.load('500 27px "Noto Sans JP"', sample).catch(() => {}),
-                        new Promise((r) => setTimeout(r, 2000))
-                    ]);
-                    if (stopped || signal.aborted) break;
-                }
+            if (isJpStory) {
+                await preloadJpStoryFonts(bundle);
+                if (stopped || signal.aborted) break;
             }
             audioManager.setPartAssets(bundle.assets);
             effectsManager.setPartAssets(bundle.assets);
@@ -2181,7 +970,7 @@ export async function playStory(storyIds, meta = {}) {
                         window.cameraContainer.addChild(storyPixiRoot);
                     }
                 }
-                syncStageBounds(dom.overlay, [dom.stage, dom.narrationStage, dom.frontItemStage, dom.curtainLogoStage, dom.hudStage, dom.logStage, dom.pauseStage, dom.inputStage]);
+                syncStageBounds(dom.overlay, [dom.stage, dom.narrationStage, dom.frontItemStage, dom.curtainLogoStage, dom.selectStage, dom.hudStage, dom.logStage, dom.pauseStage, dom.inputStage]);
                 syncPixiContainers();
                 document.body.appendChild(dom.overlay);
                 window.addEventListener('mrv2:viewportChange', syncHandler);
@@ -2248,59 +1037,17 @@ export async function playStory(storyIds, meta = {}) {
 
             skipHandlerFn = () => {
                 const trans = skipTransitionMap.get(currentGroupKey);
-                if (trans) {
-                    if (trans.canSkip === false) return;
-                    if (trans.to && getStoryGroup(bundle.json, trans.to).length > 0) {
-                        clearAutoTimer();
-                        if (logOpen) closeLogModal();
-                        if (pauseOpen) closePauseModal();
-                        pendingSkipGroup = trans.to;
-                        activeGroupController.abort();
-                        audioManager?.stopAll({ fadeMs: 80 });
-                        if (activeLipSync) {
-                            activeLipSync.stop();
-                            activeLipSync = null;
-                        }
-                        if (activeTypewriter) {
-                            activeTypewriter.cancel();
-                            activeTypewriter = null;
-                        }
-                        if (autoTurnSkipResolver) {
-                            const r = autoTurnSkipResolver;
-                            autoTurnSkipResolver = null;
-                            r();
-                        }
-                        if (tapResolver) {
-                            const r = tapResolver;
-                            tapResolver = null;
-                            r();
-                        }
-                        return;
-                    }
-                }
+                if (trans && trans.canSkip === false) return;
                 clearAutoTimer();
                 if (logOpen) closeLogModal();
                 if (pauseOpen) closePauseModal();
-                partController.abort();
-                audioManager?.stopAll({ fadeMs: 80 });
-                if (activeLipSync) {
-                    activeLipSync.stop();
-                    activeLipSync = null;
+                if (trans && trans.to && getStoryGroup(bundle.json, trans.to).length > 0) {
+                    pendingSkipGroup = trans.to;
+                    activeGroupController.abort();
+                } else {
+                    partController.abort();
                 }
-                if (activeTypewriter) {
-                    activeTypewriter.cancel();
-                    activeTypewriter = null;
-                }
-                if (autoTurnSkipResolver) {
-                    const r = autoTurnSkipResolver;
-                    autoTurnSkipResolver = null;
-                    r();
-                }
-                if (tapResolver) {
-                    const r = tapResolver;
-                    tapResolver = null;
-                    r();
-                }
+                stopActivePresentation({ fadeMs: 80, resolveAutoTurnSkip: true });
             };
 
             const names = { left: '', right: '', center: '' };
@@ -2321,46 +1068,8 @@ export async function playStory(storyIds, meta = {}) {
             let narrationHAlignment = 'center';
             let narrationPosX = 0;
 
-            const fnarrationState = {
-                active: false,
-                anchor: 'center',
-                coverColor: 'textBlack',
-                coverOpacity: 110,
-                coverBg: '',
-                fontSize: 22,
-                width: 0,
-                height: 0,
-                x: 0,
-                y: 0,
-                posX: 0,
-                hAlignment: 'center',
-                lineSpace: 20,
-                lineMargin: 30,
-                textColor: 'textWhite',
-                textColorRGB: null,
-                outlineColor: 'textBlack',
-                outlineWeight: 2
-            };
-            const resetFnarrationState = () => {
-                fnarrationState.active = false;
-                fnarrationState.anchor = 'center';
-                fnarrationState.coverColor = 'textBlack';
-                fnarrationState.coverOpacity = 110;
-                fnarrationState.coverBg = '';
-                fnarrationState.fontSize = 22;
-                fnarrationState.width = 0;
-                fnarrationState.height = 0;
-                fnarrationState.x = 0;
-                fnarrationState.y = 0;
-                fnarrationState.posX = 0;
-                fnarrationState.hAlignment = 'center';
-                fnarrationState.lineSpace = 20;
-                fnarrationState.lineMargin = 30;
-                fnarrationState.textColor = 'textWhite';
-                fnarrationState.textColorRGB = null;
-                fnarrationState.outlineColor = 'textBlack';
-                fnarrationState.outlineWeight = 2;
-            };
+            const fnarrationState = createDefaultFnarrationState();
+            const resetFnarrationState = () => Object.assign(fnarrationState, createDefaultFnarrationState());
 
             const handleInlineDirective = (d) => {
                 if (!d || stopped || signal.aborted || partSignal.aborted) return;
@@ -3071,105 +1780,7 @@ export async function playStory(storyIds, meta = {}) {
                     }
                 }
 
-                const startTurnVoices = () => {
-                    // Turn-level voices are off-screen speakers/narration: actorKey null so they never
-                    // drive on-stage lip-sync. Only chara[] voices bind to an actor.
-                    const specs = [];
-                    if (turn.voice) {
-                        specs.push({ kind: 'voice', name: turn.voice, isAutoStop: false, actorKey: null });
-                    }
-                    if (turn.voiceFull) {
-                        specs.push({ kind: 'voiceFull', name: turn.voiceFull, isAutoStop: false, actorKey: null });
-                    }
-                    if (turn.voiceFullAuto) {
-                        specs.push({ kind: 'voiceFull', name: turn.voiceFullAuto, isAutoStop: true, actorKey: null });
-                    }
-                    if (Array.isArray(turn.chara)) {
-                        for (const ch of turn.chara) {
-                            if (!ch || typeof ch !== 'object') continue;
-                            let kind = null;
-                            let name = null;
-                            let isAutoStop = false;
-                            if (ch.voice) {
-                                kind = 'voice';
-                                name = ch.voice;
-                            } else if (ch.voiceFull) {
-                                kind = 'voiceFull';
-                                name = ch.voiceFull;
-                            } else if (ch.voiceFullAuto) {
-                                kind = 'voiceFull';
-                                name = ch.voiceFullAuto;
-                                isAutoStop = true;
-                            }
-                            if (!name) continue;
-                            const actorKey = charaManager.resolveActorKey(ch);
-                            const lipState = actorKey
-                                ? charaManager.getLipSynchState(actorKey)
-                                : { mainLipSynch: true, dollLipSynch: false };
-                            specs.push({
-                                kind,
-                                name,
-                                isAutoStop,
-                                actorKey,
-                                mainLipSynch: ch.lipSynch !== undefined ? Number(ch.lipSynch) !== 0 : lipState.mainLipSynch,
-                                dollLipSynch: ch.dollLipSynch !== undefined ? Number(ch.dollLipSynch) === 1 : lipState.dollLipSynch
-                            });
-                        }
-                    }
-
-                    if (specs.length === 0) {
-                        return {
-                            hasVoice: false,
-                            anyStartedPromise: Promise.resolve(false),
-                            allEndedPromise: Promise.resolve()
-                        };
-                    }
-
-                    const endedPromises = [];
-                    const promises = specs.map((spec) => {
-                        let lipHandle = null;
-                        let resolveEnd = null;
-                        endedPromises.push(new Promise((res) => { resolveEnd = res; }));
-                        const onAbortVoice = () => resolveEnd?.();
-                        if (partSignal) partSignal.addEventListener('abort', onAbortVoice, { once: true });
-
-                        return audioManager.playVoice({
-                            kind: spec.kind,
-                            name: spec.name,
-                            isAutoStop: spec.isAutoStop,
-                            actorKey: spec.actorKey,
-                            onAnalyserReady: (analyser, freqBuf) => {
-                                if (spec.actorKey && (spec.mainLipSynch || spec.dollLipSynch)) {
-                                    lipHandle = charaManager.startAudioLipSync(spec.actorKey, analyser, freqBuf, {
-                                        dollLipSynch: spec.dollLipSynch && !spec.mainLipSynch
-                                    });
-                                }
-                            },
-                            onEnded: () => {
-                                lipHandle?.stop();
-                                lipHandle = null;
-                                if (partSignal) partSignal.removeEventListener('abort', onAbortVoice);
-                                resolveEnd?.();
-                            }
-                        }).then((started) => {
-                            if (!started) {
-                                if (partSignal) partSignal.removeEventListener('abort', onAbortVoice);
-                                resolveEnd?.();
-                            }
-                            return started;
-                        }).catch(() => {
-                            if (partSignal) partSignal.removeEventListener('abort', onAbortVoice);
-                            resolveEnd?.();
-                            return false;
-                        });
-                    });
-
-                    return {
-                        hasVoice: true,
-                        anyStartedPromise: Promise.all(promises).then((results) => results.some(Boolean)),
-                        allEndedPromise: Promise.all(endedPromises).then(() => {})
-                    };
-                };
+                const startCurrentTurnVoices = () => startTurnVoices(turn, charaManager, audioManager, partSignal);
 
                 // Start text animation AFTER curtain opens
                 const activeDlgText = dialogueText !== null ? dialogueText : avDialogueText;
@@ -3229,7 +1840,7 @@ export async function playStory(storyIds, meta = {}) {
                         activeLipSync = null;
                     }
                     charaManager.onMessageStart();
-                    turnVoiceStatus = startTurnVoices();
+                    turnVoiceStatus = startCurrentTurnVoices();
                     if (!turnVoiceStatus.hasVoice) {
                         activeLipSync = charaManager.startTextLipSync(speakerSlotPos, {
                             charaList: turn.chara,
@@ -3293,7 +1904,7 @@ export async function playStory(storyIds, meta = {}) {
                     hasText = true;
                     pushLogEntry({ kind: 'narration', speaker: narrationLogName, text: narrationStr });
                     turnLogCharCount = parseStoryTextWithDirectives(narrationStr).tokens.length;
-                    turnVoiceStatus = startTurnVoices();
+                    turnVoiceStatus = startCurrentTurnVoices();
                     activeTypewriter = isProgressNarration
                         ? startTypewriter(dom.narrationText, narrationStr, { charsPerSec: 50, onDirective: handleInlineDirective, reserveLayout: true })
                         : startNarrationReveal(dom.narrationText, narrationStr, { onDirective: handleInlineDirective });
@@ -3301,7 +1912,7 @@ export async function playStory(storyIds, meta = {}) {
                     hasText = true;
                     pushLogEntry({ kind: 'narration', speaker: fnarrationLogName, text: fnarrationStr });
                     turnLogCharCount = parseStoryTextWithDirectives(fnarrationStr).tokens.length;
-                    turnVoiceStatus = startTurnVoices();
+                    turnVoiceStatus = startCurrentTurnVoices();
                     activeTypewriter = isProgressFnarration
                         ? startTypewriter(dom.fnarrationText, fnarrationStr, { charsPerSec: 50, onDirective: handleInlineDirective, reserveLayout: true })
                         : startNarrationReveal(dom.fnarrationText, fnarrationStr, {
@@ -3310,7 +1921,7 @@ export async function playStory(storyIds, meta = {}) {
                             onDirective: handleInlineDirective
                         });
                 } else {
-                    turnVoiceStatus = startTurnVoices();
+                    turnVoiceStatus = startCurrentTurnVoices();
                 }
 
                 if (turn.inputText) {

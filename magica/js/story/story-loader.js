@@ -2,6 +2,7 @@
 
 import { resolveMaReAssetsBase, normalizeExpressionName } from '../viewer/model-assets.js';
 import { parsePlist, loadCocosStudioFromLocalFiles } from '../../../lib/cocos-to-pixi.js';
+import { loadStoryImage } from './story-utils.js';
 
 const CONCURRENCY = 6;
 const IMAGE_EXT_RE = /\.(jpg|jpeg|png|webp)$/i;
@@ -308,32 +309,6 @@ export function extractStoryAssetManifest(storyJson) {
 }
 
 // --- Low-level preload helpers ---
-
-function loadImage(url, signal) {
-    return new Promise((resolve, reject) => {
-        if (signal?.aborted) {
-            reject(new DOMException('Aborted', 'AbortError'));
-            return;
-        }
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        const onAbort = () => {
-            img.src = '';
-            reject(new DOMException('Aborted', 'AbortError'));
-        };
-        if (signal) signal.addEventListener('abort', onAbort, { once: true });
-
-        img.onload = () => {
-            if (signal) signal.removeEventListener('abort', onAbort);
-            resolve(img);
-        };
-        img.onerror = () => {
-            if (signal) signal.removeEventListener('abort', onAbort);
-            reject(new Error(`Image load failed: ${url}`));
-        };
-        img.src = url;
-    });
-}
 
 async function fetchArrayBuffer(url, signal) {
     const resp = await fetch(url, { signal });
@@ -733,7 +708,7 @@ export async function preloadStory(storyId, { signal, onProgress } = {}) {
         jobs.push({
             label: `bg:${bg}`,
             run: async () => {
-                const img = await loadImage(url, signal);
+                const img = await loadStoryImage(url, signal);
                 assets.bgs.set(bg, img);
             }
         });
@@ -747,13 +722,13 @@ export async function preloadStory(storyId, { signal, onProgress } = {}) {
             label: `item:${itemPath}`,
             run: async () => {
                 try {
-                    const img = await loadImage(enUrl, signal);
+                    const img = await loadStoryImage(enUrl, signal);
                     assets.items.set(itemPath, img);
                     return;
                 } catch (err) {
                     if (err?.name === 'AbortError') throw err;
                 }
-                const img = await loadImage(fallbackUrl, signal);
+                const img = await loadStoryImage(fallbackUrl, signal);
                 assets.items.set(itemPath, img);
             }
         });
@@ -774,7 +749,7 @@ export async function preloadStory(storyId, { signal, onProgress } = {}) {
         jobs.push({
             label: `logo:${faction}`,
             run: async () => {
-                const img = await loadImage(url, signal);
+                const img = await loadStoryImage(url, signal);
                 assets.logos.set(faction, img);
             }
         });
@@ -814,7 +789,7 @@ export async function preloadStory(storyId, { signal, onProgress } = {}) {
                 let lastErr = null;
                 for (const url of candidates) {
                     try {
-                        const img = await loadImage(url, signal);
+                        const img = await loadStoryImage(url, signal);
                         assets.charaSprites.set(spriteKey, img);
                         return;
                     } catch (err) {

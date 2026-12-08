@@ -1,10 +1,7 @@
 // magica/js/story/story-chara.js — Story Live2D & static 2D sprite character manager (Step 3).
 
 import { findDefaultExpression, normalizeExpressionName, preloadModelToRam } from '../viewer/model-assets.js';
-
-const WORLD_W = 1024;
-const WORLD_H = 768;
-const HOME16_H = 576;
+import { WORLD_W, WORLD_H, HOME16_H, EASING_FNS, resolveEasing, loadStoryImage } from './story-utils.js';
 
 // Horizontal centers in 1024x768 world space (StorySceneLayer slot positions)
 const STORY_POS_X = { 0: 216, 1: 512, 2: 808 };
@@ -43,62 +40,6 @@ const LIP_ATTACK_MS = 70;
 const LIP_RELEASE_MS = 100;
 const SPEAKABLE_CHAR_RE = /[a-zA-Z0-9\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FAF\u3400-\u4DBF]/;
 
-const BOUNCE_OUT_FN = (t) => {
-    if (t < 1 / 2.75) return 7.5625 * t * t;
-    if (t < 2 / 2.75) {
-        const u = t - 1.5 / 2.75;
-        return 7.5625 * u * u + 0.75;
-    }
-    if (t < 2.5 / 2.75) {
-        const u = t - 2.25 / 2.75;
-        return 7.5625 * u * u + 0.9375;
-    }
-    const u = t - 2.625 / 2.75;
-    return 7.5625 * u * u + 0.984375;
-};
-
-const EASING_FNS = {
-    linear: (t) => t,
-    easein: (t, p = 2) => Math.pow(t, p),
-    easeout: (t, p = 2) => 1 - Math.pow(1 - t, p),
-    easeinout: (t, p = 2) => (t < 0.5 ? 0.5 * Math.pow(t * 2, p) : 1 - 0.5 * Math.pow((1 - t) * 2, p)),
-    easesinein: (t) => 1 - Math.cos((t * Math.PI) / 2),
-    easesineout: (t) => Math.sin((t * Math.PI) / 2),
-    easesineinout: (t) => -(Math.cos(Math.PI * t) - 1) / 2,
-    easebackin: (t) => {
-        const c1 = 1.70158;
-        return t * t * ((c1 + 1) * t - c1);
-    },
-    easebackout: (t) => {
-        const c1 = 1.70158;
-        const u = t - 1;
-        return u * u * ((c1 + 1) * u + c1) + 1;
-    },
-    easebackinout: (t) => {
-        const c1 = 1.70158;
-        const c2 = c1 * 1.525;
-        return t < 0.5
-            ? (Math.pow(2 * t, 2) * ((c2 + 1) * 2 * t - c2)) / 2
-            : (Math.pow(2 * t - 2, 2) * ((c2 + 1) * (t * 2 - 2) + c2) + 2) / 2;
-    },
-    easebouncein: (t) => 1 - BOUNCE_OUT_FN(1 - t),
-    easebounceout: BOUNCE_OUT_FN,
-    easebounceinout: (t) => (t < 0.5 ? (1 - BOUNCE_OUT_FN(1 - 2 * t)) * 0.5 : BOUNCE_OUT_FN(2 * t - 1) * 0.5 + 0.5),
-    easeexponentialin: (t) => (t <= 0 ? 0 : (t >= 1 ? 1 : Math.pow(2, 10 * (t - 1)))),
-    easeexponentialout: (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t)),
-    easeexponentialinout: (t) => {
-        if (t <= 0) return 0;
-        if (t >= 1) return 1;
-        return t < 0.5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2;
-    }
-};
-
-function resolveEasing(name, param) {
-    const key = String(name || '').trim().toLowerCase();
-    const fn = EASING_FNS[key] || EASING_FNS.linear;
-    return (t) => fn(Math.max(0, Math.min(1, t)), Number(param) > 0 ? Number(param) : 2);
-}
-
 function getCharaKey(ch) {
     const name = typeof ch.name === 'string' ? ch.name.trim() : '';
     if (/^sprite_/i.test(name)) return `sprite:${name}`;
@@ -124,31 +65,6 @@ function normalizeEffectName(raw) {
         .replace(/slideOutLefttFast/i, 'slideOutLeftFast')
         .replace(/\s+effect$/i, '')
         .toLowerCase();
-}
-
-function loadImageSoft(url, signal) {
-    return new Promise((resolve, reject) => {
-        if (signal?.aborted) {
-            reject(new DOMException('Aborted', 'AbortError'));
-            return;
-        }
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        const onAbort = () => {
-            img.src = '';
-            reject(new DOMException('Aborted', 'AbortError'));
-        };
-        if (signal) signal.addEventListener('abort', onAbort, { once: true });
-        img.onload = () => {
-            if (signal) signal.removeEventListener('abort', onAbort);
-            resolve(img);
-        };
-        img.onerror = () => {
-            if (signal) signal.removeEventListener('abort', onAbort);
-            reject(new Error(`Image load failed: ${url}`));
-        };
-        img.src = url;
-    });
 }
 
 function computeLive2DBaseScale(model, modelId, params) {
@@ -713,7 +629,7 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
                     ];
                 for (const url of candidates) {
                     try {
-                        img = await loadImageSoft(url, signal);
+                        img = await loadStoryImage(url, signal);
                         break;
                     } catch (err) {
                         if (err?.name === 'AbortError') return null;

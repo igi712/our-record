@@ -4,9 +4,7 @@ import { CocosStudioArmature } from '../../../lib/cocos-to-pixi.js';
 import { magicaUrl } from '../paths.js';
 import { collectCocosBaseTextures, disposeCocosAssets } from '../engine/bg.js';
 import { EN_DOWNLOAD_RESOURCE_BASE, loadStoryArmatureAssets, normalizeResourceRelPath } from './story-loader.js';
-
-const WORLD_W = 1024;
-const WORLD_H = 768;
+import { WORLD_W, WORLD_H, normalizeZOrderKey, loadStoryImage } from './story-utils.js';
 
 const THINK_FRAME_URL = magicaUrl('resource/image_native/story/bg_adv_think.png');
 const BLACK_FRAME_URL = magicaUrl('resource/image_native/story/blackFrame.png');
@@ -73,31 +71,6 @@ function applyMovementScale(armature) {
     }
 }
 
-function loadImageSoft(url, signal) {
-    return new Promise((resolve, reject) => {
-        if (signal?.aborted) {
-            reject(new DOMException('Aborted', 'AbortError'));
-            return;
-        }
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        const onAbort = () => {
-            img.src = '';
-            reject(new DOMException('Aborted', 'AbortError'));
-        };
-        if (signal) signal.addEventListener('abort', onAbort, { once: true });
-        img.onload = () => {
-            if (signal) signal.removeEventListener('abort', onAbort);
-            resolve(img);
-        };
-        img.onerror = () => {
-            if (signal) signal.removeEventListener('abort', onAbort);
-            reject(new Error(`Image load failed: ${url}`));
-        };
-        img.src = url;
-    });
-}
-
 function getMovShouldLoop(armAssets, movName) {
     const movs = armAssets?.json?.animation_data?.[0]?.mov_data;
     if (!Array.isArray(movs) || movs.length === 0) return true;
@@ -109,7 +82,7 @@ function getMovShouldLoop(armAssets, movName) {
 }
 
 function resolveZOrderValue(rawZ, defaultVal = 45) {
-    const key = String(rawZ || '').trim().toLowerCase().replace('messagebacl', 'messageback');
+    const key = normalizeZOrderKey(rawZ);
     if (key === 'bgfront') return { isBack: true, zIndex: 10 };
     if (key === 'charaback') return { isBack: true, zIndex: 20 };
     if (key === 'charafront') return { isBack: false, zIndex: 10 };
@@ -552,7 +525,7 @@ export function createStoryEffectsManager({
         const myGen = generation;
         let img;
         try {
-            img = await loadImageSoft(THINK_FRAME_URL, signal);
+            img = await loadStoryImage(THINK_FRAME_URL, signal);
         } catch (err) {
             if (err?.name !== 'AbortError') {
                 console.warn('[story-effects] Failed to load bg_adv_think.png:', err?.message || err);
@@ -657,16 +630,30 @@ export function createStoryEffectsManager({
         storyPixiRoot.filters = [...prev, filter];
     }
 
+    let domTurnEffectClearTimer = 0;
+
     function clearDomTurnEffect(instant = false) {
         if (!turnEffectEl) return;
+        if (domTurnEffectClearTimer) {
+            clearTimeout(domTurnEffectClearTimer);
+            domTurnEffectClearTimer = 0;
+        }
         if (instant) {
             turnEffectEl.style.transitionDuration = '0ms';
+            turnEffectEl.className = 'storyTurnEffectLayer';
+            turnEffectEl.style.backgroundImage = '';
             void turnEffectEl.offsetWidth;
-        } else {
-            turnEffectEl.style.transitionDuration = '280ms';
+            return;
         }
-        turnEffectEl.className = 'storyTurnEffectLayer';
-        turnEffectEl.style.backgroundImage = '';
+        // Native StoryEffectUnit::setEffectStop uses FadeOut(0.2s) for frame/sepia overlays.
+        turnEffectEl.style.transitionDuration = '200ms';
+        turnEffectEl.classList.remove('active');
+        domTurnEffectClearTimer = setTimeout(() => {
+            domTurnEffectClearTimer = 0;
+            if (!turnEffectEl || turnEffectEl.classList.contains('active')) return;
+            turnEffectEl.className = 'storyTurnEffectLayer';
+            turnEffectEl.style.backgroundImage = '';
+        }, 210);
     }
 
     function fadeArmatureAlpha(entry, fromAlpha, toAlpha, durMs, onDone = null) {
@@ -830,15 +817,21 @@ export function createStoryEffectsManager({
         if (norm === 'blackframe') {
             if (!turnEffectEl) return;
             clearThinkingEffect(true);
-            clearDomTurnEffect(instant);
+            clearDomTurnEffect(true);
             turnEffectEl.style.backgroundImage = `url("${BLACK_FRAME_URL}")`;
+            // Native StoryEffectUnit::setFrame uses FadeIn(0.1s).
+            turnEffectEl.style.transitionDuration = instant ? '0ms' : '100ms';
+            if (instant) void turnEffectEl.offsetWidth;
             turnEffectEl.classList.add('active', 'effect-frame');
         } else if (norm === 'sepiaframe') {
             if (!turnEffectEl) return;
             clearThinkingEffect(true);
-            clearDomTurnEffect(instant);
+            clearDomTurnEffect(true);
             applyTurnEffectFilter('sepia');
             turnEffectEl.style.backgroundImage = `url("${SEPIA_FRAME_URL}")`;
+            // Native StoryEffectUnit::setSepia uses FadeIn(0.1s).
+            turnEffectEl.style.transitionDuration = instant ? '0ms' : '100ms';
+            if (instant) void turnEffectEl.offsetWidth;
             turnEffectEl.classList.add('active', 'effect-frame', 'effect-sepia');
         } else if (norm === 'promist') {
             applyTurnEffectFilter('promist');
@@ -1033,9 +1026,11 @@ export function createStoryEffectsManager({
         if (armName === 'ef_adv_01') {
             playWitchSensingDimmer();
         }
+        // Native StoryCharaSpriteBase mounts front chara VFX at LayoutOrder=6 (`charaFront`),
+        // below `messageBack` items (zIndex 20) & armatures (zIndex 25).
         const entry = mountArmature(armAssets, {
             isBack,
-            zIndex: isBack ? (isLoop ? 25 : 30) : 30,
+            zIndex: isBack ? (isLoop ? 25 : 30) : 12,
             x: pos.x + xOffset,
             y: WORLD_H / 2 + yOffset
         });
@@ -1154,7 +1149,8 @@ export function createStoryEffectsManager({
         }
         if (myGen !== generation || signal?.aborted) return;
 
-        const entry = mountArmature(armAssets, { isBack: false, zIndex: 55 });
+        // Native StoryBgUnit::changeBg mounts ef_adv_03 at LayoutOrder = 2 (`bgFront`, behind characters).
+        const entry = mountArmature(armAssets, { isBack: true, zIndex: 10 });
         if (!entry) {
             await onSwapBg?.();
             return;
@@ -1350,8 +1346,8 @@ export function createStoryEffectsManager({
         if (myGen !== generation || signal?.aborted) return null;
 
         const [chRes, titleRes] = await Promise.allSettled([
-            loadImageSoft(chUrl, signal),
-            loadImageSoft(titleUrl, signal)
+            loadStoryImage(chUrl, signal),
+            loadStoryImage(titleUrl, signal)
         ]);
         if (myGen !== generation || signal?.aborted) return null;
 

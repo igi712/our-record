@@ -5,6 +5,7 @@
 // running Kyubey, each a 2x4 8-frame sprite sheet).
 
 import { setBackgroundActivity } from '../engine/background-runtime.js';
+import { applyViewportBounds, getStageViewportTransform } from './story-utils.js';
 
 const FADE_MS = 240;
 
@@ -27,10 +28,6 @@ let stageEl = null;
 let indicatorEl = null;
 let bubblesEl = null;
 let kyubeyEl = null;
-let summaryEl = null;
-let summaryTitleEl = null;
-let summaryBodyEl = null;
-let summaryCloseBtn = null;
 
 let isVisible = false;
 let animRafId = 0;
@@ -39,27 +36,8 @@ let lastBubblesFrame = -1;
 let lastKyubeyFrame = -1;
 let showTimer = 0;
 let hideTimer = 0;
-let summaryCloseResolver = null;
 let exitCurtainEl = null;
 let exitCurtainTimer = 0;
-
-function applyViewportBounds(el) {
-    if (!el) return;
-    const camera = window.cameraContainer;
-    const vp = window.VIEWPORT;
-    if (camera && vp) {
-        const scale = camera.scale?.x ?? 1;
-        el.style.left = `${Math.floor(camera.x)}px`;
-        el.style.top = `${Math.floor(camera.y)}px`;
-        el.style.width = `${Math.ceil(vp.viewW * scale)}px`;
-        el.style.height = `${Math.ceil(vp.viewH * scale)}px`;
-    } else {
-        el.style.left = '0px';
-        el.style.top = '0px';
-        el.style.width = '100vw';
-        el.style.height = '100vh';
-    }
-}
 
 function syncExitCurtainBounds() {
     applyViewportBounds(exitCurtainEl);
@@ -104,21 +82,10 @@ export function fadeOutStoryExitCurtain(fadeMs = 600) {
 function syncLoadingBounds() {
     if (!overlayEl || !stageEl) return;
     applyViewportBounds(overlayEl);
-    const camera = window.cameraContainer;
-    const vp = window.VIEWPORT;
-    if (camera && vp) {
-        const scale = camera.scale?.x ?? 1;
-        stageEl.style.width = `${vp.viewW}px`;
-        stageEl.style.height = `${vp.viewH}px`;
-        stageEl.style.transform = `scale(${scale})`;
-    } else {
-        const w = window.innerWidth || 1024;
-        const h = window.innerHeight || 576;
-        const scale = Math.min(w / 1024, h / 576);
-        stageEl.style.width = '1024px';
-        stageEl.style.height = '576px';
-        stageEl.style.transform = `scale(${scale})`;
-    }
+    const t = getStageViewportTransform();
+    stageEl.style.width = `${t.viewW}px`;
+    stageEl.style.height = `${t.viewH}px`;
+    stageEl.style.transform = `scale(${t.scale})`;
 }
 
 function ensureOverlayDom() {
@@ -143,36 +110,6 @@ function ensureOverlayDom() {
     indicatorEl.appendChild(bubblesEl);
     indicatorEl.appendChild(kyubeyEl);
     stageEl.appendChild(indicatorEl);
-
-    summaryEl = document.createElement('div');
-    summaryEl.className = 'storyPreloadSummary';
-
-    summaryTitleEl = document.createElement('h3');
-    summaryTitleEl.className = 'storyPreloadSummaryTitle';
-
-    summaryBodyEl = document.createElement('div');
-    summaryBodyEl.className = 'storyPreloadSummaryBody';
-
-    const actions = document.createElement('div');
-    actions.className = 'storyPreloadSummaryActions';
-
-    summaryCloseBtn = document.createElement('button');
-    summaryCloseBtn.type = 'button';
-    summaryCloseBtn.className = 'storyPreloadCloseBtn se_cancel';
-    summaryCloseBtn.textContent = 'Return to Story Archive';
-    summaryCloseBtn.addEventListener('click', () => {
-        if (summaryCloseResolver) {
-            const resolve = summaryCloseResolver;
-            summaryCloseResolver = null;
-            resolve();
-        }
-    });
-
-    actions.appendChild(summaryCloseBtn);
-    summaryEl.appendChild(summaryTitleEl);
-    summaryEl.appendChild(summaryBodyEl);
-    summaryEl.appendChild(actions);
-    stageEl.appendChild(summaryEl);
 
     overlayEl.appendChild(stageEl);
     return overlayEl;
@@ -236,7 +173,6 @@ export function showStoryLoading({ fadeBackdrop = true, fadeMs = 500 } = {}) {
     }
 
     ensureOverlayDom();
-    if (summaryEl) summaryEl.classList.remove('visible');
     if (indicatorEl) {
         indicatorEl.style.display = '';
         indicatorEl.classList.remove('visible');
@@ -292,12 +228,6 @@ export function hideStoryLoading({ instant = false } = {}) {
     isVisible = false;
     setBackgroundActivity('story-loading', false);
 
-    if (summaryCloseResolver) {
-        const resolve = summaryCloseResolver;
-        summaryCloseResolver = null;
-        resolve();
-    }
-
     stopAnimation();
     if (indicatorEl) indicatorEl.classList.remove('visible');
     window.removeEventListener('mrv2:viewportChange', syncLoadingBounds);
@@ -306,7 +236,6 @@ export function hideStoryLoading({ instant = false } = {}) {
     if (instant) {
         overlayEl.style.transition = 'none';
         overlayEl.classList.remove('visible');
-        if (summaryEl) summaryEl.classList.remove('visible');
         if (overlayEl.parentNode) {
             overlayEl.parentNode.removeChild(overlayEl);
         }
@@ -319,29 +248,10 @@ export function hideStoryLoading({ instant = false } = {}) {
     return new Promise((resolve) => {
         hideTimer = setTimeout(() => {
             hideTimer = 0;
-            if (summaryEl) summaryEl.classList.remove('visible');
             if (overlayEl && overlayEl.parentNode) {
                 overlayEl.parentNode.removeChild(overlayEl);
             }
             resolve();
         }, FADE_MS + 20);
-    });
-}
-
-/**
- * Temporary Step 1 verification panel shown after preloading finishes so the user
- * can inspect the loaded manifest and return cleanly to Story Collection.
- */
-export function showStoryPreloadSummary(title, bodyText) {
-    ensureOverlayDom();
-    if (indicatorEl) indicatorEl.style.display = 'none';
-    stopAnimation();
-    setBackgroundActivity('story-loading', false);
-    if (summaryTitleEl) summaryTitleEl.textContent = title;
-    if (summaryBodyEl) summaryBodyEl.textContent = bodyText;
-    if (summaryEl) summaryEl.classList.add('visible');
-
-    return new Promise((resolve) => {
-        summaryCloseResolver = resolve;
     });
 }
