@@ -49,6 +49,18 @@
         return false;
     }
 
+    function getParameterById(model, id, fallback = 1) {
+        const core = model?.internalModel?.coreModel;
+        if (!core) return fallback;
+        try {
+            if (typeof core.getParameterValueById === 'function') {
+                const v = core.getParameterValueById(id);
+                if (Number.isFinite(v)) return v;
+            }
+        } catch {}
+        return fallback;
+    }
+
     function getMotionName(def) {
         const n = def?.Name;
         return typeof n === 'string' ? n : '';
@@ -98,6 +110,10 @@
             eyeLocked: false,
             eyeOpenValue: 1,
             eyeTween: null,
+            nativeEyeMode: false,
+            nativeEyeClose: false,
+            nativeEyeL: 1,
+            nativeEyeR: 1,
             micActive: false,
             micAnalyser: null,
             micBuf: null,
@@ -552,6 +568,22 @@
                 const v = clamp01(state.eyeOpenValue);
                 setParameterById(m, 'ParamEyeLOpen', v);
                 setParameterById(m, 'ParamEyeROpen', v);
+            } else if (state.nativeEyeMode) {
+                // Native LAppModelCustom::UpdateEye: ±0.1 per 30fps frame (3.0/sec), floor -2.0.
+                const dtMs = Number(m?.deltaTime);
+                const dtSec = Number.isFinite(dtMs) && dtMs > 0 ? Math.min(0.1, dtMs / 1000) : 0;
+                const step = 3.0 * dtSec;
+                const curL = getParameterById(m, 'ParamEyeLOpen', 1);
+                const curR = getParameterById(m, 'ParamEyeROpen', 1);
+                if (state.nativeEyeClose) {
+                    state.nativeEyeL = Math.max(Math.min(state.nativeEyeL - step, curL), -2.0);
+                    state.nativeEyeR = Math.max(Math.min(state.nativeEyeR - step, curR), -2.0);
+                } else {
+                    state.nativeEyeL = Math.min(state.nativeEyeL + step, curL);
+                    state.nativeEyeR = Math.min(state.nativeEyeR + step, curR);
+                }
+                setParameterById(m, 'ParamEyeLOpen', clamp01(state.nativeEyeL));
+                setParameterById(m, 'ParamEyeROpen', clamp01(state.nativeEyeR));
             }
 
             if (state.cheek.manualActive) {
@@ -631,6 +663,15 @@
             // scenario_adv.json: eyeClose
             setEyeClose(isClosed, locked, durationMs) {
                 return this.setEyeClosed(isClosed, locked, durationMs);
+            },
+
+            // Native Story LAppModelCustom::SetEyeClose / UpdateEye (±3.0/s, floor -2.0)
+            setNativeEyeClose(isClosed) {
+                cancelTween('eyeTween');
+                state.eyeManualActive = false;
+                state.eyeLocked = false;
+                state.nativeEyeMode = true;
+                state.nativeEyeClose = !!isClosed;
             },
 
             setEyeClosed(isClosed, locked, durationMs = 300) {

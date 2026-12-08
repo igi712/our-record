@@ -109,7 +109,6 @@ const CHARA_EFFECT_ARMATURES = new Set([
     '7003_damage02',
     '7004_kimochiaura01',
     '7005_kimochiaura02',
-    'kimochiaura',
     'shizuku_darkaura'
 ]);
 
@@ -119,6 +118,11 @@ function collectCharaEffectArmatures(rawEffect, armaturesSet) {
     if (norm === '7006_ribbon') {
         armaturesSet.add('image_native/effect/story/7006_ribbon_back.ExportJson');
         armaturesSet.add('image_native/effect/story/7006_ribbon_front.ExportJson');
+        return;
+    }
+    if (norm === 'kimochiaura') {
+        armaturesSet.add('image_native/effect/story/7004_kimochiaura01.ExportJson');
+        armaturesSet.add('image_native/effect/story/7005_kimochiaura02.ExportJson');
         return;
     }
     if (CHARA_EFFECT_ARMATURES.has(norm)) {

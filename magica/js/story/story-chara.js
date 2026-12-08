@@ -574,7 +574,13 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
         }
 
         if (ch.cheek !== undefined) ctrl.setCheek?.(ch.cheek, false);
-        if (ch.eyeClose !== undefined) ctrl.setEyeClose?.(Number(ch.eyeClose) === 1, false, EYE_TWEEN_MS);
+        if (ch.eyeClose !== undefined) {
+            if (typeof ctrl.setNativeEyeClose === 'function') {
+                ctrl.setNativeEyeClose(Number(ch.eyeClose) === 1);
+            } else {
+                ctrl.setEyeClose?.(Number(ch.eyeClose) === 1, false, EYE_TWEEN_MS);
+            }
+        }
         if (ch.mouthOpen !== undefined) {
             const openVal = Number(ch.mouthOpen) ? 1 : 0;
             actor.mouthHeldOpen = openVal === 1;
@@ -1106,7 +1112,10 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
         const immediateAnims = [];
         const setupPromises = [];
 
-        // Apply state updates to existing actors (expression, motion, slot/pos moves, params)
+        // Apply state updates to existing actors (expression, motion, slot/pos moves, params).
+        // When deferEntrance (turnChangeOut) is active, native CommandPriority runs turnChangeOut (0x2e)
+        // before chara param/effect updates (e.g. eyeClose 0x1a, motion, face), so defer them until after reveal.
+        const deferredExistingUpdates = [];
         for (const { actor, ch } of existingUpdates) {
             actor.isNew = false;
             const prevPos = actor.pos;
@@ -1157,10 +1166,14 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
                 applyActorTransform(actor);
             }
 
-            if (!actor.isSprite) {
-                applyLive2DParams(actor, ch);
+            if (deferEntrance) {
+                deferredExistingUpdates.push({ actor, ch });
+            } else {
+                if (!actor.isSprite) {
+                    applyLive2DParams(actor, ch);
+                }
+                applyTurnAnimationsAndEffects(actor, ch, { isBehindCurtain, animations: immediateAnims, setupPromises });
             }
-            applyTurnAnimationsAndEffects(actor, ch, { isBehindCurtain, animations: immediateAnims, setupPromises });
         }
 
         // Apply state + warm-up to newly spawned actors while still hidden
@@ -1273,6 +1286,22 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
 
         const exitPromise = immediateAnims.length ? Promise.allSettled(immediateAnims) : Promise.resolve();
 
+        const hasDeferredUpdates = deferredExistingUpdates.length > 0;
+        const runDeferredUpdates = async (execSignal) => {
+            if (!hasDeferredUpdates || myGen !== generation || execSignal?.aborted || signal?.aborted) return;
+            const updAnims = [];
+            const updSetup = [];
+            for (const { actor, ch } of deferredExistingUpdates) {
+                if (actor.destroyed) continue;
+                if (!actor.isSprite) {
+                    applyLive2DParams(actor, ch);
+                }
+                applyTurnAnimationsAndEffects(actor, ch, { isBehindCurtain: false, animations: updAnims, setupPromises: updSetup });
+            }
+            if (updSetup.length > 0) await Promise.allSettled(updSetup);
+            if (updAnims.length > 0) await Promise.allSettled(updAnims);
+        };
+
         if (deferEntrance && spawnedNew.length > 0) {
             const runDeferredEntrances = async (execSignal) => {
                 if (myGen !== generation || execSignal?.aborted || signal?.aborted) {
@@ -1305,8 +1334,10 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
             };
             return {
                 hasDeferredEntrances: true,
+                hasDeferredUpdates,
                 hasImmediateEntrance: false,
                 runDeferredEntrances,
+                runDeferredUpdates,
                 entrancePromise: exitPromise,
                 exitPromise
             };
@@ -1347,8 +1378,10 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
 
         return {
             hasDeferredEntrances: false,
+            hasDeferredUpdates,
             hasImmediateEntrance: !isBehindCurtain && spawnedNew.length > 0,
             runDeferredEntrances: async () => {},
+            runDeferredUpdates,
             entrancePromise,
             exitPromise
         };

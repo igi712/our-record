@@ -37,13 +37,12 @@ const CHARA_BACK_ONESHOT_EFFECTS = new Set([
 const CHARA_BACK_LOOP_EFFECTS = new Set([
     'ef_adv_07',
     'ef_adv_08',
-    'kimochiaura',
-    '7004_kimochiaura01',
     '7005_kimochiaura02'
 ]);
 
 const CHARA_FRONT_LOOP_EFFECTS = new Set([
-    'shizuku_darkaura'
+    'shizuku_darkaura',
+    '7004_kimochiaura01'
 ]);
 
 // Native StoryCharaUnit::setEffect / StoryCharaSpriteBase::witchSencingEffect offsets
@@ -178,7 +177,6 @@ function normalizeFlashEffectName(raw) {
 function normalizeCharaEffectName(raw) {
     const lower = String(raw || '').trim().toLowerCase().replace(/^effect_/, '');
     if (!lower || lower === 'stop') return 'stop';
-    if (lower === 'kimochiaura') return '7004_kimochiaura01';
     return lower;
 }
 
@@ -1103,6 +1101,15 @@ export function createStoryEffectsManager({
             return Promise.all([
                 spawnCharaArmature('7006_ribbon_back', { actorKey, isBack: true, isLoop: false, getWorldPos, signal }),
                 spawnCharaArmature('7006_ribbon_front', { actorKey, isBack: false, isLoop: false, getWorldPos, signal })
+            ]);
+        }
+        // Native StoryCharaSpriteBase::kimochiauraEffect: spawns both 7004_kimochiaura01 (front, LayoutOrder=6)
+        // and 7005_kimochiaura02 (back, LayoutOrder=3) for generic "kimochiaura".
+        if (norm === 'kimochiaura') {
+            clearCharaEffects(actorKey);
+            return Promise.all([
+                spawnCharaArmature('7005_kimochiaura02', { actorKey, isBack: true, isLoop: true, getWorldPos, signal, prewarmSec }),
+                spawnCharaArmature('7004_kimochiaura01', { actorKey, isBack: false, isLoop: true, getWorldPos, signal, prewarmSec })
             ]);
         }
         if (CHARA_FRONT_ONESHOT_EFFECTS.has(norm)) {

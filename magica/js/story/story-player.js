@@ -2774,6 +2774,11 @@ export async function playStory(storyIds, meta = {}) {
                     });
                     if (applyPendingSkipIfNeeded()) continue;
                     if (stopped || signal.aborted || partSignal.aborted) break;
+                    if (charaResult?.hasDeferredUpdates) {
+                        await charaResult.runDeferredUpdates(turnSignal);
+                        if (applyPendingSkipIfNeeded()) continue;
+                        if (stopped || signal.aborted || partSignal.aborted) break;
+                    }
                     if (charaResult?.hasDeferredEntrances) {
                         await waitMs(CHARA_POST_FADEOUT_DELAY_MS, turnSignal);
                         if (applyPendingSkipIfNeeded()) continue;
@@ -3162,6 +3167,12 @@ export async function playStory(storyIds, meta = {}) {
                     if (!hasText && turn.flashEffect && String(turn.flashEffect).toLowerCase().includes('slow')) {
                         autoLastMs = Math.max(autoLastMs, 350);
                     }
+                    // Native StoryTurnQueueBase dispatches 1 command per 30fps frame (~133-167ms for
+                    // chara cheek/face/motion + autoTurnLast), allowing Live2D pose FadeInTime (0.2s)
+                    // to settle before the next turn's wipe/curtain reveals the character.
+                    if (!hasText && Array.isArray(turn.chara) && turn.chara.length > 0 && parallelVisuals.length === 0) {
+                        autoLastMs = Math.max(autoLastMs, 160);
+                    }
                     await waitAutoTurnDelay(autoLastMs, turnSignal, skippableAutoTurn);
                     if (applyPendingSkipIfNeeded()) continue;
                 } else if (hasAutoTurnFirst) {
@@ -3182,7 +3193,7 @@ export async function playStory(storyIds, meta = {}) {
                         await waitAutoTurnDelay(remainingMs, turnSignal, skippableAutoTurn);
                         if (applyPendingSkipIfNeeded()) continue;
                     }
-                } else if (hasText || turn.chapterIn || turnChangeOut || (!isBehindCurtain && pendingItemPromise)) {
+                } else if (!isBehindCurtain || hasText || turn.chapterIn || turnChangeOut) {
                     if (!hasText && pendingItemPromise) {
                         await pendingItemPromise;
                         if (applyPendingSkipIfNeeded()) continue;
