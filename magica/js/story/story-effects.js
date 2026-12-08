@@ -45,18 +45,20 @@ const CHARA_FRONT_LOOP_EFFECTS = new Set([
     '7004_kimochiaura01'
 ]);
 
-// Native StoryCharaUnit::setEffect / StoryCharaSpriteBase::witchSencingEffect offsets
+// Native StoryCharaUnit::setEffect / StoryCharaSpriteBase::witchSencingEffect / cleanEffect offsets
 // (Cocos +Y up -> negated for PIXI +Y down):
 // - ef_adv_01: Cocos (-100, +150) -> PIXI (-100, -150)
 // - ef_adv_07: Cocos (0, -50) -> PIXI (0, +50)
 // - ef_adv_08: Cocos (0, -80) -> PIXI (0, +80)
+// - ef_adv_09: Cocos (0, -90) -> PIXI (0, +90)
 const CHARA_EFFECT_X_OFFSET = Object.freeze({
     ef_adv_01: -100
 });
 const CHARA_EFFECT_Y_OFFSET = Object.freeze({
     ef_adv_01: -150,
     ef_adv_07: 50,
-    ef_adv_08: 80
+    ef_adv_08: 80,
+    ef_adv_09: 90
 });
 
 function applyMovementScale(armature) {
@@ -442,6 +444,10 @@ export function createStoryEffectsManager({
                         done = true;
                         clearTimeout(safetyTimer);
                         if (signal) signal.removeEventListener('abort', finish);
+                        if (persistentArmatures.get(idKey) === entry) {
+                            persistentArmatures.delete(idKey);
+                        }
+                        destroyArmatureEntry(entry);
                         resolve();
                     };
                     if (signal?.aborted) {
@@ -1097,10 +1103,12 @@ export function createStoryEffectsManager({
             clearCharaEffects(actorKey);
             return Promise.resolve();
         }
+        // Native StoryCharaUnit::setEffect (0x00cce204): 7006_ribbon attaches 7006_ribbon_front /
+        // 7006_ribbon_back via setFrontEffect / setBackEffect (persists until stopEffect / chara exit).
         if (norm === '7006_ribbon') {
             return Promise.all([
-                spawnCharaArmature('7006_ribbon_back', { actorKey, isBack: true, isLoop: false, getWorldPos, signal }),
-                spawnCharaArmature('7006_ribbon_front', { actorKey, isBack: false, isLoop: false, getWorldPos, signal })
+                spawnCharaArmature('7006_ribbon_back', { actorKey, isBack: true, isLoop: true, getWorldPos, signal }),
+                spawnCharaArmature('7006_ribbon_front', { actorKey, isBack: false, isLoop: true, getWorldPos, signal })
             ]);
         }
         // Native StoryCharaSpriteBase::kimochiauraEffect: spawns both 7004_kimochiaura01 (front, LayoutOrder=6)

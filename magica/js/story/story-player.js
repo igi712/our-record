@@ -37,6 +37,10 @@ const ROLL_FADE_MS = 400;
 const FAST_FADE_MS = 200;
 const BG_CROSSFADE_MS = 500;
 const BG_CAMERA_PAN_MS = 420;
+const BG_EXIT_WITCH_SPACE_MS = 1600;
+const EXIT_WITCH_SPACE_GRID = 50;
+const EXIT_WITCH_SPACE_WAVES = 5;
+const EXIT_WITCH_SPACE_AMPLITUDE = 12.0;
 const CHARA_POST_BG_CROSSFADE_DELAY_MS = 200;
 const CHARA_POST_FADEOUT_DELAY_MS = 100;
 const CHARA_PRE_DIALOGUE_LEAD_MS = 150;
@@ -526,6 +530,7 @@ function createStageDom({
         nextIndicator,
         avBox,
         avName,
+        avTextWrap,
         avText,
         avNextIndicator,
         selectOverlay,
@@ -573,7 +578,7 @@ function destroyPixiSlide(slide) {
     if (!slide || slide.destroyed) return;
     try { if (slide.parent) slide.parent.removeChild(slide); } catch {}
     try {
-        if (slide.__mrIsSolidBg) {
+        if (slide.__mrIsSolidBg || slide.__mrBorrowedTexture) {
             slide.destroy({ children: true });
         } else {
             slide.destroy({ children: true, texture: true, baseTexture: true });
@@ -666,7 +671,7 @@ async function resolveBgSpec(bgName, assets, resourceBase, signal) {
     return img ? { kind: 'image', img } : { kind: 'solid', color: 0x000000 };
 }
 
-async function applyPixiBackground(bgContainer, bgState, bgName, assets, resourceBase, { crossfade = false, cameraPan = false, signal = null } = {}) {
+async function applyPixiBackground(bgContainer, bgState, bgName, assets, resourceBase, { crossfade = false, cameraPan = false, exitWitchSpace = false, signal = null } = {}) {
     if (!bgContainer || bgContainer.destroyed) return { fadePromise: Promise.resolve() };
     const raw = String(bgName || '').trim();
     if (!raw) return { fadePromise: Promise.resolve() };
@@ -724,7 +729,7 @@ async function applyPixiBackground(bgContainer, bgState, bgName, assets, resourc
         }
     }
 
-    if ((crossfade || cameraPan) && bgContainer.children.length > 0) {
+    if ((crossfade || cameraPan || exitWitchSpace) && bgContainer.children.length > 0) {
         bgState.currentSpec = nextSpec;
         const myFadeToken = ++bgState.fadeToken;
         if (bgState.fadeRafId) {
@@ -744,21 +749,65 @@ async function applyPixiBackground(bgContainer, bgState, bgName, assets, resourc
         if (prevSlide) {
             prevSlide.alpha = 1;
         }
-        slide.alpha = 0;
-        bgContainer.addChild(slide);
+        let wavePlane = null;
+        let waveVertBuf = null;
+        let waveOrigVerts = null;
+        if (exitWitchSpace) {
+            // Native StoryBgUnit::setBgChangeEffect("exitWitchSpace"):
+            // New BG sits behind old BG; old BG fades out over 1.6s with
+            // EaseOut(Waves3D(1.6s, Size(50,50), waves=5, amp=12.0), 2.0) in 3D perspective.
+            slide.alpha = 1;
+            bgContainer.addChildAt(slide, 0);
+            if (prevSlide && !prevSlide.destroyed && !prevSlide.__mrIsSolidBg && prevSlide.texture && typeof PIXI !== 'undefined' && PIXI.SimplePlane) {
+                try {
+                    const plane = new PIXI.SimplePlane(prevSlide.texture, EXIT_WITCH_SPACE_GRID + 1, EXIT_WITCH_SPACE_GRID + 1);
+                    const nw = prevSlide.__mrNaturalW || prevSlide.texture.width || WORLD_W;
+                    const nh = prevSlide.__mrNaturalH || prevSlide.texture.height || 768;
+                    plane.__mrNaturalW = nw;
+                    plane.__mrNaturalH = nh;
+                    plane.__mrBorrowedTexture = true;
+                    plane.pivot.set(nw * 0.5, nh * 0.5);
+                    plane.alpha = 1;
+                    prevSlide.visible = false;
+                    bgContainer.addChild(plane);
+                    wavePlane = plane;
+                    waveVertBuf = plane.geometry.getBuffer('aVertexPosition');
+                    waveOrigVerts = waveVertBuf?.data ? new Float32Array(waveVertBuf.data) : null;
+                } catch {
+                    wavePlane = null;
+                    waveVertBuf = null;
+                    waveOrigVerts = null;
+                    prevSlide.visible = true;
+                }
+            }
+        } else {
+            slide.alpha = 0;
+            bgContainer.addChild(slide);
+        }
         syncPixiBgLayout(bgContainer);
 
         const panOffset = cameraPan ? 90 : 0;
-        const durMs = cameraPan ? BG_CAMERA_PAN_MS : BG_CROSSFADE_MS;
+        const durMs = exitWitchSpace
+            ? BG_EXIT_WITCH_SPACE_MS
+            : (cameraPan ? BG_CAMERA_PAN_MS : BG_CROSSFADE_MS);
         if (cameraPan && !slide.__mrIsSolidBg) {
             slide.x = (WORLD_W / 2) + panOffset;
         }
 
         const fadePromise = new Promise((resolve) => {
             let done = false;
+            const cleanupWavePlane = () => {
+                if (wavePlane && !wavePlane.destroyed) {
+                    destroyPixiSlide(wavePlane);
+                }
+                wavePlane = null;
+                waveVertBuf = null;
+                waveOrigVerts = null;
+            };
             const finish = () => {
                 if (done) return;
                 done = true;
+                cleanupWavePlane();
                 if (!slide.destroyed && !slide.__mrIsSolidBg) slide.x = WORLD_W / 2;
                 if (bgState.fadeResolve === finish) bgState.fadeResolve = null;
                 if (signal) signal.removeEventListener('abort', onAbort);
@@ -768,6 +817,10 @@ async function applyPixiBackground(bgContainer, bgState, bgName, assets, resourc
                 if (myFadeToken === bgState.fadeToken && bgState.fadeRafId) {
                     cancelAnimationFrame(bgState.fadeRafId);
                     bgState.fadeRafId = 0;
+                }
+                cleanupWavePlane();
+                if (exitWitchSpace && prevSlide && !prevSlide.destroyed && prevSlide !== slide) {
+                    destroyPixiSlide(prevSlide);
                 }
                 finish();
             };
@@ -786,20 +839,50 @@ async function applyPixiBackground(bgContainer, bgState, bgName, assets, resourc
                 }
                 if (!start) start = now;
                 const linear = Math.min(1, (now - start) / durMs);
-                const eased = cameraPan ? Math.sin((linear * Math.PI) / 2) : linear;
-                slide.alpha = eased;
-                if (cameraPan) {
-                    if (!slide.__mrIsSolidBg) slide.x = (WORLD_W / 2) + panOffset * (1 - eased);
-                    if (prevSlide && !prevSlide.destroyed && !prevSlide.__mrIsSolidBg) {
-                        prevSlide.x = (WORLD_W / 2) - panOffset * eased;
+                if (exitWitchSpace) {
+                    if (wavePlane && !wavePlane.destroyed && waveVertBuf && waveOrigVerts) {
+                        wavePlane.alpha = 1 - linear;
+                        const viewH = window.VIEWPORT?.viewH || HOME16_H;
+                        const zEye = viewH / 1.1566;
+                        // Cocos EaseOut(rate=2.0): pow(t, 1 / 2.0) = sqrt(t); 5 waves * 2*PI = 10*PI
+                        const phase = Math.sqrt(linear) * Math.PI * 2 * EXIT_WITCH_SPACE_WAVES;
+                        const halfW = wavePlane.__mrNaturalW * 0.5;
+                        const halfH = wavePlane.__mrNaturalH * 0.5;
+                        const sc = wavePlane.scale.x || 1;
+                        const data = waveVertBuf.data;
+                        for (let k = 0; k < data.length; k += 2) {
+                            const ox = waveOrigVerts[k];
+                            const oy = waveOrigVerts[k + 1];
+                            const vx = (WORLD_W * 0.5) + (ox - halfW) * sc;
+                            const vy = (viewH * 0.5) + (oy - halfH) * sc;
+                            // Cocos2d-x Waves3D::update (+Y up -> viewH - vy):
+                            // v.z = sin(phase + (v.x + v.y) * 0.01) * 12.0
+                            const z = Math.sin(phase + (vx + (viewH - vy)) * 0.01) * EXIT_WITCH_SPACE_AMPLITUDE;
+                            const persp = zEye / (zEye - z);
+                            data[k] = halfW + (ox - halfW) * persp;
+                            data[k + 1] = halfH + (oy - halfH) * persp;
+                        }
+                        waveVertBuf.update();
+                    } else if (prevSlide && !prevSlide.destroyed) {
+                        prevSlide.alpha = 1 - linear;
+                    }
+                } else {
+                    const eased = cameraPan ? Math.sin((linear * Math.PI) / 2) : linear;
+                    slide.alpha = eased;
+                    if (cameraPan) {
+                        if (!slide.__mrIsSolidBg) slide.x = (WORLD_W / 2) + panOffset * (1 - eased);
+                        if (prevSlide && !prevSlide.destroyed && !prevSlide.__mrIsSolidBg) {
+                            prevSlide.x = (WORLD_W / 2) - panOffset * eased;
+                        }
                     }
                 }
                 if (linear < 1) {
                     bgState.fadeRafId = requestAnimationFrame(step);
                 } else {
                     bgState.fadeRafId = 0;
-                    while (bgContainer.children.length > 1 && bgContainer.children[0] !== slide) {
-                        destroyPixiSlide(bgContainer.children[0]);
+                    for (let i = bgContainer.children.length - 1; i >= 0; i -= 1) {
+                        const ch = bgContainer.children[i];
+                        if (ch !== slide) destroyPixiSlide(ch);
                     }
                     finish();
                 }
@@ -1067,6 +1150,7 @@ function hideDialogue(dom) {
 function hideAvDialogue(dom) {
     dom.avBox.classList.remove('visible');
     dom.avNextIndicator.classList.remove('visible');
+    dom.avNextIndicator.style.left = '';
     dom.avName.textContent = '';
     dom.avText.textContent = '';
 }
@@ -1075,6 +1159,7 @@ function prepareAvBox(dom, { speaker, textColor, nameColor }) {
     hideDialogue(dom);
     dom.avBox.className = 'storyAvBox visible';
     dom.avNextIndicator.classList.remove('visible');
+    dom.avNextIndicator.style.left = '';
     const resolvedText = resolveStoryColor(textColor) || '#ffffff';
     const resolvedName = resolveStoryColor(nameColor || textColor) || '#ffffff';
     // Native StorySubtitleUnit::createMessageArea wraps non-empty names symmetrically in horizontal bars.
@@ -1215,7 +1300,7 @@ function applyFnarrationCover(dom, state, assets, resourceBase, { instant = fals
     dom.fnarrationCover.style.backgroundColor = 'rgba(0, 0, 0, 0)';
 
     dom.fnarrationBox.style.transitionDuration = instant ? '0ms' : `${NARRATION_FADE_MS}ms`;
-    if (instant) void dom.fnarrationBox.offsetWidth;
+    void dom.fnarrationBox.offsetWidth;
     if (state.coverBg) {
         const preloaded = assets?.bgs?.get(state.coverBg) || assets?.items?.get(state.coverBg);
         const rel = String(state.coverBg).replace(/^\/+/, '').replace(/^resource\//i, '');
@@ -2607,9 +2692,13 @@ export async function playStory(storyIds, meta = {}) {
                 const hasCurtainOut = Boolean(turnChangeOut);
                 const isBehindCurtain = curtainClosed || hasCurtainOut || dom.curtain.style.opacity === '1';
                 const bgChangeEff = String(turn.bgChangeEffect || '').trim();
-                const isWitchSpace = (bgChangeEff === 'enterWitchSpace' || bgChangeEff === 'exitWitchSpace')
+                const isEnterWitchSpace = bgChangeEff === 'enterWitchSpace'
                     && !curtainClosed
                     && !hasCurtainOut;
+                const isExitWitchSpace = bgChangeEff === 'exitWitchSpace'
+                    && !curtainClosed
+                    && !hasCurtainOut
+                    && storyBgContainer.children.length > 0;
                 const isCameraPan = bgChangeEff === 'cameraPan'
                     && !curtainClosed
                     && !hasCurtainOut
@@ -2686,13 +2775,25 @@ export async function playStory(storyIds, meta = {}) {
                 }
 
                 if (turnBg !== '') {
-                    if (isWitchSpace) {
+                    if (isEnterWitchSpace) {
                         await effectsManager.playWitchSpaceTransition(
                             () => applyPixiBackground(storyBgContainer, bgState, turnBg, bundle.assets, resourceBase, { signal: turnSignal }),
                             { signal: turnSignal }
                         );
                         if (applyPendingSkipIfNeeded()) continue;
                         if (stopped || signal.aborted || partSignal.aborted) break;
+                    } else if (isExitWitchSpace) {
+                        const bgResult = await applyPixiBackground(storyBgContainer, bgState, turnBg, bundle.assets, resourceBase, {
+                            exitWitchSpace: true,
+                            signal: turnSignal
+                        });
+                        if (applyPendingSkipIfNeeded()) continue;
+                        if (stopped || signal.aborted || partSignal.aborted) break;
+                        if (bgResult?.fadePromise) {
+                            await bgResult.fadePromise;
+                            if (applyPendingSkipIfNeeded()) continue;
+                            if (stopped || signal.aborted || partSignal.aborted) break;
+                        }
                     } else if (isCameraPan) {
                         let newSpec = null;
                         try {
@@ -2837,6 +2938,11 @@ export async function playStory(storyIds, meta = {}) {
                         progressMode: isProgressFnarration,
                         instant: isBehindCurtain
                     });
+                    if (!isBehindCurtain) {
+                        await waitMs(NARRATION_FADE_MS, turnSignal);
+                        if (applyPendingSkipIfNeeded()) continue;
+                        if (stopped || signal.aborted || partSignal.aborted) break;
+                    }
                 } else if (fnarrationStr !== null && fnarrationState.active) {
                     showFnarrationLayer(dom, fnarrationState, bundle.assets, resourceBase, {
                         progressMode: isProgressFnarration,
@@ -3075,7 +3181,9 @@ export async function playStory(storyIds, meta = {}) {
                     // In native StoryTurnQueueBase (1 cmd / 30fps frame), chara onPos and
                     // post-curtain turn commands (bgm/chara/name/textBg) run ~4-5 frames
                     // (~150ms) before text* opens the dialogue box.
-                    if (charaResult?.hasImmediateEntrance || hasCurtainOut) {
+                    const isOpeningFreshBox = !dom.speechBox.classList.contains('visible')
+                        && !dom.avBox.classList.contains('visible');
+                    if (charaResult?.hasImmediateEntrance || hasCurtainOut || (isOpeningFreshBox && Array.isArray(turn.chara) && turn.chara.length > 0)) {
                         await waitMs(CHARA_PRE_DIALOGUE_LEAD_MS, turnSignal);
                         if (applyPendingSkipIfNeeded()) continue;
                         if (stopped || signal.aborted || partSignal.aborted) break;
@@ -3120,6 +3228,7 @@ export async function playStory(storyIds, meta = {}) {
                         activeLipSync.stop();
                         activeLipSync = null;
                     }
+                    charaManager.onMessageStart();
                     turnVoiceStatus = startTurnVoices();
                     if (!turnVoiceStatus.hasVoice) {
                         activeLipSync = charaManager.startTextLipSync(speakerSlotPos, {
@@ -3163,6 +3272,19 @@ export async function playStory(storyIds, meta = {}) {
                         } else if (avDialogueText !== null) {
                             await waitMs(DIALOGUE_ARROW_DELAY_MS, partSignal);
                             if (!stopped && !signal.aborted && !partSignal.aborted && activeTypewriter === tw) {
+                                // Native StorySubtitleUnit::addText scales glyphs via adjustFontSprite for [fontSize:N]
+                                // without shrinking the 23px Label::getContentSize().width, so ef_adv_tap sits at
+                                // unscaledWidth + 30 (left = unscaledWidth + 5 for 50px indicator).
+                                const avFsMatch = avDialogueText.match(/\[fontSize:(\d+(?:\.\d+)?)\]/i);
+                                const avFs = avFsMatch ? Number(avFsMatch[1]) : 23;
+                                const wrapW = dom.avTextWrap.offsetWidth || 0;
+                                if (wrapW > 0 && Number.isFinite(avFs) && avFs > 0 && avFs < 23) {
+                                    const nativeUnscaledW = wrapW * (23 / avFs);
+                                    const clampedLeft = Math.min(nativeUnscaledW + 5, 1024 - 332 - 50);
+                                    dom.avNextIndicator.style.left = `${Math.round(clampedLeft)}px`;
+                                } else {
+                                    dom.avNextIndicator.style.left = '';
+                                }
                                 dom.avNextIndicator.classList.add('visible');
                             }
                         }
@@ -3256,7 +3378,11 @@ export async function playStory(storyIds, meta = {}) {
                     // chara cheek/face/motion + autoTurnLast), allowing Live2D pose FadeInTime (0.2s)
                     // to settle before the next turn's wipe/curtain reveals the character.
                     if (!hasText && Array.isArray(turn.chara) && turn.chara.length > 0 && parallelVisuals.length === 0) {
-                        autoLastMs = Math.max(autoLastMs, 160);
+                        if (charaResult?.hasImmediateEntrance) {
+                            autoLastMs += 150;
+                        } else {
+                            autoLastMs = Math.max(autoLastMs, 160);
+                        }
                     }
                     await waitAutoTurnDelay(autoLastMs, turnSignal, skippableAutoTurn);
                     if (applyPendingSkipIfNeeded()) continue;
