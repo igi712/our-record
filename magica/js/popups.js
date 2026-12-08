@@ -18,7 +18,7 @@ const STORAGE_PLAYER_NAME_KEY = 'mrPlayerName';
 const MAX_PLAYER_NAME_LEN = 12;
 
 const PROFILE_DEMO = {
-    userName: 'Our Record',
+    userName: 'Mokyu',
     comment: '...',
     riche: '10000000',
     stage: '125',
