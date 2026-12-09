@@ -3,7 +3,7 @@
 		<ul class="common_tab t_pink">
 			<li class="btn se_tabs TE current" data-type="user">Game Settings</li>
 			<li class="btn TE" data-type="push">Notifications</li>
-			<li class="btn TE" data-type="datas">Manage Data</li>
+			<li class="btn se_tabs TE" data-type="datas">Manage Data</li>
 			<li class="btn TE" data-type="transfer">Transfer Data</li>
 			<li class="btn TE" data-type="inputCode">Serial Code</li>
 			<li class="btn TE playerData" data-type="deleteUserData">Player Data</li>
@@ -40,6 +40,33 @@
 					<input id="voiceSlider" class="slider" type="range" min="0" max="10" step="1" value="10">
 				</dd>
 			</dl>
+		</div>
+		<div id="dataWrap" class="commonConfigMain">
+			<div class="configScroll">
+				<h3>Story Override Packs</h3>
+				<div class="commonFrame3 dataFrames">
+					Import a .zip or .json pack to override default stories.<br>
+					<div id="storyOverrideImportBtn" class="btn se_decide b_pink TE"><span class="b_screen"></span>Import Pack</div>
+				</div>
+				<div class="nowDataSet commonFrame3" id="storyOverridePacksWrap">
+					<div class="overrideEmpty">No override packs imported.</div>
+				</div>
+
+				<h3>Play Local Story JSON</h3>
+				<div class="commonFrame3 dataFrames">
+					Play a single local .json story file directly without saving it.<br>
+					<div id="storyLocalPlayBtn" class="btn se_decide b_pink TE"><span class="b_screen"></span>Play JSON</div>
+				</div>
+
+				<h3>Clear Override Data</h3>
+				<div class="commonFrame3 dataFrames">
+					Remove all imported story override packs from local storage.<br>
+					<div id="storyOverrideClearBtn" class="btn se_decide b_pink TE"><span class="b_screen"></span>Clear All</div>
+				</div>
+
+				<input id="storyOverrideFileInput" type="file" accept=".zip,.json,application/zip,application/json" multiple style="display:none">
+				<input id="storyLocalPlayInput" type="file" accept=".json,application/json" style="display:none">
+			</div>
 		</div>
 	</div>
 </div>

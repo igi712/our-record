@@ -167,7 +167,8 @@
   top: 37px;
 }
 
-#ConfigTop #configWrap.user #userWrap {
+#ConfigTop #configWrap.user #userWrap,
+#ConfigTop #configWrap.datas #dataWrap {
   display: block;
 }
 
@@ -292,6 +293,178 @@
 
 #ConfigTop .sb_gold_01.touch .b_screen {
   opacity: 1;
+}
+
+/* Pink buttons (.b_pink, matching original ConfigTop Manage Data) */
+#ConfigTop .b_pink {
+  height: 64px;
+  padding: 0 32px;
+  font-size: 20px;
+  line-height: 64px;
+  text-align: center;
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+  isolation: isolate;
+  background: url("../resource/image_web/common/btn/btn_pink_c.png") center top no-repeat;
+  background-size: calc(100% - 62px) 64px;
+  color: #ffffff;
+  text-shadow: -1px -1px 2px #ff5e7c, 1px -1px 2px #ff5e7c, -1px 1px 2px #ff5e7c, 1px 1px 2px #ff5e7c, -1px -1px 2px #ff5e7c, 1px -1px 2px #ff5e7c, -1px 1px 2px #ff5e7c, 1px 1px 2px #ff5e7c;
+}
+
+#ConfigTop .b_pink:before,
+#ConfigTop .b_pink:after {
+  width: 35px;
+  height: 64px;
+  display: block;
+  position: absolute;
+  top: 0;
+  content: "";
+  z-index: -1;
+}
+
+#ConfigTop .b_pink:before {
+  left: 0;
+  background: url("../resource/image_web/common/btn/btn_pink_l.png") left top no-repeat;
+}
+
+#ConfigTop .b_pink:after {
+  right: 0;
+  background: url("../resource/image_web/common/btn/btn_pink_r.png") left top no-repeat;
+}
+
+#ConfigTop .b_pink .b_screen {
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.4);
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: 10px;
+}
+
+#ConfigTop .b_pink.touch:not(.off) {
+  transform: scale(0.95) translateZ(0);
+}
+
+#ConfigTop .b_pink.touch:not(.off) .b_screen {
+  opacity: 1;
+}
+
+#ConfigTop .b_pink.off {
+  filter: grayscale(100%);
+  cursor: default;
+}
+
+/* Manage Data tab (#dataWrap, ported from original ConfigTop.css) */
+#ConfigTop #configWrap #dataWrap {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+
+#ConfigTop #configWrap #dataWrap::-webkit-scrollbar {
+  display: none;
+}
+
+#ConfigTop #configWrap #dataWrap .configScroll {
+  width: 100%;
+  height: auto;
+  min-height: 100%;
+  padding-bottom: 20px;
+  position: relative;
+}
+
+#ConfigTop #configWrap #dataWrap .dataFrames {
+  width: 550px;
+  margin: 12px auto 21px;
+  padding: 15px 12px;
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+#ConfigTop #configWrap #dataWrap .dataFrames .btn {
+  width: 216px;
+  margin-top: 15px;
+  margin-bottom: 0;
+  display: inline-block;
+}
+
+#ConfigTop #configWrap #dataWrap .nowDataSet {
+  width: 558px;
+  margin: 8px auto 17px;
+  padding: 6px 0;
+  position: relative;
+}
+
+#ConfigTop #configWrap #dataWrap .nowDataSet .overrideEmpty {
+  padding: 12px 20px;
+  font-size: 16px;
+  color: #887766;
+  text-align: center;
+}
+
+#ConfigTop #configWrap #dataWrap .nowDataSet .overridePackRow {
+  width: 100%;
+  min-height: 46px;
+  padding: 4px 16px;
+  margin: 4px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#ConfigTop #configWrap #dataWrap .nowDataSet .overridePackRow .checkBox {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  background-image: url("../resource/image_web/common/icon/icon_checkbox.png");
+  background-repeat: no-repeat;
+  display: inline-block;
+  position: relative;
+  cursor: pointer;
+}
+
+#ConfigTop #configWrap #dataWrap .nowDataSet .overridePackRow.on .checkBox:before {
+  width: 27px;
+  height: 21px;
+  content: "";
+  background-image: url("../resource/image_web/common/icon/icon_checkbox_check.png");
+  background-repeat: no-repeat;
+  position: absolute;
+  top: 9px;
+  left: 6px;
+}
+
+#ConfigTop #configWrap #dataWrap .nowDataSet .overridePackRow .overridePackMeta {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+#ConfigTop #configWrap #dataWrap .nowDataSet .overridePackRow .overridePackName {
+  font-size: 17px;
+  color: #5b5b5b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#ConfigTop #configWrap #dataWrap .nowDataSet .overridePackRow .overridePackCount {
+  font-size: 13px;
+  color: #887766;
+}
+
+#ConfigTop #configWrap #dataWrap .nowDataSet .overridePackRow .overrideDeleteBtn {
+  width: 96px;
+  flex-shrink: 0;
+  margin: 0;
 }
 
 /* Volume sliders */

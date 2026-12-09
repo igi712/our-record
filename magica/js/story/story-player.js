@@ -11,6 +11,7 @@ import { setTapEffectSuppressed } from '../engine/common-events.js';
 import { playUsmMovie, stopUsmMovie, isUsmMoviePlaying, resolveMovieBase } from '../engine/usm-player.js';
 import { setBackgroundActivity } from '../engine/background-runtime.js';
 import { cacheStoryAssets, preloadStory, resolveStoryResourceBase } from './story-loader.js';
+import { isJpStoryByNametags } from './story-overrides.js';
 import {
     showStoryLoading,
     hideStoryLoading,
@@ -543,12 +544,14 @@ export async function playStory(storyIds, meta = {}) {
 
     const pauseAndExit = () => {
         pausedByUser = true;
-        saveStoryBookmark({
-            storyIds: ids,
-            partIndex: currentPartIdx,
-            turnIndex: 0,
-            groupKey: 'group_1'
-        });
+        if (!meta?.inlineStoryJson) {
+            saveStoryBookmark({
+                storyIds: ids,
+                partIndex: currentPartIdx,
+                turnIndex: 0,
+                groupKey: 'group_1'
+            });
+        }
         stop();
     };
 
@@ -957,7 +960,8 @@ export async function playStory(storyIds, meta = {}) {
 
             const bundle = await preloadStory(storyId, {
                 signal,
-                prevAssets: currentBundle?.assets || null
+                prevAssets: currentBundle?.assets || null,
+                inlineJson: (partIdx === 0 && meta?.inlineStoryJson) ? meta.inlineStoryJson : null
             });
             if (currentBundle?.assets) {
                 cacheStoryAssets(currentBundle.storyId, currentBundle.assets);
@@ -968,7 +972,9 @@ export async function playStory(storyIds, meta = {}) {
                 resolveMovieBase().catch(() => {});
             }
 
-            const isJpStory = bundle.storySource !== 'en-download';
+            const isJpStory = (bundle.storySource === 'override' || bundle.storySource === 'local')
+                ? isJpStoryByNametags(bundle.json)
+                : bundle.storySource !== 'en-download';
             dom.overlay.classList.toggle('story-jp-font', isJpStory);
             if (isJpStory) {
                 await preloadJpStoryFonts(bundle);

@@ -4,6 +4,7 @@ import { magicaUrl } from '../paths.js';
 import { resolveMaReAssetsBase, normalizeExpressionName } from '../viewer/model-assets.js';
 import { parsePlist, loadCocosStudioFromLocalFiles } from '../../../lib/cocos-to-pixi.js';
 import { loadStoryImage } from './story-utils.js';
+import { findStoryOverride } from './story-overrides.js';
 
 const CONCURRENCY = 6;
 const IMAGE_EXT_RE = /\.(jpg|jpeg|png|webp)$/i;
@@ -893,6 +894,16 @@ async function runPool(tasks, concurrency, signal) {
 }
 
 async function fetchStoryJson(resourceBase, storyId, signal) {
+    const override = await findStoryOverride(storyId);
+    if (override) {
+        console.info(`[story-loader] Using story override pack "${override.packName}" for ${storyId} (matched ${override.matchedId})`);
+        return {
+            json: override.json,
+            storyUrl: `override://${override.packName}/${override.matchedId}`,
+            storySource: 'override'
+        };
+    }
+
     const enUrl = buildStoryJsonUrl(EN_DOWNLOAD_RESOURCE_BASE, storyId);
     try {
         const enResp = await fetch(enUrl, { signal });
@@ -916,10 +927,12 @@ async function fetchStoryJson(resourceBase, storyId, signal) {
  * Fetch a story JSON and preload all assets referenced by it.
  * Missing/typo assets fail softly and are recorded in `stats.failedItems`.
  */
-export async function preloadStory(storyId, { signal, onProgress, prevAssets = null } = {}) {
+export async function preloadStory(storyId, { signal, onProgress, prevAssets = null, inlineJson = null } = {}) {
     const startMs = performance.now();
     const resourceBase = await resolveStoryResourceBase();
-    const { json, storyUrl, storySource } = await fetchStoryJson(resourceBase, storyId, signal);
+    const { json, storyUrl, storySource } = inlineJson
+        ? { json: inlineJson, storyUrl: `local://${storyId}`, storySource: 'local' }
+        : await fetchStoryJson(resourceBase, storyId, signal);
     const manifest = extractStoryAssetManifest(json);
 
     const assetSources = [];

@@ -21,8 +21,21 @@ import {
     openConfigNoticePopup,
     copyTextToClipboard
 } from './popups.js';
+import {
+    importStoryOverrideFiles,
+    listStoryOverridePacks,
+    setStoryOverridePackEnabled,
+    deleteStoryOverridePack,
+    clearAllStoryOverridePacks,
+    parseLocalStoryJsonFile
+} from './story/story-overrides.js';
+import { playStory, isStoryPlaying } from './story/story-player.js';
 
 const CONFIG_COMMON_BG = { dir: 'web', file: 'web_common.ExportJson', id: 'web_common' };
+const CONFIG_TAB_TITLES = Object.freeze({
+    user: 'Game Settings',
+    datas: 'Manage Data'
+});
 
 let activeController = null;
 let configTopActive = false;
@@ -93,8 +106,203 @@ function setupConfigTopView() {
         });
     }, { signal });
 
+    const configWrap = root.querySelector('#configWrap');
+    const listTitle = root.querySelector('#listTitle');
+    const tabItems = root.querySelectorAll('#menuPanel .common_tab li.se_tabs');
+    const packsWrap = root.querySelector('#storyOverridePacksWrap');
+    const clearAllBtn = root.querySelector('#storyOverrideClearBtn');
+    const importBtn = root.querySelector('#storyOverrideImportBtn');
+    const importInput = root.querySelector('#storyOverrideFileInput');
+    const localPlayBtn = root.querySelector('#storyLocalPlayBtn');
+    const localPlayInput = root.querySelector('#storyLocalPlayInput');
+
+    const switchConfigTab = (tabType) => {
+        if (!CONFIG_TAB_TITLES[tabType]) return;
+        tabItems.forEach((li) => {
+            li.classList.toggle('current', li.dataset.type === tabType);
+        });
+        if (configWrap) {
+            configWrap.classList.remove('user', 'datas');
+            configWrap.classList.add(tabType);
+        }
+        if (listTitle) {
+            listTitle.textContent = CONFIG_TAB_TITLES[tabType];
+        }
+        if (tabType === 'datas') {
+            renderOverridePacks();
+        }
+    };
+
+    const renderOverridePacks = async () => {
+        if (!packsWrap || signal.aborted) return;
+        const packs = await listStoryOverridePacks();
+        if (signal.aborted) return;
+
+        clearAllBtn?.classList.toggle('off', packs.length === 0);
+        packsWrap.innerHTML = '';
+
+        if (packs.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'overrideEmpty';
+            empty.textContent = 'No override packs imported.';
+            packsWrap.appendChild(empty);
+            return;
+        }
+
+        for (const pack of packs) {
+            const row = document.createElement('div');
+            row.className = `overridePackRow${pack.enabled ? ' on' : ''}`;
+            row.dataset.packId = pack.id;
+
+            const check = document.createElement('span');
+            check.className = 'checkBox se_decide';
+            check.title = pack.enabled ? 'Disable override pack' : 'Enable override pack';
+
+            const meta = document.createElement('span');
+            meta.className = 'overridePackMeta';
+
+            const nameEl = document.createElement('span');
+            nameEl.className = 'overridePackName';
+            nameEl.textContent = pack.name;
+            nameEl.title = pack.name;
+
+            const countEl = document.createElement('span');
+            countEl.className = 'overridePackCount';
+            const label = pack.count === 1 ? '1 story' : `${pack.count} stories`;
+            countEl.textContent = pack.enabled ? `${label} (Active)` : `${label} (Disabled)`;
+
+            meta.appendChild(nameEl);
+            meta.appendChild(countEl);
+
+            const delBtn = document.createElement('span');
+            delBtn.className = 'btn sb_gold_01 TE se_decide overrideDeleteBtn';
+            delBtn.innerHTML = '<span class="b_screen"></span>Delete';
+
+            row.appendChild(check);
+            row.appendChild(meta);
+            row.appendChild(delBtn);
+            packsWrap.appendChild(row);
+        }
+    };
+
+    tabItems.forEach((li) => {
+        li.addEventListener('click', (e) => {
+            e.preventDefault();
+            const type = li.dataset.type;
+            if (type && CONFIG_TAB_TITLES[type]) {
+                switchConfigTab(type);
+            }
+        }, { signal });
+    });
+
+    switchConfigTab('user');
+
+    packsWrap?.addEventListener('click', async (e) => {
+        const row = e.target.closest('.overridePackRow');
+        if (!row) return;
+        const packId = row.dataset.packId;
+        if (!packId) return;
+
+        if (e.target.closest('.overrideDeleteBtn')) {
+            e.preventDefault();
+            await deleteStoryOverridePack(packId);
+            await renderOverridePacks();
+            return;
+        }
+        if (e.target.closest('.checkBox')) {
+            e.preventDefault();
+            const nextEnabled = !row.classList.contains('on');
+            await setStoryOverridePackEnabled(packId, nextEnabled);
+            await renderOverridePacks();
+        }
+    }, { signal });
+
+    importBtn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (importInput) {
+            importInput.value = '';
+            importInput.click();
+        }
+    }, { signal });
+
+    importInput?.addEventListener('change', async () => {
+        const files = importInput.files;
+        if (!files || files.length === 0) return;
+        try {
+            const res = await importStoryOverrideFiles(files);
+            await renderOverridePacks();
+            if (res.totalStories > 0) {
+                const storyWord = res.totalStories === 1 ? 'story' : 'stories';
+                const packWord = res.packsAdded === 1 ? 'pack' : 'packs';
+                openConfigNoticePopup(
+                    'Story Override Packs',
+                    `Imported ${res.totalStories} ${storyWord} in ${res.packsAdded} ${packWord}.`,
+                    'OK'
+                );
+            } else {
+                openConfigNoticePopup(
+                    'Story Override Packs',
+                    'No valid Magia Record story JSON files were found.',
+                    'OK'
+                );
+            }
+        } catch (err) {
+            console.error('[config-top] Failed to import override pack:', err);
+            openConfigNoticePopup(
+                'Story Override Packs',
+                err?.message || 'Failed to import override pack.',
+                'OK'
+            );
+        } finally {
+            importInput.value = '';
+        }
+    }, { signal });
+
+    localPlayBtn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (isStoryPlaying()) return;
+        if (localPlayInput) {
+            localPlayInput.value = '';
+            localPlayInput.click();
+        }
+    }, { signal });
+
+    localPlayInput?.addEventListener('change', async () => {
+        const file = localPlayInput.files?.[0];
+        localPlayInput.value = '';
+        if (!file || isStoryPlaying()) return;
+        try {
+            const parsed = await parseLocalStoryJsonFile(file);
+            await playStory([parsed.storyId], {
+                title: parsed.fileName,
+                inlineStoryJson: parsed.json
+            });
+            if (configTopActive && !signal.aborted) {
+                const savedBg = getCommittedHomeBg() || await resolveSavedHomeBackground();
+                if (configTopActive && !signal.aborted) {
+                    await startBgm(savedBg.bgmFile, { autoplay: true }).catch(() => {});
+                }
+            }
+        } catch (err) {
+            console.error('[config-top] Failed to play local story JSON:', err);
+            openConfigNoticePopup(
+                'Play Local Story JSON',
+                err?.message || 'Failed to load story JSON.',
+                'OK'
+            );
+        }
+    }, { signal });
+
+    clearAllBtn?.addEventListener('click', async (e) => {
+        e.preventDefault();
+        if (clearAllBtn.classList.contains('off')) return;
+        await clearAllStoryOverridePacks();
+        await renderOverridePacks();
+        openConfigNoticePopup('Manage Data', 'All story override packs have been cleared.', 'OK');
+    }, { signal });
+
     root.addEventListener('pointerdown', (e) => {
-        const btn = e.target.closest('#ConfigTop .sb_gold_01');
+        const btn = e.target.closest('#ConfigTop .sb_gold_01, #ConfigTop .b_pink:not(.off)');
         if (btn) btn.classList.add('touch');
     }, { signal });
 
