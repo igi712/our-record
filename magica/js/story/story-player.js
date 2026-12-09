@@ -2066,9 +2066,8 @@ export async function playStory(storyIds, meta = {}) {
                         await waitAutoTurnDelay(remainingMs, turnSignal, skippableAutoTurn);
                         if (applyPendingSkipIfNeeded()) continue;
                     }
-                const hasAppearingItem = !hasText && Array.isArray(turn.item)
-                    && turn.item.some((it) => it && String(it.visible || '').trim().toLowerCase() === 'appear');
-                } else if (hasText || turn.chapterIn || turnChangeOut || hasAppearingItem) {
+                } else if (hasText || turn.chapterIn || turnChangeOut || (!hasText && Array.isArray(turn.item)
+                    && turn.item.some((it) => it && String(it.visible || '').trim().toLowerCase() === 'appear'))) {
                     if (!hasText && pendingItemPromise) {
                         await pendingItemPromise;
                         if (applyPendingSkipIfNeeded()) continue;
