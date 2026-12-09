@@ -248,9 +248,10 @@ export function createStoryItemManager({ pixiBackContainer, pixiFrontContainer, 
             const mime = detectMimeFromPath(it.path, it.base64);
             return loadStoryImage(`data:${mime};base64,${it.base64}`, signal);
         }
-        const preloaded = assets?.items?.get(it.path);
+        const key = String(it.path || '').trim();
+        const preloaded = assets?.items?.get(key);
         if (preloaded) return preloaded;
-        const rel = normalizeResourceRelPath(it.path);
+        const rel = normalizeResourceRelPath(key);
         try {
             return await loadStoryImage(`${EN_DOWNLOAD_RESOURCE_BASE}/${rel}`, signal);
         } catch (err) {

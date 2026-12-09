@@ -530,14 +530,16 @@ export function createStoryEffectsManager({
     async function showThinkingEffect({ instant = false, signal = null } = {}) {
         if (!pixiBackContainer || pixiBackContainer.destroyed) return;
         const myGen = generation;
-        let img;
-        try {
-            img = await loadStoryImage(THINK_FRAME_URL, signal);
-        } catch (err) {
-            if (err?.name !== 'AbortError') {
-                console.warn('[story-effects] Failed to load bg_adv_think.png:', err?.message || err);
+        let img = partAssets?.uiImages?.get('thinking') || null;
+        if (!img) {
+            try {
+                img = await loadStoryImage(THINK_FRAME_URL, signal);
+            } catch (err) {
+                if (err?.name !== 'AbortError') {
+                    console.warn('[story-effects] Failed to load bg_adv_think.png:', err?.message || err);
+                }
+                return;
             }
-            return;
         }
         if (myGen !== generation || signal?.aborted || !pixiBackContainer || pixiBackContainer.destroyed) return;
 
@@ -827,7 +829,7 @@ export function createStoryEffectsManager({
             if (!turnEffectEl) return;
             clearThinkingEffect(true);
             clearDomTurnEffect(true);
-            turnEffectEl.style.backgroundImage = `url("${BLACK_FRAME_URL}")`;
+            turnEffectEl.style.backgroundImage = `url("${partAssets?.uiImages?.get('blackframe')?.src || BLACK_FRAME_URL}")`;
             // Native StoryEffectUnit::setFrame uses FadeIn(0.1s).
             turnEffectEl.style.transitionDuration = instant ? '0ms' : '100ms';
             if (instant) void turnEffectEl.offsetWidth;
@@ -837,7 +839,7 @@ export function createStoryEffectsManager({
             clearThinkingEffect(true);
             clearDomTurnEffect(true);
             applyTurnEffectFilter('sepia');
-            turnEffectEl.style.backgroundImage = `url("${SEPIA_FRAME_URL}")`;
+            turnEffectEl.style.backgroundImage = `url("${partAssets?.uiImages?.get('sepiaframe')?.src || SEPIA_FRAME_URL}")`;
             // Native StoryEffectUnit::setSepia uses FadeIn(0.1s).
             turnEffectEl.style.transitionDuration = instant ? '0ms' : '100ms';
             if (instant) void turnEffectEl.offsetWidth;
@@ -1354,9 +1356,11 @@ export function createStoryEffectsManager({
         }
         if (myGen !== generation || signal?.aborted) return null;
 
+        const preloadedChapter = partAssets?.uiImages?.get('chapter') || null;
+        const preloadedTitle = partAssets?.uiImages?.get('chapterTitle') || null;
         const [chRes, titleRes] = await Promise.allSettled([
-            loadStoryImage(chUrl, signal),
-            loadStoryImage(titleUrl, signal)
+            preloadedChapter ? Promise.resolve(preloadedChapter) : loadStoryImage(chUrl, signal),
+            preloadedTitle ? Promise.resolve(preloadedTitle) : loadStoryImage(titleUrl, signal)
         ]);
         if (myGen !== generation || signal?.aborted) return null;
 

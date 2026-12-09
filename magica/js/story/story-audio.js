@@ -180,7 +180,14 @@ export function createStoryAudioManager({ resourceBase } = {}) {
                 } else {
                     const url = buildAudioUrl(resourceBase, kind, cleanName);
                     if (!url) return null;
-                    const resp = await fetch(url, signal ? { signal } : undefined);
+                    let resp = await fetch(url, signal ? { signal } : undefined);
+                    if (!resp.ok && kind === 'se' && resourceBase && !/^https?:\/\/raw\.githubusercontent\.com\/igi712\/ma-re-data\//i.test(resourceBase)) {
+                        const cleanBase = String(resourceBase).replace(/\/+$/, '');
+                        const fallbackUrl = `${cleanBase}/sound_native/se/${cleanName}_hca.hca`;
+                        if (fallbackUrl !== url) {
+                            resp = await fetch(fallbackUrl, signal ? { signal } : undefined);
+                        }
+                    }
                     if (!resp.ok) {
                         console.warn(`[story-audio] Missing/failed audio ${cacheKey}: HTTP ${resp.status}`);
                         return null;

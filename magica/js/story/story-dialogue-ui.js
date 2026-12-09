@@ -80,8 +80,9 @@ export function setNarrationBg(dom, bgName, assets, resourceBase, { instant = fa
     const lower = raw.toLowerCase();
     if (lower === 'narration') {
         // narration.png is a transparent-center black vignette overlay (RGBA 0,0,0,1 -> 0,0,0,191)
+        const preloadedVignette = assets?.uiImages?.get('narration');
         slide.style.backgroundColor = 'transparent';
-        slide.style.backgroundImage = `url("${NARRATION_VIGNETTE_URL}")`;
+        slide.style.backgroundImage = `url("${preloadedVignette?.src || NARRATION_VIGNETTE_URL}")`;
     } else if (lower === 'white') {
         slide.style.backgroundColor = '#ffffff';
     } else if (BLACK_BG_KEYWORDS.has(lower)) {
@@ -200,8 +201,9 @@ export function applyFnarrationCover(dom, state, assets, resourceBase, { instant
     dom.fnarrationBox.style.transitionDuration = instant ? '0ms' : `${NARRATION_FADE_MS}ms`;
     void dom.fnarrationBox.offsetWidth;
     if (state.coverBg) {
-        const preloaded = assets?.bgs?.get(state.coverBg) || assets?.items?.get(state.coverBg);
-        const rel = String(state.coverBg).replace(/^\/+/, '').replace(/^resource\//i, '');
+        const coverKey = String(state.coverBg).trim();
+        const preloaded = assets?.bgs?.get(coverKey) || assets?.items?.get(coverKey);
+        const rel = coverKey.replace(/^\/+/, '').replace(/^resource\//i, '');
         const url = preloaded?.src || `${resourceBase}/${rel}`;
         dom.fnarrationBox.style.backgroundImage = `url("${url}")`;
     } else {

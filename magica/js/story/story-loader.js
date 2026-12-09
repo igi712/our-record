@@ -42,9 +42,16 @@ function isRealBgImage(name) {
     return IMAGE_EXT_RE.test(trimmed);
 }
 
+export function normalizeAudioKey(raw) {
+    return String(raw || '')
+        .trim()
+        .replace(/_hca\.hca$/i, '')
+        .replace(/\.hca$/i, '');
+}
+
 function isValidAudioName(name) {
     if (!name || typeof name !== 'string') return false;
-    const trimmed = name.trim();
+    const trimmed = normalizeAudioKey(name);
     return Boolean(trimmed) && trimmed.toLowerCase() !== 'stop';
 }
 
@@ -53,6 +60,25 @@ export function normalizeResourceRelPath(rawPath) {
         .trim()
         .replace(/^\/+/, '')
         .replace(/^resource\//i, '');
+}
+
+const UI_IMAGE_PATHS = Object.freeze({
+    narration: 'resource/image_native/story/narration.png',
+    thinking: 'resource/image_native/story/bg_adv_think.png',
+    blackframe: 'resource/image_native/story/blackFrame.png',
+    sepiaframe: 'resource/image_native/story/sepiaFrame.png'
+});
+
+function collectTurnEffectAssets(rawEffect, armaturesSet, uiImagesSet) {
+    const lower = String(rawEffect || '').trim().toLowerCase();
+    if (!lower || lower === 'stop') return;
+    const norm = lower === 'thinkin' ? 'thinking'
+        : (lower === 'blackeffect' ? 'blackframe' : lower);
+    if (TURN_ARMATURE_EFFECTS.has(norm)) {
+        armaturesSet.add(`image_native/effect/story/${norm}.ExportJson`);
+    } else if (norm === 'thinking' || norm === 'blackframe' || norm === 'sepiaframe') {
+        uiImagesSet.add(norm);
+    }
 }
 
 const CHARA_EFFECT_ARMATURES = new Set([
@@ -98,12 +124,16 @@ function collectCharaEffectArmatures(rawEffect, armaturesSet) {
  */
 export function extractStoryAssetManifest(storyJson) {
     const bgs = new Set();
+    const coverBgs = new Set();
     const items = new Set();
     const armatures = new Set();
+    const uiImages = new Set();
     const logos = new Set();
     const charaIds = new Set();
     const charaSprites = new Set();
     const charaUsage = new Map(); // id -> { faces: Set<string>, motions: Set<number> }
+    const sharedExtraFaces = new Set();
+    const sharedExtraMotions = new Set();
     const bgms = new Set();
     const ses = new Set();
     const surrounds = new Set();
@@ -112,6 +142,15 @@ export function extractStoryAssetManifest(storyJson) {
     const voiceFulls = new Set();
     const movies = new Set();
     let hasChapterCard = false;
+
+    const ensureCharaUsage = (idStr) => {
+        let usage = charaUsage.get(idStr);
+        if (!usage) {
+            usage = { faces: new Set(), motions: new Set() };
+            charaUsage.set(idStr, usage);
+        }
+        return usage;
+    };
 
     let turnCount = 0;
     const rawStory = storyJson?.story;
@@ -125,29 +164,53 @@ export function extractStoryAssetManifest(storyJson) {
             if (!turn || Array.isArray(turn) || typeof turn !== 'object') continue;
             turnCount++;
 
-            for (const bg of [turn.bg, turn.narrationBg, turn.FnarrationCoverBg, turn.questBg]) {
+            for (const bg of [turn.bg, turn.narrationBg, turn.questBg]) {
                 if (isRealBgImage(bg)) bgs.add(bg.trim());
             }
+            if (typeof turn.narrationBg === 'string' && turn.narrationBg.trim().toLowerCase() === 'narration') {
+                uiImages.add('narration');
+            }
+            if (isRealBgImage(turn.FnarrationCoverBg)) {
+                coverBgs.add(turn.FnarrationCoverBg.trim());
+            }
 
-            if (turn.chapterIn) hasChapterCard = true;
+            if (turn.chapterIn) {
+                hasChapterCard = true;
+                armatures.add('image_native/effect/story/ef_adv_chapter.ExportJson');
+            }
             for (const tc of [turn.turnChangeIn, turn.turnChangeOut, turn.questTurnChangeIn, turn.questTurnChangeOut]) {
                 if (typeof tc !== 'string') continue;
                 const logoMatch = tc.match(/logo_([a-z0-9]+)/i);
                 if (logoMatch) logos.add(logoMatch[1].toLowerCase());
+                if (/film/i.test(tc)) armatures.add('image_native/effect/story/film_cut.ExportJson');
             }
 
-            if (isValidAudioName(turn.bgm)) bgms.add(turn.bgm.trim());
-            if (isValidAudioName(turn.se)) ses.add(turn.se.trim());
-            if (isValidAudioName(turn.surround)) surrounds.add(turn.surround.trim());
-            if (isValidAudioName(turn.jingle)) jingles.add(turn.jingle.trim());
-            if (isValidAudioName(turn.voice)) voices.add(turn.voice.trim());
-            if (isValidAudioName(turn.voiceFull)) voiceFulls.add(turn.voiceFull.trim());
-            if (isValidAudioName(turn.voiceFullAuto)) voiceFulls.add(turn.voiceFullAuto.trim());
+            const bgChangeEff = String(turn.bgChangeEffect || '').trim();
+            if (bgChangeEff === 'enterWitchSpace') {
+                armatures.add('image_native/effect/story/ef_adv_03.ExportJson');
+            } else if (bgChangeEff === 'cameraPan') {
+                armatures.add('image_native/effect/story/general/camera_pan.ExportJson');
+            }
+
+            if (turn.bgEffect && typeof turn.bgEffect === 'string') {
+                const normBgEff = turn.bgEffect.trim().toLowerCase();
+                if (normBgEff === 'thinking' || normBgEff === 'thinkin') {
+                    uiImages.add('thinking');
+                }
+            }
+
+            if (isValidAudioName(turn.bgm)) bgms.add(normalizeAudioKey(turn.bgm));
+            if (isValidAudioName(turn.se)) ses.add(normalizeAudioKey(turn.se));
+            if (isValidAudioName(turn.surround)) surrounds.add(normalizeAudioKey(turn.surround));
+            if (isValidAudioName(turn.jingle)) jingles.add(normalizeAudioKey(turn.jingle));
+            if (isValidAudioName(turn.voice)) voices.add(normalizeAudioKey(turn.voice));
+            if (isValidAudioName(turn.voiceFull)) voiceFulls.add(normalizeAudioKey(turn.voiceFull));
+            if (isValidAudioName(turn.voiceFullAuto)) voiceFulls.add(normalizeAudioKey(turn.voiceFullAuto));
             if (turn.movie && typeof turn.movie === 'string' && turn.movie.trim()) {
                 movies.add(turn.movie.trim());
             }
 
-            for (const textField of [
+            const textFields = [
                 turn.textLeft,
                 turn.textRight,
                 turn.textCenter,
@@ -159,7 +222,14 @@ export function extractStoryAssetManifest(storyJson) {
                 turn.textAvLeft,
                 turn.textAvRight,
                 turn.textAvCenter
-            ]) {
+            ];
+            if (Array.isArray(turn.select)) {
+                for (const opt of turn.select) {
+                    if (opt && typeof opt.textSelect === 'string') textFields.push(opt.textSelect);
+                }
+            }
+
+            for (const textField of textFields) {
                 if (typeof textField !== 'string' || !textField.includes('[')) continue;
                 const tagRe = /\[([a-zA-Z0-9_]+):([^\]]*)\]/g;
                 let match;
@@ -168,25 +238,58 @@ export function extractStoryAssetManifest(storyJson) {
                     const val = match[2];
                     if (tag === 'chara' || tag === 'live2dname') {
                         const parts = val.split(':');
+                        const target = String(parts[0] || '').trim();
+                        const targetUsage = (tag === 'chara' && /^\d+$/.test(target))
+                            ? ensureCharaUsage(target)
+                            : null;
                         for (const rawCmd of parts.slice(1)) {
                             const cmd = rawCmd.trim();
                             const vfMatch = cmd.match(/^voiceFull_(.+)$/i);
                             if (vfMatch && isValidAudioName(vfMatch[1])) {
-                                voiceFulls.add(vfMatch[1].trim());
+                                voiceFulls.add(normalizeAudioKey(vfMatch[1]));
                             } else if (/^effect_/i.test(cmd)) {
                                 collectCharaEffectArmatures(cmd, armatures);
+                            } else {
+                                const faceMatch = cmd.match(/^face_(.+)$/i);
+                                if (faceMatch) {
+                                    const normFace = normalizeExpressionName(faceMatch[1]);
+                                    if (normFace) {
+                                        if (targetUsage) targetUsage.faces.add(normFace);
+                                        else sharedExtraFaces.add(normFace);
+                                    }
+                                    continue;
+                                }
+                                const motionMatch = cmd.match(/^motion_(\d+)$/i);
+                                if (motionMatch) {
+                                    const mNum = Number(motionMatch[1]);
+                                    if (Number.isFinite(mNum)) {
+                                        if (targetUsage) targetUsage.motions.add(mNum);
+                                        else sharedExtraMotions.add(mNum);
+                                    }
+                                }
                             }
                         }
                         continue;
                     }
+                    if (tag === 'turneffect') {
+                        collectTurnEffectAssets(val, armatures, uiImages);
+                        continue;
+                    }
+                    if (tag === 'bgeffect') {
+                        const normBgEff = String(val || '').trim().toLowerCase();
+                        if (normBgEff === 'thinking' || normBgEff === 'thinkin') {
+                            uiImages.add('thinking');
+                        }
+                        continue;
+                    }
                     if (!isValidAudioName(val)) continue;
-                    const trimmed = val.trim();
-                    if (tag === 'se') ses.add(trimmed);
-                    else if (tag === 'surround') surrounds.add(trimmed);
-                    else if (tag === 'jingle') jingles.add(trimmed);
-                    else if (tag === 'bgm') bgms.add(trimmed);
-                    else if (tag === 'voice') voices.add(trimmed);
-                    else if (tag === 'voicefull' || tag === 'voicefullauto') voiceFulls.add(trimmed);
+                    const normalized = normalizeAudioKey(val);
+                    if (tag === 'se') ses.add(normalized);
+                    else if (tag === 'surround') surrounds.add(normalized);
+                    else if (tag === 'jingle') jingles.add(normalized);
+                    else if (tag === 'bgm') bgms.add(normalized);
+                    else if (tag === 'voice') voices.add(normalized);
+                    else if (tag === 'voicefull' || tag === 'voicefullauto') voiceFulls.add(normalized);
                 }
             }
 
@@ -200,15 +303,12 @@ export function extractStoryAssetManifest(storyJson) {
             }
 
             if (turn.turnEffect && typeof turn.turnEffect === 'string') {
-                const normEffect = turn.turnEffect.trim().toLowerCase();
-                if (TURN_ARMATURE_EFFECTS.has(normEffect)) {
-                    armatures.add(`image_native/effect/story/${normEffect}.ExportJson`);
-                }
+                collectTurnEffectAssets(turn.turnEffect, armatures, uiImages);
             }
 
             if (Array.isArray(turn.armatureList)) {
                 for (const arm of turn.armatureList) {
-                    const fp = String(arm?.filePath || '').trim();
+                    const fp = normalizeResourceRelPath(arm?.filePath);
                     if (fp) armatures.add(fp);
                 }
             }
@@ -227,11 +327,7 @@ export function extractStoryAssetManifest(storyJson) {
                             charaSprites.add(spriteKey);
                         } else {
                             charaIds.add(idStr);
-                            let usage = charaUsage.get(idStr);
-                            if (!usage) {
-                                usage = { faces: new Set(), motions: new Set() };
-                                charaUsage.set(idStr, usage);
-                            }
+                            const usage = ensureCharaUsage(idStr);
                             if (ch.face && typeof ch.face === 'string') {
                                 const normFace = normalizeExpressionName(ch.face);
                                 if (normFace) usage.faces.add(normFace);
@@ -247,11 +343,18 @@ export function extractStoryAssetManifest(storyJson) {
                         }
                     }
                     if (ch.effect) collectCharaEffectArmatures(ch.effect, armatures);
-                    if (isValidAudioName(ch.voice)) voices.add(ch.voice.trim());
-                    if (isValidAudioName(ch.voiceFull)) voiceFulls.add(ch.voiceFull.trim());
-                    if (isValidAudioName(ch.voiceFullAuto)) voiceFulls.add(ch.voiceFullAuto.trim());
+                    if (isValidAudioName(ch.voice)) voices.add(normalizeAudioKey(ch.voice));
+                    if (isValidAudioName(ch.voiceFull)) voiceFulls.add(normalizeAudioKey(ch.voiceFull));
+                    if (isValidAudioName(ch.voiceFullAuto)) voiceFulls.add(normalizeAudioKey(ch.voiceFullAuto));
                 }
             }
+        }
+    }
+
+    if (sharedExtraFaces.size > 0 || sharedExtraMotions.size > 0) {
+        for (const usage of charaUsage.values()) {
+            for (const f of sharedExtraFaces) usage.faces.add(f);
+            for (const m of sharedExtraMotions) usage.motions.add(m);
         }
     }
 
@@ -260,8 +363,10 @@ export function extractStoryAssetManifest(storyJson) {
         turnCount,
         groupCount: groups.length,
         bgs: [...bgs],
+        coverBgs: [...coverBgs],
         items: [...items],
         armatures: [...armatures],
+        uiImages: [...uiImages],
         logos: [...logos],
         hasChapterCard,
         charaIds: [...charaIds],
@@ -283,6 +388,136 @@ async function fetchArrayBuffer(url, signal) {
     const resp = await fetch(url, { signal });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${url}`);
     return resp.arrayBuffer();
+}
+
+async function preloadImageToRam(url, signal, objectUrls) {
+    if (String(url).startsWith('data:')) {
+        return loadStoryImage(url, signal);
+    }
+    const resp = await fetch(url, { signal });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${url}`);
+    const blob = await resp.blob();
+    const objUrl = URL.createObjectURL(blob);
+    objectUrls?.add(objUrl);
+    try {
+        return await loadStoryImage(objUrl, signal);
+    } catch (err) {
+        if (objectUrls) objectUrls.delete(objUrl);
+        URL.revokeObjectURL(objUrl);
+        throw err;
+    }
+}
+
+const MAX_RECENT_CACHED_PARTS = 2;
+const recentStoryParts = []; // [{ storyId, assets }] most-recent first
+
+function collectKeepObjectUrls(extraAssets = null) {
+    const keep = new Set();
+    for (const entry of recentStoryParts) {
+        if (entry?.assets?._objectUrls) {
+            for (const u of entry.assets._objectUrls) keep.add(u);
+        }
+    }
+    if (extraAssets?._objectUrls) {
+        for (const u of extraAssets._objectUrls) keep.add(u);
+    }
+    return keep;
+}
+
+export function cacheStoryAssets(storyId, assets) {
+    if (!assets) return;
+    const key = String(storyId || '').trim();
+    const removed = [];
+    for (let i = recentStoryParts.length - 1; i >= 0; i--) {
+        const entry = recentStoryParts[i];
+        if (entry.assets === assets || (key && entry.storyId === key)) {
+            recentStoryParts.splice(i, 1);
+            if (entry.assets !== assets) removed.push(entry.assets);
+        }
+    }
+    recentStoryParts.unshift({ storyId: key, assets });
+    while (recentStoryParts.length > MAX_RECENT_CACHED_PARTS) {
+        const evicted = recentStoryParts.pop();
+        if (evicted?.assets && evicted.assets !== assets) {
+            removed.push(evicted.assets);
+        }
+    }
+    if (removed.length > 0) {
+        const keepUrls = collectKeepObjectUrls();
+        for (const oldAssets of removed) {
+            disposeStoryAssets(oldAssets, { _objectUrls: keepUrls });
+        }
+    }
+}
+
+export function clearStoryAssetCache() {
+    while (recentStoryParts.length > 0) {
+        const entry = recentStoryParts.pop();
+        if (entry?.assets) disposeStoryAssets(entry.assets);
+    }
+}
+
+export function disposeStoryAssets(assets, keepAssets = null) {
+    if (!assets) return;
+    if (assets._objectUrls) {
+        const keepUrls = keepAssets?._objectUrls || null;
+        for (const objUrl of assets._objectUrls) {
+            if (keepUrls && keepUrls.has(objUrl)) continue;
+            try { URL.revokeObjectURL(objUrl); } catch {}
+        }
+        assets._objectUrls.clear();
+    }
+}
+
+function collectArmatureFrameAudio(armJson, outSet) {
+    const armatures = Array.isArray(armJson?.armature_data) ? armJson.armature_data : [];
+    for (const arm of armatures) {
+        const movs = Array.isArray(arm?.mov_data) ? arm.mov_data : [];
+        for (const mov of movs) {
+            const bones = Array.isArray(mov?.mov_bone_data) ? mov.mov_bone_data : [];
+            for (const bone of bones) {
+                const frames = Array.isArray(bone?.frame_data) ? bone.frame_data : [];
+                for (const frame of frames) {
+                    const evt = String(frame?.evt || '').trim();
+                    if (!evt) continue;
+                    let m = evt.match(/^se_(.+)$/i);
+                    if (m && isValidAudioName(m[1])) {
+                        outSet.add(`se:${normalizeAudioKey(m[1])}`);
+                        continue;
+                    }
+                    m = evt.match(/^bgm_(.+)$/i);
+                    if (m && isValidAudioName(m[1])) {
+                        outSet.add(`bgm:${normalizeAudioKey(m[1])}`);
+                        continue;
+                    }
+                    m = evt.match(/^surround_(.+)$/i);
+                    if (m && isValidAudioName(m[1])) {
+                        outSet.add(`surround:${normalizeAudioKey(m[1])}`);
+                    }
+                }
+            }
+        }
+    }
+}
+
+function isRemoteMaReDataBase(resourceBase) {
+    return /^https?:\/\/raw\.githubusercontent\.com\/igi712\/ma-re-data\//i.test(String(resourceBase || ''));
+}
+
+async function fetchSeArrayBuffer(resourceBase, name, signal) {
+    const primaryUrl = magicaUrl(`resource/sound_native/se/${name}_hca.hca`);
+    try {
+        return await fetchArrayBuffer(primaryUrl, signal);
+    } catch (err) {
+        if (err?.name === 'AbortError' || signal?.aborted) throw err;
+        if (!isRemoteMaReDataBase(resourceBase)) {
+            const fallbackUrl = `${resourceBase}/sound_native/se/${name}_hca.hca`;
+            if (fallbackUrl !== primaryUrl) {
+                return fetchArrayBuffer(fallbackUrl, signal);
+            }
+        }
+        throw err;
+    }
 }
 
 async function fetchTextWithFallback(primaryUrl, fallbackUrl, signal) {
@@ -503,28 +738,42 @@ function makePlaceholderFile(relPath) {
     return null;
 }
 
-async function preloadLive2DModel(resourceBase, charaId, usage, signal) {
-    const modelDir = `${resourceBase}/image_native/live2d_v4/${charaId}`;
+async function preloadLive2DModel(resourceBase, charaId, usage, signal, prevData = null) {
+    const modelDir = prevData?.modelDir || `${resourceBase}/image_native/live2d_v4/${charaId}`;
     let mainJsonName = 'model.model3.json';
-    let modelUrl = `${modelDir}/${mainJsonName}`;
-    let resp = await fetch(modelUrl, { signal });
-    if (!resp.ok) {
-        mainJsonName = 'model.json';
-        modelUrl = `${modelDir}/${mainJsonName}`;
-        resp = await fetch(modelUrl, { signal });
-    }
-    if (!resp.ok) {
-        throw new Error(`Live2D model JSON missing for ${charaId} (HTTP ${resp.status})`);
-    }
-    const modelJson = await resp.json();
+    let modelUrl = prevData?.modelUrl || `${modelDir}/${mainJsonName}`;
+    let modelJson = prevData?.modelJson || null;
+    let paramsJson = prevData?.paramsJson ?? null;
 
-    // Fetch params.json softly (not all NPC/enemy models have it)
-    let paramsJson = null;
-    try {
-        const pResp = await fetch(`${modelDir}/params.json`, { signal });
-        if (pResp.ok) paramsJson = await pResp.json();
-    } catch (err) {
-        if (err?.name === 'AbortError') throw err;
+    if (!modelJson) {
+        let resp = await fetch(modelUrl, { signal });
+        if (!resp.ok) {
+            mainJsonName = 'model.json';
+            modelUrl = `${modelDir}/${mainJsonName}`;
+            resp = await fetch(modelUrl, { signal });
+        }
+        if (!resp.ok) {
+            throw new Error(`Live2D model JSON missing for ${charaId} (HTTP ${resp.status})`);
+        }
+        modelJson = await resp.json();
+
+        // Fetch params.json softly (not all NPC/enemy models have it)
+        try {
+            const pResp = await fetch(`${modelDir}/params.json`, { signal });
+            if (pResp.ok) paramsJson = await pResp.json();
+        } catch (err) {
+            if (err?.name === 'AbortError') throw err;
+        }
+    } else if (modelUrl.endsWith('/model.json')) {
+        mainJsonName = 'model.json';
+    }
+
+    const prevFilesByRel = new Map();
+    if (Array.isArray(prevData?.fileList)) {
+        for (const f of prevData.fileList) {
+            const rel = f?.webkitRelativePath || f?.name;
+            if (rel) prevFilesByRel.set(rel, f);
+        }
     }
 
     // Collect core model files + referenced expressions/motions to package into File[]
@@ -586,6 +835,8 @@ async function preloadLive2DModel(resourceBase, charaId, usage, signal) {
 
     const fetched = await Promise.all(
         [...filesToFetch].map(async (rel) => {
+            const existing = prevFilesByRel.get(rel);
+            if (existing) return existing;
             try {
                 const r = await fetch(`${modelDir}/${rel}`, { signal });
                 if (r.ok) {
@@ -599,10 +850,21 @@ async function preloadLive2DModel(resourceBase, charaId, usage, signal) {
         })
     );
 
+    // Keep any previously loaded expressions/motions as well so reused models stay complete.
+    const mergedFiles = new Map();
+    for (const [rel, f] of prevFilesByRel) {
+        if (rel !== mainJsonName && rel !== 'params.json') mergedFiles.set(rel, f);
+    }
+    for (const f of fetched) {
+        if (!f) continue;
+        const rel = f.webkitRelativePath || f.name;
+        if (rel) mergedFiles.set(rel, f);
+    }
+
     const fileList = [
-        makeVirtualFile([JSON.stringify(modelJson)], mainJsonName, 'application/json'),
-        makeVirtualFile([JSON.stringify(paramsJson || {})], 'params.json', 'application/json'),
-        ...fetched.filter(Boolean)
+        prevFilesByRel.get(mainJsonName) || makeVirtualFile([JSON.stringify(modelJson)], mainJsonName, 'application/json'),
+        prevFilesByRel.get('params.json') || makeVirtualFile([JSON.stringify(paramsJson || {})], 'params.json', 'application/json'),
+        ...mergedFiles.values()
     ];
 
     return { charaId, modelDir, modelUrl, modelJson, paramsJson, fileList };
@@ -654,36 +916,147 @@ async function fetchStoryJson(resourceBase, storyId, signal) {
  * Fetch a story JSON and preload all assets referenced by it.
  * Missing/typo assets fail softly and are recorded in `stats.failedItems`.
  */
-export async function preloadStory(storyId, { signal, onProgress } = {}) {
+export async function preloadStory(storyId, { signal, onProgress, prevAssets = null } = {}) {
     const startMs = performance.now();
     const resourceBase = await resolveStoryResourceBase();
     const { json, storyUrl, storySource } = await fetchStoryJson(resourceBase, storyId, signal);
     const manifest = extractStoryAssetManifest(json);
 
+    const assetSources = [];
+    if (prevAssets) assetSources.push(prevAssets);
+    for (const entry of recentStoryParts) {
+        if (entry?.assets && entry.assets !== prevAssets) {
+            assetSources.push(entry.assets);
+        }
+    }
+    const findCached = (getter) => {
+        for (const src of assetSources) {
+            const hit = getter(src);
+            if (hit) return hit;
+        }
+        return null;
+    };
+
+    const objectUrls = new Set();
+    const reuseImage = (img) => {
+        if (!img) return null;
+        if (typeof img.src === 'string' && img.src.startsWith('blob:')) {
+            objectUrls.add(img.src);
+        }
+        return img;
+    };
     const assets = {
         bgs: new Map(),
         items: new Map(),
         armatures: new Map(),
+        uiImages: new Map(),
         logos: new Map(),
         live2d: new Map(),
         charaSprites: new Map(),
-        audio: new Map()
+        audio: new Map(),
+        _objectUrls: objectUrls
     };
 
     const jobs = [];
 
     for (const bg of manifest.bgs) {
+        const reused = reuseImage(findCached((s) => s.bgs?.get(bg)));
+        if (reused) {
+            assets.bgs.set(bg, reused);
+            continue;
+        }
         const url = `${resourceBase}/image_native/bg/story/${bg}`;
         jobs.push({
             label: `bg:${bg}`,
             run: async () => {
-                const img = await loadStoryImage(url, signal);
+                const img = await preloadImageToRam(url, signal, objectUrls);
                 assets.bgs.set(bg, img);
             }
         });
     }
 
+    for (const coverBg of manifest.coverBgs) {
+        const reused = reuseImage(findCached((s) => s.items?.get(coverBg) || s.bgs?.get(coverBg)));
+        if (reused) {
+            assets.items.set(coverBg, reused);
+            assets.bgs.set(coverBg, reused);
+            continue;
+        }
+        const rel = normalizeResourceRelPath(coverBg);
+        const candidates = rel.includes('/')
+            ? [`${EN_DOWNLOAD_RESOURCE_BASE}/${rel}`, `${resourceBase}/${rel}`]
+            : [
+                `${EN_DOWNLOAD_RESOURCE_BASE}/${rel}`,
+                `${resourceBase}/${rel}`,
+                `${resourceBase}/image_native/bg/story/${rel}`
+            ];
+        jobs.push({
+            label: `coverBg:${coverBg}`,
+            run: async () => {
+                let lastErr = null;
+                for (const url of candidates) {
+                    try {
+                        const img = await preloadImageToRam(url, signal, objectUrls);
+                        assets.items.set(coverBg, img);
+                        assets.bgs.set(coverBg, img);
+                        return;
+                    } catch (err) {
+                        if (err?.name === 'AbortError') throw err;
+                        lastErr = err;
+                    }
+                }
+                if (lastErr) throw lastErr;
+            }
+        });
+    }
+
+    for (const uiKey of manifest.uiImages) {
+        const reused = reuseImage(findCached((s) => s.uiImages?.get(uiKey)));
+        if (reused) {
+            assets.uiImages.set(uiKey, reused);
+            continue;
+        }
+        const relPath = UI_IMAGE_PATHS[uiKey];
+        if (!relPath) continue;
+        const url = magicaUrl(relPath);
+        jobs.push({
+            label: `ui:${uiKey}`,
+            run: async () => {
+                const img = await preloadImageToRam(url, signal, objectUrls);
+                assets.uiImages.set(uiKey, img);
+            }
+        });
+    }
+
+    if (manifest.hasChapterCard) {
+        const sectionId = String(storyId || '').split('-')[0].trim();
+        const groupDigit = sectionId[0] || '1';
+        const chapterRel = `image_native/scene/story/scenario_${groupDigit}/story_chapter_${sectionId}.png`;
+        const titleRel = `image_native/scene/story/scenario_${groupDigit}/story_title_${sectionId}.png`;
+        for (const [key, rel] of [['chapter', chapterRel], ['chapterTitle', titleRel]]) {
+            jobs.push({
+                label: `ui:${key}`,
+                run: async () => {
+                    try {
+                        const img = await preloadImageToRam(`${EN_DOWNLOAD_RESOURCE_BASE}/${rel}`, signal, objectUrls);
+                        assets.uiImages.set(key, img);
+                        return;
+                    } catch (err) {
+                        if (err?.name === 'AbortError') throw err;
+                    }
+                    const img = await preloadImageToRam(`${resourceBase}/${rel}`, signal, objectUrls);
+                    assets.uiImages.set(key, img);
+                }
+            });
+        }
+    }
+
     for (const itemPath of manifest.items) {
+        const reused = reuseImage(findCached((s) => s.items?.get(itemPath)));
+        if (reused) {
+            assets.items.set(itemPath, reused);
+            continue;
+        }
         const rel = normalizeResourceRelPath(itemPath);
         const enUrl = `${EN_DOWNLOAD_RESOURCE_BASE}/${rel}`;
         const fallbackUrl = `${resourceBase}/${rel}`;
@@ -691,19 +1064,24 @@ export async function preloadStory(storyId, { signal, onProgress } = {}) {
             label: `item:${itemPath}`,
             run: async () => {
                 try {
-                    const img = await loadStoryImage(enUrl, signal);
+                    const img = await preloadImageToRam(enUrl, signal, objectUrls);
                     assets.items.set(itemPath, img);
                     return;
                 } catch (err) {
                     if (err?.name === 'AbortError') throw err;
                 }
-                const img = await loadStoryImage(fallbackUrl, signal);
+                const img = await preloadImageToRam(fallbackUrl, signal, objectUrls);
                 assets.items.set(itemPath, img);
             }
         });
     }
 
     for (const armPath of manifest.armatures) {
+        const reused = findCached((s) => s.armatures?.get(armPath));
+        if (reused) {
+            assets.armatures.set(armPath, reused);
+            continue;
+        }
         jobs.push({
             label: `armature:${armPath}`,
             run: async () => {
@@ -714,17 +1092,23 @@ export async function preloadStory(storyId, { signal, onProgress } = {}) {
     }
 
     for (const faction of manifest.logos) {
+        const reused = reuseImage(findCached((s) => s.logos?.get(faction)));
+        if (reused) {
+            assets.logos.set(faction, reused);
+            continue;
+        }
         const url = `${resourceBase}/image_native/effect/story/logo_${faction}.png`;
         jobs.push({
             label: `logo:${faction}`,
             run: async () => {
-                const img = await loadStoryImage(url, signal);
+                const img = await preloadImageToRam(url, signal, objectUrls);
                 assets.logos.set(faction, img);
             }
         });
     }
 
     for (const charaId of manifest.charaIds) {
+        const prevChara = findCached((s) => s.live2d?.get(charaId));
         jobs.push({
             label: `live2d:${charaId}`,
             run: async () => {
@@ -732,7 +1116,8 @@ export async function preloadStory(storyId, { signal, onProgress } = {}) {
                     resourceBase,
                     charaId,
                     manifest.charaUsage.get(charaId),
-                    signal
+                    signal,
+                    prevChara
                 );
                 assets.live2d.set(charaId, data);
             }
@@ -740,6 +1125,11 @@ export async function preloadStory(storyId, { signal, onProgress } = {}) {
     }
 
     for (const spriteKey of manifest.charaSprites) {
+        const reused = reuseImage(findCached((s) => s.charaSprites?.get(spriteKey)));
+        if (reused) {
+            assets.charaSprites.set(spriteKey, reused);
+            continue;
+        }
         jobs.push({
             label: `sprite:${spriteKey}`,
             run: async () => {
@@ -758,7 +1148,7 @@ export async function preloadStory(storyId, { signal, onProgress } = {}) {
                 let lastErr = null;
                 for (const url of candidates) {
                     try {
-                        const img = await loadStoryImage(url, signal);
+                        const img = await preloadImageToRam(url, signal, objectUrls);
                         assets.charaSprites.set(spriteKey, img);
                         return;
                     } catch (err) {
@@ -773,7 +1163,7 @@ export async function preloadStory(storyId, { signal, onProgress } = {}) {
 
     const audioSpecs = [
         ['bgm', manifest.bgms, (n) => `${resourceBase}/sound_native/bgm/${n}_hca.hca`],
-        ['se', manifest.ses, (n) => magicaUrl(`resource/sound_native/se/${n}_hca.hca`)],
+        ['se', manifest.ses, null],
         ['surround', manifest.surrounds, (n) => `${resourceBase}/sound_native/surround/${n}_hca.hca`],
         ['jingle', manifest.jingles, (n) => `${resourceBase}/sound_native/jingle/${n}_hca.hca`],
         ['voice', manifest.voices, (n) => `${resourceBase}/sound_native/voice/${n}_hca.hca`],
@@ -782,23 +1172,30 @@ export async function preloadStory(storyId, { signal, onProgress } = {}) {
 
     for (const [kind, list, toUrl] of audioSpecs) {
         for (const name of list) {
-            const url = toUrl(name);
+            const cacheKey = `${kind}:${name}`;
+            const reused = findCached((s) => s.audio?.get(cacheKey));
+            if (reused) {
+                assets.audio.set(cacheKey, reused);
+                continue;
+            }
             jobs.push({
-                label: `${kind}:${name}`,
+                label: cacheKey,
                 run: async () => {
-                    const buf = await fetchArrayBuffer(url, signal);
-                    assets.audio.set(`${kind}:${name}`, buf);
+                    const buf = kind === 'se'
+                        ? await fetchSeArrayBuffer(resourceBase, name, signal)
+                        : await fetchArrayBuffer(toUrl(name), signal);
+                    assets.audio.set(cacheKey, buf);
                 }
             });
         }
     }
 
-    const total = jobs.length;
+    let total = jobs.length;
     let loaded = 0;
     let failed = 0;
     const failedItems = [];
 
-    const tasks = jobs.map((job) => async () => {
+    const runTrackedJob = (job) => async () => {
         try {
             await job.run();
             loaded++;
@@ -810,9 +1207,44 @@ export async function preloadStory(storyId, { signal, onProgress } = {}) {
         } finally {
             onProgress?.({ loaded, failed, total });
         }
-    });
+    };
 
-    await runPool(tasks, CONCURRENCY, signal);
+    await runPool(jobs.map(runTrackedJob), CONCURRENCY, signal);
+
+    if (!signal?.aborted) {
+        const extraAudioKeys = new Set();
+        for (const armData of assets.armatures.values()) {
+            collectArmatureFrameAudio(armData?.json, extraAudioKeys);
+        }
+        const extraJobs = [];
+        for (const key of extraAudioKeys) {
+            if (assets.audio.has(key)) continue;
+            const reused = findCached((s) => s.audio?.get(key));
+            if (reused) {
+                assets.audio.set(key, reused);
+                continue;
+            }
+            const sep = key.indexOf(':');
+            const kind = key.slice(0, sep);
+            const name = key.slice(sep + 1);
+            if (!name) continue;
+            extraJobs.push({
+                label: key,
+                run: async () => {
+                    const buf = kind === 'se'
+                        ? await fetchSeArrayBuffer(resourceBase, name, signal)
+                        : kind === 'bgm'
+                            ? await fetchArrayBuffer(`${resourceBase}/sound_native/bgm/${name}_hca.hca`, signal)
+                            : await fetchArrayBuffer(`${resourceBase}/sound_native/surround/${name}_hca.hca`, signal);
+                    assets.audio.set(key, buf);
+                }
+            });
+        }
+        if (extraJobs.length > 0) {
+            total += extraJobs.length;
+            await runPool(extraJobs.map(runTrackedJob), CONCURRENCY, signal);
+        }
+    }
 
     return {
         storyId,

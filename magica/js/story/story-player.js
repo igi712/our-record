@@ -10,7 +10,7 @@ import { setBgVisible } from '../engine/bg.js';
 import { setTapEffectSuppressed } from '../engine/common-events.js';
 import { playUsmMovie, stopUsmMovie, isUsmMoviePlaying, resolveMovieBase } from '../engine/usm-player.js';
 import { setBackgroundActivity } from '../engine/background-runtime.js';
-import { preloadStory, resolveStoryResourceBase } from './story-loader.js';
+import { cacheStoryAssets, preloadStory, resolveStoryResourceBase } from './story-loader.js';
 import {
     showStoryLoading,
     hideStoryLoading,
@@ -921,6 +921,7 @@ export async function playStory(storyIds, meta = {}) {
             }
         });
 
+        let currentBundle = null;
         for (let partIdx = startPartIdx; partIdx < ids.length; partIdx++) {
             currentPartIdx = partIdx;
             if (stopped || signal.aborted) break;
@@ -941,7 +942,14 @@ export async function playStory(storyIds, meta = {}) {
             // Hide underlying SPA menu + Cocos BG/world while Story Player owns the viewport
             suspendUnderlyingScene();
 
-            const bundle = await preloadStory(storyId, { signal });
+            const bundle = await preloadStory(storyId, {
+                signal,
+                prevAssets: currentBundle?.assets || null
+            });
+            if (currentBundle?.assets) {
+                cacheStoryAssets(currentBundle.storyId, currentBundle.assets);
+            }
+            currentBundle = bundle;
             if (stopped || signal.aborted) break;
             if (bundle.manifest?.movies?.length > 0) {
                 resolveMovieBase().catch(() => {});
@@ -1852,7 +1860,7 @@ export async function playStory(storyIds, meta = {}) {
                     if (stopped || signal.aborted || partSignal.aborted) break;
 
                     const targetTextEl = dialogueText !== null ? dom.speechText : dom.avText;
-                    const tw = startTypewriter(targetTextEl, activeDlgText, { onDirective: handleInlineDirective });
+                    const tw = startTypewriter(targetTextEl, activeDlgText, { onDirective: handleInlineDirective, reserveLayout: true });
                     activeTypewriter = tw;
                     if (turnVoiceStatus.hasVoice) {
                         turnVoiceStatus.anyStartedPromise.then((started) => {
@@ -2098,6 +2106,10 @@ export async function playStory(storyIds, meta = {}) {
         itemManager.clearAll();
         effectsManager?.clearAll();
         clearPixiBg(storyBgContainer, bgState);
+        if (currentBundle?.assets) {
+            cacheStoryAssets(currentBundle.storyId, currentBundle.assets);
+            currentBundle = null;
+        }
         try {
             if (storyPixiRoot.parent) storyPixiRoot.parent.removeChild(storyPixiRoot);
             storyPixiRoot.destroy({ children: true });
