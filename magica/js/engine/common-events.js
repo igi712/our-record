@@ -210,6 +210,12 @@ function onUserGestureResumeAudio() {
     resumeVoiceAudio();
 }
 
+function onVisibilityResumeAudio() {
+    if (document.visibilityState === 'visible') {
+        onUserGestureResumeAudio();
+    }
+}
+
 export function initCommonEvents() {
     if (initialized) return;
     initialized = true;
@@ -219,8 +225,15 @@ export function initCommonEvents() {
     window.addEventListener('mrv2:viewportChange', updateUILayer);
 
     window.addEventListener('pointerdown', onUserGestureResumeAudio, true);
+    window.addEventListener('pointerup', onUserGestureResumeAudio, true);
     window.addEventListener('touchstart', onUserGestureResumeAudio, true);
+    window.addEventListener('touchend', onUserGestureResumeAudio, true);
+    window.addEventListener('click', onUserGestureResumeAudio, true);
     window.addEventListener('keydown', onUserGestureResumeAudio, true);
+    document.addEventListener('visibilitychange', onVisibilityResumeAudio);
+    document.addEventListener('resume', onUserGestureResumeAudio);
+    window.addEventListener('pageshow', onUserGestureResumeAudio);
+    window.addEventListener('focus', onUserGestureResumeAudio);
 
     window.addEventListener('pointerdown', showTapEffect, true);
     // Capture-phase delegation so e.stopPropagation() in screen/popup handlers never drops UI SEs.

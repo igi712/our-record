@@ -275,7 +275,7 @@ export function createStoryAudioManager({ resourceBase } = {}) {
 
         if (name === currentBgmName && bgmPlayer && !bgmPlayer.closed && !bgmFadeTimer) {
             try {
-                if (bgmPlayer.audioCtx?.state === 'suspended') {
+                if (needsAudioResume(bgmPlayer.audioCtx)) {
                     await bgmPlayer.audioCtx.resume().catch(() => {});
                 }
                 bgmPlayer.play();
@@ -429,7 +429,7 @@ export function createStoryAudioManager({ resourceBase } = {}) {
             const existing = surroundPlayers.get(name);
             if (existing && !existing.closed) {
                 try {
-                    if (existing.audioCtx?.state === 'suspended') {
+                    if (needsAudioResume(existing.audioCtx)) {
                         await existing.audioCtx.resume().catch(() => {});
                     }
                     existing.play();
@@ -683,20 +683,24 @@ export function createStoryAudioManager({ resourceBase } = {}) {
         return true;
     }
 
+    function needsAudioResume(ctx) {
+        return Boolean(ctx && ctx.state !== 'running' && ctx.state !== 'closed');
+    }
+
     function resume() {
         if (disposed) return;
         try {
-            if (voiceCtx?.state === 'suspended') voiceCtx.resume().catch(() => {});
+            if (needsAudioResume(voiceCtx)) voiceCtx.resume().catch(() => {});
         } catch {}
         try {
-            if (seCtx?.state === 'suspended') seCtx.resume().catch(() => {});
+            if (needsAudioResume(seCtx)) seCtx.resume().catch(() => {});
         } catch {}
         try {
-            if (bgmPlayer?.audioCtx?.state === 'suspended') bgmPlayer.audioCtx.resume().catch(() => {});
+            if (needsAudioResume(bgmPlayer?.audioCtx)) bgmPlayer.audioCtx.resume().catch(() => {});
         } catch {}
         for (const player of surroundPlayers.values()) {
             try {
-                if (player?.audioCtx?.state === 'suspended') player.audioCtx.resume().catch(() => {});
+                if (needsAudioResume(player?.audioCtx)) player.audioCtx.resume().catch(() => {});
             } catch {}
         }
     }

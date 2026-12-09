@@ -349,7 +349,7 @@ export async function startBgm(fileName, { autoplay = true } = {}) {
     if (fileName === currentBgmFile && bgmPlayer && !bgmPlayer.closed) {
         if (autoplay) {
             try {
-                if (bgmPlayer.audioCtx?.state === 'suspended') {
+                if (bgmPlayer.audioCtx && bgmPlayer.audioCtx.state !== 'running' && bgmPlayer.audioCtx.state !== 'closed') {
                     await bgmPlayer.audioCtx.resume().catch(() => {});
                 }
                 bgmPlayer.play();
@@ -583,12 +583,12 @@ export function preloadCoreSe() {
 
 export async function resumeAudioContext() {
     try {
-        if (bgmPlayer?.audioCtx?.state === 'suspended') {
+        if (bgmPlayer?.audioCtx && bgmPlayer.audioCtx.state !== 'running' && bgmPlayer.audioCtx.state !== 'closed') {
             await bgmPlayer.audioCtx.resume();
         }
     } catch {}
     try {
-        if (seAudioCtx?.state === 'suspended') {
+        if (seAudioCtx && seAudioCtx.state !== 'running' && seAudioCtx.state !== 'closed') {
             await seAudioCtx.resume();
         }
     } catch {}

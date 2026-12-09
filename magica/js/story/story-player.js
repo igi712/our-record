@@ -640,6 +640,17 @@ export async function playStory(storyIds, meta = {}) {
         }
     };
 
+    const onResumeAudio = () => {
+        if (stopped || isUsmMoviePlaying()) return;
+        audioManager?.resume();
+    };
+
+    const onVisibilityResume = () => {
+        if (document.visibilityState === 'visible') {
+            onResumeAudio();
+        }
+    };
+
     const onOverlayPointerDown = (e) => {
         audioManager?.resume();
         if (!stopped) spawnNativeTapEffect(dom.tapLayer, e);
@@ -984,8 +995,15 @@ export async function playStory(storyIds, meta = {}) {
                 window.addEventListener('mrv2:viewportChange', syncHandler);
                 window.addEventListener('resize', syncHandler);
                 dom.overlay.addEventListener('pointerdown', onOverlayPointerDown);
+                dom.overlay.addEventListener('pointerup', onResumeAudio, true);
+                dom.overlay.addEventListener('touchend', onResumeAudio, true);
+                dom.overlay.addEventListener('click', onResumeAudio, true);
                 dom.overlay.addEventListener('click', onOverlayClick);
                 window.addEventListener('keydown', onKeyDown, true);
+                document.addEventListener('visibilitychange', onVisibilityResume);
+                document.addEventListener('resume', onResumeAudio);
+                window.addEventListener('pageshow', onResumeAudio);
+                window.addEventListener('focus', onResumeAudio);
             }
 
             // Reset stage state cleanly for this part
@@ -2117,8 +2135,15 @@ export async function playStory(storyIds, meta = {}) {
         window.removeEventListener('mrv2:viewportChange', syncHandler);
         window.removeEventListener('resize', syncHandler);
         dom.overlay.removeEventListener('pointerdown', onOverlayPointerDown);
+        dom.overlay.removeEventListener('pointerup', onResumeAudio, true);
+        dom.overlay.removeEventListener('touchend', onResumeAudio, true);
+        dom.overlay.removeEventListener('click', onResumeAudio, true);
         dom.overlay.removeEventListener('click', onOverlayClick);
         window.removeEventListener('keydown', onKeyDown, true);
+        document.removeEventListener('visibilitychange', onVisibilityResume);
+        document.removeEventListener('resume', onResumeAudio);
+        window.removeEventListener('pageshow', onResumeAudio);
+        window.removeEventListener('focus', onResumeAudio);
         if (dom.overlay.parentNode) {
             dom.overlay.parentNode.removeChild(dom.overlay);
         }
