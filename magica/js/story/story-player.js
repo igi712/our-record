@@ -919,6 +919,7 @@ export async function playStory(storyIds, meta = {}) {
         }
     };
 
+    let currentBundle = null;
     try {
         const resourceBase = await resolveStoryResourceBase();
         audioManager = createStoryAudioManager({ resourceBase });
@@ -938,7 +939,6 @@ export async function playStory(storyIds, meta = {}) {
             }
         });
 
-        let currentBundle = null;
         for (let partIdx = startPartIdx; partIdx < ids.length; partIdx++) {
             currentPartIdx = partIdx;
             if (stopped || signal.aborted) break;
