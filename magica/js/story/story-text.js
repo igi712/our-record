@@ -26,6 +26,12 @@ const COLOR_TAG_MAP = {
     textnagisa: '#e8c4f9'
 };
 
+export const STORY_LOG_ALLOWED_COLORS = new Set([
+    COLOR_TAG_MAP.textred,
+    COLOR_TAG_MAP.textyellow,
+    COLOR_TAG_MAP.textblue
+]);
+
 const DIRECTIVE_TAGS = new Set([
     'flasheffect',
     'bgeffect',
@@ -170,7 +176,7 @@ export function parseStoryTextTokens(rawText) {
  * Render the first `visibleCount` tokens into `containerEl` (groups consecutive
  * same-style characters into spans for minimal DOM nodes).
  */
-export function renderStoryTokens(containerEl, tokens, visibleCount = tokens.length) {
+export function renderStoryTokens(containerEl, tokens, visibleCount = tokens.length, { allowedColors = null } = {}) {
     containerEl.textContent = '';
     const limit = Math.min(visibleCount, tokens.length);
     let currentSpan = null;
@@ -186,7 +192,8 @@ export function renderStoryTokens(containerEl, tokens, visibleCount = tokens.len
             currentFontSize = undefined;
             continue;
         }
-        const tokColor = tok.color || null;
+        const rawColor = tok.color || null;
+        const tokColor = (allowedColors && rawColor && !allowedColors.has(rawColor)) ? null : rawColor;
         const tokFontSize = tok.fontSize || null;
         if (tokColor !== currentColor || tokFontSize !== currentFontSize || !currentSpan) {
             currentColor = tokColor;

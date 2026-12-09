@@ -22,7 +22,8 @@ import {
     startTypewriter,
     startNarrationReveal,
     parseStoryTextWithDirectives,
-    renderStoryTokens
+    renderStoryTokens,
+    STORY_LOG_ALLOWED_COLORS
 } from './story-text.js';
 import { createStoryCharaManager } from './story-chara.js';
 import { createStoryAudioManager } from './story-audio.js';
@@ -442,7 +443,7 @@ export async function playStory(storyIds, meta = {}) {
                 }
                 const body = document.createElement('div');
                 body.className = 'storyLogBody';
-                renderStoryTokens(body, entry.tokens, entry.tokens.length);
+                renderStoryTokens(body, entry.tokens, entry.tokens.length, { allowedColors: STORY_LOG_ALLOWED_COLORS });
                 item.appendChild(body);
             } else {
                 item.className = `storyLogItem kind-${entry.kind}`;
@@ -454,7 +455,7 @@ export async function playStory(storyIds, meta = {}) {
                 }
                 const body = document.createElement('div');
                 body.className = 'storyLogBody';
-                renderStoryTokens(body, entry.tokens, entry.tokens.length);
+                renderStoryTokens(body, entry.tokens, entry.tokens.length, { allowedColors: STORY_LOG_ALLOWED_COLORS });
                 item.appendChild(body);
             }
             dom.logScroll.appendChild(item);
