@@ -133,6 +133,15 @@ export function setNarrationCover(dom, opacityByte, { instant = false } = {}) {
     dom.narrationCover.style.backgroundColor = `rgba(0, 0, 0, ${alpha})`;
 }
 
+export function syncNarrationBottomCover(dom) {
+    if (!dom?.narrationWrap?.classList.contains('anchor-bottom')) return;
+    const viewH = window.VIEWPORT?.viewH || HOME16_H;
+    const wrapH = dom.narrationWrap.offsetHeight || 0;
+    if (wrapH > 0 && viewH > 0) {
+        dom.narrationCover.style.height = `${Math.min(100, (wrapH / viewH) * 100)}%`;
+    }
+}
+
 export function showNarrationLayer(dom, {
     anchor,
     coverOpacity,
@@ -141,20 +150,40 @@ export function showNarrationLayer(dom, {
     hAlign = 'center',
     posX = 0,
     lineMargin = null,
+    lineCount = 1,
     progressMode = false,
     instant = false
 }) {
     hideDialogue(dom);
+    const isBottom = anchor === 'bottom';
     dom.narrationWrap.classList.add('active');
-    dom.narrationWrap.classList.toggle('anchor-bottom', anchor === 'bottom');
-    dom.narrationCover.classList.toggle('anchor-bottom', anchor === 'bottom');
+    dom.narrationWrap.classList.toggle('anchor-bottom', isBottom);
+    dom.narrationCover.classList.toggle('anchor-bottom', isBottom);
     const isLeft = String(hAlign || '').toLowerCase() === 'left';
     dom.narrationWrap.classList.toggle('align-left', isLeft);
     dom.narrationText.classList.toggle('align-left', isLeft || progressMode);
     dom.narrationText.style.marginLeft = isLeft && posX ? `${Number(posX)}px` : '';
     dom.narrationText.style.fontSize = fontSize != null ? `${fontSize}px` : '';
     dom.narrationText.style.visibility = fontSize === 0 ? 'hidden' : '';
-    dom.narrationText.style.gap = lineSpace != null ? `${Math.max(8, Math.round(lineSpace))}px` : '';
+    if (isBottom) {
+        const fs = fontSize != null ? fontSize : 27;
+        const ls = lineSpace != null ? lineSpace : 13;
+        const lm = lineMargin != null ? lineMargin : 14;
+        const n = Math.max(1, Number(lineCount) || 1);
+        // Native StoryNarrationUnit::motionIn: coverHeight = 2*m_lineMargin + m_fontSize*N + m_lineSpace*(N-1).
+        const coverH = Math.max(0, 2 * lm + fs * n + ls * (n - 1));
+        const viewH = window.VIEWPORT?.viewH || HOME16_H;
+        const padV = Math.max(4, Math.round(lm - fs * 0.075));
+        dom.narrationWrap.style.minHeight = `${Math.round(coverH)}px`;
+        dom.narrationWrap.style.padding = `${padV}px 16px`;
+        dom.narrationText.style.gap = `${Math.max(4, Math.round(ls - fs * 0.15))}px`;
+        dom.narrationCover.style.height = `${Math.min(100, (coverH / viewH) * 100)}%`;
+    } else {
+        dom.narrationWrap.style.minHeight = '';
+        dom.narrationWrap.style.padding = '';
+        dom.narrationCover.style.height = '';
+        dom.narrationText.style.gap = lineSpace != null ? `${Math.max(8, Math.round(lineSpace))}px` : '';
+    }
     dom.narrationText.style.padding = lineMargin != null && isLeft ? `0 ${Number(lineMargin)}px 0 0` : '';
     setNarrationCover(dom, coverOpacity, { instant });
 }
@@ -173,7 +202,10 @@ export async function hideNarrationLayer(dom, { instant = false, signal = null }
         setNarrationBg(dom, '', null, '', { instant: true });
         setNarrationCover(dom, 0, { instant: true });
         dom.narrationCover.classList.remove('anchor-bottom');
+        dom.narrationCover.style.height = '';
         dom.narrationWrap.classList.remove('active', 'anchor-bottom', 'align-left');
+        dom.narrationWrap.style.minHeight = '';
+        dom.narrationWrap.style.padding = '';
         return;
     }
     dom.narrationText.classList.add('fading-out');
@@ -188,7 +220,10 @@ export async function hideNarrationLayer(dom, { instant = false, signal = null }
     dom.narrationText.style.visibility = '';
     dom.narrationBg.textContent = '';
     dom.narrationCover.classList.remove('anchor-bottom');
+    dom.narrationCover.style.height = '';
     dom.narrationWrap.classList.remove('active', 'anchor-bottom', 'align-left');
+    dom.narrationWrap.style.minHeight = '';
+    dom.narrationWrap.style.padding = '';
 }
 
 export function applyFnarrationCover(dom, state, assets, resourceBase, { instant = false } = {}) {

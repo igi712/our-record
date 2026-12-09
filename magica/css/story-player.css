@@ -295,7 +295,7 @@
 
 #storyPlayerOverlay .storyNarrationCover.anchor-bottom {
     top: auto;
-    height: 26%;
+    height: 23.5%;
 }
 
 /* Layer 4: Dialogue Box & Narration Text (inside 1024 x viewH scaled .storyStage) */
@@ -323,9 +323,15 @@
 
 #storyPlayerOverlay .storyNarrationWrap.anchor-bottom {
     top: auto;
-    height: 26%;
+    height: auto;
     align-items: center;
     padding: 12px 16px;
+}
+
+#storyPlayerOverlay .storyNarrationWrap.anchor-bottom .storyNarrationText {
+    font-size: 27px;
+    line-height: 1.15;
+    gap: 9px;
 }
 
 #storyPlayerOverlay .storyNarrationWrap.align-left {
@@ -1109,18 +1115,26 @@
    Speaker name is Color3B(0xfc, 0x52, 0x83) (#fc5283); body text is Color3B(0x5a, 0x5a, 0x5a) (#5a5a5a). */
 #storyPlayerOverlay .storyLogItem.kind-dialogue {
     position: relative;
+    display: flex;
+    align-items: center;
     flex-shrink: 0;
     isolation: isolate;
     color: #5a5a5a;
-    font-size: 25px;
-    line-height: 1.42;
+    font-size: 24px;
+    line-height: 1.26;
     word-break: break-word;
+}
+
+#storyPlayerOverlay .storyLogItem.kind-dialogue .storyLogBody {
+    width: 100%;
 }
 
 #storyPlayerOverlay .storyLogItem.kind-dialogue::before {
     content: "";
     position: absolute;
-    inset: 0;
+    top: 0;
+    left: 0;
+    right: 0;
     z-index: -1;
     pointer-events: none;
     background-image: url('../resource/image_native/story/story_ui_sprites00.png');
@@ -1133,10 +1147,11 @@
     min-height: 153px;
     margin-left: 50px;
     margin-right: auto;
-    padding: 58px 52px 22px 72px;
+    padding: 44px 32px 14px 64px;
 }
 
 #storyPlayerOverlay .storyLogItem.kind-dialogue.pos-left::before {
+    height: 153px;
     background-position: -1px -817px;
 }
 
@@ -1145,10 +1160,11 @@
     min-height: 153px;
     margin-left: auto;
     margin-right: 50px;
-    padding: 58px 72px 22px 52px;
+    padding: 44px 64px 14px 32px;
 }
 
 #storyPlayerOverlay .storyLogItem.kind-dialogue.pos-right::before {
+    height: 153px;
     background-position: -1px -817px;
     transform: scaleX(-1);
 }
@@ -1157,10 +1173,11 @@
     width: 761px;
     min-height: 191px;
     margin: 0 auto;
-    padding: 96px 52px 22px 72px;
+    padding: 82px 32px 14px 64px;
 }
 
 #storyPlayerOverlay .storyLogItem.kind-dialogue.pos-center::before {
+    height: 191px;
     background-position: -849px -814px;
 }
 
@@ -1168,20 +1185,21 @@
     width: 844px;
     min-height: 203px;
     margin: 0 auto;
-    padding: 64px 56px 24px 56px;
+    padding: 58px 48px 20px 48px;
 }
 
 #storyPlayerOverlay .storyLogItem.kind-dialogue.pos-etc::before {
+    height: 203px;
     background-position: -961px -1px;
 }
 
 #storyPlayerOverlay .storyLogItem.kind-dialogue .storyLogSpeaker {
     position: absolute;
-    left: 72px;
-    top: 18px;
-    font-size: 25px;
+    left: 64px;
+    top: 14px;
+    font-size: 24px;
     font-weight: 600;
-    line-height: 1.2;
+    line-height: 1.15;
     color: #fc5283;
     max-width: 580px;
     white-space: nowrap;
@@ -1191,18 +1209,18 @@
 
 #storyPlayerOverlay .storyLogItem.kind-dialogue.pos-right .storyLogSpeaker {
     left: auto;
-    right: 72px;
+    right: 64px;
     text-align: right;
 }
 
 #storyPlayerOverlay .storyLogItem.kind-dialogue.pos-center .storyLogSpeaker {
-    left: 72px;
-    top: 56px;
+    left: 64px;
+    top: 52px;
 }
 
 #storyPlayerOverlay .storyLogItem.kind-dialogue.pos-etc .storyLogSpeaker {
-    left: 56px;
-    top: 22px;
+    left: 48px;
+    top: 20px;
 }
 
 #storyPlayerOverlay .storyLogItem.kind-dialogue.no-name {

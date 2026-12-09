@@ -40,6 +40,7 @@ import {
     setNarrationBg,
     setNarrationCover,
     showNarrationLayer,
+    syncNarrationBottomCover,
     hideNarrationLayer,
     applyFnarrationCover,
     showFnarrationLayer,
@@ -611,6 +612,7 @@ export async function playStory(storyIds, meta = {}) {
 
     const syncHandler = () => {
         syncStageBounds(dom.overlay, [dom.stage, dom.narrationStage, dom.frontItemStage, dom.curtainLogoStage, dom.selectStage, dom.hudStage, dom.logStage, dom.pauseStage, dom.inputStage]);
+        syncNarrationBottomCover(dom);
         syncPixiContainers();
     };
 
@@ -1316,11 +1318,19 @@ export async function playStory(storyIds, meta = {}) {
                 if (turn.nameNarration !== undefined) narrationLogName = resolveSpeakerName(turn.nameNarration);
                 if (turn.nameFnarration !== undefined) fnarrationLogName = resolveSpeakerName(turn.nameFnarration);
 
-                if (turn.narrationCoverOpacity !== undefined) {
-                    narrationCoverOpacity = Number(turn.narrationCoverOpacity);
-                }
                 if (turn.narrationAnchor !== undefined) {
                     narrationAnchor = String(turn.narrationAnchor || 'center');
+                    if (narrationAnchor === 'bottom') {
+                        // Native StoryNarrationUnit::onNarrationAnchor("bottom") sets these defaults
+                        // before any explicit per-turn overrides.
+                        narrationCoverOpacity = 100;
+                        narrationFontSize = 27;
+                        narrationLineSpace = 13;
+                        narrationLineMargin = 14;
+                    }
+                }
+                if (turn.narrationCoverOpacity !== undefined) {
+                    narrationCoverOpacity = Number(turn.narrationCoverOpacity);
                 }
                 if (turn.narrationFontSize !== undefined) {
                     const fs = Number(turn.narrationFontSize);
@@ -1476,6 +1486,9 @@ export async function playStory(storyIds, meta = {}) {
                         didBgCrossfade = true;
                     }
                 }
+                const narrationLineCount = narrationStr !== null
+                    ? Math.max(1, narrationStr.split('\n').length)
+                    : 3;
                 if (enteringNarration) {
                     narrationActive = true;
                     dom.narrationText.textContent = '';
@@ -1487,6 +1500,7 @@ export async function playStory(storyIds, meta = {}) {
                         hAlign: narrationHAlignment,
                         posX: narrationPosX,
                         lineMargin: narrationLineMargin,
+                        lineCount: narrationLineCount,
                         progressMode: isProgressNarration,
                         instant: isBehindCurtain
                     });
@@ -1504,6 +1518,7 @@ export async function playStory(storyIds, meta = {}) {
                         hAlign: narrationHAlignment,
                         posX: narrationPosX,
                         lineMargin: narrationLineMargin,
+                        lineCount: narrationLineCount,
                         progressMode: isProgressNarration,
                         instant: false
                     });
@@ -1934,6 +1949,9 @@ export async function playStory(storyIds, meta = {}) {
                     activeTypewriter = isProgressNarration
                         ? startTypewriter(dom.narrationText, narrationStr, { charsPerSec: 50, onDirective: handleInlineDirective, reserveLayout: true })
                         : startNarrationReveal(dom.narrationText, narrationStr, { onDirective: handleInlineDirective });
+                    if (narrationAnchor === 'bottom') {
+                        syncNarrationBottomCover(dom);
+                    }
                 } else if (fnarrationStr !== null) {
                     hasText = true;
                     pushLogEntry({ kind: 'narration', speaker: fnarrationLogName, text: fnarrationStr });
