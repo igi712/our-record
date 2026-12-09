@@ -3,14 +3,17 @@
 import { CocosStudioArmature } from '../../../lib/cocos-to-pixi.js';
 import { magicaUrl } from '../paths.js';
 import { collectCocosBaseTextures, disposeCocosAssets } from '../engine/bg.js';
-import { EN_DOWNLOAD_RESOURCE_BASE, loadStoryArmatureAssets, normalizeResourceRelPath } from './story-loader.js';
+import {
+    EN_DOWNLOAD_RESOURCE_BASE,
+    TURN_ARMATURE_EFFECTS,
+    loadStoryArmatureAssets,
+    normalizeResourceRelPath
+} from './story-loader.js';
 import { WORLD_W, WORLD_H, normalizeZOrderKey, loadStoryImage } from './story-utils.js';
 
 const THINK_FRAME_URL = magicaUrl('resource/image_native/story/bg_adv_think.png');
 const BLACK_FRAME_URL = magicaUrl('resource/image_native/story/blackFrame.png');
 const SEPIA_FRAME_URL = magicaUrl('resource/image_native/story/sepiaFrame.png');
-
-const TURN_ARMATURE_EFFECTS = new Set(['ef_adv_02', 'ef_adv_06', 'ef_adv_10']);
 
 const CHARA_FRONT_ONESHOT_EFFECTS = new Set([
     'ef_adv_05',
@@ -512,6 +515,10 @@ export function createStoryEffectsManager({
     function syncThinkingSpriteSize() {
         if (turnEffectFilter && storyPixiRoot && !storyPixiRoot.destroyed && window.app?.screen) {
             storyPixiRoot.filterArea = window.app.screen;
+            const filterRes = window.app?.renderer?.resolution ?? 1;
+            turnEffectFilter.resolution = filterRes;
+            if (turnEffectFilter.blurXFilter) turnEffectFilter.blurXFilter.resolution = filterRes;
+            if (turnEffectFilter.blurYFilter) turnEffectFilter.blurYFilter.resolution = filterRes;
         }
         if (!thinkingSprite || thinkingSprite.destroyed) return;
         const viewH = window.VIEWPORT?.viewH || 576;
@@ -588,6 +595,7 @@ export function createStoryEffectsManager({
         if (!storyPixiRoot || storyPixiRoot.destroyed || !window.PIXI?.filters) return;
         clearTurnEffectFilter();
         let filter = null;
+        const filterRes = window.app?.renderer?.resolution ?? 1;
         // Exact GLSL shaders from AdaptShader::setShader in libmadomagi_native.so:
         if (mode === 'sepia' && PIXI.filters.ColorMatrixFilter) {
             // sepia_fsh: color.rgb * vec3(1.07, 0.84, 0.53)
@@ -619,9 +627,10 @@ export function createStoryEffectsManager({
             ];
         } else if (mode === 'bloom' && PIXI.filters.BlurFilter) {
             // ShaderType 2 (bloom_fsh): 5x5 Gaussian blur (radius 2px)
-            filter = new PIXI.filters.BlurFilter(2);
+            filter = new PIXI.filters.BlurFilter(2, 4, filterRes);
         }
         if (!filter) return;
+        filter.resolution = filterRes;
         turnEffectFilter = filter;
         if (window.app?.screen) {
             storyPixiRoot.filterArea = window.app.screen;

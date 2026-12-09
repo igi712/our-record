@@ -94,7 +94,11 @@ export function loadStoryImage(url, signal) {
         if (signal) signal.addEventListener('abort', onAbort, { once: true });
         img.onload = () => {
             if (signal) signal.removeEventListener('abort', onAbort);
-            resolve(img);
+            if (typeof img.decode === 'function') {
+                img.decode().catch(() => {}).finally(() => resolve(img));
+            } else {
+                resolve(img);
+            }
         };
         img.onerror = () => {
             if (signal) signal.removeEventListener('abort', onAbort);

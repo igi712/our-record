@@ -379,6 +379,7 @@ export function createStoryItemManager({ pixiBackContainer, pixiFrontContainer, 
             if (layer.isDom) {
                 const imgEl = document.createElement('img');
                 imgEl.className = 'storyDomItem';
+                if (img.crossOrigin) imgEl.crossOrigin = img.crossOrigin;
                 imgEl.src = img.src;
                 imgEl.alt = '';
                 imgEl.draggable = false;

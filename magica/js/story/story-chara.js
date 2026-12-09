@@ -1316,6 +1316,7 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
             applyActorTransform(actor);
             if (!actor.isSprite && actor.alphaFilter && window.app?.screen && actor.display && !actor.display.destroyed) {
                 actor.display.filterArea = window.app.screen;
+                actor.alphaFilter.resolution = window.app?.renderer?.resolution ?? 1;
             }
         }
     }

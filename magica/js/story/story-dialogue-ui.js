@@ -93,7 +93,15 @@ export function setNarrationBg(dom, bgName, assets, resourceBase, { instant = fa
         }
         const url = preloaded?.src || `${resourceBase}/image_native/bg/story/${raw}`;
         slide.style.backgroundColor = '#000000';
-        slide.style.backgroundImage = `url("${url}")`;
+        const img = preloaded ? preloaded.cloneNode(false) : document.createElement('img');
+        if (!preloaded) {
+            if (!/^data:/i.test(url)) img.crossOrigin = 'anonymous';
+            img.src = url;
+        }
+        img.className = 'storyNarrationBgImg';
+        img.alt = '';
+        img.draggable = false;
+        slide.appendChild(img);
     } else {
         console.warn(`[story-player] Unrecognized narration background "${raw}", falling back to black`);
         slide.style.backgroundColor = '#000000';
@@ -112,7 +120,7 @@ export function setNarrationBg(dom, bgName, assets, resourceBase, { instant = fa
     } else {
         dom.narrationBg.textContent = '';
         dom.narrationBg.appendChild(slide);
-        if (instant) void dom.narrationBg.offsetWidth;
+        void dom.narrationBg.offsetWidth;
         dom.narrationBg.style.opacity = '1';
     }
 }

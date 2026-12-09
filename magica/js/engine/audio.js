@@ -503,6 +503,12 @@ async function resolveSeTarget(seIdOrRelPath) {
     if (/^https?:\/\//i.test(rel)) {
         return { key: `url:${rel}`, url: rel };
     }
+    if (/^se\//i.test(rel)) {
+        return {
+            key: `sn:${rel}`,
+            url: magicaUrl(`resource/sound_native/${rel}`)
+        };
+    }
     const base = await resolveSoundNativeBase();
     return {
         key: `sn:${rel}`,

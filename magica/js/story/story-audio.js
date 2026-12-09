@@ -13,15 +13,11 @@ import {
     onBgmVolumeChange,
     onSeVolumeChange,
     onVoiceVolumeChange,
-    safeStopHcaPlayer,
-    SE_MAP
+    safeStopHcaPlayer
 } from '../engine/audio.js';
-import { probeStorySeAvailability } from './story-loader.js';
 
 const KEY1 = 0x01395C51;
 const KEY2 = 0x00000000;
-
-const BUNDLED_SE_FILES = new Set(Object.values(SE_MAP));
 
 function normalizeAudioKey(raw) {
     return String(raw || '')
@@ -33,11 +29,7 @@ function normalizeAudioKey(raw) {
 function buildAudioUrl(resourceBase, kind, name) {
     const cleanBase = String(resourceBase || '').replace(/\/+$/, '');
     if (kind === 'se') {
-        const fileName = `${name}_hca.hca`;
-        if (BUNDLED_SE_FILES.has(fileName)) {
-            return magicaUrl(`resource/sound_native/se/${fileName}`);
-        }
-        return `${cleanBase}/sound_native/se/${fileName}`;
+        return magicaUrl(`resource/sound_native/se/${name}_hca.hca`);
     }
     if (kind === 'bgm') return `${cleanBase}/sound_native/bgm/${name}_hca.hca`;
     if (kind === 'surround') return `${cleanBase}/sound_native/surround/${name}_hca.hca`;
@@ -186,10 +178,6 @@ export function createStoryAudioManager({ resourceBase } = {}) {
                     // Always copy before passing to worker so preloaded ArrayBuffer stays intact
                     rawBytes = new Uint8Array(preloaded.slice(0));
                 } else {
-                    if (kind === 'se' && !BUNDLED_SE_FILES.has(`${cleanName}_hca.hca`)) {
-                        const hasSeDir = await probeStorySeAvailability(resourceBase, signal);
-                        if (!hasSeDir || disposed) return null;
-                    }
                     const url = buildAudioUrl(resourceBase, kind, cleanName);
                     if (!url) return null;
                     const resp = await fetch(url, signal ? { signal } : undefined);

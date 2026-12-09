@@ -2015,7 +2015,9 @@ export async function playStory(storyIds, meta = {}) {
                         await waitAutoTurnDelay(remainingMs, turnSignal, skippableAutoTurn);
                         if (applyPendingSkipIfNeeded()) continue;
                     }
-                } else if (!isBehindCurtain || hasText || turn.chapterIn || turnChangeOut) {
+                const hasAppearingItem = !hasText && Array.isArray(turn.item)
+                    && turn.item.some((it) => it && String(it.visible || '').trim().toLowerCase() === 'appear');
+                } else if (hasText || turn.chapterIn || turnChangeOut || hasAppearingItem) {
                     if (!hasText && pendingItemPromise) {
                         await pendingItemPromise;
                         if (applyPendingSkipIfNeeded()) continue;
@@ -2048,8 +2050,10 @@ export async function playStory(storyIds, meta = {}) {
                         if (stopped || signal.aborted || partSignal.aborted) break;
                     }
                     // Pure setup/transition turn with no text and no autoTurnLast
-                    await waitMs(60, turnSignal);
-                    if (applyPendingSkipIfNeeded()) continue;
+                    if (isBehindCurtain) {
+                        await waitMs(60, turnSignal);
+                        if (applyPendingSkipIfNeeded()) continue;
+                    }
                 }
             }
             partSignal.removeEventListener('abort', onPartAbortForGroup);

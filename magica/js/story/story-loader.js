@@ -1,5 +1,6 @@
 // magica/js/story/story-loader.js — Story JSON fetcher, manifest extractor, and asset preloader.
 
+import { magicaUrl } from '../paths.js';
 import { resolveMaReAssetsBase, normalizeExpressionName } from '../viewer/model-assets.js';
 import { parsePlist, loadCocosStudioFromLocalFiles } from '../../../lib/cocos-to-pixi.js';
 import { loadStoryImage } from './story-utils.js';
@@ -9,47 +10,8 @@ const IMAGE_EXT_RE = /\.(jpg|jpeg|png|webp)$/i;
 export const EN_DOWNLOAD_RESOURCE_BASE = 'https://raw.githubusercontent.com/Puella-Care/en-download/refs/heads/main/magica/resource/download/asset/master/resource';
 
 let cachedResourceBase = null;
-const seAvailabilityCache = new Map();
 
-/**
- * Probe once per resourceBase whether unpacked `sound_native/se/` exists (local-only, omitted in remote ma-re-data).
- */
-export async function probeStorySeAvailability(resourceBase, signal) {
-    const base = String(resourceBase || '').replace(/\/+$/, '');
-    if (!base) return false;
-    if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
-    if (seAvailabilityCache.has(base)) {
-        return seAvailabilityCache.get(base);
-    }
-
-    const probePromise = (async () => {
-        const probeController = new AbortController();
-        const timer = setTimeout(() => probeController.abort(), 2500);
-        const onOuterAbort = () => probeController.abort();
-        if (signal) signal.addEventListener('abort', onOuterAbort, { once: true });
-        try {
-            const resp = await fetch(`${base}/sound_native/se/7226_shock_hca.hca`, {
-                method: 'HEAD',
-                cache: 'no-store',
-                signal: probeController.signal
-            });
-            if (resp && resp.ok) return true;
-        } catch (err) {
-            if (signal?.aborted) {
-                seAvailabilityCache.delete(base);
-                throw err;
-            }
-        } finally {
-            clearTimeout(timer);
-            if (signal) signal.removeEventListener('abort', onOuterAbort);
-        }
-        console.info('[story-loader] sound_native/se/ unavailable at base; skipping story SE fetches');
-        return false;
-    })();
-
-    seAvailabilityCache.set(base, probePromise);
-    return probePromise;
-}
+export const TURN_ARMATURE_EFFECTS = new Set(['ef_adv_02', 'ef_adv_06', 'ef_adv_10']);
 
 /**
  * Resolve the base URL for `ma-re-data/resource` (local first, remote fallback).
@@ -234,6 +196,13 @@ export function extractStoryAssetManifest(storyJson) {
                     const p = String(it.path || '').trim();
                     if (!p || p.includes('base64_encode')) continue;
                     items.add(p);
+                }
+            }
+
+            if (turn.turnEffect && typeof turn.turnEffect === 'string') {
+                const normEffect = turn.turnEffect.trim().toLowerCase();
+                if (TURN_ARMATURE_EFFECTS.has(normEffect)) {
+                    armatures.add(`image_native/effect/story/${normEffect}.ExportJson`);
                 }
             }
 
@@ -802,13 +771,9 @@ export async function preloadStory(storyId, { signal, onProgress } = {}) {
         });
     }
 
-    const hasSeDir = manifest.ses.length > 0
-        ? await probeStorySeAvailability(resourceBase, signal)
-        : false;
-
     const audioSpecs = [
         ['bgm', manifest.bgms, (n) => `${resourceBase}/sound_native/bgm/${n}_hca.hca`],
-        ...(hasSeDir ? [['se', manifest.ses, (n) => `${resourceBase}/sound_native/se/${n}_hca.hca`]] : []),
+        ['se', manifest.ses, (n) => magicaUrl(`resource/sound_native/se/${n}_hca.hca`)],
         ['surround', manifest.surrounds, (n) => `${resourceBase}/sound_native/surround/${n}_hca.hca`],
         ['jingle', manifest.jingles, (n) => `${resourceBase}/sound_native/jingle/${n}_hca.hca`],
         ['voice', manifest.voices, (n) => `${resourceBase}/sound_native/voice/${n}_hca.hca`],
