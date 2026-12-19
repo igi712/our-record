@@ -711,3 +711,16 @@ canvas {
 
 /* Idle mouse pointer auto-hide (pad-nav.js) */
 html.mr-cursor-hidden, html.mr-cursor-hidden * { cursor: none !important; }
+
+/* Focus ring for non-DOM targets (engine/pad-nav.js `registerPadNavTargets`), e.g. MainQuestBranch nodes. */
+.padnav-ring {
+    position: fixed;
+    display: none;
+    box-sizing: border-box;
+    pointer-events: none;
+    z-index: 2147483000;
+    border-radius: 50%;
+    outline: 3px solid #fff;
+    outline-offset: -3px;
+    box-shadow: 0 0 8px 2px rgba(255, 105, 180, 0.9);
+}

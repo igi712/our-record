@@ -5,6 +5,7 @@ import { CocosStudioArmature } from '../../lib/cocos-to-pixi.js';
 import { getImageNativeBase, removeBg, setBgPortrait, setBgWebcamVideo } from './engine/bg.js';
 import { startBgm, startSe } from './engine/audio.js';
 import { clearStageModels } from './engine/l2d-stage.js';
+import { registerPadNavTargets } from './engine/pad-nav.js';
 import { EN_DOWNLOAD_RESOURCE_BASE, loadStoryArmatureAssets } from './story/story-loader.js';
 import {
     QUEST_BGM,
@@ -638,6 +639,61 @@ export async function enterMainQuestBranch({ routeHash = '', fromRoute = null, r
         return best;
     };
 
+    const enterNode = (hit) => {
+        navigating = true;
+        startSe('1002');
+        setLastMapPointId(hit.sectionId);
+        if (cursorArmature && !cursorArmature.destroyed) {
+            cursorArmature.position.set(hit.x - 38, hit.y);
+            cursorArmature.visible = true;
+            try {
+                cursorArmature.play('cursor', false);
+                cursorArmature.update(0);
+            } catch {}
+        }
+        window.location.hash = `#/QuestBattleSelect/${hit.sectionId}`;
+    };
+
+    if (mapWrap) {
+        // Keyboard/gamepad navigation (engine/pad-nav.js): nodes are PIXI-drawn, so expose them as virtual targets.
+        const NAV_RADIUS = 55;
+        const NAV_MARGIN_X = 140;
+        const NAV_MARGIN_TOP = 170;
+        const NAV_MARGIN_BOTTOM = 120;
+        const navTargets = new Map();
+        const navTargetFor = (node) => {
+            let t = navTargets.get(node);
+            if (!t) {
+                t = {
+                    getRect() {
+                        const r = mapWrap.getBoundingClientRect();
+                        const kx = r.width / WORLD_W;
+                        const ky = r.height / getViewH();
+                        const cx = r.left + (node.x + scrollX) * kx;
+                        const cy = r.top + (node.y + scrollY) * ky;
+                        return { left: cx - NAV_RADIUS * kx, top: cy - NAV_RADIUS * ky, width: NAV_RADIUS * 2 * kx, height: NAV_RADIUS * 2 * ky, right: cx + NAV_RADIUS * kx, bottom: cy + NAV_RADIUS * ky };
+                    },
+                    activate() {
+                        if (!navigating) enterNode(node);
+                    },
+                    reveal() {
+                        const curH = getViewH();
+                        const sx = node.x + scrollX;
+                        const sy = node.y + scrollY;
+                        if (sx < NAV_MARGIN_X) scrollX += NAV_MARGIN_X - sx;
+                        else if (sx > WORLD_W - NAV_MARGIN_X) scrollX -= sx - (WORLD_W - NAV_MARGIN_X);
+                        if (sy < NAV_MARGIN_TOP) scrollY += NAV_MARGIN_TOP - sy;
+                        else if (sy > curH - NAV_MARGIN_BOTTOM) scrollY -= sy - (curH - NAV_MARGIN_BOTTOM);
+                        clampScroll();
+                    }
+                };
+                navTargets.set(node, t);
+            }
+            return t;
+        };
+        cleanups.push(registerPadNavTargets(mapWrap, () => (navigating ? [] : nodes.map(navTargetFor))));
+    }
+
     if (mapWrap) {
         const onPointerDown = (e) => {
             if (e.button !== 0 || navigating) return;
@@ -676,20 +732,7 @@ export async function enterMainQuestBranch({ routeHash = '', fromRoute = null, r
 
             if (!isCancel && movedDist < DRAG_THRESHOLD && !navigating) {
                 const hit = hitTestNode(e.clientX, e.clientY);
-                if (hit) {
-                    navigating = true;
-                    startSe('1002');
-                    setLastMapPointId(hit.sectionId);
-                    if (cursorArmature && !cursorArmature.destroyed) {
-                        cursorArmature.position.set(hit.x - 38, hit.y);
-                        cursorArmature.visible = true;
-                        try {
-                            cursorArmature.play('cursor', false);
-                            cursorArmature.update(0);
-                        } catch {}
-                    }
-                    window.location.hash = `#/QuestBattleSelect/${hit.sectionId}`;
-                }
+                if (hit) enterNode(hit);
             }
         };
 

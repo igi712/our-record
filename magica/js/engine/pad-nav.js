@@ -27,6 +27,42 @@ let current = null;
 let lastRect = null;
 let installed = false;
 
+// Targets that aren't DOM elements (e.g. the MainQuestBranch node map is drawn in PIXI and hit-tested by
+// coordinates). A screen registers `getTargets()` returning stable objects
+// `{ getRect(): client-px rect, activate(), reveal?() }`; `root` is the DOM element the targets live under, used to
+// skip them while hidden or covered (popups). Their focus ring is a floating div instead of `.padnav-focus`.
+const virtualProviders = new Set();
+let ringEl = null;
+
+export function registerPadNavTargets(root, getTargets) {
+    const provider = { root, getTargets };
+    virtualProviders.add(provider);
+    return () => {
+        virtualProviders.delete(provider);
+        if (current && current.owner === provider) clearFocus();
+    };
+}
+
+const isVirtual = (x) => Boolean(x) && !(x instanceof Element);
+const isLive = (x) => (isVirtual(x) ? virtualProviders.has(x.owner) : Boolean(x?.isConnected));
+const rectOf = (x) => (isVirtual(x) ? x.getRect() : x.getBoundingClientRect());
+const hasFocusVisual = () => Boolean(current) && isLive(current)
+    && (isVirtual(current) ? Boolean(ringEl && ringEl.style.display === 'block') : current.classList.contains(FOCUS_CLASS));
+
+function updateRing() {
+    if (!current || !isVirtual(current) || !isLive(current)) {
+        if (ringEl) ringEl.style.display = 'none';
+        return;
+    }
+    if (!ringEl) {
+        ringEl = document.createElement('div');
+        ringEl.className = 'padnav-ring';
+        document.body.appendChild(ringEl);
+    }
+    const r = current.getRect();
+    ringEl.style.cssText = `display:block;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+}
+
 function isTextInput(el) {
     return Boolean(el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable));
 }
@@ -91,6 +127,19 @@ function collectCandidates({ root: onlyRoot = null, lenient = false } = {}) {
             out.push({ el, rect });
         }
     }
+    if (!onlyRoot) {
+        for (const provider of virtualProviders) {
+            const root = provider.root;
+            if (!root || !root.getClientRects().length) continue;
+            const rr = root.getBoundingClientRect();
+            const hit = document.elementFromPoint(rr.left + rr.width / 2, rr.top + rr.height / 2);
+            if (!hit || !root.contains(hit)) continue;
+            for (const t of provider.getTargets()) {
+                t.owner = provider;
+                out.push({ el: t, rect: t.getRect() });
+            }
+        }
+    }
     return out;
 }
 
@@ -112,17 +161,24 @@ function scrollIntoViewVertical(el) {
 }
 
 function setCurrent(entry) {
-    if (current && current !== entry.el) current.classList.remove(FOCUS_CLASS);
+    if (current && current !== entry.el && !isVirtual(current)) current.classList.remove(FOCUS_CLASS);
     current = entry.el;
-    current.classList.add(FOCUS_CLASS);
-    scrollIntoViewVertical(current);
-    lastRect = current.getBoundingClientRect();
+    if (isVirtual(current)) {
+        current.reveal?.();
+        updateRing();
+    } else {
+        current.classList.add(FOCUS_CLASS);
+        scrollIntoViewVertical(current);
+        updateRing();
+    }
+    lastRect = rectOf(current);
 }
 
 function clearFocus() {
-    if (current) current.classList.remove(FOCUS_CLASS);
+    if (current && !isVirtual(current)) current.classList.remove(FOCUS_CLASS);
     current = null;
     lastRect = null;
+    updateRing();
 }
 
 function pickNearest(cands, from) {
@@ -148,22 +204,23 @@ function move(dx, dy) {
     let cands = collectCandidates();
     if (!cands.length) return false;
     let cur = cands.find((c) => c.el === current);
-    if (!cur && current && current.isConnected) {
+    if (!cur && current && isLive(current)) {
         // The focused item can be partly scrolled/covered (so not a candidate right now) but is still our anchor.
-        const rect = current.getBoundingClientRect();
+        const rect = rectOf(current);
         if (rect.width > 1 && rect.height > 1) cur = { el: current, rect };
     }
     if (!cur) {
         // First press (or the focused element vanished): start at the closest to where it was, else reading order.
+        const onScreen = cands.filter((c) => c.rect.top >= 0 && c.rect.left >= 0 && c.rect.bottom <= innerHeight && c.rect.right <= innerWidth);
         const start = lastRect && current
             ? pickNearest(cands, center(lastRect))
-            : cands.slice().sort((a, b) => (a.rect.top - b.rect.top) || (a.rect.left - b.rect.left))[0];
+            : (onScreen.length ? onScreen : cands).slice().sort((a, b) => (a.rect.top - b.rect.top) || (a.rect.left - b.rect.left))[0];
         setCurrent(start);
         return true;
     }
     // Vertical move inside a scrolling list: items already scrolled out of view are valid targets too
     // (e.g. the next MainQuest chapter), and focusing one scrolls the list to it.
-    const scroller = dy ? scrollerOf(cur.el) : null;
+    const scroller = dy && !isVirtual(cur.el) ? scrollerOf(cur.el) : null;
     if (scroller) {
         const known = new Set(cands.map((c) => c.el));
         cands = cands.concat(collectCandidates({ root: scroller, lenient: true }).filter((c) => !known.has(c.el)));
@@ -189,13 +246,17 @@ function move(dx, dy) {
         return best;
     };
     // Stay inside the scrolling list while it still has items in that direction; only then leave it.
-    const best = (scroller && pickBest(cands.filter((c) => scroller.contains(c.el)))) || pickBest(cands);
+    const best = (scroller && pickBest(cands.filter((c) => !isVirtual(c.el) && scroller.contains(c.el)))) || pickBest(cands);
     if (best) setCurrent(best);
     return true;
 }
 
 function confirm() {
-    if (!current || !current.isConnected) return false;
+    if (!current || !isLive(current)) return false;
+    if (isVirtual(current)) {
+        current.activate();
+        return true;
+    }
     // Click what a pointer would actually hit: the focus candidate can be a `cursor: pointer` wrapper whose
     // handler lives on a child (e.g. #toPuellaHistoriaTopButton inside its Wrap) or relies on `e.target`.
     const r = current.getBoundingClientRect();
@@ -207,7 +268,7 @@ function confirm() {
 function back() {
     if (storyMode().active || document.getElementById('stillDetail')) return false;
     const popup = document.getElementById('popupArea');
-    if (popup && collectCandidates().some((c) => popup.contains(c.el))) {
+    if (popup && collectCandidates().some((c) => !isVirtual(c.el) && popup.contains(c.el))) {
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
         return true;
     }
@@ -229,7 +290,7 @@ function onKeyDown(e) {
     let handled = false;
     if (DIRS[e.key]) {
         handled = move(...DIRS[e.key]);
-    } else if ((e.key === 'Enter' || e.key === ' ') && current && current.isConnected && current.classList.contains(FOCUS_CLASS)) {
+    } else if ((e.key === 'Enter' || e.key === ' ') && hasFocusVisual()) {
         if (!e.repeat) confirm();
         handled = true;
     } else if (e.key === 'Escape' && !e.repeat) {
@@ -245,6 +306,7 @@ const padState = { prev: [], held: 0, nextAt: 0 };
 
 function pollGamepad(now) {
     requestAnimationFrame(pollGamepad);
+    updateRing();
     const pads = Array.from(navigator.getGamepads?.() || []).filter((p) => p && p.connected);
     const pad = pads.find((p) => p.mapping === 'standard') || pads[0];
     if (!pad || !navActive() || isTextInput(document.activeElement)) {
@@ -273,7 +335,7 @@ function pollGamepad(now) {
         move(dx, dy);
         padState.nextAt = now + REPEAT_INTERVAL_MS;
     }
-    if (pressed(0) && current && current.isConnected && current.classList.contains(FOCUS_CLASS)) confirm();
+    if (pressed(0) && hasFocusVisual()) confirm();
     // In story menus B is handled by the story player (closes the pause menu).
     if (pressed(1)) back();
     padState.prev = pad.buttons.map((b) => b.pressed);
