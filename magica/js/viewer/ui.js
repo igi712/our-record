@@ -11,6 +11,7 @@ import {
     clearAssetsBaseOverride,
     destroyCurrentModels,
     downloadModelSnapshot,
+    downloadSceneSnapshot,
     getOutfitsForCharacter,
     getSelectedCheekValue,
     getTargetControllers,
@@ -500,6 +501,8 @@ export function setupManualControls() {
 
         if (randomBtn) randomBtn.onclick = () => playRandomMotion();
         if (captureBtn) captureBtn.onclick = () => downloadModelSnapshot();
+        const captureBgBtn = document.getElementById('captureBgBtn');
+        if (captureBgBtn) captureBgBtn.onclick = () => downloadSceneSnapshot();
 
         if (viewModeBtn) {
             const labels = {

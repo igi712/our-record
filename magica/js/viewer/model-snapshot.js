@@ -199,3 +199,52 @@ export async function downloadModelSnapshot() {
         }
     }
 }
+
+// Renders the whole camera view (background + model) at 1:1 view size, ignoring the on-screen fit/crop.
+export async function downloadSceneSnapshot() {
+    const app = window.app;
+    const camera = window.cameraContainer;
+    const vp = window.VIEWPORT;
+    const renderer = app?.renderer;
+    const extract = renderer?.plugins?.extract;
+    if (!camera || !vp || !extract) {
+        showToast('Snapshot not available: renderer extract plugin missing');
+        return;
+    }
+
+    const saved = { x: camera.x, y: camera.y, sx: camera.scale.x, sy: camera.scale.y };
+    const rt = PIXI.RenderTexture.create({ width: Math.ceil(vp.viewW), height: Math.ceil(vp.viewH), resolution: 2 });
+    let canvas;
+    try {
+        camera.position.set(0, 0);
+        camera.scale.set(1);
+        renderer.render(camera, { renderTexture: rt, clear: true });
+        canvas = extract.canvas(rt);
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+        if (!blob) {
+            showToast('Snapshot failed: could not create PNG blob');
+            return;
+        }
+        const meta = getModelOption(state.currentModelId);
+        const name = String(meta?.character?.name ?? state.currentModelId ?? 'scene').replace(/[^\w.\-]+/g, '_');
+        const url = URL.createObjectURL(blob);
+        try {
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${name}_scene_${Date.now()}.png`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        } finally {
+            URL.revokeObjectURL(url);
+        }
+    } catch (e) {
+        console.error('Scene snapshot failed', e);
+        showToast('Snapshot failed: ' + (e && e.message ? e.message : String(e)));
+    } finally {
+        camera.position.set(saved.x, saved.y);
+        camera.scale.set(saved.sx, saved.sy);
+        rt.destroy(true);
+        if (canvas) { canvas.width = 0; canvas.height = 0; }
+    }
+}

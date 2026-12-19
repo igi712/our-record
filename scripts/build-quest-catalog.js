@@ -27,6 +27,7 @@ const MARE_ADV_DIR = path.join(REPO, 'assets', 'ma-re-data', 'resource', 'scenar
 
 const OUTPUT_CATALOG = path.join(REPO, 'assets', 'mainQuestCatalog.json');
 const OUTPUT_SUB_CATALOG = path.join(REPO, 'assets', 'subQuestCatalog.json');
+const OUTPUT_CHARA_CATALOG = path.join(REPO, 'assets', 'charaQuestCatalog.json');
 const OUTPUT_IMG_DIR = path.join(REPO, 'magica', 'resource', 'image_web');
 const MARE_ONESHOT_DIR = path.join(REPO, 'assets', 'ma-re-data', 'resource', 'scenario', 'json', 'oneShot');
 
@@ -768,6 +769,355 @@ function buildSubQuestCatalog() {
     return { subCatalog, subRewardItemCodes: rewardItemCodes };
 }
 
+function buildCharaQuestCatalog() {
+    const storyCatalog = readJson(path.join(REPO, 'assets', 'storyCatalog.json'), {});
+    const charaList = readJson(path.join(REPO, 'assets', 'charaList.json'), []);
+    const charaCards = readJson(path.join(REPO, 'assets', 'charaCards.json'), []);
+    const enMsgRaw = readJson(path.join(EN_DATA_DIR, 'charaMessageList.json'), {});
+    const enSectionList = readJson(path.join(EN_DATA_DIR, 'sectionList.json'), []);
+    const enLive2dList = readJson(path.join(EN_DATA_DIR, 'live2dList.json'), []);
+    const userCharaList = readJson(path.join(CONNECT_DIR, 'userCharaList.json'), []);
+    const userSectionList = readJson(path.join(CONNECT_DIR, 'userSectionList.json'), []);
+    const userQuestBattleList = readJson(path.join(CONNECT_DIR, 'userQuestBattleList.json'), []);
+
+    const enMissionMap = {
+        NOT_DEAD: 'Clear without any Magical Girls defeated',
+        ACTION_15: 'Clear within 15 turns',
+        ACTION_20: 'Clear within 20 turns',
+        ACTION_25: 'Clear within 25 turns',
+        HP_50: 'Clear with 50% HP or more',
+        NO_CONTINUE: 'Clear without continuing',
+    };
+    const missionStrings = [];
+    const missionIndex = new Map();
+    const internMission = (text) => {
+        if (!text) return -1;
+        if (missionIndex.has(text)) return missionIndex.get(text);
+        const idx = missionStrings.length;
+        missionStrings.push(text);
+        missionIndex.set(text, idx);
+        return idx;
+    };
+
+    const charaById = new Map();
+    for (const c of charaList) charaById.set(Number(c.id), c);
+
+    const cardByCharaId = new Map();
+    for (const c of charaCards) cardByCharaId.set(Number(c.charaId), c);
+
+    // EN messages keyed by charaId -> { [messageId]: message }
+    const messagesByChara = new Map();
+    for (const m of Object.values(enMsgRaw || {})) {
+        if (!m || !m.charaNo) continue;
+        const cid = Number(m.charaNo);
+        const mid = Number(m.messageId);
+        if (mid < 6 || mid > 11) continue;
+        if (!messagesByChara.has(cid)) messagesByChara.set(cid, {});
+        if (m.message) messagesByChara.get(cid)[mid] = m.message;
+    }
+    // Fill missing messages from connect/userCharaList.json (JP fallback)
+    for (const uc of userCharaList || []) {
+        const cid = Number(uc.charaId);
+        const list = uc?.chara?.charaMessageList || [];
+        if (!messagesByChara.has(cid)) messagesByChara.set(cid, {});
+        const map = messagesByChara.get(cid);
+        for (const m of list) {
+            const mid = Number(m.messageId);
+            if (mid < 6 || mid > 11) continue;
+            if (!map[mid] && m.message) map[mid] = m.message;
+        }
+    }
+
+    const enSecById = new Map();
+    for (const s of enSectionList || []) enSecById.set(Number(s.sectionId), s);
+
+    const connectSecById = new Map();
+    for (const u of userSectionList || []) {
+        if (u?.section?.sectionId) connectSecById.set(Number(u.section.sectionId), u.section);
+    }
+
+    const battlesBySec = new Map();
+    for (const ub of userQuestBattleList || []) {
+        const qb = ub?.questBattle;
+        if (!qb?.sectionId) continue;
+        const sid = Number(qb.sectionId);
+        if ((sid >= 300000 && sid < 400000) || (sid >= 700000 && sid < 800000)) {
+            if (!battlesBySec.has(sid)) battlesBySec.set(sid, []);
+            battlesBySec.get(sid).push(qb);
+        }
+    }
+
+    const live2dByChara = new Map();
+    for (const l of enLive2dList || []) {
+        const cid = Number(l.charaId);
+        if (!live2dByChara.has(cid)) live2dByChara.set(cid, []);
+        live2dByChara.get(cid).push(l);
+    }
+
+    const resolveBgFromStory = (storyArr, subdir) => {
+        for (const rawId of storyArr || []) {
+            const file = path.join(MARE_ADV_DIR, subdir, `${rawId}.json`);
+            const j = readJson(file);
+            const groups = j?.story ? Object.values(j.story) : [];
+            for (const turns of groups) {
+                if (!Array.isArray(turns)) continue;
+                for (const t of turns) {
+                    const m = typeof t?.bg === 'string' && t.bg.match(/^bg_adv_(\d+)\.jpg$/i);
+                    if (m) return m[1];
+                }
+            }
+        }
+        return null;
+    };
+
+    const resolveCostumeLive2d = (charaId, secId, connectSec, scSec) => {
+        const l2dList = live2dByChara.get(charaId) || [];
+        const byId = new Map(l2dList.map((l) => [String(l.live2dId).padStart(2, '0'), l.description]));
+        const byDesc = new Map(l2dList.map((l) => [String(l.description || '').toLowerCase(), String(l.live2dId).padStart(2, '0')]));
+
+        // 1. Exact genericId from connect/userSectionList.json
+        if (connectSec?.genericId) {
+            const lid = String(connectSec.genericId).slice(-2).padStart(2, '0');
+            return { live2dId: lid, costumeTitle: byId.get(lid) || '' };
+        }
+        // 2. Match storyCatalog sectionNo against live2d description (e.g. "Swimsuit")
+        const secNo = String(scSec?.sectionNo || '').trim().toLowerCase();
+        if (secNo && secNo !== 'costume story' && byDesc.has(secNo)) {
+            const lid = byDesc.get(secNo);
+            return { live2dId: lid, costumeTitle: byId.get(lid) || '' };
+        }
+        // 3. Check oneShot/<sectionId>.json for a non-default live2dId
+        const oneShot = readJson(path.join(MARE_ONESHOT_DIR, `${secId}.json`));
+        const osChar = oneShot?.story?.group_1?.[0]?.chara?.[0];
+        if (osChar?.id) {
+            const s = String(osChar.id);
+            if (s.startsWith(String(charaId)) && s.length === String(charaId).length + 2) {
+                const lid = s.slice(-2);
+                if (lid !== '00' && lid !== '01' && lid !== '02' && byId.has(lid)) {
+                    return { live2dId: lid, costumeTitle: byId.get(lid) || '' };
+                }
+            }
+        }
+        // 4. Scan first ADV scenario for a costume live2dId belonging to charaId
+        for (const rawId of scSec?.storyArr || []) {
+            const j = readJson(path.join(MARE_ADV_DIR, 'scenario_7', `${rawId}.json`));
+            if (!j?.story) continue;
+            for (const turns of Object.values(j.story)) {
+                if (!Array.isArray(turns)) continue;
+                for (const t of turns) {
+                    for (const ch of t?.chara || []) {
+                        const s = String(ch?.id || '');
+                        if (s.startsWith(String(charaId)) && s.length === String(charaId).length + 2) {
+                            const lid = s.slice(-2);
+                            if (lid !== '00' && lid !== '01' && lid !== '02' && byId.has(lid)) {
+                                return { live2dId: lid, costumeTitle: byId.get(lid) || '' };
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return { live2dId: '00', costumeTitle: '' };
+    };
+
+    const rewardItemCodes = new Set();
+    const { bareToFull } = indexScenarioIds();
+    const resolveStoryFull = (raw) => {
+        if (!raw) return null;
+        const s = String(raw);
+        if (s.includes('_')) return s;
+        return bareToFull.get(s) || s;
+    };
+
+    const formatChestColor = (rewardCode, fallback = 'bronze_close') => {
+        const lc = String(rewardCode || '').toLowerCase();
+        if (lc.includes('doppel')) return 'gold_close';
+        if (lc.includes('live2d')) return 'silver_close';
+        if (lc.includes('piece')) return 'gold_close';
+        if (lc.includes('presented_money')) return 'gold_close';
+        return fallback;
+    };
+
+    const defaultMissions = (charaId, isDoppel) => [
+        internMission(enMissionMap.NOT_DEAD),
+        internMission(enMissionMap.ACTION_15),
+        internMission(isDoppel ? `Clear with ${charaById.get(charaId)?.name || 'this Magical Girl'} in team` : enMissionMap.NO_CONTINUE),
+    ];
+
+    const charaEntries = [];
+    const scCharaList = Array.isArray(storyCatalog.chara) ? storyCatalog.chara : [];
+
+    for (const scCh of scCharaList) {
+        const charaId = Number(scCh.chapterId);
+        if (!Number.isFinite(charaId)) continue;
+        const meta = charaById.get(charaId);
+        const card = cardByCharaId.get(charaId);
+        const displayCardId = Number(scCh.displayCardId || card?.displayCardId || card?.cardId || `${charaId}1`);
+        const rawName = card?.name || meta?.name || scCh.title || `Magical Girl ${charaId}`;
+        const name = charaId === 1042 && rawName === 'Kyubert' ? 'Lil Kyubey' : rawName;
+        const title = card?.title || null;
+        const attributeId = card?.attributeId || 'LIGHT';
+        const kana = meta?.kana || name;
+        const messages = messagesByChara.get(charaId) || {};
+
+        const sections = [];
+        const costumeSections = [];
+
+        for (const scSec of scCh.sectionList || []) {
+            const secId = Number(scSec.sectionId);
+            const isCostume = secId >= 700000 && secId < 800000;
+            const enSec = enSecById.get(secId);
+            const connectSec = connectSecById.get(secId);
+            const storyArr = Array.isArray(scSec.storyArr) ? scSec.storyArr.map(resolveStoryFull).filter(Boolean) : [];
+            const genericIndex = isCostume
+                ? (connectSec?.genericIndex ?? (secId % 10))
+                : (connectSec?.genericIndex ?? (secId % 10));
+            const isDoppel = !isCostume && genericIndex === 4;
+
+            const rawSecTitle = (enSec?.title && !/[^\x00-\x7F]/.test(enSec.title))
+                ? enSec.title
+                : (scSec.title || enSec?.title || connectSec?.title || (isDoppel ? `${name}'s Doppel` : `Ep.${genericIndex}`));
+            const secTitle = charaId === 1042 ? rawSecTitle.replace(/\bKyubert\b/g, name) : rawSecTitle;
+
+            const ap = connectSec?.ap ?? (isCostume ? 10 : (isDoppel ? 20 : [0, 8, 12, 16][genericIndex] || 12));
+            const difficulty = connectSec?.difficulty ?? (isCostume ? 30 : (isDoppel ? 80 : [0, 10, 30, 50][genericIndex] || 30));
+            const message = enSec?.message || connectSec?.message || '';
+            const clearRewardCode = connectSec?.clearRewardCode
+                || (isCostume ? 'ITEM_PRESENTED_MONEY_3' : (isDoppel ? `DOPPEL_${charaId}00` : (genericIndex === 3 ? 'ITEM_PRESENTED_MONEY_5' : 'ITEM_PRESENTED_MONEY_5')));
+            if (clearRewardCode.startsWith('ITEM_')) rewardItemCodes.add(clearRewardCode);
+
+            const chestColor = connectSec?.clearReward?.item?.treasureChestColor
+                ? `${String(connectSec.clearReward.item.treasureChestColor).toLowerCase()}_close`
+                : formatChestColor(clearRewardCode, isCostume ? 'gold_close' : 'bronze_close');
+
+            const imagePath = connectSec?.imagePath
+                || resolveBgFromStory(storyArr, isCostume ? 'scenario_7' : 'scenario_3')
+                || (isDoppel ? '21251' : '11061');
+
+            let battles = [];
+            const realBattles = battlesBySec.get(secId);
+            if (realBattles && realBattles.length > 0) {
+                battles = realBattles
+                    .slice()
+                    .sort((a, b) => a.sectionIndex - b.sectionIndex)
+                    .map((qb) => {
+                        const rc = qb.missionRewardCode || 'ITEM_PRISM_1';
+                        if (rc.startsWith('ITEM_')) rewardItemCodes.add(rc);
+                        const stories = [qb.startStory, qb.endStory].map(resolveStoryFull).filter(Boolean);
+                        const m1 = internMission(enMissionMap[qb.mission1] || qb.missionMaster1?.description || enMissionMap.NOT_DEAD);
+                        const m2 = internMission(enMissionMap[qb.mission2] || qb.missionMaster2?.description || enMissionMap.ACTION_15);
+                        const m3 = internMission(
+                            qb.mission3?.startsWith('MEMBER_CHARA_')
+                                ? `Clear with ${name} in team`
+                                : (enMissionMap[qb.mission3] || qb.missionMaster3?.description || enMissionMap.NO_CONTINUE)
+                        );
+                        return {
+                            id: Number(qb.questBattleId),
+                            idx: Number(qb.sectionIndex),
+                            type: qb.questBattleType || 'NORMAL',
+                            ap,
+                            diff: difficulty,
+                            rc,
+                            m: [m1, m2, m3],
+                            stories,
+                        };
+                    });
+            } else if (isCostume) {
+                rewardItemCodes.add('ITEM_PRISM_1');
+                battles = [{
+                    id: secId * 10 + 1,
+                    idx: 1,
+                    type: 'NORMAL',
+                    ap,
+                    diff: difficulty,
+                    rc: 'ITEM_PRISM_1',
+                    m: defaultMissions(charaId, false),
+                    stories: storyArr,
+                }];
+            } else {
+                rewardItemCodes.add('ITEM_PRISM_1');
+                const mList = defaultMissions(charaId, isDoppel);
+                const splits = isDoppel
+                    ? [[], [], []]
+                    : storyArr.length >= 4
+                        ? [[storyArr[0]], [storyArr[1]], storyArr.slice(2)]
+                        : storyArr.length === 3
+                            ? [[storyArr[0]], [storyArr[1]], [storyArr[2]]]
+                            : storyArr.length === 2
+                                ? [[storyArr[0]], [storyArr[1]], []]
+                                : [[...storyArr], [], []];
+                battles = splits.map((st, i) => ({
+                    id: secId * 10 + (i + 1),
+                    idx: i + 1,
+                    type: 'NORMAL',
+                    ap,
+                    diff: difficulty,
+                    rc: 'ITEM_PRISM_1',
+                    m: mList,
+                    stories: st,
+                }));
+            }
+
+            const entry = {
+                sectionId: secId,
+                genericIndex,
+                title: secTitle,
+                charaId,
+                charaName: name,
+                defaultCardId: displayCardId,
+                imagePath,
+                ap,
+                difficulty,
+                message,
+                clearRewardCode,
+                chestColor,
+                battles,
+            };
+
+            if (isCostume) {
+                const { live2dId, costumeTitle } = resolveCostumeLive2d(charaId, secId, connectSec, scSec);
+                entry.live2dId = live2dId;
+                entry.costumeTitle = costumeTitle || (scSec.sectionNo && scSec.sectionNo !== 'Costume Story' ? scSec.sectionNo : '');
+                costumeSections.push(entry);
+            } else {
+                sections.push(entry);
+            }
+        }
+
+        sections.sort((a, b) => a.genericIndex - b.genericIndex);
+        costumeSections.sort((a, b) => a.genericIndex - b.genericIndex);
+
+        if (sections.length > 0 || costumeSections.length > 0) {
+            charaEntries.push({
+                charaId,
+                name,
+                kana,
+                title,
+                attributeId,
+                displayCardId,
+                messages,
+                sections,
+                costumeSections,
+            });
+        }
+    }
+
+    charaEntries.sort((a, b) => a.charaId - b.charaId);
+
+    const charaCatalog = {
+        missions: missionStrings,
+        chara: charaEntries,
+    };
+
+    ensureDir(path.dirname(OUTPUT_CHARA_CATALOG));
+    fs.writeFileSync(OUTPUT_CHARA_CATALOG, JSON.stringify(charaCatalog));
+    const kb = (fs.statSync(OUTPUT_CHARA_CATALOG).size / 1024).toFixed(1);
+    const totalMgs = charaEntries.reduce((n, c) => n + c.sections.length, 0);
+    const totalCostume = charaEntries.reduce((n, c) => n + c.costumeSections.length, 0);
+    console.log(`[catalog] Wrote ${OUTPUT_CHARA_CATALOG} (${kb} KB) — ${charaEntries.length} characters, ${totalMgs} MGS sections, ${totalCostume} costume sections`);
+    return { charaCatalog, charaRewardItemCodes: rewardItemCodes };
+}
+
 function copyQuestSprites(catalog, rewardItemCodes) {
     const assets = [
         // Bottom tab bar + common quest chrome
@@ -874,6 +1224,36 @@ function copyQuestSprites(catalog, rewardItemCodes) {
         'page/chara/tree/btn_small_off.png',
         'page/chara/tree/btn_navi.png',
 
+        // CharaQuest (Magical Girl Stories) & Costume Stories
+        'page/quest/icon_lock.png',
+        'page/quest/icon_doppel_lock.png',
+        'page/quest/chara/bg_chara_a.png',
+        'page/quest/chara/bg_quest_battle.png',
+        'page/quest/chara/bg_section.png',
+        'page/quest/chara/bg_section_detail.png',
+        'page/quest/chara/chara_name_bg.png',
+        'page/quest/chara/chara_name_bg_twinkle_00.png',
+        'page/quest/chara/chara_name_bg_twinkle_01.png',
+        'page/quest/chara/chara_name_line.png',
+        'page/quest/chara/frame_chara.png',
+        'page/quest/chara/header_chara.png',
+        'page/quest/chara/icon_clear.png',
+        'page/quest/chara/icon_doppel_clear.png',
+        'page/quest/chara/icon_doppel_complete.png',
+        'page/quest/chara/icon_doppel_notclear.png',
+        'page/quest/chara/pattern_bg_00.png',
+        'page/quest/chara/pattern_bg_01.png',
+        'page/quest/costume/bg_costume.png',
+        'page/quest/costume/bg_quest_battle.png',
+        'page/quest/costume/bg_section.png',
+        'page/quest/costume/bg_section_detail_a.png',
+        'page/quest/costume/header_costume.png',
+        'common/chara/chara_base_S.png',
+        'common/chara/chara_frame_S.png',
+        'item/main/live2d.png',
+        'item/main/doppel.png',
+        'item/frame/item_frame03.png',
+
         // Common treasure chests & filter toggle icons
         'common/treasure/bronze_close.png',
         'common/treasure/silver_close.png',
@@ -940,5 +1320,6 @@ function copyQuestSprites(catalog, rewardItemCodes) {
 
 const { catalog, rewardItemCodes } = buildMainQuestCatalog();
 const { subRewardItemCodes } = buildSubQuestCatalog();
-const allRewardItemCodes = new Set([...rewardItemCodes, ...subRewardItemCodes]);
+const { charaRewardItemCodes } = buildCharaQuestCatalog();
+const allRewardItemCodes = new Set([...rewardItemCodes, ...subRewardItemCodes, ...charaRewardItemCodes]);
 copyQuestSprites(catalog, allRewardItemCodes);

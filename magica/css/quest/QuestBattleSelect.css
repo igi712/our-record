@@ -710,6 +710,92 @@
   top: -4px;
 }
 
+/* Chara Story (.CHARA) theme */
+#QuestBattleSelect.CHARA #questDetail {
+  background: url("../../resource/image_web/page/quest/chara/bg_section_detail.png") right top no-repeat;
+  background-size: 686px 100%;
+}
+
+#QuestBattleSelect.CHARA #questDetail .storyType .bg {
+  background: #e36f85;
+}
+
+#QuestBattleSelect.CHARA #questDetail .text,
+#QuestBattleSelect.CHARA #questDetail .title {
+  color: #ffffff;
+  text-shadow: -1px -1px 1px #ff5e7c, 1px -1px 1px #ff5e7c, -1px 1px 1px #ff5e7c, 1px 1px 1px #ff5e7c, -1px -1px 2px #ff5e7c, 1px -1px 2px #ff5e7c, -1px 1px 2px #ff5e7c, 1px 1px 2px #ff5e7c, -1px -1px 3px #ff5e7c, 1px -1px 3px #ff5e7c, -1px 1px 3px #ff5e7c, 1px 1px 3px #ff5e7c;
+}
+
+#QuestBattleSelect.CHARA #questDetail .sectionNo {
+  color: #ffffff;
+}
+
+#QuestBattleSelect.CHARA #questDetail .chapter {
+  justify-content: center;
+}
+
+#QuestBattleSelect.CHARA #questDetail .chapter .chapterLabelWrap {
+  display: none;
+}
+
+#QuestBattleSelect.CHARA #questLinkListWrap #questLinkList .quest {
+  background: url("../../resource/image_web/page/quest/chara/bg_quest_battle.png") left top no-repeat;
+}
+
+#QuestBattleSelect.CHARA #questLinkListWrap #questLinkList .quest .questTitle,
+#QuestBattleSelect.CHARA #questLinkListWrap #questLinkList .quest .secondView {
+  text-shadow: -1px -1px 1px #ff5e7c, 1px -1px 1px #ff5e7c, -1px 1px 1px #ff5e7c, 1px 1px 1px #ff5e7c, -1px -1px 2px #ff5e7c, 1px -1px 2px #ff5e7c, -1px 1px 2px #ff5e7c, 1px 1px 2px #ff5e7c, -1px -1px 3px #ff5e7c, 1px -1px 3px #ff5e7c, -1px 1px 3px #ff5e7c, 1px 1px 3px #ff5e7c;
+}
+
+/* Costume Story (.COSTUME) theme */
+#QuestBattleSelect.COSTUME #questDetail {
+  background: url("../../resource/image_web/page/quest/costume/bg_section_detail_a.png") right top no-repeat;
+  background-size: 686px 100%;
+}
+
+#QuestBattleSelect.COSTUME #questDetail .storyType {
+  width: 160px;
+}
+
+#QuestBattleSelect.COSTUME #questDetail .storyType .bg {
+  width: 160px;
+  background: #f57e4f;
+}
+
+#QuestBattleSelect.COSTUME #questDetail .text {
+  width: 160px;
+  font-size: 17px;
+  letter-spacing: 0.08em;
+  margin-left: 4px;
+}
+
+#QuestBattleSelect.COSTUME #questDetail .text,
+#QuestBattleSelect.COSTUME #questDetail .title {
+  color: #ffffff;
+  text-shadow: -1px -1px 1px #ff723a, 1px -1px 1px #ff723a, -1px 1px 1px #ff723a, 1px 1px 1px #ff723a, -1px -1px 2px #ff723a, 1px -1px 2px #ff723a, -1px 1px 2px #ff723a, 1px 1px 2px #ff723a, -1px -1px 3px #ff723a, 1px -1px 3px #ff723a, -1px 1px 3px #ff723a, 1px 1px 3px #ff723a;
+}
+
+#QuestBattleSelect.COSTUME #questDetail .sectionNo {
+  color: #ffffff;
+}
+
+#QuestBattleSelect.COSTUME #questDetail .chapter {
+  justify-content: center;
+}
+
+#QuestBattleSelect.COSTUME #questDetail .chapter .chapterLabelWrap {
+  display: none;
+}
+
+#QuestBattleSelect.COSTUME #questLinkListWrap #questLinkList .quest {
+  background: url("../../resource/image_web/page/quest/costume/bg_quest_battle.png") left top no-repeat;
+}
+
+#QuestBattleSelect.COSTUME #questLinkListWrap #questLinkList .quest .questTitle,
+#QuestBattleSelect.COSTUME #questLinkListWrap #questLinkList .quest .secondView {
+  text-shadow: -1px -1px 1px #ff723a, 1px -1px 1px #ff723a, -1px 1px 1px #ff723a, 1px 1px 1px #ff723a, -1px -1px 2px #ff723a, 1px -1px 2px #ff723a, -1px 1px 2px #ff723a, 1px 1px 2px #ff723a, -1px -1px 3px #ff723a, 1px -1px 3px #ff723a, -1px 1px 3px #ff723a, 1px 1px 3px #ff723a;
+}
+
 #QuestBattleSelect.questBattleTypeNONE #questDetail .missionBtn {
   display: none;
 }

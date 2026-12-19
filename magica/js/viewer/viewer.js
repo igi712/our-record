@@ -263,7 +263,8 @@ function updateViewport() {
     cameraContainer.scale.set(scale);
     const activeW = viewW * scale;
     const activeH = viewH * scale;
-    const vx = Math.max(0, Math.floor((w - activeW) / 2));
+    // Portrait fills height and crops sides, so activeW can exceed w: allow a negative offset to keep it centered.
+    const vx = isPortraitMode ? Math.floor((w - activeW) / 2) : Math.max(0, Math.floor((w - activeW) / 2));
     const vy = Math.max(0, Math.floor((h - activeH) / 2));
     cameraContainer.position.set(vx, vy);
 

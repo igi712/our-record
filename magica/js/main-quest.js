@@ -50,6 +50,9 @@ export function getQuestBackRouteForSection(sectionId) {
     if (id >= 200000 && id < 300000) {
         return '#/SubQuest';
     }
+    if ((id >= 300000 && id < 400000) || (id >= 700000 && id < 800000)) {
+        return '#/CharaQuest';
+    }
     const entry = catalogIndex?.sectionById?.get(id);
     const ch = entry?.chapter;
     if (ch?.chapterType === 'BRANCH') {
@@ -704,7 +707,7 @@ export async function enterMainQuest({ fromRoute = null, releaseOutgoing, onRead
         clearStageModels();
         if (initialBgTarget) {
             currentMapBgKey = initialBgTarget.id;
-            const fadeMs = fromRoute === 'SubQuest' ? 260 : 0;
+            const fadeMs = (fromRoute === 'SubQuest' || fromRoute === 'CharaQuest') ? 260 : 0;
             changeBg(initialBgTarget, { crossfadeMs: fadeMs }).catch((err) => {
                 console.warn('[main-quest] Failed to display initial map BG:', err);
             });
@@ -832,13 +835,12 @@ export async function enterMainQuest({ fromRoute = null, releaseOutgoing, onRead
         const li = e.target.closest('li[data-href]');
         if (!li || li.classList.contains('current')) return;
         const href = li.dataset.href;
-        if (href === '#/SubQuest') {
+        if (href === '#/SubQuest' || href === '#/CharaQuest') {
             saveUiState(root);
-            window.location.hash = '#/SubQuest';
+            window.location.hash = href;
             return;
         }
         const names = {
-            '#/CharaQuest': 'Magical Girl Stories',
             '#/EventQuest': 'Labyrinth Quests',
         };
         const label = names[href] || 'Story Tab';

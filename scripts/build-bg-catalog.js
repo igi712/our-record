@@ -27,7 +27,7 @@ const QUEST_TOP_HOME_FILES = [
 ];
 
 const SOLID_BACKGROUNDS = [
-    { id: 'solid:gray', label: 'Default Gray', hex: '#999999', color: 0x999999 },
+    { id: 'solid:gray', label: 'Gray', hex: '#999999', color: 0x999999 },
     { id: 'solid:green', label: 'Green Screen', hex: '#00ff00', color: 0x00ff00 },
     { id: 'solid:chroma-green', label: 'Chroma Green', hex: '#00b140', color: 0x00b140 },
     { id: 'solid:chroma-blue', label: 'Chroma Blue', hex: '#0047bb', color: 0x0047bb },

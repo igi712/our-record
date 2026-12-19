@@ -33,6 +33,7 @@ const FILES = [
   'magica/js/story-collection.js',
   'magica/js/main-quest.js',
   'magica/js/sub-quest.js',
+  'magica/js/chara-quest.js',
   'magica/js/main-quest-branch.js',
   'magica/js/main-quest-singleraid.js',
   'magica/js/quest-battle-select.js',

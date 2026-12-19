@@ -38,6 +38,7 @@ import {
     setLastMapPointId
 } from './main-quest.js';
 import { loadSubQuestCatalog } from './sub-quest.js';
+import { loadCharaQuestCatalog } from './chara-quest.js';
 
 // Native QuestBattleSelect spawns Live2D at x=280 on 1024px stage (512 - 280 = 232).
 const QUEST_BATTLE_X_OFFSET = -232;
@@ -344,37 +345,45 @@ export async function enterQuestBattleSelect({ sectionId, fromRoute = null, rele
         : (fromRoute ? 200 : 0);
     const connectStart = performance.now();
 
-    const isSubSection = Number(sectionId) >= 200000 && Number(sectionId) < 300000;
-    const { catalog, index } = isSubSection
-        ? await loadSubQuestCatalog()
-        : await loadMainQuestCatalog();
+    const numSecId = Number(sectionId);
+    const isSubSection = numSecId >= 200000 && numSecId < 300000;
+    const isCharaSection = numSecId >= 300000 && numSecId < 400000;
+    const isCostumeSection = numSecId >= 700000 && numSecId < 800000;
+    const isCharaOrCostume = isCharaSection || isCostumeSection;
+
+    const { catalog, index } = isCharaOrCostume
+        ? await loadCharaQuestCatalog()
+        : (isSubSection ? await loadSubQuestCatalog() : await loadMainQuestCatalog());
     if (token !== routeToken) return;
 
-    const found = index.sectionById.get(Number(sectionId));
+    const found = index.sectionById.get(numSecId);
     if (!found) {
-        window.location.hash = isSubSection ? '#/SubQuest' : '#/MainQuest';
+        window.location.hash = isCharaOrCostume ? '#/CharaQuest' : (isSubSection ? '#/SubQuest' : '#/MainQuest');
         return;
     }
 
-    const { section, chapter } = found;
-    if (!isSubSection && (chapter.chapterType === 'BRANCH' || chapter.chapterType === 'SINGLERAID')) {
+    const { section } = found;
+    const chapter = found.chapter || { partNo: 1, chapterNoForView: '' };
+    if (!isSubSection && !isCharaOrCostume && (chapter.chapterType === 'BRANCH' || chapter.chapterType === 'SINGLERAID')) {
         setActiveSpecialChapterId(chapter.chapterId);
         setLastMapPointId(section.sectionId);
     }
-    const mode = isSubSection ? 'NORMAL' : getMainQuestMode();
-    const isChallenge = !isSubSection && mode === 'HARD';
+    const mode = (isSubSection || isCharaOrCostume) ? 'NORMAL' : getMainQuestMode();
+    const isChallenge = !isSubSection && !isCharaOrCostume && mode === 'HARD';
     const battles = getBattlesForMode(section, mode);
     const allStoryOnly = battles.length > 0 && battles.every((b) => b.type === 'NONE');
     const battleById = new Map(battles.map((b) => [Number(b.id), b]));
 
-    const questType = isSubSection ? 'SUB' : 'MAIN';
-    root.className = `${questType} season${chapter.partNo}`;
+    const questType = isCostumeSection ? 'COSTUME' : (isCharaSection ? 'CHARA' : (isSubSection ? 'SUB' : 'MAIN'));
+    root.className = isCharaOrCostume ? questType : `${questType} season${chapter.partNo}`;
     if (isChallenge) root.classList.add('challenge');
     if (allStoryOnly) root.classList.add('questBattleTypeNONE');
 
     const storyTypeTextEl = root.querySelector('#questDetail .storyType .text');
     if (storyTypeTextEl) {
-        storyTypeTextEl.textContent = isSubSection ? 'Another Story' : 'Main Story';
+        storyTypeTextEl.textContent = isCostumeSection
+            ? 'Costume Story'
+            : (isCharaSection ? 'Chara Story' : (isSubSection ? 'Another Story' : 'Main Story'));
     }
 
     // Area location pill
@@ -396,15 +405,29 @@ export async function enterQuestBattleSelect({ sectionId, fromRoute = null, rele
     const chLabelWrap = root.querySelector('#questDetail .chapterLabelWrap');
     const secNoEl = root.querySelector('#questDetail .sectionNo');
     if (chLabelWrap) {
-        const isPrologue = String(chapter.chapterNoForView).toLowerCase() === 'prologue';
-        chLabelWrap.classList.toggle('isPrologue', isPrologue);
-        if (isPrologue) {
-            chLabelWrap.textContent = 'Prologue';
+        if (isCharaOrCostume) {
+            chLabelWrap.classList.remove('isPrologue');
+            chLabelWrap.textContent = '';
         } else {
-            chLabelWrap.innerHTML = `Ch.<span class="chapterNo">${chapter.chapterNoForView}: </span>`;
+            const isPrologue = String(chapter.chapterNoForView).toLowerCase() === 'prologue';
+            chLabelWrap.classList.toggle('isPrologue', isPrologue);
+            if (isPrologue) {
+                chLabelWrap.textContent = 'Prologue';
+            } else {
+                chLabelWrap.innerHTML = `Ch.<span class="chapterNo">${chapter.chapterNoForView}: </span>`;
+            }
         }
     }
-    if (secNoEl) secNoEl.textContent = `Ep. ${section.sectionNo}`;
+    if (secNoEl) {
+        if (isCostumeSection) {
+            secNoEl.textContent = 'Costume';
+        } else if (isCharaSection) {
+            const idx = Number(section.genericIndex || 0);
+            secNoEl.textContent = idx === 4 ? 'Doppel' : `Ep. ${idx}`;
+        } else {
+            secNoEl.textContent = `Ep. ${section.sectionNo}`;
+        }
+    }
 
     const titleEl = root.querySelector('#questDetail .title');
     if (titleEl) titleEl.textContent = section.title || '';
@@ -459,39 +482,60 @@ export async function enterQuestBattleSelect({ sectionId, fromRoute = null, rele
         if (token !== routeToken) return;
     }
 
-    // 1. Connecting... disappears, outgoing map/nodes pop -> background turns black
-    onConnectingDone?.();
-    releaseOutgoing?.();
-    clearStageModels();
-    await removeBg();
-    if (token !== routeToken) return;
+    const useBlackBeat = fromRoute === 'MainQuestBranch' || fromRoute === 'MainQuestSingleRaid';
 
-    startBgm(QUEST_BGM);
-
-    if (fromRoute) {
-        await waitMs(180);
-        if (token !== routeToken) return;
-    }
-
-    // 2. Start silently preloading speaker Live2D in parallel (fades in after UI finishes fading in)
     let resolveUiFadeDone;
     const uiFadeDonePromise = new Promise((resolve) => { resolveUiFadeDone = resolve; });
-    spawnSectionSpeaker(section, token, uiFadeDonePromise);
 
-    // 3. UI (including dialogue box) starts fading in; story BG abruptly swaps in from black mid-fade
-    const revealPromise = typeof onReveal === 'function'
-        ? onReveal()
-        : (typeof onBeforeReveal === 'function' ? onBeforeReveal() : null);
-    if (scrollWrap) scrollWrap.scrollTop = 0;
+    let revealPromise;
+    if (useBlackBeat) {
+        // Branch/SingleRaid -> BattleSelect: outgoing map/nodes pop to black,
+        // UI fades in, then story BG swaps in abruptly from black mid-fade.
+        onConnectingDone?.();
+        releaseOutgoing?.();
+        clearStageModels();
+        await removeBg();
+        if (token !== routeToken) return;
 
-    if (bgTarget) {
-        if (fromRoute) {
+        startBgm(QUEST_BGM);
+
+        await waitMs(180);
+        if (token !== routeToken) return;
+
+        spawnSectionSpeaker(section, token, uiFadeDonePromise);
+
+        revealPromise = typeof onReveal === 'function'
+            ? onReveal()
+            : (typeof onBeforeReveal === 'function' ? onBeforeReveal() : null);
+        if (scrollWrap) scrollWrap.scrollTop = 0;
+
+        if (bgTarget) {
             await waitMs(90);
             if (token !== routeToken) return;
+            changeBg(bgTarget, { crossfadeMs: 0 }).catch((err) => {
+                console.warn('[quest-battle-select] Story BG display failed:', err);
+            });
         }
-        changeBg(bgTarget, { crossfadeMs: 0 }).catch((err) => {
-            console.warn('[quest-battle-select] Story BG display failed:', err);
-        });
+    } else {
+        // CharaQuest/MainQuest/SubQuest -> BattleSelect: crossfade BG directly
+        // into the episode background without flashing to black.
+        onConnectingDone?.();
+        releaseOutgoing?.();
+        clearStageModels();
+        startBgm(QUEST_BGM);
+
+        spawnSectionSpeaker(section, token, uiFadeDonePromise);
+
+        if (bgTarget) {
+            changeBg(bgTarget, { crossfadeMs: fromRoute ? 260 : 0 }).catch((err) => {
+                console.warn('[quest-battle-select] Story BG crossfade failed:', err);
+            });
+        }
+
+        revealPromise = typeof onReveal === 'function'
+            ? onReveal()
+            : (typeof onBeforeReveal === 'function' ? onBeforeReveal() : null);
+        if (scrollWrap) scrollWrap.scrollTop = 0;
     }
 
     await revealPromise;

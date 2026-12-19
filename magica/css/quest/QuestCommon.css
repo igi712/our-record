@@ -4,12 +4,14 @@
 
 #QuestMap .param,
 #SubQuest .param,
+#CharaQuest .param,
 #QuestBattleSelect .param {
   display: none;
 }
 
 #QuestMap #questLinkBtnWrap,
-#SubQuest #questLinkBtnWrap {
+#SubQuest #questLinkBtnWrap,
+#CharaQuest #questLinkBtnWrap {
   width: 2000px;
   height: 200px;
   padding-left: 0;
@@ -21,7 +23,8 @@
 }
 
 #QuestMap #questLinkBtnWrap:before,
-#SubQuest #questLinkBtnWrap:before {
+#SubQuest #questLinkBtnWrap:before,
+#CharaQuest #questLinkBtnWrap:before {
   width: 100%;
   height: 16px;
   background: url("../../resource/image_web/page/quest/footer_rainbow.png") left top no-repeat;
@@ -34,7 +37,8 @@
 }
 
 #QuestMap #questLinkBtnWrap:after,
-#SubQuest #questLinkBtnWrap:after {
+#SubQuest #questLinkBtnWrap:after,
+#CharaQuest #questLinkBtnWrap:after {
   width: 718px;
   height: 6px;
   background: url("../../resource/image_web/page/quest/footer_line.png") left top no-repeat;
@@ -47,7 +51,8 @@
 }
 
 #QuestMap #questLinkBtnWrap .btns,
-#SubQuest #questLinkBtnWrap .btns {
+#SubQuest #questLinkBtnWrap .btns,
+#CharaQuest #questLinkBtnWrap .btns {
   display: flex;
   list-style: none;
   margin: 0;
@@ -57,44 +62,52 @@
 }
 
 #QuestMap #questLinkBtnWrap .btns.type_s li,
-#SubQuest #questLinkBtnWrap .btns.type_s li {
+#SubQuest #questLinkBtnWrap .btns.type_s li,
+#CharaQuest #questLinkBtnWrap .btns.type_s li {
   width: 180px;
   height: 50px;
   position: relative;
 }
 
 #QuestMap #questLinkBtnWrap .btns.type_s li.main .bg,
-#SubQuest #questLinkBtnWrap .btns.type_s li.main .bg {
+#SubQuest #questLinkBtnWrap .btns.type_s li.main .bg,
+#CharaQuest #questLinkBtnWrap .btns.type_s li.main .bg {
   background: url("../../resource/image_web/page/quest/tab_main_quest_s.png") left top no-repeat;
 }
 
 #QuestMap #questLinkBtnWrap .btns.type_s li.side .bg,
-#SubQuest #questLinkBtnWrap .btns.type_s li.side .bg {
+#SubQuest #questLinkBtnWrap .btns.type_s li.side .bg,
+#CharaQuest #questLinkBtnWrap .btns.type_s li.side .bg {
   background: url("../../resource/image_web/page/quest/tab_side_quest_s.png") left top no-repeat;
 }
 
 #QuestMap #questLinkBtnWrap .btns.type_s li.side.limited,
-#SubQuest #questLinkBtnWrap .btns.type_s li.side.limited {
+#SubQuest #questLinkBtnWrap .btns.type_s li.side.limited,
+#CharaQuest #questLinkBtnWrap .btns.type_s li.side.limited {
   pointer-events: none;
 }
 
 #QuestMap #questLinkBtnWrap .btns.type_s li.side.limited .bg,
-#SubQuest #questLinkBtnWrap .btns.type_s li.side.limited .bg {
+#SubQuest #questLinkBtnWrap .btns.type_s li.side.limited .bg,
+#CharaQuest #questLinkBtnWrap .btns.type_s li.side.limited .bg {
   background: url("../../resource/image_web/page/quest/tab_side_quest_gray_s.png") left top no-repeat;
 }
 
 #QuestMap #questLinkBtnWrap .btns.type_s li.chara .bg,
-#SubQuest #questLinkBtnWrap .btns.type_s li.chara .bg {
+#SubQuest #questLinkBtnWrap .btns.type_s li.chara .bg,
+#CharaQuest #questLinkBtnWrap .btns.type_s li.chara .bg {
   background: url("../../resource/image_web/page/quest/tab_chara_quest_s.png") left top no-repeat;
 }
 
 #QuestMap #questLinkBtnWrap .btns.type_s li.event .bg,
-#SubQuest #questLinkBtnWrap .btns.type_s li.event .bg {
+#SubQuest #questLinkBtnWrap .btns.type_s li.event .bg,
+#CharaQuest #questLinkBtnWrap .btns.type_s li.event .bg {
   background: url("../../resource/image_web/page/quest/tab_event_quest_s_a.png") left top no-repeat;
 }
 
 #QuestMap #questLinkBtnWrap .btns li,
-#SubQuest #questLinkBtnWrap .btns li {
+#SubQuest #questLinkBtnWrap .btns li,
+#CharaQuest #questLinkBtnWrap .btns li {
   width: 222px;
   height: 50px;
   position: relative;
@@ -102,12 +115,14 @@
 }
 
 #QuestMap #questLinkBtnWrap .btns li.current,
-#SubQuest #questLinkBtnWrap .btns li.current {
+#SubQuest #questLinkBtnWrap .btns li.current,
+#CharaQuest #questLinkBtnWrap .btns li.current {
   cursor: default;
 }
 
 #QuestMap #questLinkBtnWrap .btns li span,
-#SubQuest #questLinkBtnWrap .btns li span {
+#SubQuest #questLinkBtnWrap .btns li span,
+#CharaQuest #questLinkBtnWrap .btns li span {
   min-width: 26px;
   height: 26px;
   padding: 0 4px;
@@ -125,14 +140,17 @@
 }
 
 #QuestMap #questLinkBtnWrap .btns li.batch span,
-#SubQuest #questLinkBtnWrap .btns li.batch span {
+#SubQuest #questLinkBtnWrap .btns li.batch span,
+#CharaQuest #questLinkBtnWrap .btns li.batch span {
   display: block;
 }
 
 #QuestMap #questLinkBtnWrap .btns li.main.batch span,
 #QuestMap #questLinkBtnWrap .btns li.side.batch span,
 #SubQuest #questLinkBtnWrap .btns li.main.batch span,
-#SubQuest #questLinkBtnWrap .btns li.side.batch span {
+#SubQuest #questLinkBtnWrap .btns li.side.batch span,
+#CharaQuest #questLinkBtnWrap .btns li.main.batch span,
+#CharaQuest #questLinkBtnWrap .btns li.side.batch span {
   padding: 0;
   background: url("../../resource/image_web/page/quest/badge.png") left top no-repeat;
   border: none;
@@ -140,12 +158,14 @@
 }
 
 #QuestMap #questLinkBtnWrap .btns li:not(:last-child),
-#SubQuest #questLinkBtnWrap .btns li:not(:last-child) {
+#SubQuest #questLinkBtnWrap .btns li:not(:last-child),
+#CharaQuest #questLinkBtnWrap .btns li:not(:last-child) {
   margin: 0 10px 0 0;
 }
 
 #QuestMap #questLinkBtnWrap .btns li .bg,
-#SubQuest #questLinkBtnWrap .btns li .bg {
+#SubQuest #questLinkBtnWrap .btns li .bg,
+#CharaQuest #questLinkBtnWrap .btns li .bg {
   width: 100%;
   height: 100%;
   transform: translateZ(0);
@@ -153,43 +173,51 @@
 }
 
 #QuestMap #questLinkBtnWrap .btns li.main .bg,
-#SubQuest #questLinkBtnWrap .btns li.main .bg {
+#SubQuest #questLinkBtnWrap .btns li.main .bg,
+#CharaQuest #questLinkBtnWrap .btns li.main .bg {
   background: url("../../resource/image_web/page/quest/tab_main_quest.png") left top no-repeat;
 }
 
 #QuestMap #questLinkBtnWrap .btns li.side .bg,
-#SubQuest #questLinkBtnWrap .btns li.side .bg {
+#SubQuest #questLinkBtnWrap .btns li.side .bg,
+#CharaQuest #questLinkBtnWrap .btns li.side .bg {
   background: url("../../resource/image_web/page/quest/tab_side_quest.png") left top no-repeat;
 }
 
 #QuestMap #questLinkBtnWrap .btns li.side.limited,
-#SubQuest #questLinkBtnWrap .btns li.side.limited {
+#SubQuest #questLinkBtnWrap .btns li.side.limited,
+#CharaQuest #questLinkBtnWrap .btns li.side.limited {
   pointer-events: none;
 }
 
 #QuestMap #questLinkBtnWrap .btns li.side.limited .bg,
-#SubQuest #questLinkBtnWrap .btns li.side.limited .bg {
+#SubQuest #questLinkBtnWrap .btns li.side.limited .bg,
+#CharaQuest #questLinkBtnWrap .btns li.side.limited .bg {
   background: url("../../resource/image_web/page/quest/tab_side_quest_gray.png") left top no-repeat;
   filter: brightness(100%);
 }
 
 #QuestMap #questLinkBtnWrap .btns li.chara .bg,
-#SubQuest #questLinkBtnWrap .btns li.chara .bg {
+#SubQuest #questLinkBtnWrap .btns li.chara .bg,
+#CharaQuest #questLinkBtnWrap .btns li.chara .bg {
   background: url("../../resource/image_web/page/quest/tab_chara_quest.png") left top no-repeat;
 }
 
 #QuestMap #questLinkBtnWrap .btns li.event .bg,
-#SubQuest #questLinkBtnWrap .btns li.event .bg {
+#SubQuest #questLinkBtnWrap .btns li.event .bg,
+#CharaQuest #questLinkBtnWrap .btns li.event .bg {
   background: url("../../resource/image_web/page/quest/tab_event_quest_a.png") left top no-repeat;
 }
 
 #QuestMap #questLinkBtnWrap .btns li.current .bg,
-#SubQuest #questLinkBtnWrap .btns li.current .bg {
+#SubQuest #questLinkBtnWrap .btns li.current .bg,
+#CharaQuest #questLinkBtnWrap .btns li.current .bg {
   filter: none;
 }
 
 #QuestMap #questLinkBtnWrap .btns li.off,
-#SubQuest #questLinkBtnWrap .btns li.off {
+#SubQuest #questLinkBtnWrap .btns li.off,
+#CharaQuest #questLinkBtnWrap .btns li.off {
   filter: brightness(65%);
   cursor: default;
 }
@@ -217,7 +245,8 @@
 }
 
 #QuestMap .sectionState,
-#SubQuest .sectionState {
+#SubQuest .sectionState,
+#CharaQuest .sectionState {
   display: block;
   position: absolute;
   top: 10px;
@@ -225,21 +254,24 @@
 }
 
 #QuestMap .sectionState.new,
-#SubQuest .sectionState.new {
+#SubQuest .sectionState.new,
+#CharaQuest .sectionState.new {
   width: 79px;
   height: 21px;
   background: url("../../resource/image_web/page/quest/quest_state_new.png") left top no-repeat;
 }
 
 #QuestMap .sectionState.clear,
-#SubQuest .sectionState.clear {
+#SubQuest .sectionState.clear,
+#CharaQuest .sectionState.clear {
   width: 81px;
   height: 18px;
   background: url("../../resource/image_web/page/quest/quest_state_clear.png") left top no-repeat;
 }
 
 #QuestMap .sectionState.comp,
-#SubQuest .sectionState.comp {
+#SubQuest .sectionState.comp,
+#CharaQuest .sectionState.comp {
   width: 100px;
   height: 18px;
   background: url("../../resource/image_web/page/quest/quest_state_comp.png") left top no-repeat;

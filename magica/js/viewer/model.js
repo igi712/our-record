@@ -268,7 +268,7 @@ export function applySoulGem(enabled) {
     controllers.forEach(c => c?.setSoulGem?.(v, false));
 }
 
-export { downloadModelSnapshot } from './model-snapshot.js';
+export { downloadModelSnapshot, downloadSceneSnapshot } from './model-snapshot.js';
 
 const DEFAULT_EXPRESSION_VALUE = '__default__';
 

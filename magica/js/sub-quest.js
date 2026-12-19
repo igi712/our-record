@@ -975,13 +975,12 @@ export async function enterSubQuest({ fromRoute = null, releaseOutgoing, onReady
         const li = e.target.closest('li[data-href]');
         if (!li || li.classList.contains('current')) return;
         const href = li.dataset.href;
-        if (href === '#/MainQuest') {
+        if (href === '#/MainQuest' || href === '#/CharaQuest') {
             saveUiState(root);
-            window.location.hash = '#/MainQuest';
+            window.location.hash = href;
             return;
         }
         const names = {
-            '#/CharaQuest': 'Magical Girl Stories',
             '#/EventQuest': 'Labyrinth Quests',
         };
         const label = names[href] || 'Story Tab';
