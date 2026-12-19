@@ -33,6 +33,28 @@ let bgmBaseSource = null;
 let bgmPlayer = null;
 let currentBgmFile = null;
 let bgmLoadToken = 0;
+let preparedBgm = null; // { fileName, promise }
+const fadingOutBgmPlayers = new Set();
+
+function stopFadingOutBgmPlayers(fadeMs = 30) {
+    if (fadingOutBgmPlayers.size === 0) return;
+    const stale = Array.from(fadingOutBgmPlayers);
+    fadingOutBgmPlayers.clear();
+    for (const p of stale) {
+        safeStopHcaPlayer(p, { fadeMs }).catch(() => {});
+    }
+}
+
+function discardPreparedBgm() {
+    if (!preparedBgm) return;
+    const stale = preparedBgm;
+    preparedBgm = null;
+    stale.promise
+        .then((p) => {
+            if (p && p !== bgmPlayer) safeStopHcaPlayer(p, { fadeMs: 0 }).catch(() => {});
+        })
+        .catch(() => {});
+}
 
 let seAudioCtx = null;
 let seGainNode = null;
@@ -344,7 +366,36 @@ export async function prefetchBgm(fileName) {
     await getOrFetchDecryptedBgm(fileName);
 }
 
-export async function startBgm(fileName, { autoplay = true } = {}) {
+// Pre-decode an HCA BGM into a ready-to-play HCAWebAudioLoopPlayer (paused)
+// so an upcoming startBgm(fileName) begins its crossfade immediately with zero decode lag.
+export async function prepareBgm(fileName) {
+    if (!fileName) return;
+    if (fileName === currentBgmFile && bgmPlayer && !bgmPlayer.closed) return;
+    if (preparedBgm?.fileName === fileName) {
+        await preparedBgm.promise;
+        return;
+    }
+    discardPreparedBgm();
+    const entry = {
+        fileName,
+        promise: (async () => {
+            const { worker: activeWorker, hcaModule: mod } = await getHcaRuntime();
+            const decrypted = await getOrFetchDecryptedBgm(fileName);
+            return mod.HCAWebAudioLoopPlayer.create(decrypted.slice(), activeWorker, getBgmVolume());
+        })()
+    };
+    preparedBgm = entry;
+    try {
+        await entry.promise;
+    } catch (err) {
+        if (preparedBgm === entry) preparedBgm = null;
+        throw err;
+    }
+}
+
+// Native CriSoundImpl::criBgmStart (bgmPlayFade) crossfades over 1500ms (0x5dc)
+// when switching from an already-playing BGM; starting from silence uses a 15ms anti-pop ramp.
+export async function startBgm(fileName, { autoplay = true, crossfadeMs = 1500 } = {}) {
     if (!fileName) return;
     if (fileName === currentBgmFile && bgmPlayer && !bgmPlayer.closed) {
         if (autoplay) {
@@ -359,34 +410,63 @@ export async function startBgm(fileName, { autoplay = true } = {}) {
     }
 
     const token = ++bgmLoadToken;
-    const { worker: activeWorker, hcaModule: mod } = await getHcaRuntime();
-    const decrypted = await getOrFetchDecryptedBgm(fileName);
-    if (token !== bgmLoadToken) return;
-
-    const newPlayer = await mod.HCAWebAudioLoopPlayer.create(decrypted.slice(), activeWorker, getBgmVolume());
+    let newPlayer;
+    if (preparedBgm?.fileName === fileName) {
+        const entry = preparedBgm;
+        preparedBgm = null;
+        newPlayer = await entry.promise;
+    } else {
+        discardPreparedBgm();
+        const { worker: activeWorker, hcaModule: mod } = await getHcaRuntime();
+        const decrypted = await getOrFetchDecryptedBgm(fileName);
+        if (token !== bgmLoadToken) return;
+        newPlayer = await mod.HCAWebAudioLoopPlayer.create(decrypted.slice(), activeWorker, getBgmVolume());
+    }
     if (token !== bgmLoadToken) {
         await safeStopHcaPlayer(newPlayer, { fadeMs: 0 });
         return;
     }
 
-    if (bgmPlayer) {
-        await safeStopHcaPlayer(bgmPlayer, { fadeMs: 30 });
-    }
-    if (token !== bgmLoadToken) {
-        await safeStopHcaPlayer(newPlayer, { fadeMs: 0 });
-        return;
+    const oldPlayer = bgmPlayer;
+    const shouldCrossfade = Boolean(
+        autoplay
+        && crossfadeMs > 0
+        && oldPlayer
+        && !oldPlayer.closed
+        && oldPlayer.audioCtx?.state === 'running'
+    );
+
+    stopFadingOutBgmPlayers(30);
+
+    if (oldPlayer && !shouldCrossfade) {
+        bgmPlayer = null;
+        await safeStopHcaPlayer(oldPlayer, { fadeMs: 30 });
+        if (token !== bgmLoadToken) {
+            await safeStopHcaPlayer(newPlayer, { fadeMs: 0 });
+            return;
+        }
     }
 
     bgmPlayer = newPlayer;
     currentBgmFile = fileName;
     bgmPlayer.playInBackground = true;
     const targetVolume = getBgmVolume();
+
+    if (shouldCrossfade) {
+        fadingOutBgmPlayers.add(oldPlayer);
+        safeStopHcaPlayer(oldPlayer, { fadeMs: crossfadeMs })
+            .catch(() => {})
+            .finally(() => fadingOutBgmPlayers.delete(oldPlayer));
+    }
+
     if (autoplay) {
         if (bgmPlayer.gainNode && bgmPlayer.audioCtx) {
             const now = bgmPlayer.audioCtx.currentTime;
+            const rampSec = shouldCrossfade ? (crossfadeMs / 1000) : 0.015;
+            bgmPlayer.gainNode.gain.cancelScheduledValues(now);
             bgmPlayer.gainNode.gain.setValueAtTime(0, now);
             if (targetVolume > 0) {
-                bgmPlayer.gainNode.gain.linearRampToValueAtTime(targetVolume, now + 0.015);
+                bgmPlayer.gainNode.gain.linearRampToValueAtTime(targetVolume, now + rampSec);
             }
         }
         bgmPlayer.play();
@@ -398,6 +478,8 @@ export async function startBgm(fileName, { autoplay = true } = {}) {
 export async function stopBgm({ fadeMs = 30 } = {}) {
     bgmLoadToken++;
     currentBgmFile = null;
+    discardPreparedBgm();
+    stopFadingOutBgmPlayers(Math.min(fadeMs, 30));
     if (bgmPlayer) {
         const oldPlayer = bgmPlayer;
         bgmPlayer = null;

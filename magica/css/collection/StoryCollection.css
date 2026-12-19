@@ -1144,14 +1144,11 @@
 
 #outline .charaImg img {
   height: 660px;
-  opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.25s ease-out, transform 0.28s ease-out;
+  visibility: hidden;
 }
 
 #outline .charaImg img.loaded {
-  opacity: 1;
-  transform: translateY(0);
+  visibility: visible;
 }
 
 #outline .popupTitle {

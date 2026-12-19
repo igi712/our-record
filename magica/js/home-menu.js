@@ -34,6 +34,7 @@ const MENU_TOGGLE = '#sideMenu #menu';
 
 let bound = false;
 let pressedEl = null;
+let pendingNavTimer = null;
 
 function fillStatusDemo() {
     const exp = document.getElementById('exp');
@@ -183,13 +184,25 @@ function onClick(e) {
     e.stopPropagation();
 
     const href = link.dataset.href;
-    if (href === '#/CharaListTop') {
-        window.location.hash = '#/CharaListTop';
-    } else if (href === '#/MyPage') {
-        window.location.hash = '#/MyPage';
+    if (href === '#/CharaListTop' || href === '#/MyPage' || href === '#/MainQuest') {
+        if (pendingNavTimer) return;
+        const curHash = window.location.hash || '#/MyPage';
+        if (curHash === href) return;
+        // Original commonEvent.js clears #sideMenu synchronously on tap so the right-side
+        // menu disappears first, then hashchange hides #MyPage (left UI + banner) with Connecting...
+        const fromMyPage = !curHash || curHash === '#' || curHash === '#/' || curHash.startsWith('#/MyPage');
+        collapseSideMenuForTransition();
+        if (fromMyPage && href === '#/MainQuest') {
+            pendingNavTimer = setTimeout(() => {
+                pendingNavTimer = null;
+                window.location.hash = href;
+            }, 60);
+        } else {
+            window.location.hash = href;
+        }
     }
     // All other routes (#/MemoriaTop, #/FormationTop, #/GachaTop, #/MissionTop,
-    // #/ShopTop, #/PatrolTop, #/MainQuest, #/Scene0Top) are no-ops.
+    // #/ShopTop, #/PatrolTop, #/Scene0Top) are no-ops.
 }
 
 function bindEvents() {
@@ -240,6 +253,10 @@ export function initGlobalMenuForPage({ showHelp = true } = {}) {
 }
 
 export function collapseSideMenuForTransition() {
+    if (pendingNavTimer) {
+        clearTimeout(pendingNavTimer);
+        pendingNavTimer = null;
+    }
     clearPress();
     columnRevealId++;
     setMenuClosed();

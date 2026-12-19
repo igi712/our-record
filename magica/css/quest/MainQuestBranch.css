@@ -1,0 +1,81 @@
+@charset "UTF-8";
+/* Main Story Branch map screen (#MainQuestBranch)
+ * Ported faithfully from Magia Record css/quest/MainQuestBranch.css. */
+
+#MainQuestBranch,
+#MainQuestBranch * {
+  box-sizing: border-box;
+  font-weight: 600;
+}
+
+#MainQuestBranch {
+  width: 1024px;
+  height: 100%;
+  position: relative;
+  z-index: 10;
+  overflow: hidden;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#MainQuestBranch .allClear {
+  width: 378px;
+  height: 48px;
+  background: url("../../resource/image_web/page/quest/main/singleraid/section_newest.png") left top no-repeat;
+  display: none;
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - 189px);
+  z-index: 120;
+  pointer-events: none;
+}
+
+#MainQuestBranch .allClear.show {
+  display: block;
+}
+
+#MainQuestBranch #mapWrap {
+  width: 1024px;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  touch-action: none;
+  cursor: grab;
+}
+
+#MainQuestBranch #mapWrap.isDragging {
+  cursor: grabbing;
+}
+
+#MainQuestBranch #bg {
+  width: 1024px;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 110;
+  pointer-events: none;
+}
+
+#MainQuestBranch #bg.challengeMode:before {
+  content: "";
+  width: 122px;
+  height: 34px;
+  background: url("../../resource/image_web/page/quest/main/icon_challenge.png") left top no-repeat;
+  position: absolute;
+  top: 67px;
+  left: 118px;
+}
+
+#MainQuestBranch #title {
+  width: 430px;
+  height: 300px;
+  position: absolute;
+  top: 68px;
+  left: 0;
+  z-index: 115;
+  pointer-events: none;
+}

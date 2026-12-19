@@ -33,7 +33,7 @@ let activeMiniCharaNo = null;
 let miniLoadToken = 0;
 const miniAssetCache = new Map();
 
-class MiniCharArmature extends CocosStudioArmature {
+export class MiniCharArmature extends CocosStudioArmature {
     constructor(json, textures, particles, frameMeta = {}) {
         super({ ...json, __frameMeta: frameMeta || {} }, textures, particles);
         this.frameMeta = frameMeta || {};
@@ -596,6 +596,10 @@ async function getMiniAssets(miniCharaNo) {
     }
     miniAssetCache.set(key, assets);
     return assets;
+}
+
+export async function loadMiniCharaAssets(miniCharaNo) {
+    return getMiniAssets(miniCharaNo);
 }
 
 export async function showMiniChara(miniCharaNo, options = {}) {

@@ -1,0 +1,599 @@
+// magica/js/quest-battle-select.js — Episode / Battle Select (#/QuestBattleSelect/<sectionId>) controller.
+
+import { magicaUrl } from './paths.js';
+import { changeBg, preloadBg, removeBg, setBgPortrait, setBgWebcamVideo } from './engine/bg.js';
+import { startBgm } from './engine/audio.js';
+import {
+    setStageContext,
+    setStageXOffset,
+    clearStageModels,
+    loadOutfitModels,
+    setModelFadeAlpha,
+    fadeModelTo,
+    cancelModelFades,
+    bumpOutfitChangeToken,
+    getOutfitChangeToken,
+    getActiveModelEntries
+} from './engine/l2d-stage.js';
+import { state, resolveMaReAssetsBase } from './viewer/model.js';
+import { playStory, stopStoryPlayer, isStoryPlaying } from './story/story-player.js';
+import { markDragScroll, isDragScrollActive } from './engine/common-events.js';
+import {
+    getPlayerName,
+    openStoryOutlinePopup,
+    openStoryNoticePopup,
+    closeStoryPopup
+} from './popups.js';
+import {
+    QUEST_BGM,
+    loadMainQuestCatalog,
+    getMainQuestMode,
+    getClearedBattleIds,
+    markBattleCleared,
+    hasSeenSectionOutline,
+    markSectionOutlineSeen,
+    resolveRewardIconSrc,
+    getBattlesForMode,
+    setActiveSpecialChapterId,
+    setLastMapPointId
+} from './main-quest.js';
+import { loadSubQuestCatalog } from './sub-quest.js';
+
+// Native QuestBattleSelect spawns Live2D at x=280 on 1024px stage (512 - 280 = 232).
+const QUEST_BATTLE_X_OFFSET = -232;
+const STORAGE_REPLAY_CUTSCENES_KEY = 'mrQuestReplayCutscenes';
+
+let activeController = null;
+let routeToken = 0;
+
+function getReplayCutscenesEnabled() {
+    try {
+        const raw = localStorage.getItem(STORAGE_REPLAY_CUTSCENES_KEY);
+        if (raw === '0') return false;
+    } catch {}
+    return true;
+}
+
+function setReplayCutscenesEnabled(enabled) {
+    try {
+        localStorage.setItem(STORAGE_REPLAY_CUTSCENES_KEY, enabled ? '1' : '0');
+    } catch {}
+}
+
+async function fetchOneShotSpec(sectionId) {
+    try {
+        const l2dBase = await resolveMaReAssetsBase();
+        const resourceBase = String(l2dBase || '').replace(/\/image_native\/live2d_v4\/?$/, '');
+        if (!resourceBase) return null;
+        const url = `${resourceBase}/scenario/json/oneShot/${sectionId}.json`;
+        const resp = await fetch(url);
+        if (!resp.ok) return null;
+        const json = await resp.json();
+        const groups = json?.story ? Object.values(json.story) : [];
+        for (const turns of groups) {
+            if (!Array.isArray(turns)) continue;
+            for (const turn of turns) {
+                if (Array.isArray(turn?.chara) && turn.chara.length > 0) {
+                    return turn.chara[0];
+                }
+            }
+        }
+    } catch {}
+    return null;
+}
+
+function applyOneShotPose(spec) {
+    if (!spec) return;
+    const ctrl = state.currentController;
+    if (!ctrl) return;
+    try {
+        if (typeof spec.cheek === 'number') ctrl.setCheek?.(spec.cheek, false);
+        if (typeof spec.eyeClose === 'number') {
+            if (typeof ctrl.setEyeClosed === 'function') ctrl.setEyeClosed(spec.eyeClose === 1, false);
+            else ctrl.setEyeClose?.(spec.eyeClose === 1, false);
+        }
+        if (typeof spec.tear === 'number') ctrl.setTear?.(spec.tear, false);
+        if (typeof spec.soulGem === 'number') ctrl.setSoulGem?.(spec.soulGem, false);
+        if (spec.face) ctrl.setExpressionByName?.(spec.face);
+        if (typeof spec.motion === 'number') {
+            const motionIdx = ctrl.motionIndexByNumber?.get(spec.motion);
+            if (motionIdx !== undefined) {
+                ctrl.startMotion(ctrl.defaultMotionGroup, motionIdx);
+            }
+        }
+    } catch (err) {
+        console.warn('[quest-battle-select] Failed to apply oneShot pose:', err);
+    }
+}
+
+function waitMs(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function revealSpeakerWithFade(oneShot, token, outfitToken, waitUntilReady) {
+    if (waitUntilReady) {
+        await waitUntilReady;
+        await waitMs(80);
+    }
+    if (token !== routeToken || outfitToken !== getOutfitChangeToken()) return;
+    applyOneShotPose(oneShot);
+    const models = getActiveModelEntries();
+    for (const model of models) {
+        if (!model || model.destroyed) continue;
+        setModelFadeAlpha(model, 0);
+        model.visible = true;
+    }
+    await new Promise((r) => requestAnimationFrame(r));
+    if (token !== routeToken || outfitToken !== getOutfitChangeToken()) return;
+    for (const model of models) {
+        if (!model || model.destroyed) continue;
+        fadeModelTo(model, 260, 1);
+    }
+}
+
+async function spawnSectionSpeaker(section, token, waitUntilReady = null) {
+    const oneShot = await fetchOneShotSpec(section.sectionId);
+    if (token !== routeToken) return;
+
+    let charaId = Number(section.charaId) || null;
+    let live2dId = '00';
+    if (oneShot && Number.isFinite(Number(oneShot.id))) {
+        const rawId = String(oneShot.id);
+        if (rawId.length >= 6) {
+            charaId = Number(rawId.slice(0, -2));
+            live2dId = rawId.slice(-2);
+        }
+    }
+    if (!charaId) return;
+
+    setStageContext({ mode: 'detail', portrait: false, menuClosed: false, detailFullscreen: false });
+    setStageXOffset(QUEST_BATTLE_X_OFFSET);
+
+    const outfitToken = bumpOutfitChangeToken();
+    try {
+        const ok = await loadOutfitModels(charaId, live2dId, outfitToken, null, null, null, {
+            startHidden: true,
+            showConnecting: false
+        });
+        if (!ok || token !== routeToken || outfitToken !== getOutfitChangeToken()) return;
+        await revealSpeakerWithFade(oneShot, token, outfitToken, waitUntilReady);
+    } catch (err) {
+        // Fallback to default outfit '00' if specific oneShot costume isn't present
+        if (live2dId !== '00' && token === routeToken) {
+            const fallbackToken = bumpOutfitChangeToken();
+            try {
+                const ok = await loadOutfitModels(charaId, '00', fallbackToken, null, null, null, {
+                    startHidden: true,
+                    showConnecting: false
+                });
+                if (ok && token === routeToken && fallbackToken === getOutfitChangeToken()) {
+                    await revealSpeakerWithFade(oneShot, token, fallbackToken, waitUntilReady);
+                }
+            } catch (err2) {
+                console.warn('[quest-battle-select] Speaker Live2D unavailable:', charaId, err2);
+            }
+        } else {
+            console.warn('[quest-battle-select] Speaker Live2D unavailable:', charaId, err);
+        }
+    }
+}
+
+function setMessageHtml(el, rawMessage) {
+    el.innerHTML = '';
+    const playerName = getPlayerName();
+    const text = String(rawMessage || '').replace(/userName/g, playerName);
+    const lines = text.replace(/＠/g, '\n').split('\n');
+    lines.forEach((line, idx) => {
+        if (idx > 0) el.appendChild(document.createElement('br'));
+        el.appendChild(document.createTextNode(line));
+    });
+}
+
+function renderBattleList(listEl, section, battles, missionStrings, clearedSet) {
+    listEl.innerHTML = '';
+    // Magia Record displays battles in descending order (highest BATTLE N at top)
+    const descBattles = [...battles].sort((a, b) => (b.idx - a.idx) || (b.id - a.id));
+    const frag = document.createDocumentFragment();
+
+    for (const battle of descBattles) {
+        const isStoryOnly = battle.type === 'NONE';
+        const isCleared = clearedSet.has(Number(battle.id));
+        const stateCls = isCleared ? 'comp' : 'new';
+
+        const li = document.createElement('li');
+        li.className = `quest se_decide${isStoryOnly ? ' questBattleTypeNONE' : ''}`;
+        li.dataset.battleId = String(battle.id);
+
+        const stateEl = document.createElement('span');
+        stateEl.className = `questState ${stateCls}`;
+        li.appendChild(stateEl);
+
+        const firstView = document.createElement('div');
+        firstView.className = 'firstView';
+
+        const titleEl = document.createElement('span');
+        titleEl.className = 'questTitle c_white';
+        titleEl.textContent = `${isStoryOnly ? 'STORY' : 'BATTLE'} ${battle.idx}`;
+        firstView.appendChild(titleEl);
+
+        const starsUl = document.createElement('ul');
+        starsUl.className = 'mission';
+        for (let i = 0; i < 3; i++) {
+            const starLi = document.createElement('li');
+            if (isCleared) starLi.className = 'cleared';
+            starsUl.appendChild(starLi);
+        }
+        firstView.appendChild(starsUl);
+        li.appendChild(firstView);
+
+        const secondView = document.createElement('ul');
+        secondView.className = 'secondView';
+        const missionIds = Array.isArray(battle.m) ? battle.m : [];
+        for (let i = 0; i < 3; i++) {
+            const mLi = document.createElement('li');
+            if (isCleared) mLi.className = 'cleared';
+            const desc = missionIds[i] !== undefined ? (missionStrings[missionIds[i]] || '') : '';
+            mLi.textContent = desc || '-';
+            secondView.appendChild(mLi);
+        }
+        li.appendChild(secondView);
+
+        const treasure = document.createElement('span');
+        treasure.className = 'treasure';
+        const tTitle = document.createElement('div');
+        tTitle.className = isCleared ? 'title clear' : 'title';
+        treasure.appendChild(tTitle);
+
+        const img = document.createElement('img');
+        img.className = isCleared && battle.rc ? 'itemImg' : 'treasureImg';
+        img.src = resolveRewardIconSrc(battle.rc, 'bronze_close', isCleared);
+        img.alt = '';
+        img.onerror = () => {
+            img.onerror = null;
+            img.className = 'treasureImg';
+            img.src = magicaUrl('resource/image_web/common/treasure/bronze_close.png');
+        };
+        treasure.appendChild(img);
+        li.appendChild(treasure);
+
+        const touchObj = document.createElement('span');
+        touchObj.className = 'touchObj';
+        li.appendChild(touchObj);
+
+        frag.appendChild(li);
+    }
+
+    listEl.appendChild(frag);
+}
+
+function bindDragScroll(scrollEl, signal) {
+    let dragging = false;
+    let moved = false;
+    let startY = 0;
+    let startScrollTop = 0;
+
+    scrollEl.addEventListener('dragstart', (e) => e.preventDefault(), { signal });
+
+    scrollEl.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || e.pointerType === 'touch') return;
+        dragging = true;
+        moved = false;
+        startY = e.clientY;
+        startScrollTop = scrollEl.scrollTop;
+    }, { signal });
+
+    window.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const scale = window.cameraContainer?.scale?.x || 1;
+        const dy = (e.clientY - startY) / scale;
+        if (!moved && Math.abs(dy) > 6) {
+            moved = true;
+            markDragScroll();
+        }
+        if (moved) {
+            scrollEl.scrollTop = startScrollTop - dy;
+        }
+    }, { signal });
+
+    const finishDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        if (moved) markDragScroll();
+    };
+    window.addEventListener('pointerup', finishDrag, { signal });
+    window.addEventListener('pointercancel', finishDrag, { signal });
+}
+
+function bindTouchFeedback(root, signal) {
+    let pressed = null;
+    const clear = () => {
+        if (pressed) {
+            pressed.classList.remove('touch');
+            pressed = null;
+        }
+    };
+    root.addEventListener('pointerdown', (e) => {
+        const el = e.target.closest('.TE');
+        if (!el || el.classList.contains('off')) return;
+        clear();
+        pressed = el;
+        el.classList.add('touch');
+    }, { signal });
+    window.addEventListener('pointerup', clear, { signal });
+    window.addEventListener('pointercancel', clear, { signal });
+    signal.addEventListener('abort', clear);
+}
+
+export async function enterQuestBattleSelect({ sectionId, fromRoute = null, releaseOutgoing, onConnectingDone, onReveal, onBeforeReveal } = {}) {
+    const token = ++routeToken;
+    if (activeController) {
+        activeController.abort();
+        activeController = null;
+    }
+
+    setBgWebcamVideo(null);
+    setBgPortrait(false);
+
+    const root = document.getElementById('QuestBattleSelect');
+    if (!root) return;
+
+    // On Branch -> BattleSelect, keep the map & cursor visible behind Connecting...
+    // long enough for the 417ms cursor slide to finish + pause briefly at peak overlap.
+    const minConnectMs = fromRoute === 'MainQuestBranch'
+        ? 520
+        : (fromRoute ? 200 : 0);
+    const connectStart = performance.now();
+
+    const isSubSection = Number(sectionId) >= 200000 && Number(sectionId) < 300000;
+    const { catalog, index } = isSubSection
+        ? await loadSubQuestCatalog()
+        : await loadMainQuestCatalog();
+    if (token !== routeToken) return;
+
+    const found = index.sectionById.get(Number(sectionId));
+    if (!found) {
+        window.location.hash = isSubSection ? '#/SubQuest' : '#/MainQuest';
+        return;
+    }
+
+    const { section, chapter } = found;
+    if (!isSubSection && (chapter.chapterType === 'BRANCH' || chapter.chapterType === 'SINGLERAID')) {
+        setActiveSpecialChapterId(chapter.chapterId);
+        setLastMapPointId(section.sectionId);
+    }
+    const mode = isSubSection ? 'NORMAL' : getMainQuestMode();
+    const isChallenge = !isSubSection && mode === 'HARD';
+    const battles = getBattlesForMode(section, mode);
+    const allStoryOnly = battles.length > 0 && battles.every((b) => b.type === 'NONE');
+    const battleById = new Map(battles.map((b) => [Number(b.id), b]));
+
+    const questType = isSubSection ? 'SUB' : 'MAIN';
+    root.className = `${questType} season${chapter.partNo}`;
+    if (isChallenge) root.classList.add('challenge');
+    if (allStoryOnly) root.classList.add('questBattleTypeNONE');
+
+    const storyTypeTextEl = root.querySelector('#questDetail .storyType .text');
+    if (storyTypeTextEl) {
+        storyTypeTextEl.textContent = isSubSection ? 'Another Story' : 'Main Story';
+    }
+
+    // Area location pill
+    const areaEl = root.querySelector('.areaDetailName');
+    if (areaEl) {
+        areaEl.textContent = section.areaDetailName || '';
+        areaEl.classList.toggle('empty', !section.areaDetailName);
+    }
+
+    // Speaker dialogue box
+    const charaWrap = root.querySelector('#charaWrap');
+    const charaNameEl = root.querySelector('#charaWrap .charaName');
+    const serifEl = root.querySelector('#charaWrap .serifFont');
+    if (charaNameEl) charaNameEl.textContent = section.charaName || '';
+    if (serifEl) setMessageHtml(serifEl, section.message || '');
+    if (charaWrap) charaWrap.classList.toggle('empty', !section.charaName && !section.message);
+
+    // Header badge, title, difficulty, AP
+    const chLabelWrap = root.querySelector('#questDetail .chapterLabelWrap');
+    const secNoEl = root.querySelector('#questDetail .sectionNo');
+    if (chLabelWrap) {
+        const isPrologue = String(chapter.chapterNoForView).toLowerCase() === 'prologue';
+        chLabelWrap.classList.toggle('isPrologue', isPrologue);
+        if (isPrologue) {
+            chLabelWrap.textContent = 'Prologue';
+        } else {
+            chLabelWrap.innerHTML = `Ch.<span class="chapterNo">${chapter.chapterNoForView}: </span>`;
+        }
+    }
+    if (secNoEl) secNoEl.textContent = `Ep. ${section.sectionNo}`;
+
+    const titleEl = root.querySelector('#questDetail .title');
+    if (titleEl) titleEl.textContent = section.title || '';
+
+    const firstBattle = battles[0] || null;
+    const displayDiff = isChallenge
+        ? (firstBattle?.diff ?? section.difficulty ?? '-')
+        : (section.difficulty || firstBattle?.diff || '-');
+    const displayAp = isChallenge
+        ? (firstBattle?.ap ?? section.ap ?? '-')
+        : (section.ap || firstBattle?.ap || '-');
+    const diffEl = root.querySelector('#questDetail .difficultyVal');
+    const apEl = root.querySelector('#questDetail .apVal');
+    if (diffEl) diffEl.textContent = String(displayDiff);
+    if (apEl) apEl.textContent = String(displayAp);
+
+    // Replay Cutscenes button visual state
+    const advSkipBtn = root.querySelector('#advSkipPopBtn');
+    const syncReplayBtn = () => {
+        if (!advSkipBtn) return;
+        const on = getReplayCutscenesEnabled();
+        advSkipBtn.classList.toggle('on', on);
+        advSkipBtn.classList.toggle('sb_gold_03', on);
+        advSkipBtn.classList.toggle('sb_gold_02', !on);
+    };
+    syncReplayBtn();
+
+    // Render battle / story list
+    const listEl = root.querySelector('#questLinkList');
+    const scrollWrap = root.querySelector('#questLinkListWrap .hiddenWrap');
+    if (listEl) {
+        listEl.className = 'scrollInner first';
+        renderBattleList(listEl, section, battles, catalog.missions || [], getClearedBattleIds());
+    }
+
+    // Preload story background (bg_adv_<imagePath>.jpg) while Connecting... is shown
+    const bgTarget = section.imagePath
+        ? { id: `story:bg_adv_${section.imagePath}`, dir: 'story', file: `bg_adv_${section.imagePath}.jpg` }
+        : null;
+    if (bgTarget) {
+        try {
+            await preloadBg(bgTarget);
+        } catch (err) {
+            console.warn('[quest-battle-select] Story BG preload failed:', bgTarget.file, err);
+        }
+    }
+    if (token !== routeToken) return;
+
+    const elapsed = performance.now() - connectStart;
+    if (minConnectMs > elapsed) {
+        await waitMs(minConnectMs - elapsed);
+        if (token !== routeToken) return;
+    }
+
+    // 1. Connecting... disappears, outgoing map/nodes pop -> background turns black
+    onConnectingDone?.();
+    releaseOutgoing?.();
+    clearStageModels();
+    await removeBg();
+    if (token !== routeToken) return;
+
+    startBgm(QUEST_BGM);
+
+    if (fromRoute) {
+        await waitMs(180);
+        if (token !== routeToken) return;
+    }
+
+    // 2. Start silently preloading speaker Live2D in parallel (fades in after UI finishes fading in)
+    let resolveUiFadeDone;
+    const uiFadeDonePromise = new Promise((resolve) => { resolveUiFadeDone = resolve; });
+    spawnSectionSpeaker(section, token, uiFadeDonePromise);
+
+    // 3. UI (including dialogue box) starts fading in; story BG abruptly swaps in from black mid-fade
+    const revealPromise = typeof onReveal === 'function'
+        ? onReveal()
+        : (typeof onBeforeReveal === 'function' ? onBeforeReveal() : null);
+    if (scrollWrap) scrollWrap.scrollTop = 0;
+
+    if (bgTarget) {
+        if (fromRoute) {
+            await waitMs(90);
+            if (token !== routeToken) return;
+        }
+        changeBg(bgTarget, { crossfadeMs: 0 }).catch((err) => {
+            console.warn('[quest-battle-select] Story BG display failed:', err);
+        });
+    }
+
+    await revealPromise;
+    if (token !== routeToken) return;
+    resolveUiFadeDone();
+
+    // Show "The Story So Far" outline popup on the first time opening this episode
+    if (section.outline && !hasSeenSectionOutline(section.sectionId)) {
+        markSectionOutlineSeen(section.sectionId);
+        openStoryOutlinePopup({
+            title: section.outlineTitle || section.title,
+            outline: section.outline,
+            defaultCardId: section.defaultCardId || 10011
+        });
+    }
+
+    const controller = new AbortController();
+    activeController = controller;
+    const { signal } = controller;
+
+    bindTouchFeedback(root, signal);
+    if (scrollWrap) bindDragScroll(scrollWrap, signal);
+
+    // Missions view toggle
+    root.querySelector('#questDetail .missionBtn')?.addEventListener('click', () => {
+        if (isDragScrollActive() || !listEl) return;
+        const showingFirst = listEl.classList.contains('first');
+        listEl.classList.toggle('first', !showingFirst);
+        listEl.classList.toggle('second', showingFirst);
+    }, { signal });
+
+    // Replay Cutscenes toggle
+    advSkipBtn?.addEventListener('click', () => {
+        if (isDragScrollActive()) return;
+        setReplayCutscenesEnabled(!getReplayCutscenesEnabled());
+        syncReplayBtn();
+    }, { signal });
+
+    // Launch story sequence when tapping a battle / story row
+    listEl?.addEventListener('click', async (e) => {
+        if (isDragScrollActive() || isStoryPlaying()) return;
+        const questEl = e.target.closest('.quest[data-battle-id]');
+        if (!questEl) return;
+
+        const battleId = Number(questEl.dataset.battleId);
+        const battle = battleById.get(battleId);
+        if (!battle) return;
+
+        const storyIds = Array.isArray(battle.stories) ? battle.stories.filter(Boolean) : [];
+        if (storyIds.length === 0) {
+            openStoryNoticePopup({
+                title: `${battle.type === 'NONE' ? 'STORY' : 'BATTLE'} ${battle.idx}`,
+                message: 'This quest has no story scenes (battle gameplay is not implemented yet).'
+            });
+            return;
+        }
+
+        const isReplay = battle.type === 'NONE' ? false : !getReplayCutscenesEnabled();
+        if (isReplay && getClearedBattleIds().has(battleId)) {
+            openStoryNoticePopup({
+                title: 'Replay Cutscenes OFF',
+                message: 'Enable "Replay Cutscenes" at the top right to re-read cleared battle cutscenes.'
+            });
+            return;
+        }
+
+        try {
+            await playStory(storyIds, {
+                title: `${section.title} (${battle.type === 'NONE' ? 'STORY' : 'BATTLE'} ${battle.idx})`,
+                allowSave: false
+            });
+            if (token !== routeToken) return;
+            markBattleCleared(battleId);
+            const curScroll = scrollWrap ? scrollWrap.scrollTop : 0;
+            renderBattleList(listEl, section, battles, catalog.missions || [], getClearedBattleIds());
+            if (scrollWrap) scrollWrap.scrollTop = curScroll;
+            // Ensure speaker Live2D remains visible after story overlay restores stage
+            for (const m of getActiveModelEntries()) {
+                if (m && !m.destroyed) m.visible = true;
+            }
+            startBgm(QUEST_BGM, { autoplay: true }).catch(() => {});
+        } catch (err) {
+            console.warn('[quest-battle-select] Story playback failed:', storyIds, err);
+            if (token === routeToken) {
+                startBgm(QUEST_BGM, { autoplay: true }).catch(() => {});
+                openStoryNoticePopup({
+                    title: 'Story Unavailable',
+                    message: 'Could not load this story scenario.'
+                });
+            }
+        }
+    }, { signal });
+}
+
+export function leaveQuestBattleSelect() {
+    routeToken++;
+    stopStoryPlayer();
+    closeStoryPopup({ immediate: true });
+    if (activeController) {
+        activeController.abort();
+        activeController = null;
+    }
+    cancelModelFades();
+    clearStageModels();
+}

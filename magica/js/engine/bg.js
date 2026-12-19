@@ -145,6 +145,49 @@ function collectProtectedBgBaseTextures(extraKeep = null) {
     return keep;
 }
 
+function isStaticImageUrl(url) {
+    return /\.(png|jpe?g|webp)(\?.*)?$/i.test(String(url || ''));
+}
+
+async function loadStaticBgAssets(url) {
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error(`Failed to fetch BG image ${url}: ${resp.status}`);
+    const blob = await resp.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    try {
+        const img = await new Promise((resolve, reject) => {
+            const el = new Image();
+            el.onload = () => resolve(el);
+            el.onerror = () => reject(new Error(`Failed to decode BG image ${url}`));
+            el.src = blobUrl;
+        });
+        const texture = PIXI.Texture.from(img);
+        return {
+            kind: 'static',
+            staticTexture: texture,
+            textures: { __static: texture },
+            particles: null
+        };
+    } catch (err) {
+        try { URL.revokeObjectURL(blobUrl); } catch {}
+        throw err;
+    }
+}
+
+async function loadBgAssetsByUrl(url) {
+    if (isStaticImageUrl(url)) {
+        return loadStaticBgAssets(url);
+    }
+    try {
+        return await loadCocosBackgroundAssets(url);
+    } catch (err) {
+        if (/\.ExportJson$/i.test(url)) {
+            return loadCocosBackgroundAssets(`${url}.gz`);
+        }
+        throw err;
+    }
+}
+
 function getOrLoadCachedBgAssets(key, url) {
     if (bgAssetCache.has(key)) {
         const entry = bgAssetCache.get(key);
@@ -154,7 +197,7 @@ function getOrLoadCachedBgAssets(key, url) {
     }
 
     const record = { assets: null, promise: null };
-    record.promise = loadCocosBackgroundAssets(url)
+    record.promise = loadBgAssetsByUrl(url)
         .then((assets) => {
             record.assets = assets;
             return assets;
@@ -274,14 +317,14 @@ export function hasVisibleBg() {
 export function showBg() {
     if (!bgArmature || bgArmature.destroyed) return;
     bgArmature.visible = cameraWebcamSprite ? false : true;
-    if (!bgArmature.playing && currentBgMovement !== null) {
+    if (typeof bgArmature.play === 'function' && !bgArmature.playing && currentBgMovement !== null) {
         bgArmature.play(currentBgMovement, true);
         applyMovementScale(bgArmature);
         bgArmature.update(0);
     }
 }
 
-export async function changeBg(bgInput = 'bg/web/web_0015.ExportJson', { visible = true, autoplay = true, crossfadeMs = 200, waitForCrossfade = false } = {}) {
+export async function changeBg(bgInput = 'bg/web/web_0015.ExportJson', { visible = true, autoplay = true, crossfadeMs = 200, waitForCrossfade = false, fadeFromBlack = false } = {}) {
     const token = ++bgLoadToken;
     const target = await resolveBackgroundTarget(bgInput);
     if (token !== bgLoadToken) return;
@@ -289,7 +332,7 @@ export async function changeBg(bgInput = 'bg/web/web_0015.ExportJson', { visible
     if (bgArmature && currentBgKey === target.key) {
         bgArmature.visible = cameraWebcamSprite ? false : visible;
         applyPortraitTransform(bgArmature);
-        if (autoplay && !bgArmature.playing && currentBgMovement !== null) {
+        if (autoplay && typeof bgArmature.play === 'function' && !bgArmature.playing && currentBgMovement !== null) {
             bgArmature.play(currentBgMovement, true);
             applyMovementScale(bgArmature);
         }
@@ -300,17 +343,26 @@ export async function changeBg(bgInput = 'bg/web/web_0015.ExportJson', { visible
     if (token !== bgLoadToken) return;
 
     const keepBaseTextures = collectCocosBaseTextures(assets);
-    const armature = new CocosStudioArmature(assets.json, assets.textures, assets.particles);
+    let armature;
+    let movement = null;
+    if (assets.kind === 'static') {
+        armature = new PIXI.Sprite(assets.staticTexture);
+        armature.anchor.set(0.5, 0.5);
+        armature.textures = assets.textures;
+        armature.particles = null;
+    } else {
+        armature = new CocosStudioArmature(assets.json, assets.textures, assets.particles);
+        const movData = assets.json?.animation_data?.[0]?.mov_data || [];
+        const hasAction = movData.some((m) => m && m.name === 'action');
+        movement = movData.length > 0 ? (hasAction ? 'action' : 0) : null;
+    }
 
     // Center the 1024x768 background inside the active 1024xviewH camera mask.
     armature.x = WORLD_W / 2;
     armature.y = getActiveViewH() / 2;
 
-    const movData = assets.json?.animation_data?.[0]?.mov_data || [];
-    const hasAction = movData.some((m) => m && m.name === 'action');
-    const movement = movData.length > 0 ? (hasAction ? 'action' : 0) : null;
-
     const canCrossfade = crossfadeMs > 0 && visible && bgArmature && !bgArmature.destroyed && bgArmature.visible && bgArmature.parent;
+    const shouldFadeIn = canCrossfade || (fadeFromBlack && crossfadeMs > 0 && visible);
     if (canCrossfade) {
         finishOutgoingBgFade(keepBaseTextures);
         outgoingBgArmature = bgArmature;
@@ -321,7 +373,7 @@ export async function changeBg(bgInput = 'bg/web/web_0015.ExportJson', { visible
     } else {
         teardownCurrentBgNode(keepBaseTextures);
         window.cameraContainer.addChildAt(armature, 0);
-        armature.alpha = 1;
+        armature.alpha = shouldFadeIn ? 0 : 1;
     }
 
     bgArmature = armature;
@@ -330,20 +382,24 @@ export async function changeBg(bgInput = 'bg/web/web_0015.ExportJson', { visible
     armature.visible = cameraWebcamSprite ? false : visible;
     applyPortraitTransform(armature);
 
-    if (autoplay && movement !== null) {
+    if (autoplay && typeof armature.play === 'function' && movement !== null) {
         armature.play(movement, true);
         applyMovementScale(armature);
         armature.update(0);
     }
 
-    bgTicker = (delta) => {
-        if (!armature.destroyed && (bgArmature === armature || outgoingBgArmature === armature)) {
-            armature.update(delta / 60);
-        }
-    };
-    window.app.ticker.add(bgTicker);
+    if (typeof armature.update === 'function') {
+        bgTicker = (delta) => {
+            if (!armature.destroyed && (bgArmature === armature || outgoingBgArmature === armature)) {
+                armature.update(delta / 60);
+            }
+        };
+        window.app.ticker.add(bgTicker);
+    } else {
+        bgTicker = null;
+    }
 
-    if (canCrossfade) {
+    if (shouldFadeIn) {
         const fadeId = ++bgFadeToken;
         setBackgroundActivity('bg-transition', true);
         let start = null;

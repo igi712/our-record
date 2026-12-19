@@ -15,6 +15,11 @@ import { enterCameraTop, leaveCameraTop } from './camera-top.js';
 import { enterConfigTop, leaveConfigTop } from './config-top.js';
 import { enterCollectionTop, leaveCollectionTop } from './collection-top.js';
 import { enterStoryCollection, leaveStoryCollection } from './story-collection.js';
+import { enterMainQuest, leaveMainQuest, getQuestBackRouteForSection } from './main-quest.js';
+import { enterSubQuest, leaveSubQuest } from './sub-quest.js';
+import { enterMainQuestBranch, leaveMainQuestBranch } from './main-quest-branch.js';
+import { enterMainQuestSingleRaid, leaveMainQuestSingleRaid } from './main-quest-singleraid.js';
+import { enterQuestBattleSelect, leaveQuestBattleSelect } from './quest-battle-select.js';
 import { enterCharaCollection, leaveCharaCollection } from './viewer/chara-collection.js';
 import { enterCharaCollectionDetail, leaveCharaCollectionDetail } from './chara-collection-detail.js';
 
@@ -34,8 +39,45 @@ const OPENED_FROM_ROOT_INDEX = (() => {
 
 let routeGeneration = 0;
 let activeRouteKey = null;
+let pendingTeardown = null;
 let collectionEntrySource = OPENED_FROM_ROOT_INDEX ? 'index' : 'direct';
 let storyEntrySource = 'direct';
+
+function waitMs(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function setGlobalBackDisabled(disabled) {
+    const globalBackBtn = document.getElementById('globalBackBtn');
+    if (globalBackBtn) globalBackBtn.classList.toggle('off', Boolean(disabled));
+}
+
+async function playPageFadeIn(el, generation) {
+    if (!el) return;
+    el.classList.remove('page-fadein');
+    el.style.display = 'block';
+    void el.offsetWidth;
+    el.classList.add('page-fadein');
+    await waitMs(260);
+    el.classList.remove('page-fadein');
+    if (generation !== routeGeneration) return;
+}
+
+function flushPendingTeardown() {
+    if (pendingTeardown) {
+        const fn = pendingTeardown;
+        pendingTeardown = null;
+        try { fn(); } catch {}
+    }
+}
+
+function isQuestFamilyRoute(routeKey) {
+    return routeKey === 'MainQuest'
+        || routeKey === 'SubQuest'
+        || routeKey === 'MainQuestBranch'
+        || routeKey === 'MainQuestSingleRaid'
+        || routeKey === 'QuestBattleSelect';
+}
 
 function resolveRouteKey(hash) {
     if (hash.startsWith('#/BackgroundSet')) return 'BackgroundSet';
@@ -44,6 +86,11 @@ function resolveRouteKey(hash) {
     if (hash.startsWith('#/ConfigTop')) return 'ConfigTop';
     if (hash.startsWith('#/CollectionTop')) return 'CollectionTop';
     if (hash.startsWith('#/StoryCollection') || hash.startsWith('#/StoryPlayer')) return 'StoryCollection';
+    if (hash.startsWith('#/QuestBattleSelect')) return 'QuestBattleSelect';
+    if (hash.startsWith('#/MainQuestBranch')) return 'MainQuestBranch';
+    if (hash.startsWith('#/MainQuestSingleRaid')) return 'MainQuestSingleRaid';
+    if (hash.startsWith('#/SubQuest')) return 'SubQuest';
+    if (hash.startsWith('#/MainQuest')) return 'MainQuest';
     if (hash.startsWith('#/CharaCollectionDetail')) return 'CharaCollectionDetail';
     if (hash.startsWith('#/CharaCollection')) return 'CharaCollection';
     return 'MyPage';
@@ -73,6 +120,8 @@ async function loadRouteTemplate(relPath, generation, ...hiddenIds) {
 function setupBackBtn() {
     const handleBack = (e) => {
         if (e) e.preventDefault();
+        const globalBackBtn = document.getElementById('globalBackBtn');
+        if (globalBackBtn?.classList.contains('off')) return;
         const currentHash = window.location.hash;
         if (currentHash.startsWith('#/CharaCollectionDetail')) {
             window.location.hash = '#/CharaCollection';
@@ -90,6 +139,14 @@ function setupBackBtn() {
             } else {
                 window.location.hash = '#/MyPage';
             }
+        } else if (currentHash.startsWith('#/QuestBattleSelect')) {
+            const secMatch = currentHash.match(/^#\/QuestBattleSelect\/(\d+)/);
+            const secId = Number(secMatch?.[1] || 0);
+            window.location.hash = getQuestBackRouteForSection(secId);
+        } else if (currentHash.startsWith('#/MainQuestBranch') || currentHash.startsWith('#/MainQuestSingleRaid')) {
+            window.location.hash = '#/MainQuest';
+        } else if (currentHash.startsWith('#/MainQuest') || currentHash.startsWith('#/SubQuest')) {
+            window.location.hash = '#/MyPage';
         } else if (currentHash.startsWith('#/CollectionTop')) {
             window.location.hash = '#/MyPage';
         } else if (currentHash.startsWith('#/ConfigTop')) {
@@ -111,15 +168,18 @@ function setupBackBtn() {
 }
 
 function hideAllViews() {
-    const ids = ['CharaCollection', 'StoryCollection', 'CollectionTop', 'ConfigTop', 'cardDetail', 'MyPage', 'BackgroundSet', 'CharaTop', 'CameraTop'];
+    const ids = ['CharaCollection', 'StoryCollection', 'CollectionTop', 'ConfigTop', 'cardDetail', 'MyPage', 'BackgroundSet', 'CharaTop', 'CameraTop', 'QuestMap', 'SubQuest', 'MainQuestBranch', 'MainQuestSingleRaid', 'QuestBattleSelect'];
     for (const id of ids) {
         const el = document.getElementById(id);
-        if (el) el.style.display = 'none';
+        if (el) {
+            el.classList.remove('page-fadein');
+            el.style.display = 'none';
+        }
     }
 }
 
-function leaveActiveRoute(nextRouteKey) {
-    switch (activeRouteKey) {
+function leaveRouteByKey(leavingRouteKey, nextRouteKey) {
+    switch (leavingRouteKey) {
         case 'MyPage':
             leaveMyPage({ keepHomeCache: isHomeFamilyRoute(nextRouteKey), keepStage: true });
             break;
@@ -141,6 +201,21 @@ function leaveActiveRoute(nextRouteKey) {
         case 'StoryCollection':
             leaveStoryCollection();
             break;
+        case 'MainQuest':
+            leaveMainQuest();
+            break;
+        case 'SubQuest':
+            leaveSubQuest();
+            break;
+        case 'MainQuestBranch':
+            leaveMainQuestBranch();
+            break;
+        case 'MainQuestSingleRaid':
+            leaveMainQuestSingleRaid();
+            break;
+        case 'QuestBattleSelect':
+            leaveQuestBattleSelect();
+            break;
         case 'CharaCollection':
             leaveCharaCollection();
             break;
@@ -150,7 +225,7 @@ function leaveActiveRoute(nextRouteKey) {
         default:
             break;
     }
-    if (!isHomeFamilyRoute(nextRouteKey) && activeRouteKey !== 'MyPage') {
+    if (!isHomeFamilyRoute(nextRouteKey) && leavingRouteKey !== 'MyPage') {
         // Clear any cached MyPage state when leaving the Home family entirely.
         leaveMyPage({ keepHomeCache: false, keepStage: true });
     }
@@ -185,8 +260,25 @@ export async function handleRoute() {
         (prevRouteKey === 'CharaCollection' && nextRouteKey === 'CharaCollectionDetail')
         || (prevRouteKey === 'CharaCollectionDetail' && nextRouteKey === 'CharaCollection');
 
-    // Phase 1: tear down outgoing route state/stage (if required) and hide outgoing page UI immediately.
-    leaveActiveRoute(nextRouteKey);
+    // Phase 1: flush any prior deferred teardown, hide outgoing page UI immediately,
+    // and dim/disable #globalBackBtn during the transition (matching native tapBlock).
+    flushPendingTeardown();
+    const deferOutgoingTeardown = isQuestFamilyRoute(nextRouteKey) && (
+        (prevRouteKey === 'MyPage' && (nextRouteKey === 'MainQuest' || nextRouteKey === 'SubQuest'))
+        || prevRouteKey === 'SubQuest'
+        || prevRouteKey === 'MainQuestBranch'
+        || prevRouteKey === 'MainQuestSingleRaid'
+        || prevRouteKey === 'QuestBattleSelect'
+    );
+    const releaseOutgoing = () => {
+        flushPendingTeardown();
+    };
+    if (deferOutgoingTeardown) {
+        const outgoingKey = prevRouteKey;
+        pendingTeardown = () => leaveRouteByKey(outgoingKey, nextRouteKey);
+    } else {
+        leaveRouteByKey(prevRouteKey, nextRouteKey);
+    }
     hideAllViews();
     activeRouteKey = nextRouteKey;
     if (prevRouteKey !== null) {
@@ -195,8 +287,11 @@ export async function handleRoute() {
 
     if (isCharaCollectionDetailNav) {
         document.body.classList.remove('connecting');
-    } else if (!isArchiveToHome && !isArchiveToCharaCollection && !isArchiveToStoryCollection) {
-        document.body.classList.add('connecting');
+    } else {
+        setGlobalBackDisabled(true);
+        if (!isArchiveToHome && !isArchiveToCharaCollection && !isArchiveToStoryCollection) {
+            document.body.classList.add('connecting');
+        }
     }
     uiLayer.classList.add('route-transitioning');
 
@@ -374,6 +469,162 @@ export async function handleRoute() {
                     uiLayer.classList.remove('route-transitioning');
                 }
             });
+        } else if (nextRouteKey === 'MainQuest') {
+            if (!document.getElementById('globalMenu')) {
+                if (!await loadRouteTemplate('template/base/GlobalMenu.html', generation, 'globalMenu', 'sideMenu')) return;
+            }
+            if (!document.getElementById('QuestMap')) {
+                if (!await loadRouteTemplate('template/quest/MainQuest.html', generation, 'QuestMap')) return;
+            }
+
+            await enterMainQuest({
+                fromRoute: prevRouteKey,
+                releaseOutgoing,
+                onReadyChrome: () => {
+                    if (generation !== routeGeneration) return;
+                    document.body.classList.remove('connecting');
+                    const homeMenuEl = document.getElementById('globalMenu');
+                    const globalBackBtn = document.getElementById('globalBackBtn');
+                    if (homeMenuEl) homeMenuEl.style.display = 'block';
+                    initGlobalMenuForPage({ showHelp: true });
+                    if (globalBackBtn) globalBackBtn.style.display = 'block';
+                    setGlobalBackDisabled(true);
+                    setupBackBtn();
+                },
+                onReveal: async () => {
+                    if (generation !== routeGeneration) return;
+                    const questMapEl = document.getElementById('QuestMap');
+                    await playPageFadeIn(questMapEl, generation);
+                    if (generation !== routeGeneration) return;
+                    uiLayer.classList.remove('route-transitioning');
+                    setGlobalBackDisabled(false);
+                }
+            });
+        } else if (nextRouteKey === 'SubQuest') {
+            if (!document.getElementById('globalMenu')) {
+                if (!await loadRouteTemplate('template/base/GlobalMenu.html', generation, 'globalMenu', 'sideMenu')) return;
+            }
+            if (!document.getElementById('SubQuest')) {
+                if (!await loadRouteTemplate('template/quest/SubQuest.html', generation, 'SubQuest')) return;
+            }
+
+            await enterSubQuest({
+                fromRoute: prevRouteKey,
+                releaseOutgoing,
+                onReadyChrome: () => {
+                    if (generation !== routeGeneration) return;
+                    document.body.classList.remove('connecting');
+                    const homeMenuEl = document.getElementById('globalMenu');
+                    const globalBackBtn = document.getElementById('globalBackBtn');
+                    if (homeMenuEl) homeMenuEl.style.display = 'block';
+                    initGlobalMenuForPage({ showHelp: true });
+                    if (globalBackBtn) globalBackBtn.style.display = 'block';
+                    setGlobalBackDisabled(true);
+                    setupBackBtn();
+                },
+                onReveal: async () => {
+                    if (generation !== routeGeneration) return;
+                    const subQuestEl = document.getElementById('SubQuest');
+                    await playPageFadeIn(subQuestEl, generation);
+                    if (generation !== routeGeneration) return;
+                    uiLayer.classList.remove('route-transitioning');
+                    setGlobalBackDisabled(false);
+                }
+            });
+        } else if (nextRouteKey === 'MainQuestBranch') {
+            if (!document.getElementById('globalMenu')) {
+                if (!await loadRouteTemplate('template/base/GlobalMenu.html', generation, 'globalMenu', 'sideMenu')) return;
+            }
+            if (!document.getElementById('MainQuestBranch')) {
+                if (!await loadRouteTemplate('template/quest/MainQuestBranch.html', generation, 'MainQuestBranch')) return;
+            }
+
+            await enterMainQuestBranch({
+                routeHash: hash,
+                fromRoute: prevRouteKey,
+                releaseOutgoing,
+                onRevealChrome: async () => {
+                    if (generation !== routeGeneration) return;
+                    document.body.classList.remove('connecting');
+                    const branchEl = document.getElementById('MainQuestBranch');
+                    const homeMenuEl = document.getElementById('globalMenu');
+                    const globalBackBtn = document.getElementById('globalBackBtn');
+                    if (homeMenuEl) homeMenuEl.style.display = 'block';
+                    initGlobalMenuForPage({ showHelp: false });
+                    if (globalBackBtn) globalBackBtn.style.display = 'block';
+                    setGlobalBackDisabled(true);
+                    setupBackBtn();
+                    await playPageFadeIn(branchEl, generation);
+                    if (generation !== routeGeneration) return;
+                    uiLayer.classList.remove('route-transitioning');
+                    setGlobalBackDisabled(false);
+                }
+            });
+        } else if (nextRouteKey === 'MainQuestSingleRaid') {
+            if (!document.getElementById('globalMenu')) {
+                if (!await loadRouteTemplate('template/base/GlobalMenu.html', generation, 'globalMenu', 'sideMenu')) return;
+            }
+            if (!document.getElementById('MainQuestSingleRaid')) {
+                if (!await loadRouteTemplate('template/quest/MainQuestSingleRaid.html', generation, 'MainQuestSingleRaid')) return;
+            }
+
+            await enterMainQuestSingleRaid({
+                routeHash: hash,
+                fromRoute: prevRouteKey,
+                releaseOutgoing,
+                onRevealChrome: async () => {
+                    if (generation !== routeGeneration) return;
+                    document.body.classList.remove('connecting');
+                    const raidEl = document.getElementById('MainQuestSingleRaid');
+                    const homeMenuEl = document.getElementById('globalMenu');
+                    const globalBackBtn = document.getElementById('globalBackBtn');
+                    if (homeMenuEl) homeMenuEl.style.display = 'block';
+                    initGlobalMenuForPage({ showHelp: false });
+                    if (globalBackBtn) globalBackBtn.style.display = 'block';
+                    setGlobalBackDisabled(true);
+                    setupBackBtn();
+                    await playPageFadeIn(raidEl, generation);
+                    if (generation !== routeGeneration) return;
+                    uiLayer.classList.remove('route-transitioning');
+                    setGlobalBackDisabled(false);
+                }
+            });
+        } else if (nextRouteKey === 'QuestBattleSelect') {
+            if (!document.getElementById('globalMenu')) {
+                if (!await loadRouteTemplate('template/base/GlobalMenu.html', generation, 'globalMenu', 'sideMenu')) return;
+            }
+            if (!document.getElementById('QuestBattleSelect')) {
+                if (!await loadRouteTemplate('template/quest/QuestBattleSelect.html', generation, 'QuestBattleSelect')) return;
+            }
+
+            const pathMatch = hash.match(/^#\/QuestBattleSelect\/(\d+)/);
+            const urlParams = new URLSearchParams(hash.split('?')[1] || '');
+            const sectionId = Number(pathMatch?.[1] || urlParams.get('sectionId') || 0);
+
+            await enterQuestBattleSelect({
+                sectionId,
+                fromRoute: prevRouteKey,
+                releaseOutgoing,
+                onConnectingDone: () => {
+                    if (generation !== routeGeneration) return;
+                    document.body.classList.remove('connecting');
+                    const homeMenuEl = document.getElementById('globalMenu');
+                    const globalBackBtn = document.getElementById('globalBackBtn');
+                    if (homeMenuEl) homeMenuEl.style.display = 'block';
+                    initGlobalMenuForPage({ showHelp: false });
+                    if (globalBackBtn) globalBackBtn.style.display = 'block';
+                    setGlobalBackDisabled(true);
+                    setupBackBtn();
+                },
+                onReveal: async () => {
+                    if (generation !== routeGeneration) return;
+                    const battleSelectEl = document.getElementById('QuestBattleSelect');
+                    await playPageFadeIn(battleSelectEl, generation);
+                    if (generation !== routeGeneration) return;
+                    uiLayer.classList.remove('route-transitioning');
+                    setGlobalBackDisabled(false);
+                }
+            });
         } else if (nextRouteKey === 'CharaCollectionDetail') {
             if (!document.getElementById('cardDetail')) {
                 if (!await loadRouteTemplate('template/collection/CharaCollectionDetail.html', generation, 'cardDetail')) return;
@@ -429,7 +680,9 @@ export async function handleRoute() {
         }
     } finally {
         if (generation === routeGeneration) {
+            flushPendingTeardown();
             uiLayer.classList.remove('route-transitioning');
+            setGlobalBackDisabled(false);
         }
     }
 }

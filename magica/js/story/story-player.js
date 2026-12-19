@@ -6,6 +6,7 @@
 // HUD (`LOG`, `AUTO`, `PAUSE`, `SKIP`), Backlog modal, and branching (`select`/`changeGroup`).
 
 import { getPlayerName, setPlayerName } from '../popups.js';
+import { stopBgm } from '../engine/audio.js';
 import { setBgVisible } from '../engine/bg.js';
 import { setTapEffectSuppressed } from '../engine/common-events.js';
 import { playUsmMovie, stopUsmMovie, isUsmMoviePlaying, resolveMovieBase } from '../engine/usm-player.js';
@@ -479,8 +480,10 @@ export async function playStory(storyIds, meta = {}) {
         syncStoryBackgroundActivity();
     };
 
+    const allowSave = meta?.allowSave !== false;
+
     const openPauseModal = () => {
-        if (stopped || !dom) return;
+        if (!allowSave || stopped || !dom) return;
         clearAutoTimer();
         if (logOpen) {
             logOpen = false;
@@ -568,6 +571,9 @@ export async function playStory(storyIds, meta = {}) {
         onPauseExit: pauseAndExit
     });
     dom.autoBtn.classList.toggle('active', autoMode);
+    if (!allowSave) {
+        dom.pauseBtn.style.display = 'none';
+    }
     const storyPixiRoot = new PIXI.Container();
     const storyBgContainer = new PIXI.Container();
     const storyCharaBackFxContainer = new PIXI.Container();
@@ -1036,6 +1042,10 @@ export async function playStory(storyIds, meta = {}) {
             dom.curtain.style.opacity = '1';
             dom.hudStage.style.visibility = 'hidden';
 
+            if (partIdx === startPartIdx) {
+                // Fade out any underlying menu BGM as Loading finishes so it doesn't bleed into the story
+                await stopBgm({ fadeMs: 220 }).catch(() => {});
+            }
             await hideStoryLoading({ instant: true });
             if (stopped || signal.aborted || partSignal.aborted) continue;
 

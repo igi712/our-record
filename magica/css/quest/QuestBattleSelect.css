@@ -1,0 +1,715 @@
+@charset "UTF-8";
+/* Episode / Battle Select screen (#QuestBattleSelect)
+ * Ported faithfully from Magia Record css/quest/QuestBattleSelect.css. */
+
+#QuestBattleSelect,
+#QuestBattleSelect * {
+  box-sizing: border-box;
+  font-weight: 600;
+}
+
+#QuestBattleSelect {
+  width: 1024px;
+  height: 100%;
+  padding-top: 80px;
+  position: relative;
+  overflow: hidden;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#QuestBattleSelect .b_screen {
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0);
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  border-radius: 17px;
+  transition: background 0.1s ease;
+}
+
+#QuestBattleSelect .touch:not(.off) .b_screen {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+#QuestBattleSelect .TE {
+  transition: transform 0.08s ease;
+}
+
+#QuestBattleSelect .TE.touch:not(.off) {
+  transform: scale(0.95);
+}
+
+/* 3-slice gold buttons .sb_gold_02 / .sb_gold_03 scoped to QuestBattleSelect
+ * (btn_s_gold_02/03 caps are 10x34, matching common.css) */
+#QuestBattleSelect .sb_gold_02,
+#QuestBattleSelect .sb_gold_03 {
+  min-width: 94px;
+  height: 34px;
+  padding: 0 10px;
+  display: inline-block;
+  position: relative;
+  font-size: 14px;
+  line-height: 34px;
+  text-align: center;
+  border: none;
+  cursor: pointer;
+  isolation: isolate;
+}
+
+#QuestBattleSelect .sb_gold_02 {
+  background: url("../../resource/image_web/common/btn/btn_s_gold_02_c.png") center top no-repeat;
+  background-size: calc(100% - 18px) 34px;
+  color: #a47122;
+}
+
+#QuestBattleSelect .sb_gold_02:before,
+#QuestBattleSelect .sb_gold_02:after,
+#QuestBattleSelect .sb_gold_03:before,
+#QuestBattleSelect .sb_gold_03:after {
+  width: 10px;
+  height: 34px;
+  display: block;
+  position: absolute;
+  top: 0;
+  content: "";
+  z-index: -1;
+}
+
+#QuestBattleSelect .sb_gold_02:before {
+  background: url("../../resource/image_web/common/btn/btn_s_gold_02_l.png") left top no-repeat;
+  left: 0;
+}
+
+#QuestBattleSelect .sb_gold_02:after {
+  background: url("../../resource/image_web/common/btn/btn_s_gold_02_r.png") left top no-repeat;
+  right: 0;
+}
+
+#QuestBattleSelect .sb_gold_03 {
+  background: url("../../resource/image_web/common/btn/btn_s_gold_03_c.png") center top no-repeat;
+  background-size: calc(100% - 18px) 34px;
+  color: #eb2850;
+}
+
+#QuestBattleSelect .sb_gold_03:before {
+  background: url("../../resource/image_web/common/btn/btn_s_gold_03_l.png") left top no-repeat;
+  left: 0;
+}
+
+#QuestBattleSelect .sb_gold_03:after {
+  background: url("../../resource/image_web/common/btn/btn_s_gold_03_r.png") left top no-repeat;
+  right: 0;
+}
+
+#QuestBattleSelect .areaDetailName {
+  height: 30px;
+  padding: 0 30px;
+  background: url("../../resource/image_web/page/quest/bg_place_c.png") center top no-repeat;
+  background-size: calc(100% - 46px) 100%;
+  display: inline-block;
+  position: absolute;
+  top: 72px;
+  left: 12px;
+  color: #794ab8;
+  font-size: 16px;
+  line-height: 30px;
+  text-align: center;
+}
+
+#QuestBattleSelect .areaDetailName.empty {
+  display: none;
+}
+
+#QuestBattleSelect .areaDetailName:before,
+#QuestBattleSelect .areaDetailName:after {
+  width: 24px;
+  height: 30px;
+  display: block;
+  position: absolute;
+  top: 0;
+  content: "";
+}
+
+#QuestBattleSelect .areaDetailName:before {
+  background: url("../../resource/image_web/page/quest/bg_place_l.png") left top no-repeat;
+  left: 0;
+}
+
+#QuestBattleSelect .areaDetailName:after {
+  background: url("../../resource/image_web/page/quest/bg_place_r.png") left top no-repeat;
+  right: 0;
+}
+
+#QuestBattleSelect.MAIN #settingBtnWrap,
+#QuestBattleSelect.SUB #settingBtnWrap,
+#QuestBattleSelect.CHARA #settingBtnWrap,
+#QuestBattleSelect.COSTUME #settingBtnWrap {
+  display: block;
+}
+
+#QuestBattleSelect #settingBtnWrap {
+  width: 344px;
+  height: 54px;
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: none;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.3) 30%, rgba(0, 0, 0, 0.5) 100%);
+  z-index: 20;
+}
+
+#QuestBattleSelect #settingBtnWrap #advSkipPopBtn {
+  width: 174px;
+  padding-left: 14px;
+  font-size: 13px;
+  line-height: 34px;
+  text-align: left;
+  position: absolute;
+  top: 10px;
+  right: 108px;
+}
+
+#QuestBattleSelect #settingBtnWrap #advSkipPopBtn .icon {
+  width: 34px;
+  height: 18px;
+  position: absolute;
+  right: 9px;
+  top: 8px;
+  background: url("../../resource/image_web/common/filter/icon_filter_off.png") left top no-repeat;
+  background-size: 34px 18px;
+  z-index: 100;
+}
+
+#QuestBattleSelect #settingBtnWrap #advSkipPopBtn.on .icon {
+  background: url("../../resource/image_web/common/filter/icon_filter_on.png") left top no-repeat;
+  background-size: 34px 18px;
+}
+
+#QuestBattleSelect #charaWrap.empty {
+  display: none;
+}
+
+#QuestBattleSelect #charaWrap .charaName {
+  width: 208px;
+  height: 20px;
+  position: absolute;
+  top: 29px;
+  left: 185px;
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#QuestBattleSelect #charaWrap .charaSerif {
+  width: 448px;
+  height: 160px;
+  padding: 45px 40px 0 50px;
+  background: url("../../resource/image_web/page/quest/questBattle/bg_serif.png") left top no-repeat;
+  display: flex;
+  position: absolute;
+  bottom: 7px;
+  left: 55px;
+  font-size: 22px;
+  line-height: 1.3;
+  border-radius: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  z-index: 10;
+}
+
+#QuestBattleSelect #charaWrap .charaSerif .serifFont {
+  width: 358px;
+  margin: 0;
+  display: block;
+  color: #5a5a5a;
+  font-size: 20px;
+  line-height: 1.3;
+  white-space: normal;
+  word-wrap: break-word;
+  text-shadow: none;
+}
+
+#QuestBattleSelect #questDetail {
+  width: 712px;
+  height: 124px;
+  background: url("../../resource/image_web/page/quest/main/bg_section_detail_a.png") right top no-repeat;
+  background-size: 686px 100%;
+  position: absolute;
+  top: 88px;
+  right: -200px;
+  z-index: 15;
+}
+
+#QuestBattleSelect #questDetail .storyType {
+  margin: 0;
+  position: absolute;
+  top: -16px;
+  left: 312px;
+}
+
+#QuestBattleSelect #questDetail .storyType .text {
+  width: 200px;
+  display: block;
+  position: relative;
+  top: -2px;
+  right: 0;
+  font-size: 16px;
+  line-height: 22px;
+  text-align: center;
+  letter-spacing: 0.13em;
+  z-index: 100;
+}
+
+#QuestBattleSelect #questDetail .storyType .bg {
+  width: 204px;
+  height: 15px;
+  display: block;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  border-radius: 15px 0 0 15px;
+  z-index: 10;
+}
+
+#QuestBattleSelect #questDetail .chapter {
+  width: 142px;
+  height: 142px;
+  margin: 0;
+  padding-top: 68px;
+  background: url("../../resource/image_web/page/quest/questBattle/section_header.png") left top no-repeat;
+  position: absolute;
+  top: -18px;
+  left: -41px;
+  color: #ffffff;
+  font-size: 18px;
+  line-height: 28px;
+  text-align: center;
+  transform: translateZ(0);
+  z-index: 30;
+  filter: drop-shadow(0 0 3px rgba(101, 70, 82, 0.5)) drop-shadow(0 0 3px rgba(101, 70, 82, 0.5));
+}
+
+#QuestBattleSelect #questDetail .chapter .chapterLabelWrap.isPrologue {
+  font-size: 14px;
+  letter-spacing: -0.02em;
+}
+
+#QuestBattleSelect #questDetail .chapter .chapterNo {
+  margin: 0 4px;
+  color: #ffffff;
+}
+
+#QuestBattleSelect #questDetail .chapter .sectionNo {
+  display: block;
+  font-size: 16px;
+  color: #7c38a3;
+  text-align: center;
+}
+
+#QuestBattleSelect #questDetail .title {
+  width: 400px;
+  margin: 20px 0 0 108px;
+  font-size: 20px;
+  line-height: 1.4;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#QuestBattleSelect #questDetail .line {
+  width: 435px;
+  height: 2px;
+  background: linear-gradient(to right, #ffffff, rgba(255, 255, 255, 0));
+  position: absolute;
+  top: 63px;
+  left: 60px;
+  z-index: 10;
+}
+
+#QuestBattleSelect #questDetail .inlineWrap {
+  width: 267px;
+  height: 24px;
+  padding: 0 23px;
+  background: url("../../resource/image_web/page/quest/questBattle/bg_point_frame.png") left top no-repeat;
+  display: flex;
+  position: absolute;
+  bottom: 17px;
+  left: 97px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#QuestBattleSelect #questDetail .inlineWrap * {
+  color: #ffffff;
+}
+
+#QuestBattleSelect #questDetail .inlineWrap p {
+  width: 104px;
+  height: 24px;
+  margin: 0;
+  position: relative;
+  font-size: 14px;
+  line-height: 24px;
+  text-align: center;
+}
+
+#QuestBattleSelect #questDetail .inlineWrap p .pointTitle {
+  padding-left: 4px;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+#QuestBattleSelect #questDetail .inlineWrap p .point {
+  padding-right: 4px;
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+#QuestBattleSelect #questDetail .missionBtn {
+  width: 122px;
+  position: absolute;
+  left: 382px;
+  bottom: 15px;
+  transform: translateZ(0);
+  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.3));
+}
+
+#QuestBattleSelect #questLinkListWrap {
+  width: 480px;
+  height: calc(100% - 211px);
+  padding: 15px 10px;
+  position: absolute;
+  top: 226px;
+  right: 6px;
+  z-index: 12;
+}
+
+#QuestBattleSelect #questLinkListWrap.commonFrame2:after {
+  z-index: 0;
+}
+
+#QuestBattleSelect #questLinkListWrap .hiddenWrap {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  z-index: 3;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+#QuestBattleSelect #questLinkListWrap .hiddenWrap::-webkit-scrollbar {
+  display: none;
+}
+
+#QuestBattleSelect #questLinkListWrap #scrollWrap {
+  width: 100%;
+  min-height: 100%;
+}
+
+#QuestBattleSelect #questLinkListWrap #scrollWrap .scrollInner {
+  width: 100%;
+  height: auto;
+  min-height: 100%;
+  list-style: none;
+  margin: 0;
+  padding: 20px 0 28px 0;
+}
+
+#QuestBattleSelect #questLinkListWrap #questLinkList .firstView,
+#QuestBattleSelect #questLinkListWrap #questLinkList .secondView {
+  display: none;
+}
+
+#QuestBattleSelect #questLinkListWrap #questLinkList.first .firstView {
+  display: block;
+}
+
+#QuestBattleSelect #questLinkListWrap #questLinkList.second .secondView {
+  display: block;
+}
+
+#QuestBattleSelect #questLinkListWrap #questLinkList.second .questBattleTypeNONE .firstView {
+  display: block;
+}
+
+#QuestBattleSelect #questLinkListWrap #questLinkList .secondView {
+  list-style: none;
+  margin: 0;
+  padding: 15px 52px 0 45px;
+}
+
+#QuestBattleSelect #questLinkListWrap #questLinkList .secondView li {
+  padding-left: 25px;
+  position: relative;
+  color: #ffffff;
+  font-size: 13px;
+  line-height: 20px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#QuestBattleSelect #questLinkListWrap #questLinkList .secondView li:before {
+  width: 20px;
+  height: 20px;
+  background: url("../../resource/image_web/page/quest/questBattle/mission_star_s_off.png") left top no-repeat;
+  background-size: 20px 20px;
+  display: block;
+  position: absolute;
+  top: -1px;
+  left: 0;
+  content: "";
+}
+
+#QuestBattleSelect #questLinkListWrap #questLinkList .secondView li.cleared:before {
+  background: url("../../resource/image_web/page/quest/questBattle/mission_star_s_on.png") left top no-repeat;
+  background-size: 20px 20px;
+}
+
+#QuestBattleSelect #questLinkListWrap #questLinkList .quest {
+  width: 396px;
+  height: 88px;
+  margin: 0 0 13px 0;
+  background: url("../../resource/image_web/page/quest/main/bg_quest_battle.png") left top no-repeat;
+  position: relative;
+  cursor: pointer;
+}
+
+#QuestBattleSelect #questLinkListWrap #questLinkList .quest .questState {
+  position: absolute;
+  top: -8px;
+  left: 26px;
+}
+
+#QuestBattleSelect #questLinkListWrap #questLinkList .quest .questTitle {
+  margin: 29px 0 0 60px;
+  display: inline-block;
+  color: #ffffff;
+  font-size: 20px;
+}
+
+#QuestBattleSelect #questLinkListWrap #questLinkList .quest .mission {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  position: absolute;
+  right: 55px;
+  bottom: 25px;
+}
+
+#QuestBattleSelect #questLinkListWrap #questLinkList .quest .mission li {
+  width: 38px;
+  height: 38px;
+  margin: 0 0 0 -5px;
+  background: url("../../resource/image_web/page/quest/questBattle/mission_star_l_off.png") left top no-repeat;
+}
+
+#QuestBattleSelect #questLinkListWrap #questLinkList .quest .mission li.cleared {
+  background: url("../../resource/image_web/page/quest/questBattle/mission_star_l_on.png") left top no-repeat;
+}
+
+#QuestBattleSelect #questLinkListWrap #questLinkList .quest .treasure {
+  width: 96px;
+  height: 96px;
+  background: url("../../resource/image_web/page/quest/questBattle/bg_reward.png") left top no-repeat;
+  display: flex;
+  position: absolute;
+  right: -48px;
+  bottom: -6px;
+  justify-content: center;
+  align-items: center;
+}
+
+#QuestBattleSelect #questLinkListWrap #questLinkList .quest .treasure .title {
+  width: 116px;
+  height: 22px;
+  background: url("../../resource/image_web/page/quest/questBattle/mission.png") left top no-repeat;
+  position: absolute;
+  top: -4px;
+  left: -10px;
+}
+
+#QuestBattleSelect #questLinkListWrap #questLinkList .quest .treasure .title.clear {
+  background: url("../../resource/image_web/page/quest/questBattle/complete.png") left top no-repeat;
+}
+
+#QuestBattleSelect #questLinkListWrap #questLinkList .quest .treasure .itemImg {
+  width: 47px;
+  height: 47px;
+}
+
+#QuestBattleSelect #questLinkListWrap #questLinkList .quest .treasure .treasureImg {
+  width: 60px;
+  height: 60px;
+}
+
+#QuestBattleSelect #questLinkListWrap #questLinkList .quest .touchObj {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 444px;
+  height: 88px;
+  z-index: 105;
+}
+
+#QuestBattleSelect #questLinkListWrap #questLinkList .quest.questBattleTypeNONE .firstView .mission,
+#QuestBattleSelect #questLinkListWrap #questLinkList .quest.questBattleTypeNONE .secondView,
+#QuestBattleSelect #questLinkListWrap #questLinkList .quest.questBattleTypeNONE .treasure {
+  display: none;
+}
+
+/* Main Story Normal theme */
+#QuestBattleSelect.MAIN #questDetail {
+  background: url("../../resource/image_web/page/quest/main/bg_section_detail_a.png") right top no-repeat;
+  background-size: 686px 100%;
+}
+
+#QuestBattleSelect.MAIN #questDetail .storyType .bg {
+  background: #8c62c4;
+}
+
+#QuestBattleSelect.MAIN #questDetail .text,
+#QuestBattleSelect.MAIN #questDetail .title {
+  color: #ffffff;
+  text-shadow: -1px -1px 1px #915bda, 1px -1px 1px #915bda, -1px 1px 1px #915bda, 1px 1px 1px #915bda, -1px -1px 2px #915bda, 1px -1px 2px #915bda, -1px 1px 2px #915bda, 1px 1px 2px #915bda, -1px -1px 3px #915bda, 1px -1px 3px #915bda, -1px 1px 3px #915bda, 1px 1px 3px #915bda;
+}
+
+#QuestBattleSelect.MAIN #questLinkListWrap #questLinkList .quest {
+  background: url("../../resource/image_web/page/quest/main/bg_quest_battle.png") left top no-repeat;
+}
+
+#QuestBattleSelect.MAIN #questLinkListWrap #questLinkList .quest .questTitle,
+#QuestBattleSelect.MAIN #questLinkListWrap #questLinkList .quest .secondView {
+  text-shadow: -1px -1px 1px #915bda, 1px -1px 1px #915bda, -1px 1px 1px #915bda, 1px 1px 1px #915bda, -1px -1px 2px #915bda, 1px -1px 2px #915bda, -1px 1px 2px #915bda, 1px 1px 2px #915bda, -1px -1px 3px #915bda, 1px -1px 3px #915bda, -1px 1px 3px #915bda, 1px 1px 3px #915bda;
+}
+
+/* Main Story Challenge theme */
+#QuestBattleSelect.MAIN.challenge #questDetail {
+  background: url("../../resource/image_web/page/quest/main/bg_section_detail_challenge_a.png") right top no-repeat;
+  background-size: 686px 100%;
+}
+
+#QuestBattleSelect.MAIN.challenge #questDetail:before {
+  width: 122px;
+  height: 34px;
+  background: url("../../resource/image_web/page/quest/main/icon_challenge.png") right top no-repeat;
+  content: "";
+  position: absolute;
+  top: -16px;
+  left: 67px;
+  z-index: 100;
+}
+
+#QuestBattleSelect.MAIN.challenge #questDetail .title {
+  text-shadow: -1px -1px 1px #bb1d97, 1px -1px 1px #bb1d97, -1px 1px 1px #bb1d97, 1px 1px 1px #bb1d97, -1px -1px 2px #bb1d97, 1px -1px 2px #bb1d97, -1px 1px 2px #bb1d97, 1px 1px 2px #bb1d97, -1px -1px 3px #bb1d97, 1px -1px 3px #bb1d97, -1px 1px 3px #bb1d97, 1px 1px 3px #bb1d97;
+}
+
+#QuestBattleSelect.MAIN.challenge #questLinkListWrap #questLinkList .quest {
+  background: url("../../resource/image_web/page/quest/main/bg_quest_battle_challenge.png") left top no-repeat;
+}
+
+#QuestBattleSelect.MAIN.challenge #questLinkListWrap #questLinkList .quest .questTitle,
+#QuestBattleSelect.MAIN.challenge #questLinkListWrap #questLinkList .quest .secondView {
+  text-shadow: -1px -1px 1px #bb1d97, 1px -1px 1px #bb1d97, -1px 1px 1px #bb1d97, 1px 1px 1px #bb1d97, -1px -1px 2px #bb1d97, 1px -1px 2px #bb1d97, -1px 1px 2px #bb1d97, 1px 1px 2px #bb1d97, -1px -1px 3px #bb1d97, 1px -1px 3px #bb1d97, -1px 1px 3px #bb1d97, 1px 1px 3px #bb1d97;
+}
+
+/* Arc 2 (.season2) theme overrides */
+#QuestBattleSelect.season2.MAIN #questDetail .chapter {
+  background: url("../../resource/image_web/page/quest/questBattle/section_header_02.png") left top no-repeat;
+}
+
+#QuestBattleSelect.season2.MAIN #questDetail .chapter .sectionNo {
+  color: #ffffff;
+}
+
+#QuestBattleSelect.season2.MAIN #questDetail {
+  background: url("../../resource/image_web/page/quest/main/bg_section_detail_02_a.png") right top no-repeat;
+  background-size: 686px 100%;
+}
+
+#QuestBattleSelect.season2.MAIN #questLinkListWrap #questLinkList .quest {
+  background: url("../../resource/image_web/page/quest/main/bg_quest_battle_02.png") left top no-repeat;
+}
+
+#QuestBattleSelect.season2.MAIN #questLinkListWrap #questLinkList .quest.questBattleTypeNONE {
+  width: 454px;
+  background: url("../../resource/image_web/page/quest/main/bg_quest_story_02.png") left top no-repeat;
+}
+
+#QuestBattleSelect.season2.MAIN.challenge #questDetail {
+  background: url("../../resource/image_web/page/quest/main/bg_section_detail_challenge_02.png") right top no-repeat;
+  background-size: 686px 100%;
+}
+
+#QuestBattleSelect.season2.MAIN.challenge #questLinkListWrap #questLinkList .quest {
+  background: url("../../resource/image_web/page/quest/main/bg_quest_battle_challenge_02.png") left top no-repeat;
+}
+
+/* Another Story (.SUB) theme */
+#QuestBattleSelect.SUB #questDetail {
+  background: url("../../resource/image_web/page/quest/sub/bg_section_detail.png") right top no-repeat;
+  background-size: 686px 100%;
+}
+
+#QuestBattleSelect.SUB #questDetail .storyType .bg {
+  background: #21a08e;
+}
+
+#QuestBattleSelect.SUB #questDetail .text,
+#QuestBattleSelect.SUB #questDetail .title {
+  color: #ffffff;
+  text-shadow: -1px -1px 1px #0b9885, 1px -1px 1px #0b9885, -1px 1px 1px #0b9885, 1px 1px 1px #0b9885, -1px -1px 2px #0b9885, 1px -1px 2px #0b9885, -1px 1px 2px #0b9885, 1px 1px 2px #0b9885, -1px -1px 3px #0b9885, 1px -1px 3px #0b9885, -1px 1px 3px #0b9885, 1px 1px 3px #0b9885;
+}
+
+#QuestBattleSelect.SUB #questLinkListWrap #questLinkList .quest {
+  background: url("../../resource/image_web/page/quest/sub/bg_quest_battle.png") left top no-repeat;
+}
+
+#QuestBattleSelect.SUB #questLinkListWrap #questLinkList .quest .questTitle,
+#QuestBattleSelect.SUB #questLinkListWrap #questLinkList .quest .secondView {
+  text-shadow: -1px -1px 1px #0b9885, 1px -1px 1px #0b9885, -1px 1px 1px #0b9885, 1px 1px 1px #0b9885, -1px -1px 2px #0b9885, 1px -1px 2px #0b9885, -1px 1px 2px #0b9885, 1px 1px 2px #0b9885, -1px -1px 3px #0b9885, 1px -1px 3px #0b9885, -1px 1px 3px #0b9885, 1px 1px 3px #0b9885;
+}
+
+/* Another Story Arc 2 (.season2.SUB) overrides */
+#QuestBattleSelect.season2.SUB #questDetail .chapter {
+  background: url("../../resource/image_web/page/quest/questBattle/section_header_another_02.png") left top no-repeat;
+}
+
+#QuestBattleSelect.season2.SUB #questDetail {
+  background: url("../../resource/image_web/page/quest/sub/bg_section_detail_02_a.png") right top no-repeat;
+  background-size: 686px 100%;
+}
+
+#QuestBattleSelect.season2.SUB #questLinkListWrap #questLinkList .quest {
+  background: url("../../resource/image_web/page/quest/sub/bg_quest_battle_02.png") left top no-repeat;
+}
+
+#QuestBattleSelect.season2.SUB #questLinkListWrap #questLinkList .quest .treasure .title {
+  background: url("../../resource/image_web/page/quest/sub/reward.png") left center no-repeat;
+  height: 33px;
+  top: -11px;
+}
+
+#QuestBattleSelect.season2.SUB #questLinkListWrap #questLinkList .quest .treasure .title.clear {
+  background: url("../../resource/image_web/page/quest/questBattle/complete.png") left top no-repeat;
+  height: 22px;
+  top: -4px;
+}
+
+#QuestBattleSelect.questBattleTypeNONE #questDetail .missionBtn {
+  display: none;
+}

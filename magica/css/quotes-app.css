@@ -119,6 +119,26 @@ canvas {
     cursor: pointer;
     z-index: 101;
     display: none;
+    filter: brightness(100%);
+}
+
+#globalBackBtn.off {
+    pointer-events: none !important;
+    filter: brightness(80%);
+    cursor: default;
+}
+
+@keyframes readyFadeIn {
+    0% {
+        opacity: 0;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+
+.page-fadein {
+    animation: readyFadeIn 0.25s ease-in forwards;
 }
 
 #CharaCollection,

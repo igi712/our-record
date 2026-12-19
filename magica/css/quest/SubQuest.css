@@ -1,0 +1,344 @@
+@charset "UTF-8";
+/* Another Story screen (#SubQuest)
+ * Ported faithfully from Magia Record css/quest/SubQuest.css (puella-historia + EN MagiRecoStatic). */
+
+#SubQuest,
+#SubQuest * {
+  box-sizing: border-box;
+  font-weight: 600;
+}
+
+#SubQuest {
+  width: 1024px;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#SubQuest .prm_chapterId,
+#SubQuest .prm_areaMapId,
+#SubQuest .prm_secondLogo,
+#SubQuest .prm_secondText {
+  display: none;
+}
+
+#SubQuest .TE {
+  transition: transform 0.08s ease;
+}
+
+#SubQuest .TE.touch:not(.off) {
+  transform: scale(0.95);
+}
+
+#SubQuest #partToggleWrap {
+  width: 250px;
+  height: 90px;
+  position: absolute;
+  left: -46px;
+  bottom: 58px;
+  z-index: 100;
+}
+
+#SubQuest #partToggleWrap #partToggle {
+  width: 154px;
+  height: 62px;
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: url("../../resource/image_web/page/quest/sub/btn_second.png") left top no-repeat;
+  background-size: cover;
+  cursor: pointer;
+}
+
+#SubQuest.season2 #partToggleWrap #partToggle {
+  background: url("../../resource/image_web/page/quest/sub/btn_first.png") left top no-repeat;
+  background-size: cover;
+}
+
+#SubQuest #partToggleWrap.none {
+  display: none;
+}
+
+#SubQuest #content {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+#SubQuest #content #debugArea {
+  width: 772px;
+  height: 114px;
+  background: url("../../resource/image_web/page/quest/focus_banner_bg_a.png") left top no-repeat;
+  position: absolute;
+  top: calc(50% - 140px);
+  right: -200px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+#SubQuest #content #questListWrap,
+#SubQuest #content #questListWrapSeason2 {
+  width: 1024px;
+  height: 576px;
+  position: absolute;
+  top: calc(50% - 288px);
+  left: 0;
+  z-index: 2;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, #000000 3%, #000000 97%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, #000000 3%, #000000 97%, rgba(0, 0, 0, 0) 100%);
+}
+
+#SubQuest #content #questListWrap::-webkit-scrollbar,
+#SubQuest #content #questListWrapSeason2::-webkit-scrollbar {
+  display: none;
+}
+
+#SubQuest #content #questListWrap.hide,
+#SubQuest #content #questListWrapSeason2.hide {
+  display: none;
+}
+
+#SubQuest #content #questListWrap #questList,
+#SubQuest #content #questListWrapSeason2 #questListSeason2 {
+  box-sizing: content-box;
+  list-style: none;
+  margin: 0;
+  padding: 148px 0 314px 550px;
+  position: relative;
+}
+
+#SubQuest #content #questListWrap #questList .section,
+#SubQuest #content #questListWrapSeason2 #questListSeason2 .section {
+  width: 452px;
+  height: 114px;
+  background: url("../../resource/image_web/page/quest/sub/bg_section.png") left center no-repeat;
+  position: relative;
+  cursor: pointer;
+}
+
+#SubQuest #content #questListWrap #questList .section.off,
+#SubQuest #content #questListWrapSeason2 #questListSeason2 .section.off {
+  display: none;
+}
+
+#SubQuest #content #questListWrap #questList .section .treasure,
+#SubQuest #content #questListWrapSeason2 #questListSeason2 .section .treasure {
+  width: 64px;
+  height: 64px;
+  display: block;
+  position: absolute;
+  top: 27px;
+  right: 8px;
+}
+
+#SubQuest #content #questListWrap #questList .section .treasure img,
+#SubQuest #content #questListWrapSeason2 #questListSeason2 .section .treasure img {
+  width: 64px;
+  height: 64px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+#SubQuest #content #questListWrap #questList .section .treasure .title,
+#SubQuest #content #questListWrapSeason2 #questListSeason2 .section .treasure .title {
+  width: 111px;
+  height: 22px;
+  background: url("../../resource/image_web/page/quest/reward.png") left center no-repeat;
+  position: absolute;
+  top: -20px;
+  left: -24px;
+  z-index: 100;
+}
+
+#SubQuest #content #questListWrap #questList .section .sectionNo,
+#SubQuest #content #questListWrapSeason2 #questListSeason2 .section .sectionNo {
+  display: block;
+  position: absolute;
+  top: 6px;
+  left: 40px;
+  color: #ffffff;
+  font-size: 15px;
+  text-align: center;
+  text-shadow: -1px -1px 1px #0b9885, 1px -1px 1px #0b9885, -1px 1px 1px #0b9885, 1px 1px 1px #0b9885, -1px -1px 2px #0b9885, 1px -1px 2px #0b9885, -1px 1px 2px #0b9885, 1px 1px 2px #0b9885, -1px -1px 3px #0b9885, 1px -1px 3px #0b9885, -1px 1px 3px #0b9885, 1px 1px 3px #0b9885;
+}
+
+#SubQuest #content #questListWrap #questList .section .sectionTitle,
+#SubQuest #content #questListWrapSeason2 #questListSeason2 .section .sectionTitle {
+  margin: 33px 0 0 50px;
+  max-width: 315px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-block;
+  color: #ffffff;
+  font-size: 19px;
+  text-shadow: -1px -1px 1px #0b9885, 1px -1px 1px #0b9885, -1px 1px 1px #0b9885, 1px 1px 1px #0b9885, -1px -1px 2px #0b9885, 1px -1px 2px #0b9885, -1px 1px 2px #0b9885, 1px 1px 2px #0b9885, -1px -1px 3px #0b9885, 1px -1px 3px #0b9885, -1px 1px 3px #0b9885, 1px 1px 3px #0b9885;
+}
+
+#SubQuest #content #questListWrap #questList .section .questTip,
+#SubQuest #content #questListWrapSeason2 #questListSeason2 .section .questTip {
+  width: 160px;
+  margin: 2px 0 0 205px;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+}
+
+#SubQuest #content #questListWrap #questList .section .questTip span,
+#SubQuest #content #questListWrapSeason2 #questListSeason2 .section .questTip span {
+  width: 28px;
+  height: 28px;
+  margin-right: -4px;
+  background: url("../../resource/image_web/page/quest/icon_notclear.png") left center no-repeat;
+  background-size: contain;
+  display: block;
+}
+
+#SubQuest #content #questListWrap #questList .section .questTip span.clear,
+#SubQuest #content #questListWrapSeason2 #questListSeason2 .section .questTip span.clear {
+  background: url("../../resource/image_web/page/quest/main/icon_clear.png") left center no-repeat;
+  background-size: contain;
+}
+
+#SubQuest #content #questListWrap #questList .section .questTip span.comp,
+#SubQuest #content #questListWrapSeason2 #questListSeason2 .section .questTip span.comp {
+  background: url("../../resource/image_web/page/quest/icon_complete.png") left center no-repeat;
+  background-size: contain;
+}
+
+#SubQuest #content #questListWrap #questList .chapter,
+#SubQuest #content #questListWrapSeason2 #questListSeason2 .chapter {
+  width: 706px;
+  margin: 0;
+  position: relative;
+}
+
+#SubQuest #content #questListWrap #questList .chapter .chapterTitleWrap,
+#SubQuest #content #questListWrapSeason2 #questListSeason2 .chapter .chapterTitleWrap {
+  width: 706px;
+  height: 114px;
+  margin: 0;
+  padding-left: 60px;
+  background: url("../../resource/image_web/page/quest/sub/bg_chapter_a.png") left center no-repeat;
+  display: flex;
+  cursor: pointer;
+}
+
+#SubQuest #content #questListWrap #questList .chapter .toggleBtn,
+#SubQuest #content #questListWrapSeason2 #questListSeason2 .chapter .toggleBtn {
+  width: 48px;
+  height: 114px;
+  background: url("../../resource/image_web/page/quest/btn_list_open.png") left center no-repeat;
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 398px;
+  pointer-events: none;
+}
+
+#SubQuest #content #questListWrap #questList .chapter .chapterNo,
+#SubQuest #content #questListWrapSeason2 #questListSeason2 .chapter .chapterNo {
+  width: 102px;
+  height: 102px;
+  padding-top: 8px;
+  background: url("../../resource/image_web/page/quest/chapter_header.png") left center no-repeat;
+  position: absolute;
+  top: -2px;
+  left: -55px;
+  color: #ffffff;
+  font-size: 15px;
+  line-height: 102px;
+  text-align: center;
+  pointer-events: none;
+}
+
+#SubQuest #content #questListWrap #questList .chapter .chapterNo span,
+#SubQuest #content #questListWrapSeason2 #questListSeason2 .chapter .chapterNo span {
+  padding: 0 2px;
+  color: #ffffff;
+  font-size: 15px;
+}
+
+#SubQuest #content #questListWrap #questList .chapter .chapterTitle,
+#SubQuest #content #questListWrapSeason2 #questListSeason2 .chapter .chapterTitle {
+  display: inline-block;
+  max-width: 332px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #ffffff;
+  font-size: 21px;
+  line-height: 114px;
+  text-shadow: -1px -1px 1px #0b9885, 1px -1px 1px #0b9885, -1px 1px 1px #0b9885, 1px 1px 1px #0b9885, -1px -1px 2px #0b9885, 1px -1px 2px #0b9885, -1px 1px 2px #0b9885, 1px 1px 2px #0b9885, -1px -1px 3px #0b9885, 1px -1px 3px #0b9885, -1px 1px 3px #0b9885, 1px 1px 3px #0b9885;
+}
+
+#SubQuest #content #questListWrap #questList .chapter .sectionList,
+#SubQuest #content #questListWrapSeason2 #questListSeason2 .chapter .sectionList {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+#SubQuest #content #questListWrap #questList .chapter.open .sectionList,
+#SubQuest #content #questListWrapSeason2 #questListSeason2 .chapter.open .sectionList {
+  display: block;
+  animation: subQuestListShow 0.2s ease 0s 1 normal forwards;
+  opacity: 0;
+}
+
+#SubQuest #content #questListWrap #questList .chapter.open .toggleBtn,
+#SubQuest #content #questListWrapSeason2 #questListSeason2 .chapter.open .toggleBtn {
+  background: url("../../resource/image_web/page/quest/btn_list_close.png") left center no-repeat;
+}
+
+/* Arc 2 (.season2) visual overrides */
+#SubQuest.season2 #content #questListWrapSeason2 #questListSeason2 .chapter .chapterTitleWrap {
+  background: url("../../resource/image_web/page/quest/sub/bg_chapter_2.png") left center no-repeat;
+}
+
+#SubQuest.season2 #content #questListWrapSeason2 #questListSeason2 .section {
+  background: url("../../resource/image_web/page/quest/sub/bg_section_2.png") left center no-repeat;
+}
+
+#SubQuest.season2 #content #questListWrapSeason2 #questListSeason2 .chapter .chapterNo {
+  background: url("../../resource/image_web/page/quest/sub/chapter_header_02_sub.png") left center no-repeat;
+  width: 116px;
+  height: 116px;
+  line-height: 118px;
+  top: -9px;
+  left: -62px;
+}
+
+#SubQuest.season2 #content #questListWrapSeason2 #questListSeason2 .section .questTip span.clear {
+  background: url("../../resource/image_web/page/quest/sub/icon_clear_2.png") left center no-repeat;
+  background-size: contain;
+}
+
+#SubQuest.season2 #content #questListWrapSeason2 #questListSeason2 .section .treasure .title {
+  width: 100px;
+  height: 36px;
+  top: -27px;
+  left: -18px;
+  background: url("../../resource/image_web/page/quest/sub/reward.png") left center no-repeat;
+}
+
+@keyframes subQuestListShow {
+  0% {
+    transform: translateX(20px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0px);
+    opacity: 1;
+  }
+}

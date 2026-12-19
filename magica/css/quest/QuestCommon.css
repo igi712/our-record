@@ -1,0 +1,258 @@
+@charset "UTF-8";
+/* Shared Quest UI chrome (bottom tab bar, quest/section state badges)
+ * Ported from Magia Record css/quest/QuestCommon.css, scoped to quest screens. */
+
+#QuestMap .param,
+#SubQuest .param,
+#QuestBattleSelect .param {
+  display: none;
+}
+
+#QuestMap #questLinkBtnWrap,
+#SubQuest #questLinkBtnWrap {
+  width: 2000px;
+  height: 200px;
+  padding-left: 0;
+  background: rgba(0, 0, 0, 0.7);
+  position: absolute;
+  bottom: -142px;
+  left: calc(50% - 1000px);
+  z-index: 1001;
+}
+
+#QuestMap #questLinkBtnWrap:before,
+#SubQuest #questLinkBtnWrap:before {
+  width: 100%;
+  height: 16px;
+  background: url("../../resource/image_web/page/quest/footer_rainbow.png") left top no-repeat;
+  background-size: 100% 16px;
+  position: absolute;
+  top: -16px;
+  left: 0;
+  content: "";
+  pointer-events: none;
+}
+
+#QuestMap #questLinkBtnWrap:after,
+#SubQuest #questLinkBtnWrap:after {
+  width: 718px;
+  height: 6px;
+  background: url("../../resource/image_web/page/quest/footer_line.png") left top no-repeat;
+  position: absolute;
+  top: -3px;
+  left: -718px;
+  content: "";
+  animation: questFooterLine 4s linear 2s infinite normal;
+  pointer-events: none;
+}
+
+#QuestMap #questLinkBtnWrap .btns,
+#SubQuest #questLinkBtnWrap .btns {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 20px;
+  justify-content: center;
+}
+
+#QuestMap #questLinkBtnWrap .btns.type_s li,
+#SubQuest #questLinkBtnWrap .btns.type_s li {
+  width: 180px;
+  height: 50px;
+  position: relative;
+}
+
+#QuestMap #questLinkBtnWrap .btns.type_s li.main .bg,
+#SubQuest #questLinkBtnWrap .btns.type_s li.main .bg {
+  background: url("../../resource/image_web/page/quest/tab_main_quest_s.png") left top no-repeat;
+}
+
+#QuestMap #questLinkBtnWrap .btns.type_s li.side .bg,
+#SubQuest #questLinkBtnWrap .btns.type_s li.side .bg {
+  background: url("../../resource/image_web/page/quest/tab_side_quest_s.png") left top no-repeat;
+}
+
+#QuestMap #questLinkBtnWrap .btns.type_s li.side.limited,
+#SubQuest #questLinkBtnWrap .btns.type_s li.side.limited {
+  pointer-events: none;
+}
+
+#QuestMap #questLinkBtnWrap .btns.type_s li.side.limited .bg,
+#SubQuest #questLinkBtnWrap .btns.type_s li.side.limited .bg {
+  background: url("../../resource/image_web/page/quest/tab_side_quest_gray_s.png") left top no-repeat;
+}
+
+#QuestMap #questLinkBtnWrap .btns.type_s li.chara .bg,
+#SubQuest #questLinkBtnWrap .btns.type_s li.chara .bg {
+  background: url("../../resource/image_web/page/quest/tab_chara_quest_s.png") left top no-repeat;
+}
+
+#QuestMap #questLinkBtnWrap .btns.type_s li.event .bg,
+#SubQuest #questLinkBtnWrap .btns.type_s li.event .bg {
+  background: url("../../resource/image_web/page/quest/tab_event_quest_s_a.png") left top no-repeat;
+}
+
+#QuestMap #questLinkBtnWrap .btns li,
+#SubQuest #questLinkBtnWrap .btns li {
+  width: 222px;
+  height: 50px;
+  position: relative;
+  cursor: pointer;
+}
+
+#QuestMap #questLinkBtnWrap .btns li.current,
+#SubQuest #questLinkBtnWrap .btns li.current {
+  cursor: default;
+}
+
+#QuestMap #questLinkBtnWrap .btns li span,
+#SubQuest #questLinkBtnWrap .btns li span {
+  min-width: 26px;
+  height: 26px;
+  padding: 0 4px;
+  background: linear-gradient(to bottom, #e140a6 0%, #d12f74 100%);
+  display: none;
+  position: absolute;
+  top: -13px;
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 22px;
+  text-align: center;
+  border: 2px solid #ffffff;
+  border-radius: 13px;
+  z-index: 100;
+}
+
+#QuestMap #questLinkBtnWrap .btns li.batch span,
+#SubQuest #questLinkBtnWrap .btns li.batch span {
+  display: block;
+}
+
+#QuestMap #questLinkBtnWrap .btns li.main.batch span,
+#QuestMap #questLinkBtnWrap .btns li.side.batch span,
+#SubQuest #questLinkBtnWrap .btns li.main.batch span,
+#SubQuest #questLinkBtnWrap .btns li.side.batch span {
+  padding: 0;
+  background: url("../../resource/image_web/page/quest/badge.png") left top no-repeat;
+  border: none;
+  border-radius: 0;
+}
+
+#QuestMap #questLinkBtnWrap .btns li:not(:last-child),
+#SubQuest #questLinkBtnWrap .btns li:not(:last-child) {
+  margin: 0 10px 0 0;
+}
+
+#QuestMap #questLinkBtnWrap .btns li .bg,
+#SubQuest #questLinkBtnWrap .btns li .bg {
+  width: 100%;
+  height: 100%;
+  transform: translateZ(0);
+  filter: brightness(50%);
+}
+
+#QuestMap #questLinkBtnWrap .btns li.main .bg,
+#SubQuest #questLinkBtnWrap .btns li.main .bg {
+  background: url("../../resource/image_web/page/quest/tab_main_quest.png") left top no-repeat;
+}
+
+#QuestMap #questLinkBtnWrap .btns li.side .bg,
+#SubQuest #questLinkBtnWrap .btns li.side .bg {
+  background: url("../../resource/image_web/page/quest/tab_side_quest.png") left top no-repeat;
+}
+
+#QuestMap #questLinkBtnWrap .btns li.side.limited,
+#SubQuest #questLinkBtnWrap .btns li.side.limited {
+  pointer-events: none;
+}
+
+#QuestMap #questLinkBtnWrap .btns li.side.limited .bg,
+#SubQuest #questLinkBtnWrap .btns li.side.limited .bg {
+  background: url("../../resource/image_web/page/quest/tab_side_quest_gray.png") left top no-repeat;
+  filter: brightness(100%);
+}
+
+#QuestMap #questLinkBtnWrap .btns li.chara .bg,
+#SubQuest #questLinkBtnWrap .btns li.chara .bg {
+  background: url("../../resource/image_web/page/quest/tab_chara_quest.png") left top no-repeat;
+}
+
+#QuestMap #questLinkBtnWrap .btns li.event .bg,
+#SubQuest #questLinkBtnWrap .btns li.event .bg {
+  background: url("../../resource/image_web/page/quest/tab_event_quest_a.png") left top no-repeat;
+}
+
+#QuestMap #questLinkBtnWrap .btns li.current .bg,
+#SubQuest #questLinkBtnWrap .btns li.current .bg {
+  filter: none;
+}
+
+#QuestMap #questLinkBtnWrap .btns li.off,
+#SubQuest #questLinkBtnWrap .btns li.off {
+  filter: brightness(65%);
+  cursor: default;
+}
+
+#QuestBattleSelect .questState {
+  display: block;
+}
+
+#QuestBattleSelect .questState.new {
+  width: 79px;
+  height: 21px;
+  background: url("../../resource/image_web/page/quest/quest_state_new.png") left top no-repeat;
+}
+
+#QuestBattleSelect .questState.clear {
+  width: 81px;
+  height: 18px;
+  background: url("../../resource/image_web/page/quest/quest_state_clear.png") left top no-repeat;
+}
+
+#QuestBattleSelect .questState.comp {
+  width: 100px;
+  height: 18px;
+  background: url("../../resource/image_web/page/quest/quest_state_comp.png") left top no-repeat;
+}
+
+#QuestMap .sectionState,
+#SubQuest .sectionState {
+  display: block;
+  position: absolute;
+  top: 10px;
+  left: 145px;
+}
+
+#QuestMap .sectionState.new,
+#SubQuest .sectionState.new {
+  width: 79px;
+  height: 21px;
+  background: url("../../resource/image_web/page/quest/quest_state_new.png") left top no-repeat;
+}
+
+#QuestMap .sectionState.clear,
+#SubQuest .sectionState.clear {
+  width: 81px;
+  height: 18px;
+  background: url("../../resource/image_web/page/quest/quest_state_clear.png") left top no-repeat;
+}
+
+#QuestMap .sectionState.comp,
+#SubQuest .sectionState.comp {
+  width: 100px;
+  height: 18px;
+  background: url("../../resource/image_web/page/quest/quest_state_comp.png") left top no-repeat;
+}
+
+@keyframes questFooterLine {
+  0% {
+    transform: translateX(0) translateZ(0);
+  }
+  50% {
+    transform: translateX(2700px) translateZ(0);
+  }
+  100% {
+    transform: translateX(2700px) translateZ(0);
+  }
+}
