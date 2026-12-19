@@ -45,6 +45,7 @@ const FILES = [
   'magica/js/popups.js',
   'magica/js/view-loader.js',
   'magica/js/engine/audio.js',
+  'magica/js/engine/pad-nav.js',
   'magica/js/engine/background-runtime.js',
   'magica/js/engine/bg.js',
   'magica/js/engine/vfx.js',

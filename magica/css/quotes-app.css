@@ -701,3 +701,13 @@ canvas {
     object-fit: contain;
     display: block;
 }
+
+/* Keyboard/gamepad focus ring (engine/pad-nav.js); only present while navigating without a pointer. */
+.padnav-focus {
+    outline: 3px solid #fff;
+    outline-offset: -3px;
+    box-shadow: 0 0 8px 2px rgba(255, 105, 180, 0.9);
+}
+
+/* Idle mouse pointer auto-hide (pad-nav.js) */
+html.mr-cursor-hidden, html.mr-cursor-hidden * { cursor: none !important; }

@@ -2,6 +2,7 @@
 
 import { initBackgroundRuntime } from './engine/background-runtime.js';
 import { initCommonEvents } from './engine/common-events.js';
+import { initPadNav } from './engine/pad-nav.js';
 import { preloadCoreSe } from './engine/audio.js';
 import { getScenarioPlayer, loadCharaAttributes } from './engine/l2d-stage.js';
 import { initRouter } from './router.js';
@@ -19,6 +20,7 @@ async function init() {
     }
 
     initCommonEvents();
+    initPadNav();
     preloadCoreSe();
     getScenarioPlayer();
 

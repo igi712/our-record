@@ -694,7 +694,86 @@ export async function playStory(storyIds, meta = {}) {
             e.preventDefault();
             e.stopPropagation();
             handleAdvanceInput();
+        } else if (e.ctrlKey || e.altKey || e.metaKey) {
+            return;
+        } else if (logOpen && (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'PageUp' || e.key === 'PageDown')) {
+            e.preventDefault();
+            e.stopPropagation();
+            const page = e.key === 'PageUp' || e.key === 'PageDown';
+            const step = page ? dom.logScroll.clientHeight * 0.9 : 60;
+            dom.logScroll.scrollTop += (e.key === 'ArrowUp' || e.key === 'PageUp') ? -step : step;
+        } else if (!e.repeat && runStoryHotkey(e.key.toLowerCase())) {
+            e.preventDefault();
+            e.stopPropagation();
         }
+    };
+
+    // VN-style hotkeys (also used by the gamepad poll). Returns true if handled.
+    const runStoryHotkey = (action) => {
+        if (selectOpen) return false;
+        switch (action) {
+            case 'l':
+                if (pauseOpen) return false;
+                if (logOpen) closeLogModal(); else openLogModal();
+                return true;
+            case 'arrowup':
+            case 'pageup':
+                if (logOpen || pauseOpen) return false;
+                openLogModal();
+                return true;
+            case 'arrowdown':
+            case 'arrowright':
+                handleAdvanceInput();
+                return true;
+            case 'a':
+                toggleAutoMode();
+                return true;
+            case 's':
+                if (logOpen || pauseOpen) return false;
+                skipCurrentPart();
+                return true;
+            case 'p':
+                if (pauseOpen) closePauseModal(); else openPauseModal();
+                return true;
+            default:
+                return false;
+        }
+    };
+
+    // Standard-mapping gamepad: A advance, B close log/pause, X auto, Y log,
+    // RB skip, Start pause, D-pad/left stick Y scroll the log (D-pad up opens it).
+    let gamepadRaf = 0;
+    let gamepadPrev = [];
+    const pollGamepad = () => {
+        if (stopped) return;
+        gamepadRaf = requestAnimationFrame(pollGamepad);
+        const pads = Array.from(navigator.getGamepads?.() || []).filter((p) => p && p.connected);
+        const pad = pads.find((p) => p.mapping === 'standard') || pads[0];
+        if (!pad || isUsmMoviePlaying() || inputOpen) {
+            gamepadPrev = [];
+            return;
+        }
+        const down = (i) => Boolean(pad.buttons[i]?.pressed);
+        const pressed = (i) => down(i) && !gamepadPrev[i];
+        if (pressed(0)) {
+            audioManager?.resume();
+            handleAdvanceInput();
+        }
+        if (pressed(1)) {
+            if (logOpen) closeLogModal(); else if (pauseOpen) closePauseModal();
+        }
+        if (pressed(2)) runStoryHotkey('a');
+        if (pressed(3)) runStoryHotkey('l');
+        if (pressed(5)) runStoryHotkey('s');
+        if (pressed(9)) runStoryHotkey('p');
+        if (logOpen) {
+            const axis = Math.abs(pad.axes[1] || 0) > 0.3 ? pad.axes[1] : 0;
+            const dir = (down(13) ? 1 : 0) - (down(12) ? 1 : 0) || axis;
+            if (dir) dom.logScroll.scrollTop += dir * 18;
+        } else if (pressed(12)) {
+            runStoryHotkey('arrowup');
+        }
+        gamepadPrev = pad.buttons.map((b) => b.pressed);
     };
 
     const waitForTap = (partSignal, autoContext = null) => new Promise((resolve) => {
@@ -1015,6 +1094,7 @@ export async function playStory(storyIds, meta = {}) {
                 dom.overlay.addEventListener('click', onResumeAudio, true);
                 dom.overlay.addEventListener('click', onOverlayClick);
                 window.addEventListener('keydown', onKeyDown, true);
+                gamepadRaf = requestAnimationFrame(pollGamepad);
                 document.addEventListener('visibilitychange', onVisibilityResume);
                 document.addEventListener('resume', onResumeAudio);
                 window.addEventListener('pageshow', onResumeAudio);
@@ -2174,6 +2254,7 @@ export async function playStory(storyIds, meta = {}) {
         dom.overlay.removeEventListener('click', onResumeAudio, true);
         dom.overlay.removeEventListener('click', onOverlayClick);
         window.removeEventListener('keydown', onKeyDown, true);
+        cancelAnimationFrame(gamepadRaf);
         document.removeEventListener('visibilitychange', onVisibilityResume);
         document.removeEventListener('resume', onResumeAudio);
         window.removeEventListener('pageshow', onResumeAudio);
