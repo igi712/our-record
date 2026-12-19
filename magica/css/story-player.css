@@ -48,6 +48,29 @@
     opacity: 1;
 }
 
+#storyLoadingOverlay .storyLoadingCredits {
+    position: absolute;
+    left: 48px;
+    top: 40px;
+    max-width: calc(100% - 96px);
+    max-height: calc(100% - 80px);
+    overflow: hidden;
+    color: #ffffff;
+    font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.35;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+#storyLoadingOverlay .storyLoadingCredits.visible {
+    opacity: 1;
+}
+
 #storyExitCurtain {
     position: fixed;
     left: 0;

@@ -927,12 +927,15 @@ async function fetchStoryJson(resourceBase, storyId, signal) {
  * Fetch a story JSON and preload all assets referenced by it.
  * Missing/typo assets fail softly and are recorded in `stats.failedItems`.
  */
-export async function preloadStory(storyId, { signal, onProgress, prevAssets = null, inlineJson = null } = {}) {
+export async function preloadStory(storyId, { signal, onProgress, onStorySource, prevAssets = null, inlineJson = null } = {}) {
     const startMs = performance.now();
     const resourceBase = await resolveStoryResourceBase();
     const { json, storyUrl, storySource } = inlineJson
         ? { json: inlineJson, storyUrl: `local://${storyId}`, storySource: 'local' }
         : await fetchStoryJson(resourceBase, storyId, signal);
+    if (typeof onStorySource === 'function') {
+        onStorySource({ storyId, storySource });
+    }
     const manifest = extractStoryAssetManifest(json);
 
     const assetSources = [];

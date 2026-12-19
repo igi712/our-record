@@ -23,11 +23,15 @@ const KYUBEY_FRAME_H = 64;
 const KYUBEY_FRAMES = 8;
 const KYUBEY_FPS = 7.5;
 
+const CREDIT_REVEAL_DELAY_MS = 900;
+const CREDIT_VISIBLE_MS = 4200;
+
 let overlayEl = null;
 let stageEl = null;
 let indicatorEl = null;
 let bubblesEl = null;
 let kyubeyEl = null;
+let creditsEl = null;
 
 let isVisible = false;
 let animRafId = 0;
@@ -36,6 +40,9 @@ let lastBubblesFrame = -1;
 let lastKyubeyFrame = -1;
 let showTimer = 0;
 let hideTimer = 0;
+let creditsRevealTimer = 0;
+let creditsHideTimer = 0;
+let creditsToken = 0;
 let exitCurtainEl = null;
 let exitCurtainTimer = 0;
 
@@ -107,9 +114,14 @@ function ensureOverlayDom() {
     kyubeyEl = document.createElement('div');
     kyubeyEl.className = 'storyLoadingKyubey';
 
+    creditsEl = document.createElement('div');
+    creditsEl.className = 'storyLoadingCredits';
+    creditsEl.setAttribute('aria-hidden', 'true');
+
     indicatorEl.appendChild(bubblesEl);
     indicatorEl.appendChild(kyubeyEl);
     stageEl.appendChild(indicatorEl);
+    stageEl.appendChild(creditsEl);
 
     overlayEl.appendChild(stageEl);
     return overlayEl;
@@ -161,8 +173,46 @@ export function isStoryLoadingVisible() {
     return isVisible;
 }
 
+function clearStoryLoadingCredits() {
+    creditsToken += 1;
+    if (creditsRevealTimer) {
+        clearTimeout(creditsRevealTimer);
+        creditsRevealTimer = 0;
+    }
+    if (creditsHideTimer) {
+        clearTimeout(creditsHideTimer);
+        creditsHideTimer = 0;
+    }
+    if (creditsEl) {
+        creditsEl.classList.remove('visible');
+        creditsEl.textContent = '';
+    }
+}
+
+export function setStoryLoadingCredits(credits) {
+    clearStoryLoadingCredits();
+    if (!isVisible || !creditsEl) return;
+    const text = Array.isArray(credits) ? credits.filter(Boolean).join('\n') : String(credits || '').trim();
+    if (!text) return;
+
+    creditsEl.textContent = text;
+    const token = creditsToken;
+    creditsRevealTimer = setTimeout(() => {
+        creditsRevealTimer = 0;
+        if (!isVisible || token !== creditsToken || !creditsEl) return;
+        creditsEl.classList.add('visible');
+        creditsHideTimer = setTimeout(() => {
+            creditsHideTimer = 0;
+            if (token !== creditsToken || !creditsEl) return;
+            creditsEl.classList.remove('visible');
+            creditsEl.textContent = '';
+        }, CREDIT_VISIBLE_MS);
+    }, CREDIT_REVEAL_DELAY_MS);
+}
+
 export function showStoryLoading({ fadeBackdrop = true, fadeMs = 500 } = {}) {
     clearStoryExitCurtain();
+    clearStoryLoadingCredits();
     if (showTimer) {
         clearTimeout(showTimer);
         showTimer = 0;
@@ -216,6 +266,7 @@ export function showStoryLoading({ fadeBackdrop = true, fadeMs = 500 } = {}) {
 }
 
 export function hideStoryLoading({ instant = false } = {}) {
+    clearStoryLoadingCredits();
     if (showTimer) {
         clearTimeout(showTimer);
         showTimer = 0;

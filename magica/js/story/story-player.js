@@ -12,9 +12,11 @@ import { setTapEffectSuppressed } from '../engine/common-events.js';
 import { playUsmMovie, stopUsmMovie, isUsmMoviePlaying, resolveMovieBase } from '../engine/usm-player.js';
 import { setBackgroundActivity } from '../engine/background-runtime.js';
 import { cacheStoryAssets, preloadStory, resolveStoryResourceBase } from './story-loader.js';
+import { getStoryCredits } from './story-credits.js';
 import { isJpStoryByNametags } from './story-overrides.js';
 import {
     showStoryLoading,
+    setStoryLoadingCredits,
     hideStoryLoading,
     showStoryExitCurtain,
     fadeOutStoryExitCurtain
@@ -1046,6 +1048,9 @@ export async function playStory(storyIds, meta = {}) {
 
             const bundle = await preloadStory(storyId, {
                 signal,
+                onStorySource: ({ storySource }) => {
+                    setStoryLoadingCredits(storySource === 'en-download' ? getStoryCredits(storyId) : '');
+                },
                 prevAssets: currentBundle?.assets || null,
                 inlineJson: (partIdx === 0 && meta?.inlineStoryJson) ? meta.inlineStoryJson : null
             });

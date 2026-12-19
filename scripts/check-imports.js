@@ -59,6 +59,7 @@ const FILES = [
   'magica/js/story/story-dialogue-ui.js',
   'magica/js/story/story-stage-dom.js',
   'magica/js/story/story-loading.js',
+  'magica/js/story/story-credits.js',
   'magica/js/story/story-overrides.js',
   'magica/js/story/story-loader.js',
   'magica/js/story/story-text.js',
