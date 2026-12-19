@@ -47,6 +47,9 @@ export function setLastMapPointId(pointId) {
 
 export function getQuestBackRouteForSection(sectionId) {
     const id = Number(sectionId);
+    if (id >= 103400 && id <= 104099) {
+        return '#/PuellaHistoriaTop';
+    }
     if (id >= 200000 && id < 300000) {
         return '#/SubQuest';
     }
@@ -821,13 +824,11 @@ export async function enterMainQuest({ fromRoute = null, releaseOutgoing, onRead
         syncFocusFromScroll(root, token);
     }, { signal });
 
-    // Puella Historia button (not implemented in this first Main Story pass)
+    // Puella Historia hub
     root.querySelector('#toPuellaHistoriaTopButton')?.addEventListener('click', () => {
         if (isDragScrollActive()) return;
-        openStoryNoticePopup({
-            title: 'Puella Historia',
-            message: 'Puella Historia is not implemented in the Story menu yet. You can read it from Archive → Stories for now.'
-        });
+        saveUiState(root);
+        window.location.hash = '#/PuellaHistoriaTop';
     }, { signal });
 
     // Bottom Quest Tab Bar

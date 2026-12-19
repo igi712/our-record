@@ -1,0 +1,510 @@
+@charset "UTF-8";
+/* Puella Historia Hub (#PuellaHistoriaTop), Overview/Outline popups, and RippleAnimationView.
+ * Ported faithfully from Magia Record css/quest/PuellaHistoriaTop.css. */
+
+#PuellaHistoriaTop,
+#PuellaHistoriaTop * {
+  box-sizing: border-box;
+  font-weight: 600;
+}
+
+#PuellaHistoriaTop {
+  position: relative;
+  width: 1024px;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#PuellaHistoriaTop .mainSec {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+#PuellaHistoriaTop .mainSec .mirrorSec {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+#PuellaHistoriaTop #mirrorHitLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+#PuellaHistoriaTop .mirrorHit {
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+
+#PuellaHistoriaTop #toPuellaHistoriaCommonStoryButtonWrap,
+#PuellaHistoriaTop #toPuellaHistoriaLastBattleButtonWrap {
+  position: absolute;
+  left: 72px;
+  bottom: 196px;
+  width: 156px;
+  height: 54px;
+  z-index: 20;
+}
+
+#PuellaHistoriaTop #toPuellaHistoriaLastBattleButtonWrap {
+  bottom: 126px;
+}
+
+#PuellaHistoriaTop #toPuellaHistoriaCommonStoryButton,
+#PuellaHistoriaTop #toPuellaHistoriaLastBattleButton {
+  width: 156px;
+  height: 54px;
+  cursor: pointer;
+  background-repeat: no-repeat;
+  background-position: left top;
+  transition: transform 0.08s ease;
+}
+
+#PuellaHistoriaTop #toPuellaHistoriaCommonStoryButton {
+  background-image: url("../../resource/image_web/page/quest/puellaHistoria/top/tab_turquoise.png");
+}
+
+#PuellaHistoriaTop #toPuellaHistoriaCommonStoryButton.gray {
+  background-image: url("../../resource/image_web/page/quest/puellaHistoria/top/tab_turquoise_gray.png");
+}
+
+#PuellaHistoriaTop #toPuellaHistoriaLastBattleButton {
+  background-image: url("../../resource/image_web/page/quest/puellaHistoria/top/tab_mapquest.png");
+}
+
+#PuellaHistoriaTop #toPuellaHistoriaLastBattleButton.gray {
+  background-image: url("../../resource/image_web/page/quest/puellaHistoria/top/tab_mapquest_off.png");
+}
+
+#PuellaHistoriaTop #toPuellaHistoriaCommonStoryButton.touch,
+#PuellaHistoriaTop #toPuellaHistoriaLastBattleButton.touch {
+  transform: scale(0.95);
+}
+
+#PuellaHistoriaTop #toPuellaHistoriaCommonStoryButtonWrap .badgeCount,
+#PuellaHistoriaTop #toPuellaHistoriaLastBattleButtonWrap .badgeCount {
+  min-width: 26px;
+  height: 26px;
+  padding: 0 4px;
+  background: linear-gradient(to bottom, #e140a6 0%, #d12f74 100%);
+  display: none;
+  position: absolute;
+  top: -13px;
+  right: 0;
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 22px;
+  text-align: center;
+  border: 2px solid #ffffff;
+  border-radius: 13px;
+  z-index: 100;
+  pointer-events: none;
+}
+
+#PuellaHistoriaTop #toPuellaHistoriaCommonStoryButtonWrap .badgeCount.display,
+#PuellaHistoriaTop #toPuellaHistoriaLastBattleButtonWrap .badgeCount.display {
+  display: block;
+}
+
+/* Shared 3-slice turquoise Puella Historia button */
+#popupArea .b_puellaHistoria,
+#PuellaHistoriaSingleRaid .b_puellaHistoria {
+  min-width: 204px;
+  height: 64px;
+  padding: 0 32px;
+  background: url("../../resource/image_web/page/quest/puellaHistoria/top/btn_turquoise_c.png") center top no-repeat;
+  background-size: calc(100% - 62px) 64px;
+  display: inline-block;
+  position: relative;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 62px;
+  text-align: center;
+  border: none;
+  cursor: pointer;
+  isolation: isolate;
+  text-shadow:
+    -1px -1px 2px #008cc9,
+     1px -1px 2px #008cc9,
+    -1px  1px 2px #008cc9,
+     1px  1px 2px #008cc9;
+  transition: transform 0.08s ease;
+}
+
+#popupArea .b_puellaHistoria:before,
+#popupArea .b_puellaHistoria:after,
+#PuellaHistoriaSingleRaid .b_puellaHistoria:before,
+#PuellaHistoriaSingleRaid .b_puellaHistoria:after {
+  width: 32px;
+  height: 64px;
+  display: block;
+  position: absolute;
+  top: 0;
+  content: "";
+  z-index: -1;
+}
+
+#popupArea .b_puellaHistoria:before,
+#PuellaHistoriaSingleRaid .b_puellaHistoria:before {
+  background: url("../../resource/image_web/page/quest/puellaHistoria/top/btn_turquoise_l.png") left top no-repeat;
+  left: 0;
+}
+
+#popupArea .b_puellaHistoria:after,
+#PuellaHistoriaSingleRaid .b_puellaHistoria:after {
+  background: url("../../resource/image_web/page/quest/puellaHistoria/top/btn_turquoise_r.png") left top no-repeat;
+  right: 0;
+}
+
+#popupArea .b_puellaHistoria.touch,
+#PuellaHistoriaSingleRaid .b_puellaHistoria.touch {
+  transform: scale(0.95);
+}
+
+/* Era Overview Popup (OverviewPopup.html) */
+#popupArea .popupContent.typeA .puellaHistoriaOverviewPopup.popupInner {
+  width: 874px;
+  height: 416px;
+  background-color: transparent;
+  border-image: none;
+  border: none;
+  box-shadow: none;
+  position: relative;
+}
+
+#popupArea .popupContent.typeA .puellaHistoriaOverviewPopup .bgWrap {
+  width: 882px;
+  height: 538px;
+  background-image: url("../../resource/image_web/page/quest/puellaHistoria/top/popup_window_overview.png");
+  background-repeat: repeat-x;
+  position: absolute;
+  top: -70px;
+  left: -4px;
+  pointer-events: none;
+}
+
+#popupArea .popupContent.typeA .puellaHistoriaOverviewPopup.popupInner .closeDefault {
+  width: 44px;
+  height: 44px;
+  position: absolute;
+  right: 60px;
+  top: 0;
+  background-image: url("../../resource/image_web/page/quest/puellaHistoria/top/popup_01.png");
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: 44px 44px;
+  z-index: 12;
+  cursor: pointer;
+}
+
+#popupArea .popupContent.typeA .puellaHistoriaOverviewPopup.popupInner .popupTitle {
+  width: auto;
+  max-width: 580px;
+  height: 43px;
+  padding: 0 36px;
+  margin: 10px auto 0;
+  position: relative;
+  display: table;
+  background: url("../../resource/image_web/page/quest/puellaHistoria/top/bg_popup_title_c.png") left top repeat-x;
+  background-size: auto 43px;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 42px;
+  text-align: center;
+  z-index: 11;
+  font-family: "Noto Sans JP", "Open Sans", "Hiragino Sans", "Yu Gothic UI", sans-serif;
+}
+
+#popupArea .popupContent.typeA .puellaHistoriaOverviewPopup.popupInner .popupTitle:before,
+#popupArea .popupContent.typeA .puellaHistoriaOverviewPopup.popupInner .popupTitle:after {
+  width: 40px;
+  height: 43px;
+  display: block;
+  position: absolute;
+  top: 0;
+  content: "";
+}
+
+#popupArea .popupContent.typeA .puellaHistoriaOverviewPopup.popupInner .popupTitle:before {
+  left: -38px;
+  background: url("../../resource/image_web/page/quest/puellaHistoria/top/bg_popup_title_l.png") left top no-repeat;
+}
+
+#popupArea .popupContent.typeA .puellaHistoriaOverviewPopup.popupInner .popupTitle:after {
+  right: -38px;
+  background: url("../../resource/image_web/page/quest/puellaHistoria/top/bg_popup_title_r.png") left top no-repeat;
+}
+
+#popupArea .popupContent.typeA .puellaHistoriaOverviewPopup.popupInner .mainImage {
+  position: absolute;
+  top: 70px;
+  left: 168px;
+  width: 556px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+#popupArea .popupContent.typeA .puellaHistoriaOverviewPopup.popupInner .mainImage img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+#popupArea .popupContent.typeA .puellaHistoriaOverviewPopup.popupInner .popupTextArea {
+  width: 556px;
+  height: 78px;
+  position: absolute;
+  top: 218px;
+  left: 167px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 160%;
+  color: #ffffff;
+  text-align: left;
+  z-index: 10;
+  font-family: "Noto Sans JP", "Open Sans", "Hiragino Sans", "Yu Gothic UI", sans-serif;
+}
+
+#popupArea .popupContent.typeA .puellaHistoriaOverviewPopup .popupBtnArea {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#popupArea .popupContent.typeA .puellaHistoriaOverviewPopup .decideBtn {
+  z-index: 11;
+  position: absolute;
+  bottom: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+#popupArea .popupContent.typeA .puellaHistoriaOverviewPopup .decideBtn.touch {
+  transform: translateX(-50%) scale(0.95);
+}
+
+/* Present Day Kamihama "Story So Far" Outline Popup variant */
+#popupArea .puellaHistoriaOutlinePopup .popupInner {
+  background-color: transparent;
+  border-image: none;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
+}
+
+#popupArea .puellaHistoriaOutlinePopup .popupInner #outline {
+  z-index: 3;
+}
+
+#popupArea .puellaHistoriaOutlinePopup .popupInner #outline .closeDefault {
+  width: 44px;
+  height: 44px;
+  right: -54px;
+  top: -12px;
+  background-image: url("../../resource/image_web/page/quest/puellaHistoria/top/popup_01.png");
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: 44px 44px;
+  z-index: 12;
+}
+
+#popupArea .puellaHistoriaOutlinePopup .popupInner #outline .popupTitle {
+  margin: 18px auto 10px;
+  background: url("../../resource/image_web/page/quest/puellaHistoria/top/bg_popup_title_c.png") left top repeat-x;
+  background-size: auto 43px;
+  color: #ffffff;
+  z-index: 3;
+}
+
+#popupArea .puellaHistoriaOutlinePopup .popupInner #outline .popupTitle:before,
+#popupArea .puellaHistoriaOutlinePopup .popupInner #outline .popupTitle:after {
+  width: 40px;
+  height: 43px;
+}
+
+#popupArea .puellaHistoriaOutlinePopup .popupInner #outline .popupTitle:before {
+  left: -38px;
+  background: url("../../resource/image_web/page/quest/puellaHistoria/top/bg_popup_title_l.png") left top no-repeat;
+}
+
+#popupArea .puellaHistoriaOutlinePopup .popupInner #outline .popupTitle:after {
+  right: -38px;
+  background: url("../../resource/image_web/page/quest/puellaHistoria/top/bg_popup_title_r.png") left top no-repeat;
+}
+
+#popupArea .puellaHistoriaOutlinePopup .popupInner #outline .outlineWrap.commonFrame3 {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 10;
+  box-shadow: 0 0 0 2px #305574, 0 0 5px #eee9e0 inset;
+}
+
+#popupArea .puellaHistoriaOutlinePopup .popupInner #outline .outlineWrap .outline {
+  padding: 0 42px 0;
+  font-family: "Noto Sans JP", "Open Sans", "Hiragino Sans", "Yu Gothic UI", sans-serif;
+  font-weight: 500;
+}
+
+#popupArea .puellaHistoriaOutlinePopup .popupInner #outline .charaImg {
+  z-index: 2;
+}
+
+#popupArea .puellaHistoriaOutlinePopup .popupInner .bgWrap {
+  width: 812px;
+  height: 538px;
+  background-image: url("../../resource/image_web/page/quest/puellaHistoria/top/popup_window_M.png");
+  background-repeat: repeat-x;
+  position: absolute;
+  top: -60px;
+  left: 50px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+#popupArea .puellaHistoriaOutlinePopup .popupInner .bgWrap:before,
+#popupArea .puellaHistoriaOutlinePopup .popupInner .bgWrap:after {
+  width: 126px;
+  height: 538px;
+  display: block;
+  position: absolute;
+  top: 0;
+  content: "";
+}
+
+#popupArea .puellaHistoriaOutlinePopup .popupInner .bgWrap:before {
+  background: url("../../resource/image_web/page/quest/puellaHistoria/top/popup_window_L.png") right top no-repeat;
+  left: -125px;
+}
+
+#popupArea .puellaHistoriaOutlinePopup .popupInner .bgWrap:after {
+  background: url("../../resource/image_web/page/quest/puellaHistoria/top/popup_window_R.png") left top no-repeat;
+  right: -114px;
+}
+
+/* Enter Era RippleAnimationView overlay (clipped to active stage bounds) */
+#phRippleOverlay {
+  position: fixed;
+  z-index: 1000005;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+#phRippleOverlay.fade-out {
+  transition: opacity 0.35s ease;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#phRippleOverlay .wrap,
+#phRippleOverlay .wrap ul {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#phRippleOverlay .wrap ul li {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  scale: 0.1;
+  opacity: 0;
+  transform-origin: center center;
+  background-position: center center;
+  background-repeat: no-repeat;
+  animation-name: phRippleAnim;
+  animation-timing-function: linear;
+  animation-iteration-count: 1;
+  animation-fill-mode: both;
+}
+
+#phRippleOverlay .wrap ul .ripple0 {
+  background-image: url("../../resource/image_web/page/quest/puellaHistoria/top/efe_circle_01.png");
+  animation-duration: 1.5s;
+  animation-delay: 0.5s;
+}
+
+#phRippleOverlay .wrap ul .ripple1 {
+  background-image: url("../../resource/image_web/page/quest/puellaHistoria/top/efe_circle_01.png");
+  animation-duration: 1.9s;
+  animation-delay: 0.65s;
+}
+
+#phRippleOverlay .wrap ul .ripple2 {
+  background-image: url("../../resource/image_web/page/quest/puellaHistoria/top/efe_circle_03.png");
+  animation-duration: 1.5s;
+  animation-delay: 0.65s;
+}
+
+#phRippleOverlay .wrap ul .ripple3 {
+  background-image: url("../../resource/image_web/page/quest/puellaHistoria/top/efe_circle_02.png");
+  animation-duration: 1.5s;
+  animation-delay: 0.8s;
+}
+
+#phRippleOverlay .wrap ul .ripple4 {
+  background-image: url("../../resource/image_web/page/quest/puellaHistoria/top/efe_circle_02.png");
+  animation-duration: 1.5s;
+  animation-delay: 1.0s;
+}
+
+#phRippleOverlay .wrap ul .ripple5 {
+  background-image: url("../../resource/image_web/page/quest/puellaHistoria/top/efe_circle_01.png");
+  animation-duration: 2.25s;
+  animation-delay: 1.0s;
+}
+
+#phRippleOverlay .wrap ul .ripple6 {
+  background-image: url("../../resource/image_web/page/quest/puellaHistoria/top/efe_circle_04.png");
+  animation-duration: 1.0s;
+  animation-delay: 1.6s;
+}
+
+#phRippleOverlay .wrap ul .ripple7 {
+  scale: 1;
+  background-color: #ffffff;
+  animation-name: phFadeInWhite;
+  animation-duration: 1.0s;
+  animation-delay: 1.8s;
+}
+
+@keyframes phRippleAnim {
+  0% {
+    opacity: 1;
+    transform: scale(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(50);
+  }
+}
+
+@keyframes phFadeInWhite {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}

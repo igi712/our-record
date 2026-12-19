@@ -19,6 +19,8 @@ import { enterMainQuest, leaveMainQuest, getQuestBackRouteForSection } from './m
 import { enterSubQuest, leaveSubQuest } from './sub-quest.js';
 import { enterCharaQuest, leaveCharaQuest, handleCharaQuestBack } from './chara-quest.js';
 import { enterEventQuest, leaveEventQuest } from './event-quest.js';
+import { enterPuellaHistoriaTop, leavePuellaHistoriaTop } from './puella-historia-top.js';
+import { enterPuellaHistoriaSingleRaid, leavePuellaHistoriaSingleRaid } from './puella-historia-singleraid.js';
 import { enterMainQuestBranch, leaveMainQuestBranch } from './main-quest-branch.js';
 import { enterMainQuestSingleRaid, leaveMainQuestSingleRaid } from './main-quest-singleraid.js';
 import { enterQuestBattleSelect, leaveQuestBattleSelect } from './quest-battle-select.js';
@@ -78,6 +80,8 @@ function isQuestFamilyRoute(routeKey) {
         || routeKey === 'SubQuest'
         || routeKey === 'CharaQuest'
         || routeKey === 'EventQuest'
+        || routeKey === 'PuellaHistoriaTop'
+        || routeKey === 'PuellaHistoriaSingleRaid'
         || routeKey === 'MainQuestBranch'
         || routeKey === 'MainQuestSingleRaid'
         || routeKey === 'QuestBattleSelect';
@@ -91,6 +95,8 @@ function resolveRouteKey(hash) {
     if (hash.startsWith('#/CollectionTop')) return 'CollectionTop';
     if (hash.startsWith('#/StoryCollection') || hash.startsWith('#/StoryPlayer')) return 'StoryCollection';
     if (hash.startsWith('#/QuestBattleSelect')) return 'QuestBattleSelect';
+    if (hash.startsWith('#/PuellaHistoriaSingleRaid')) return 'PuellaHistoriaSingleRaid';
+    if (hash.startsWith('#/PuellaHistoriaTop')) return 'PuellaHistoriaTop';
     if (hash.startsWith('#/MainQuestBranch')) return 'MainQuestBranch';
     if (hash.startsWith('#/MainQuestSingleRaid')) return 'MainQuestSingleRaid';
     if (hash.startsWith('#/SubQuest')) return 'SubQuest';
@@ -142,6 +148,8 @@ function setupBackBtn() {
         } else if (currentHash.startsWith('#/StoryCollection')) {
             if (storyEntrySource === 'archive') {
                 window.location.hash = '#/CollectionTop';
+            } else if (storyEntrySource && storyEntrySource.startsWith('#/')) {
+                window.location.hash = storyEntrySource;
             } else {
                 window.location.hash = '#/MyPage';
             }
@@ -149,6 +157,10 @@ function setupBackBtn() {
             const secMatch = currentHash.match(/^#\/QuestBattleSelect\/(\d+)/);
             const secId = Number(secMatch?.[1] || 0);
             window.location.hash = getQuestBackRouteForSection(secId);
+        } else if (currentHash.startsWith('#/PuellaHistoriaSingleRaid')) {
+            window.location.hash = '#/PuellaHistoriaTop';
+        } else if (currentHash.startsWith('#/PuellaHistoriaTop')) {
+            window.location.hash = '#/MainQuest';
         } else if (currentHash.startsWith('#/MainQuestBranch') || currentHash.startsWith('#/MainQuestSingleRaid')) {
             window.location.hash = '#/MainQuest';
         } else if (currentHash.startsWith('#/CharaQuest')) {
@@ -177,7 +189,7 @@ function setupBackBtn() {
 }
 
 function hideAllViews() {
-    const ids = ['CharaCollection', 'StoryCollection', 'CollectionTop', 'ConfigTop', 'cardDetail', 'MyPage', 'BackgroundSet', 'CharaTop', 'CameraTop', 'QuestMap', 'SubQuest', 'CharaQuest', 'EventQuest', 'MainQuestBranch', 'MainQuestSingleRaid', 'QuestBattleSelect'];
+    const ids = ['CharaCollection', 'StoryCollection', 'CollectionTop', 'ConfigTop', 'cardDetail', 'MyPage', 'BackgroundSet', 'CharaTop', 'CameraTop', 'QuestMap', 'SubQuest', 'CharaQuest', 'EventQuest', 'PuellaHistoriaTop', 'PuellaHistoriaSingleRaid', 'MainQuestBranch', 'MainQuestSingleRaid', 'QuestBattleSelect'];
     for (const id of ids) {
         const el = document.getElementById(id);
         if (el) {
@@ -222,6 +234,12 @@ function leaveRouteByKey(leavingRouteKey, nextRouteKey) {
         case 'EventQuest':
             leaveEventQuest();
             break;
+        case 'PuellaHistoriaTop':
+            leavePuellaHistoriaTop();
+            break;
+        case 'PuellaHistoriaSingleRaid':
+            leavePuellaHistoriaSingleRaid();
+            break;
         case 'MainQuestBranch':
             leaveMainQuestBranch();
             break;
@@ -265,7 +283,13 @@ export async function handleRoute() {
         }
     }
     if (nextRouteKey === 'StoryCollection') {
-        storyEntrySource = prevRouteKey === 'CollectionTop' ? 'archive' : 'direct';
+        if (prevRouteKey === 'CollectionTop') {
+            storyEntrySource = 'archive';
+        } else if (prevRouteKey === 'QuestBattleSelect') {
+            storyEntrySource = '#/PuellaHistoriaTop';
+        } else {
+            storyEntrySource = 'direct';
+        }
     }
     const hadLive2d = hasActiveStageModels();
     const isArchiveToHome = prevRouteKey === 'CollectionTop' && nextRouteKey === 'MyPage';
@@ -279,10 +303,12 @@ export async function handleRoute() {
     // and dim/disable #globalBackBtn during the transition (matching native tapBlock).
     flushPendingTeardown();
     const deferOutgoingTeardown = isQuestFamilyRoute(nextRouteKey) && (
-        (prevRouteKey === 'MyPage' && (nextRouteKey === 'MainQuest' || nextRouteKey === 'SubQuest' || nextRouteKey === 'CharaQuest' || nextRouteKey === 'EventQuest'))
+        (prevRouteKey === 'MyPage' && (nextRouteKey === 'MainQuest' || nextRouteKey === 'SubQuest' || nextRouteKey === 'CharaQuest' || nextRouteKey === 'EventQuest' || nextRouteKey === 'PuellaHistoriaTop'))
         || prevRouteKey === 'SubQuest'
         || prevRouteKey === 'CharaQuest'
         || prevRouteKey === 'EventQuest'
+        || prevRouteKey === 'PuellaHistoriaTop'
+        || prevRouteKey === 'PuellaHistoriaSingleRaid'
         || prevRouteKey === 'MainQuestBranch'
         || prevRouteKey === 'MainQuestSingleRaid'
         || prevRouteKey === 'QuestBattleSelect'
@@ -605,6 +631,65 @@ export async function handleRoute() {
                     if (generation !== routeGeneration) return;
                     const eventQuestEl = document.getElementById('EventQuest');
                     await playPageFadeIn(eventQuestEl, generation);
+                    if (generation !== routeGeneration) return;
+                    uiLayer.classList.remove('route-transitioning');
+                    setGlobalBackDisabled(false);
+                }
+            });
+        } else if (nextRouteKey === 'PuellaHistoriaTop') {
+            if (!document.getElementById('globalMenu')) {
+                if (!await loadRouteTemplate('template/base/GlobalMenu.html', generation, 'globalMenu', 'sideMenu')) return;
+            }
+            if (!document.getElementById('PuellaHistoriaTop')) {
+                if (!await loadRouteTemplate('template/quest/PuellaHistoriaTop.html', generation, 'PuellaHistoriaTop')) return;
+            }
+
+            await enterPuellaHistoriaTop({
+                fromRoute: prevRouteKey,
+                releaseOutgoing,
+                onReadyChrome: () => {
+                    if (generation !== routeGeneration) return;
+                    document.body.classList.remove('connecting');
+                    const homeMenuEl = document.getElementById('globalMenu');
+                    const globalBackBtn = document.getElementById('globalBackBtn');
+                    if (homeMenuEl) homeMenuEl.style.display = 'block';
+                    initGlobalMenuForPage({ showHelp: false });
+                    if (globalBackBtn) globalBackBtn.style.display = 'block';
+                    setGlobalBackDisabled(true);
+                    setupBackBtn();
+                },
+                onReveal: async () => {
+                    if (generation !== routeGeneration) return;
+                    const phEl = document.getElementById('PuellaHistoriaTop');
+                    await playPageFadeIn(phEl, generation);
+                    if (generation !== routeGeneration) return;
+                    uiLayer.classList.remove('route-transitioning');
+                    setGlobalBackDisabled(false);
+                }
+            });
+        } else if (nextRouteKey === 'PuellaHistoriaSingleRaid') {
+            if (!document.getElementById('globalMenu')) {
+                if (!await loadRouteTemplate('template/base/GlobalMenu.html', generation, 'globalMenu', 'sideMenu')) return;
+            }
+            if (!document.getElementById('PuellaHistoriaSingleRaid')) {
+                if (!await loadRouteTemplate('template/quest/PuellaHistoriaSingleRaid.html', generation, 'PuellaHistoriaSingleRaid')) return;
+            }
+
+            await enterPuellaHistoriaSingleRaid({
+                fromRoute: prevRouteKey,
+                releaseOutgoing,
+                onRevealChrome: async () => {
+                    if (generation !== routeGeneration) return;
+                    document.body.classList.remove('connecting');
+                    const phRaidEl = document.getElementById('PuellaHistoriaSingleRaid');
+                    const homeMenuEl = document.getElementById('globalMenu');
+                    const globalBackBtn = document.getElementById('globalBackBtn');
+                    if (homeMenuEl) homeMenuEl.style.display = 'block';
+                    initGlobalMenuForPage({ showHelp: false });
+                    if (globalBackBtn) globalBackBtn.style.display = 'block';
+                    setGlobalBackDisabled(true);
+                    setupBackBtn();
+                    await playPageFadeIn(phRaidEl, generation);
                     if (generation !== routeGeneration) return;
                     uiLayer.classList.remove('route-transitioning');
                     setGlobalBackDisabled(false);

@@ -799,3 +799,175 @@
 #QuestBattleSelect.questBattleTypeNONE #questDetail .missionBtn {
   display: none;
 }
+
+/* Hidden by default; enabled only on Puella Historia modes */
+#QuestBattleSelect #archiveBtnWrap,
+#QuestBattleSelect #questDetail .puellaHistoriaTitleImg {
+  display: none;
+}
+
+/* Puella Historia (.puellaHistoria.MAIN & .puellaHistoriaCommonStory.MAIN) theme */
+#QuestBattleSelect.puellaHistoria.MAIN #settingBtnWrap,
+#QuestBattleSelect.puellaHistoriaCommonStory.MAIN #settingBtnWrap {
+  display: none;
+}
+
+#QuestBattleSelect.puellaHistoria.MAIN #archiveBtnWrap,
+#QuestBattleSelect.puellaHistoriaCommonStory.MAIN #archiveBtnWrap {
+  display: block;
+  width: 344px;
+  height: 54px;
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 50;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.3) 30%, rgba(0, 0, 0, 0.5) 100%);
+}
+
+#QuestBattleSelect.puellaHistoria.MAIN #archiveBtnWrap #archiveBtn,
+#QuestBattleSelect.puellaHistoriaCommonStory.MAIN #archiveBtnWrap #archiveBtn {
+  width: 100px;
+  font-size: 13px;
+  line-height: 34px;
+  text-align: center;
+  position: absolute;
+  top: 10px;
+  right: 120px;
+}
+
+#QuestBattleSelect.puellaHistoria.MAIN #questDetail,
+#QuestBattleSelect.puellaHistoriaCommonStory.MAIN #questDetail {
+  background: url("../../resource/image_web/page/quest/puellaHistoria/commonStory/bg_puellahistoria_page_title_a.png") left top no-repeat;
+  top: 100px;
+}
+
+#QuestBattleSelect.puellaHistoria.MAIN #questDetail:before,
+#QuestBattleSelect.puellaHistoriaCommonStory.MAIN #questDetail:before {
+  display: none;
+}
+
+#QuestBattleSelect.puellaHistoria.MAIN #questDetail .puellaHistoriaTitleImg,
+#QuestBattleSelect.puellaHistoriaCommonStory.MAIN #questDetail .puellaHistoriaTitleImg {
+  display: block;
+  position: absolute;
+  top: -24px;
+  right: 210px;
+  background: url("../../resource/image_web/page/quest/puellaHistoria/commonStory/btn_puellahistoria.png") left top no-repeat;
+  background-size: contain;
+  width: 300px;
+  height: 48px;
+  cursor: pointer;
+}
+
+#QuestBattleSelect.puellaHistoria.MAIN #questDetail .chapter,
+#QuestBattleSelect.puellaHistoria.MAIN #questDetail .line,
+#QuestBattleSelect.puellaHistoria.MAIN #questDetail .inlineWrap,
+#QuestBattleSelect.puellaHistoria.MAIN #questDetail .storyType,
+#QuestBattleSelect.puellaHistoriaCommonStory.MAIN #questDetail .chapter,
+#QuestBattleSelect.puellaHistoriaCommonStory.MAIN #questDetail .line,
+#QuestBattleSelect.puellaHistoriaCommonStory.MAIN #questDetail .inlineWrap,
+#QuestBattleSelect.puellaHistoriaCommonStory.MAIN #questDetail .storyType {
+  display: none;
+}
+
+#QuestBattleSelect.puellaHistoria.MAIN #questDetail .title,
+#QuestBattleSelect.puellaHistoriaCommonStory.MAIN #questDetail .title {
+  width: 420px;
+  margin: 36px 0 0 78px;
+  color: #ffffff;
+  font-size: 26px;
+  line-height: 1.3;
+  text-shadow:
+    -1px -1px 1px #315774,  1px -1px 1px #315774,  -1px 1px 1px #315774,  1px 1px 1px #315774,
+    -1px -1px 2px #315774,  1px -1px 2px #315774,  -1px 1px 2px #315774,  1px 1px 2px #315774,
+    -1px -1px 3px #315774,  1px -1px 3px #315774,  -1px 1px 3px #315774,  1px 1px 3px #315774;
+}
+
+#QuestBattleSelect.puellaHistoria.MAIN #questDetail .missionBtn,
+#QuestBattleSelect.puellaHistoriaCommonStory.MAIN #questDetail .missionBtn {
+  bottom: 17px;
+}
+
+#QuestBattleSelect.puellaHistoria.MAIN #questLinkListWrap #questLinkList .quest,
+#QuestBattleSelect.puellaHistoria.MAIN #questLinkListWrap #questLinkList .quest.questBattleTypeNONE,
+#QuestBattleSelect.puellaHistoriaCommonStory.MAIN #questLinkListWrap #questLinkList .quest,
+#QuestBattleSelect.puellaHistoriaCommonStory.MAIN #questLinkListWrap #questLinkList .quest.questBattleTypeNONE {
+  margin: 0 0 28px 0;
+  background: url("../../resource/image_web/page/quest/puellaHistoria/commonStory/bg_quest_story.png") left top no-repeat;
+}
+
+#QuestBattleSelect.puellaHistoria.MAIN #questLinkListWrap #questLinkList .quest .questTitle,
+#QuestBattleSelect.puellaHistoria.MAIN #questLinkListWrap #questLinkList .quest .secondView li,
+#QuestBattleSelect.puellaHistoriaCommonStory.MAIN #questLinkListWrap #questLinkList .quest .questTitle,
+#QuestBattleSelect.puellaHistoriaCommonStory.MAIN #questLinkListWrap #questLinkList .quest .secondView li {
+  margin: 29px 0 0 66px;
+  text-shadow:
+    -1px -1px 1px #315774,  1px -1px 1px #315774,  -1px 1px 1px #315774,  1px 1px 1px #315774,
+    -1px -1px 2px #315774,  1px -1px 2px #315774,  -1px 1px 2px #315774,  1px 1px 2px #315774,
+    -1px -1px 3px #315774,  1px -1px 3px #315774,  -1px 1px 3px #315774,  1px 1px 3px #315774;
+}
+
+#QuestBattleSelect.puellaHistoria.MAIN #questLinkListWrap #questLinkList .quest .secondView li,
+#QuestBattleSelect.puellaHistoriaCommonStory.MAIN #questLinkListWrap #questLinkList .quest .secondView li {
+  padding-left: 34px;
+  margin: auto;
+}
+
+#QuestBattleSelect.puellaHistoria.MAIN #questLinkListWrap #questLinkList .quest .secondView li:before,
+#QuestBattleSelect.puellaHistoriaCommonStory.MAIN #questLinkListWrap #questLinkList .quest .secondView li:before {
+  left: 14px;
+}
+
+#QuestBattleSelect.puellaHistoria.MAIN #questLinkListWrap #questLinkList .quest .pointFrame {
+  width: 120px;
+  min-height: 24px;
+  padding: 0 12px;
+  background: url("../../resource/image_web/common/frame/point_frame_bg.png") center top no-repeat;
+  background-size: calc(100% - 20px) 100%;
+  display: inline-block;
+  font-size: 15px;
+  line-height: 24px;
+  text-align: center;
+  color: #ffffff;
+  position: absolute;
+  bottom: -12px;
+  right: 40px;
+  white-space: nowrap;
+  isolation: isolate;
+}
+
+#QuestBattleSelect.puellaHistoria.MAIN #questLinkListWrap #questLinkList .quest .pointFrame:before,
+#QuestBattleSelect.puellaHistoria.MAIN #questLinkListWrap #questLinkList .quest .pointFrame:after {
+  width: 12px;
+  height: 24px;
+  display: block;
+  position: absolute;
+  top: 0;
+  content: "";
+  z-index: -1;
+}
+
+#QuestBattleSelect.puellaHistoria.MAIN #questLinkListWrap #questLinkList .quest .pointFrame:before {
+  background: url("../../resource/image_web/common/frame/point_frame_l.png") left top no-repeat;
+  left: 0;
+}
+
+#QuestBattleSelect.puellaHistoria.MAIN #questLinkListWrap #questLinkList .quest .pointFrame:after {
+  background: url("../../resource/image_web/common/frame/point_frame_r.png") left top no-repeat;
+  right: 0;
+}
+
+#QuestBattleSelect.puellaHistoria.MAIN #questLinkListWrap #questLinkList .quest .pointFrame.difficultyFrame {
+  right: 156px;
+}
+
+#QuestBattleSelect.puellaHistoria.MAIN #questLinkListWrap #questLinkList .quest .pointFrame span {
+  display: inline-block;
+  width: 30px;
+  text-align: right;
+  color: #ffffff;
+}
+
+#QuestBattleSelect.puellaHistoriaCommonStory.MAIN #questLinkListWrap #questLinkList .quest {
+  width: 447px;
+}

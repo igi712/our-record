@@ -1,0 +1,264 @@
+@charset "UTF-8";
+/* Pillar of Tomorrow SingleRaid map (#PuellaHistoriaSingleRaid).
+ * Ported faithfully from Magia Record css/quest/PuellaHistoriaLastBattle/SingleRaid.css. */
+
+#PuellaHistoriaSingleRaid,
+#PuellaHistoriaSingleRaid * {
+  box-sizing: border-box;
+  font-weight: 600;
+}
+
+#PuellaHistoriaSingleRaid {
+  position: relative;
+  width: 1024px;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#PuellaHistoriaSingleRaid .mainSec {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+#PuellaHistoriaSingleRaid #mapWrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+#PuellaHistoriaSingleRaid #mapWrap:active {
+  cursor: grabbing;
+}
+
+#PuellaHistoriaSingleRaid #battleInfoSec {
+  width: 350px;
+  height: 410px;
+  position: absolute;
+  top: calc(50% - 205px);
+  right: 0;
+  background: linear-gradient(to top, #f0efed 0%, #ffffff 100%);
+  display: none;
+  padding: 14px 20px;
+  z-index: 40;
+  border-radius: 10px 0 0 10px;
+  box-shadow: -2px 2px 14px rgba(0, 0, 0, 0.35), inset 0 0 0 2px #c8b89a;
+  color: #5b5b5b;
+}
+
+#PuellaHistoriaSingleRaid #battleInfoSec.show {
+  display: block;
+  animation: phPointWrapShow 0.25s ease-in-out 0s 1 both;
+}
+
+#PuellaHistoriaSingleRaid #battleInfoSec.hide {
+  display: block;
+  animation: phPointWrapHide 0.25s ease-in-out 0s 1 both;
+}
+
+#PuellaHistoriaSingleRaid #battleInfoSec .title {
+  font-size: 22px;
+  line-height: 26px;
+  margin: 0 0 2px 0;
+  color: #315774;
+}
+
+#PuellaHistoriaSingleRaid #battleInfoSec .storySubTitle {
+  font-size: 13px;
+  line-height: 16px;
+  margin: 0 0 10px 0;
+  color: #7c6d5c;
+  min-height: 16px;
+}
+
+#PuellaHistoriaSingleRaid #battleInfoSec .common_dl {
+  display: flex;
+  align-items: center;
+  margin: 0 0 8px 0;
+}
+
+#PuellaHistoriaSingleRaid #battleInfoSec .common_dl dt {
+  width: 96px;
+  height: 26px;
+  padding: 0 8px;
+  background: #315774;
+  color: #ffffff;
+  font-size: 13px;
+  line-height: 26px;
+  text-align: center;
+  border-radius: 4px 0 0 4px;
+}
+
+#PuellaHistoriaSingleRaid #battleInfoSec .common_dl dd {
+  width: 82px;
+  height: 26px;
+  margin: 0;
+  background: #ffffff;
+  border: 1px solid #315774;
+  border-left: none;
+  color: #315774;
+  font-size: 15px;
+  line-height: 24px;
+  text-align: center;
+  border-radius: 0 4px 4px 0;
+}
+
+#PuellaHistoriaSingleRaid #battleInfoSec .needAPSec {
+  margin: 0 0 14px 0;
+}
+
+#PuellaHistoriaSingleRaid #battleInfoSec .missionSec {
+  margin: 0 0 6px 0;
+}
+
+#PuellaHistoriaSingleRaid #battleInfoSec .missionSec dt {
+  width: 100%;
+  border-radius: 4px;
+  text-align: left;
+  padding-left: 12px;
+}
+
+#PuellaHistoriaSingleRaid #battleInfoSec .treasure {
+  width: 96px;
+  height: 96px;
+  background: url("../../resource/image_web/page/quest/questBattle/bg_reward.png") left top no-repeat;
+  display: flex;
+  position: absolute;
+  right: 20px;
+  top: 66px;
+  justify-content: center;
+  align-items: center;
+}
+
+#PuellaHistoriaSingleRaid #battleInfoSec .treasure .title {
+  width: 116px;
+  height: 22px;
+  margin: 0;
+  background: url("../../resource/image_web/page/quest/questBattle/mission.png") left top no-repeat;
+  position: absolute;
+  top: -4px;
+  left: -10px;
+}
+
+#PuellaHistoriaSingleRaid #battleInfoSec .treasure .title.clear {
+  background: url("../../resource/image_web/page/quest/questBattle/complete.png") left top no-repeat;
+}
+
+#PuellaHistoriaSingleRaid #battleInfoSec .treasure .itemImg {
+  width: 47px;
+  height: 47px;
+}
+
+#PuellaHistoriaSingleRaid #battleInfoSec .treasure .treasureImg {
+  width: 60px;
+  height: 60px;
+}
+
+#PuellaHistoriaSingleRaid #battleInfoSec .missionDetailSec {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+#PuellaHistoriaSingleRaid #battleInfoSec .missionDetailSec li {
+  padding-left: 36px;
+  position: relative;
+  font-size: 13px;
+  line-height: 20px;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  color: #5b5b5b;
+}
+
+#PuellaHistoriaSingleRaid #battleInfoSec .missionDetailSec li:before {
+  width: 34px;
+  height: 34px;
+  background: url("../../resource/image_web/page/quest/questBattle/mission_star_s_off.png") left top no-repeat;
+  background-size: 34px 34px;
+  display: block;
+  position: absolute;
+  top: 1px;
+  left: -2px;
+  content: "";
+}
+
+#PuellaHistoriaSingleRaid #battleInfoSec .missionDetailSec li.cleared:before {
+  background: url("../../resource/image_web/page/quest/questBattle/mission_star_s_on.png") left top no-repeat;
+  background-size: 34px 34px;
+}
+
+#PuellaHistoriaSingleRaid #battleInfoSec .battleBtnSec {
+  margin: 14px 0 0 0;
+  text-align: center;
+}
+
+#PuellaHistoriaSingleRaid #battleInfoSec .battleBtnSec .battleBtn {
+  display: inline-block;
+}
+
+#PuellaHistoriaSingleRaid #scaleChangePlus,
+#PuellaHistoriaSingleRaid #scaleChangeMinus {
+  width: 70px;
+  height: 62px;
+  position: absolute;
+  bottom: 8px;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: 80%;
+  cursor: pointer;
+  z-index: 30;
+  transition: transform 0.08s ease;
+}
+
+#PuellaHistoriaSingleRaid #scaleChangePlus {
+  right: 70px;
+  background-image: url("../../resource/image_web/page/chara/tree/btn_big_on.png");
+}
+
+#PuellaHistoriaSingleRaid #scaleChangePlus.off {
+  background-image: url("../../resource/image_web/page/chara/tree/btn_big_off.png");
+  cursor: default;
+}
+
+#PuellaHistoriaSingleRaid #scaleChangeMinus {
+  right: 140px;
+  background-image: url("../../resource/image_web/page/chara/tree/btn_small_on.png");
+}
+
+#PuellaHistoriaSingleRaid #scaleChangeMinus.off {
+  background-image: url("../../resource/image_web/page/chara/tree/btn_small_off.png");
+  cursor: default;
+}
+
+#PuellaHistoriaSingleRaid #scaleChangePlus.touch:not(.off),
+#PuellaHistoriaSingleRaid #scaleChangeMinus.touch:not(.off) {
+  transform: scale(0.92);
+}
+
+@keyframes phPointWrapShow {
+  0% {
+    transform: translate3d(400px, 0, 0);
+    opacity: 0.3;
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes phPointWrapHide {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(400px, 0, 0);
+    opacity: 0;
+  }
+}

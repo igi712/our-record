@@ -727,10 +727,15 @@ function setupStoryCollectionView(catalog) {
     contBtn?.classList.toggle('on', continuousPlay);
     midBtn?.classList.toggle('on', Boolean(getStoryBookmark()));
 
-    // Restore previous tab, open accordions, and scroll position (or default to "main")
+    // Restore previous tab, open accordions, and scroll position (or jump to URL-requested tab)
     const savedState = loadStoryCollectionUiState();
     const validTabs = new Set([...tabBtns].map((b) => b.dataset.wrap).filter(Boolean));
-    activeTab = (savedState?.activeTab && validTabs.has(savedState.activeTab)) ? savedState.activeTab : 'main';
+    const hashTabMatch = /^#\/StoryCollection\/([A-Za-z0-9_]+)/.exec(window.location.hash || '');
+    const queryTab = new URLSearchParams((window.location.hash || '').split('?')[1] || '').get('tab');
+    const requestedTab = (hashTabMatch && validTabs.has(hashTabMatch[1]))
+        ? hashTabMatch[1]
+        : (queryTab && validTabs.has(queryTab) ? queryTab : null);
+    activeTab = requestedTab || ((savedState?.activeTab && validTabs.has(savedState.activeTab)) ? savedState.activeTab : 'main');
     renderedTabs = new Set();
     root.querySelectorAll('.listMain .scrollInner').forEach((el) => {
         el.innerHTML = '';

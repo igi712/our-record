@@ -39,6 +39,12 @@ import {
 } from './main-quest.js';
 import { loadSubQuestCatalog } from './sub-quest.js';
 import { loadCharaQuestCatalog } from './chara-quest.js';
+import {
+    loadPuellaHistoriaCatalog,
+    isPuellaHistoriaSectionId,
+    PH_COMMON_BG,
+    PH_TOP_BGM
+} from './puella-historia-top.js';
 
 // Native QuestBattleSelect spawns Live2D at x=280 on 1024px stage (512 - 280 = 232).
 const QUEST_BATTLE_X_OFFSET = -232;
@@ -133,7 +139,7 @@ async function revealSpeakerWithFade(oneShot, token, outfitToken, waitUntilReady
 }
 
 async function spawnSectionSpeaker(section, token, waitUntilReady = null) {
-    const oneShot = await fetchOneShotSpec(section.sectionId);
+    const oneShot = await fetchOneShotSpec(section.oneShotSectionId || section.sectionId);
     if (token !== routeToken) return;
 
     let charaId = Number(section.charaId) || null;
@@ -190,7 +196,7 @@ function setMessageHtml(el, rawMessage) {
     });
 }
 
-function renderBattleList(listEl, section, battles, missionStrings, clearedSet) {
+function renderBattleList(listEl, section, battles, missionStrings, clearedSet, { isPh = false, isPhCommon = false } = {}) {
     listEl.innerHTML = '';
     // Magia Record displays battles in descending order (highest BATTLE N at top)
     const descBattles = [...battles].sort((a, b) => (b.idx - a.idx) || (b.id - a.id));
@@ -214,7 +220,9 @@ function renderBattleList(listEl, section, battles, missionStrings, clearedSet) 
 
         const titleEl = document.createElement('span');
         titleEl.className = 'questTitle c_white';
-        titleEl.textContent = `${isStoryOnly ? 'STORY' : 'BATTLE'} ${battle.idx}`;
+        titleEl.textContent = isPh && battle.title
+            ? battle.title
+            : `${isStoryOnly ? 'STORY' : 'BATTLE'} ${battle.idx}`;
         firstView.appendChild(titleEl);
 
         const starsUl = document.createElement('ul');
@@ -229,7 +237,9 @@ function renderBattleList(listEl, section, battles, missionStrings, clearedSet) 
 
         const secondView = document.createElement('ul');
         secondView.className = 'secondView';
-        const missionIds = Array.isArray(battle.m) ? battle.m : [];
+        const missionIds = Array.isArray(battle.m)
+            ? battle.m
+            : (Array.isArray(battle.missions) ? battle.missions : []);
         for (let i = 0; i < 3; i++) {
             const mLi = document.createElement('li');
             if (isCleared) mLi.className = 'cleared';
@@ -256,6 +266,18 @@ function renderBattleList(listEl, section, battles, missionStrings, clearedSet) 
         };
         treasure.appendChild(img);
         li.appendChild(treasure);
+
+        if (isPh && !isPhCommon) {
+            const diffPill = document.createElement('span');
+            diffPill.className = 'pointFrame difficultyFrame';
+            diffPill.innerHTML = `Diff.<span>${battle.diff || section.difficulty || '-'}</span>`;
+            li.appendChild(diffPill);
+
+            const apPill = document.createElement('span');
+            apPill.className = 'pointFrame apFrame';
+            apPill.innerHTML = `AP:<span>${battle.ap ?? section.ap ?? 0}</span>`;
+            li.appendChild(apPill);
+        }
 
         const touchObj = document.createElement('span');
         touchObj.className = 'touchObj';
@@ -325,6 +347,62 @@ function bindTouchFeedback(root, signal) {
     signal.addEventListener('abort', clear);
 }
 
+function resolvePhSectionView(section, clearedSet, isPhCommon) {
+    const stages = Array.isArray(section?.stages) ? section.stages : null;
+    if (!stages || stages.length === 0) return section;
+
+    let stage = stages[0];
+    const battles = Array.isArray(section.battles) ? section.battles : [];
+    if (isPhCommon) {
+        // Advance through Present Day Kamihama stages 0..6 as preceding episodes clear
+        let maxClearedIdx = -1;
+        for (const b of battles) {
+            if (clearedSet.has(Number(b.id)) && b.idx > maxClearedIdx) {
+                maxClearedIdx = b.idx;
+            }
+        }
+        const targetIdx = Math.min(stages.length - 1, Math.max(0, maxClearedIdx + 1));
+        stage = stages[targetIdx] || stages[0];
+    } else if (stages.length >= 2) {
+        // Eras default to Part 1; switch to Part 2 if all Part 1 battles are cleared
+        // or any Part 2 battle is cleared.
+        const part1Count = Number(section.part1Count) || 0;
+        const part1Battles = battles.filter((b) => b.idx <= part1Count);
+        const part2Battles = battles.filter((b) => b.idx > part1Count);
+        const allPart1Cleared = part1Battles.length > 0 && part1Battles.every((b) => clearedSet.has(Number(b.id)));
+        const anyPart2Cleared = part2Battles.some((b) => clearedSet.has(Number(b.id)));
+        if (allPart1Cleared || anyPart2Cleared) {
+            stage = stages[1];
+        }
+    }
+
+    return {
+        ...section,
+        oneShotSectionId: stage.oneShotSectionId ?? section.oneShotSectionId,
+        areaDetailName: stage.areaDetailName ?? section.areaDetailName,
+        charaId: stage.charaId ?? section.charaId,
+        charaName: stage.charaName ?? section.charaName,
+        message: stage.message ?? section.message,
+        outline: stage.outline ?? section.outline,
+        outlineTitle: stage.outlineTitle ?? section.outlineTitle,
+        outlineCardId: stage.outlineCardId ?? section.outlineCardId,
+    };
+}
+
+function applySectionChrome(root, activeSection) {
+    const areaEl = root.querySelector('.areaDetailName');
+    if (areaEl) {
+        areaEl.textContent = activeSection.areaDetailName || '';
+        areaEl.classList.toggle('empty', !activeSection.areaDetailName);
+    }
+    const charaWrap = root.querySelector('#charaWrap');
+    const charaNameEl = root.querySelector('#charaWrap .charaName');
+    const serifEl = root.querySelector('#charaWrap .serifFont');
+    if (charaNameEl) charaNameEl.textContent = activeSection.charaName || '';
+    if (serifEl) setMessageHtml(serifEl, activeSection.message || '');
+    if (charaWrap) charaWrap.classList.toggle('empty', !activeSection.charaName && !activeSection.message);
+}
+
 export async function enterQuestBattleSelect({ sectionId, fromRoute = null, releaseOutgoing, onConnectingDone, onReveal, onBeforeReveal } = {}) {
     const token = ++routeToken;
     if (activeController) {
@@ -346,37 +424,51 @@ export async function enterQuestBattleSelect({ sectionId, fromRoute = null, rele
     const connectStart = performance.now();
 
     const numSecId = Number(sectionId);
+    const isPhSection = isPuellaHistoriaSectionId(numSecId);
     const isSubSection = numSecId >= 200000 && numSecId < 300000;
     const isCharaSection = numSecId >= 300000 && numSecId < 400000;
     const isCostumeSection = numSecId >= 700000 && numSecId < 800000;
     const isCharaOrCostume = isCharaSection || isCostumeSection;
 
-    const { catalog, index } = isCharaOrCostume
-        ? await loadCharaQuestCatalog()
-        : (isSubSection ? await loadSubQuestCatalog() : await loadMainQuestCatalog());
+    const { catalog, index } = isPhSection
+        ? await loadPuellaHistoriaCatalog()
+        : (isCharaOrCostume
+            ? await loadCharaQuestCatalog()
+            : (isSubSection ? await loadSubQuestCatalog() : await loadMainQuestCatalog()));
     if (token !== routeToken) return;
 
     const found = index.sectionById.get(numSecId);
     if (!found) {
-        window.location.hash = isCharaOrCostume ? '#/CharaQuest' : (isSubSection ? '#/SubQuest' : '#/MainQuest');
+        window.location.hash = isPhSection
+            ? '#/PuellaHistoriaTop'
+            : (isCharaOrCostume ? '#/CharaQuest' : (isSubSection ? '#/SubQuest' : '#/MainQuest'));
         return;
     }
 
-    const { section } = found;
+    const { section: rawSection } = found;
+    const isPhCommon = isPhSection && found.kind === 'common';
+    const initialCleared = getClearedBattleIds();
+    let activeSection = isPhSection ? resolvePhSectionView(rawSection, initialCleared, isPhCommon) : rawSection;
     const chapter = found.chapter || { partNo: 1, chapterNoForView: '' };
-    if (!isSubSection && !isCharaOrCostume && (chapter.chapterType === 'BRANCH' || chapter.chapterType === 'SINGLERAID')) {
+    if (!isPhSection && !isSubSection && !isCharaOrCostume && (chapter.chapterType === 'BRANCH' || chapter.chapterType === 'SINGLERAID')) {
         setActiveSpecialChapterId(chapter.chapterId);
-        setLastMapPointId(section.sectionId);
+        setLastMapPointId(activeSection.sectionId);
     }
-    const mode = (isSubSection || isCharaOrCostume) ? 'NORMAL' : getMainQuestMode();
-    const isChallenge = !isSubSection && !isCharaOrCostume && mode === 'HARD';
-    const battles = getBattlesForMode(section, mode);
+    const mode = (isPhSection || isSubSection || isCharaOrCostume) ? 'NORMAL' : getMainQuestMode();
+    const isChallenge = !isPhSection && !isSubSection && !isCharaOrCostume && mode === 'HARD';
+    const battles = isPhSection
+        ? (Array.isArray(activeSection.battles) ? activeSection.battles : [])
+        : getBattlesForMode(activeSection, mode);
     const allStoryOnly = battles.length > 0 && battles.every((b) => b.type === 'NONE');
     const battleById = new Map(battles.map((b) => [Number(b.id), b]));
 
-    const questType = isCostumeSection ? 'COSTUME' : (isCharaSection ? 'CHARA' : (isSubSection ? 'SUB' : 'MAIN'));
-    root.className = isCharaOrCostume ? questType : `${questType} season${chapter.partNo}`;
-    if (isChallenge) root.classList.add('challenge');
+    if (isPhSection) {
+        root.className = isPhCommon ? 'puellaHistoriaCommonStory MAIN' : 'puellaHistoria MAIN';
+    } else {
+        const questType = isCostumeSection ? 'COSTUME' : (isCharaSection ? 'CHARA' : (isSubSection ? 'SUB' : 'MAIN'));
+        root.className = isCharaOrCostume ? questType : `${questType} season${chapter.partNo}`;
+        if (isChallenge) root.classList.add('challenge');
+    }
     if (allStoryOnly) root.classList.add('questBattleTypeNONE');
 
     const storyTypeTextEl = root.querySelector('#questDetail .storyType .text');
@@ -386,20 +478,10 @@ export async function enterQuestBattleSelect({ sectionId, fromRoute = null, rele
             : (isCharaSection ? 'Chara Story' : (isSubSection ? 'Another Story' : 'Main Story'));
     }
 
-    // Area location pill
-    const areaEl = root.querySelector('.areaDetailName');
-    if (areaEl) {
-        areaEl.textContent = section.areaDetailName || '';
-        areaEl.classList.toggle('empty', !section.areaDetailName);
-    }
+    // Area location pill + Speaker dialogue box
+    applySectionChrome(root, activeSection);
 
-    // Speaker dialogue box
-    const charaWrap = root.querySelector('#charaWrap');
-    const charaNameEl = root.querySelector('#charaWrap .charaName');
-    const serifEl = root.querySelector('#charaWrap .serifFont');
-    if (charaNameEl) charaNameEl.textContent = section.charaName || '';
-    if (serifEl) setMessageHtml(serifEl, section.message || '');
-    if (charaWrap) charaWrap.classList.toggle('empty', !section.charaName && !section.message);
+    const section = activeSection;
 
     // Header badge, title, difficulty, AP
     const chLabelWrap = root.querySelector('#questDetail .chapterLabelWrap');
@@ -460,13 +542,19 @@ export async function enterQuestBattleSelect({ sectionId, fromRoute = null, rele
     const scrollWrap = root.querySelector('#questLinkListWrap .hiddenWrap');
     if (listEl) {
         listEl.className = 'scrollInner first';
-        renderBattleList(listEl, section, battles, catalog.missions || [], getClearedBattleIds());
+        renderBattleList(listEl, section, battles, catalog.missions || [], getClearedBattleIds(), { isPh: isPhSection, isPhCommon });
     }
 
-    // Preload story background (bg_adv_<imagePath>.jpg) while Connecting... is shown
-    const bgTarget = section.imagePath
-        ? { id: `story:bg_adv_${section.imagePath}`, dir: 'story', file: `bg_adv_${section.imagePath}.jpg` }
-        : null;
+    const sectionBgm = isPhCommon
+        ? PH_TOP_BGM
+        : (isPhSection && section.bgm ? section.bgm : QUEST_BGM);
+
+    // Preload background (web_PuellaHistoria_19093_01.ExportJson for Present Day Kamihama, else bg_adv_<imagePath>.jpg)
+    const bgTarget = isPhCommon
+        ? PH_COMMON_BG
+        : (section.imagePath
+            ? { id: `story:bg_adv_${section.imagePath}`, dir: 'story', file: `bg_adv_${section.imagePath}.jpg` }
+            : null);
     if (bgTarget) {
         try {
             await preloadBg(bgTarget);
@@ -497,7 +585,7 @@ export async function enterQuestBattleSelect({ sectionId, fromRoute = null, rele
         await removeBg();
         if (token !== routeToken) return;
 
-        startBgm(QUEST_BGM);
+        startBgm(sectionBgm);
 
         await waitMs(180);
         if (token !== routeToken) return;
@@ -522,7 +610,7 @@ export async function enterQuestBattleSelect({ sectionId, fromRoute = null, rele
         onConnectingDone?.();
         releaseOutgoing?.();
         clearStageModels();
-        startBgm(QUEST_BGM);
+        startBgm(sectionBgm);
 
         spawnSectionSpeaker(section, token, uiFadeDonePromise);
 
@@ -548,7 +636,8 @@ export async function enterQuestBattleSelect({ sectionId, fromRoute = null, rele
         openStoryOutlinePopup({
             title: section.outlineTitle || section.title,
             outline: section.outline,
-            defaultCardId: section.defaultCardId || 10011
+            defaultCardId: section.outlineCardId || section.defaultCardId || 10011,
+            variant: isPhSection ? 'puellaHistoria' : ''
         });
     }
 
@@ -558,6 +647,16 @@ export async function enterQuestBattleSelect({ sectionId, fromRoute = null, rele
 
     bindTouchFeedback(root, signal);
     if (scrollWrap) bindDragScroll(scrollWrap, signal);
+
+    // Puella Historia Archive & Title buttons
+    root.querySelector('#archiveBtn')?.addEventListener('click', () => {
+        if (isDragScrollActive()) return;
+        window.location.hash = '#/StoryCollection/puellaHistoria';
+    }, { signal });
+    root.querySelector('#questDetail .puellaHistoriaTitleImg')?.addEventListener('click', () => {
+        if (isDragScrollActive()) return;
+        window.location.hash = '#/PuellaHistoriaTop';
+    }, { signal });
 
     // Missions view toggle
     root.querySelector('#questDetail .missionBtn')?.addEventListener('click', () => {
@@ -604,23 +703,38 @@ export async function enterQuestBattleSelect({ sectionId, fromRoute = null, rele
 
         try {
             await playStory(storyIds, {
-                title: `${section.title} (${battle.type === 'NONE' ? 'STORY' : 'BATTLE'} ${battle.idx})`,
+                title: `${section.title} (${isPhSection && battle.title ? battle.title : `${battle.type === 'NONE' ? 'STORY' : 'BATTLE'} ${battle.idx}`})`,
                 allowSave: false
             });
             if (token !== routeToken) return;
             markBattleCleared(battleId);
+            const updatedCleared = getClearedBattleIds();
             const curScroll = scrollWrap ? scrollWrap.scrollTop : 0;
-            renderBattleList(listEl, section, battles, catalog.missions || [], getClearedBattleIds());
+            renderBattleList(listEl, activeSection, battles, catalog.missions || [], updatedCleared, { isPh: isPhSection, isPhCommon });
             if (scrollWrap) scrollWrap.scrollTop = curScroll;
-            // Ensure speaker Live2D remains visible after story overlay restores stage
-            for (const m of getActiveModelEntries()) {
-                if (m && !m.destroyed) m.visible = true;
+            if (isPhSection) {
+                const nextSection = resolvePhSectionView(rawSection, updatedCleared, isPhCommon);
+                const speakerChanged = nextSection.oneShotSectionId !== activeSection.oneShotSectionId;
+                activeSection = nextSection;
+                applySectionChrome(root, activeSection);
+                if (speakerChanged) {
+                    spawnSectionSpeaker(activeSection, token);
+                } else {
+                    for (const m of getActiveModelEntries()) {
+                        if (m && !m.destroyed) m.visible = true;
+                    }
+                }
+            } else {
+                // Ensure speaker Live2D remains visible after story overlay restores stage
+                for (const m of getActiveModelEntries()) {
+                    if (m && !m.destroyed) m.visible = true;
+                }
             }
-            startBgm(QUEST_BGM, { autoplay: true }).catch(() => {});
+            startBgm(sectionBgm, { autoplay: true }).catch(() => {});
         } catch (err) {
             console.warn('[quest-battle-select] Story playback failed:', storyIds, err);
             if (token === routeToken) {
-                startBgm(QUEST_BGM, { autoplay: true }).catch(() => {});
+                startBgm(sectionBgm, { autoplay: true }).catch(() => {});
                 openStoryNoticePopup({
                     title: 'Story Unavailable',
                     message: 'Could not load this story scenario.'

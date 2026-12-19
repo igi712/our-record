@@ -80,7 +80,9 @@ const TOUCH_SELECTOR = [
     '#popupArea #stillListPopup .popupCloseBtn',
     '#popupArea #stillListPopup .arrow',
     '#popupArea #stillListPopup .imageWrap[data-index]',
-    '#popupArea #storyNoticePop .popupCloseBtn'
+    '#popupArea #storyNoticePop .popupCloseBtn',
+    '#popupArea .puellaHistoriaOverviewPopup .decideBtn',
+    '#popupArea .puellaHistoriaOverviewPopup .popupCloseBtn'
 ].join(', ');
 
 let popupArea = null;
@@ -212,7 +214,8 @@ export function closeStoryPopup() {
     if (
         activePopup?.kind === 'storyOutline' ||
         activePopup?.kind === 'storyGallery' ||
-        activePopup?.kind === 'storyNotice'
+        activePopup?.kind === 'storyNotice' ||
+        activePopup?.kind === 'puellaHistoriaOverview'
     ) {
         closeActivePopup({ immediate: true });
     } else {
@@ -297,18 +300,27 @@ async function loadOutlineCardArt(imgEl, cardId) {
     imgEl.src = url;
 }
 
-export function openStoryOutlinePopup({ title = '', outline = '', defaultCardId = 10011 } = {}) {
+export function openStoryOutlinePopup({ title = '', outline = '', defaultCardId = 10011, variant = '' } = {}) {
     if (activePopup) closeActivePopup({ immediate: true });
     const area = ensurePopupArea();
 
+    const isPh = variant === 'puellaHistoria';
     const el = document.createElement('div');
-    el.className = 'popupContent open typeA storyOutlinePop';
+    el.className = isPh
+        ? 'popupContent open typeA storyOutlinePop puellaHistoriaOutlinePopup'
+        : 'popupContent open typeA storyOutlinePop';
 
     const inner = document.createElement('div');
     inner.className = 'popupInner';
 
     const outlineRoot = document.createElement('div');
     outlineRoot.id = 'outline';
+
+    if (isPh) {
+        const bgWrap = document.createElement('div');
+        bgWrap.className = 'bgWrap';
+        inner.appendChild(bgWrap);
+    }
 
     const closeX = document.createElement('span');
     closeX.className = 'closeDefault se_cancel popupCloseBtn TE';
@@ -360,6 +372,77 @@ export function openStoryOutlinePopup({ title = '', outline = '', defaultCardId 
     if (imgEl && defaultCardId) {
         loadOutlineCardArt(imgEl, defaultCardId);
     }
+}
+
+export function openPuellaHistoriaOverviewPopup({ title = '', text = '', img = '', decideText = 'Enter Era', onDecide = null } = {}) {
+    if (activePopup) closeActivePopup({ immediate: true });
+    const area = ensurePopupArea();
+
+    const el = document.createElement('div');
+    el.className = 'popupContent open typeA puellaHistoriaOverviewPop';
+
+    const inner = document.createElement('div');
+    inner.className = 'popupInner puellaHistoriaOverviewPopup';
+
+    const bgWrap = document.createElement('div');
+    bgWrap.className = 'bgWrap';
+    inner.appendChild(bgWrap);
+
+    const closeX = document.createElement('span');
+    closeX.className = 'closeDefault se_cancel popupCloseBtn TE';
+    inner.appendChild(closeX);
+
+    const titleEl = document.createElement('p');
+    titleEl.id = 'popupInfoDetailTitle';
+    titleEl.className = 'popupTitle common_title';
+    titleEl.textContent = title;
+    inner.appendChild(titleEl);
+
+    if (img) {
+        const imgWrap = document.createElement('div');
+        imgWrap.className = 'mainImage';
+        const imgEl = document.createElement('img');
+        imgEl.alt = '';
+        imgEl.src = img;
+        imgWrap.appendChild(imgEl);
+        inner.appendChild(imgWrap);
+    }
+
+    const textArea = document.createElement('div');
+    textArea.className = 'popupTextArea';
+    const lines = String(text || '').replace(/＠/g, '\n').split('\n');
+    lines.forEach((line, idx) => {
+        if (idx > 0) textArea.appendChild(document.createElement('br'));
+        textArea.appendChild(document.createTextNode(line));
+    });
+    inner.appendChild(textArea);
+
+    const btnTable = document.createElement('table');
+    btnTable.className = 'popupBtnArea';
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    const decideBtn = document.createElement('span');
+    decideBtn.className = 'decideBtn btn b_puellaHistoria TE se_decide';
+    decideBtn.textContent = decideText;
+    td.appendChild(decideBtn);
+    tr.appendChild(td);
+    btnTable.appendChild(tr);
+    inner.appendChild(btnTable);
+
+    el.appendChild(inner);
+    area.appendChild(el);
+
+    applyPopupScale(inner);
+
+    const curtain = area.querySelector('#popupCurtain');
+    if (curtain) curtain.classList.add('show');
+    activePopup = {
+        kind: 'puellaHistoriaOverview',
+        el,
+        canClose: true,
+        onDecide: typeof onDecide === 'function' ? onDecide : null
+    };
+    bindEvents();
 }
 
 async function openStillDetail(imgRelPath) {
@@ -1278,6 +1361,20 @@ function onPopupClick(e) {
             const gallery = activePopup.getCurrentGallery();
             const imgPath = gallery?.stillList?.[idx];
             if (imgPath) openStillDetail(imgPath);
+            return;
+        }
+    }
+
+    if (activePopup.kind === 'puellaHistoriaOverview') {
+        if (e.target.closest('.puellaHistoriaOverviewPopup .decideBtn')) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (activePopup.decided) return;
+            activePopup.decided = true;
+            // Keep the Overview dialog visible underneath the ripple animation while
+            // fading to white (matches original MirrorPartsView.js); route teardown closes it.
+            const cb = activePopup.onDecide;
+            if (cb) cb();
             return;
         }
     }

@@ -29,6 +29,7 @@ const OUTPUT_CATALOG = path.join(REPO, 'assets', 'mainQuestCatalog.json');
 const OUTPUT_SUB_CATALOG = path.join(REPO, 'assets', 'subQuestCatalog.json');
 const OUTPUT_CHARA_CATALOG = path.join(REPO, 'assets', 'charaQuestCatalog.json');
 const OUTPUT_EVENT_CATALOG = path.join(REPO, 'assets', 'eventQuestCatalog.json');
+const OUTPUT_PH_CATALOG = path.join(REPO, 'assets', 'puellaHistoriaCatalog.json');
 const OUTPUT_IMG_DIR = path.join(REPO, 'magica', 'resource', 'image_web');
 const MARE_ONESHOT_DIR = path.join(REPO, 'assets', 'ma-re-data', 'resource', 'scenario', 'json', 'oneShot');
 
@@ -1255,6 +1256,374 @@ function buildEventQuestCatalog() {
     return { eventCatalog, eventRewardItemCodes: rewardItemCodes };
 }
 
+function buildPuellaHistoriaCatalog() {
+    const userSections = readJson(path.join(CONNECT_DIR, 'userSectionList.json'), []);
+    const userBattles = readJson(path.join(CONNECT_DIR, 'userQuestBattleList.json'), []);
+    const enSectionsArr = readJson(path.join(EN_DATA_DIR, 'sectionList.json'), []);
+    const enSectionMap = new Map(enSectionsArr.map((s) => [Number(s.sectionId), s]));
+    const storyCatalog = readJson(path.join(REPO, 'assets', 'storyCatalog.json'), {});
+    const charaList = readJson(path.join(REPO, 'assets', 'charaList.json'), []);
+    const charaCards = readJson(path.join(REPO, 'assets', 'charaCards.json'), []);
+    const charaCardMap = new Map();
+    for (const entry of (Array.isArray(charaCards) ? charaCards : Object.values(charaCards || {}))) {
+        const cid = entry?.charaId ?? entry?.id;
+        const cardId = entry?.displayCardId ?? entry?.cardId;
+        if (cid != null && cardId != null) charaCardMap.set(Number(cid), Number(cardId));
+    }
+    const overviewJson = readJson(
+        path.join(PARENT, 'assets', 'puella-historia', 'magica', 'resource', 'image_web', '_json', 'puellaHistoria', 'overview.json'),
+        { overviewList: {} }
+    );
+    const { bareToFull } = indexScenarioIds();
+
+    const charaNameMap = new Map();
+    const charaEntries = Array.isArray(charaList) ? charaList : Object.values(charaList || {});
+    for (const c of charaEntries) {
+        const cid = c?.id ?? c?.charaId;
+        if (c && cid != null && c.name) {
+            charaNameMap.set(Number(cid), String(c.name));
+        }
+    }
+
+    const sectionMap = new Map();
+    for (const us of userSections) {
+        if (us?.section) sectionMap.set(Number(us.sectionId || us.section.sectionId), us.section);
+    }
+
+    const battlesBySection = new Map();
+    for (const ub of userBattles) {
+        const qb = ub.questBattle;
+        if (!qb) continue;
+        const secId = Number(qb.sectionId);
+        if (!battlesBySection.has(secId)) battlesBySection.set(secId, []);
+        battlesBySection.get(secId).push(qb);
+    }
+
+    const phStoryEntries = new Map();
+    for (const entry of (storyCatalog.puellaHistoria || [])) {
+        phStoryEntries.set(Number(entry.eventId), entry);
+    }
+
+    const missionStringToIdx = new Map();
+    const missionStrings = [];
+    function internMission(text) {
+        if (!text) return -1;
+        let idx = missionStringToIdx.get(text);
+        if (idx === undefined) {
+            idx = missionStrings.length;
+            missionStrings.push(text);
+            missionStringToIdx.set(text, idx);
+        }
+        return idx;
+    }
+
+    function resolveStoryFullId(rawId) {
+        if (!rawId) return null;
+        const str = String(rawId).trim();
+        if (!str) return null;
+        if (str.includes('_')) return str;
+        return bareToFull.get(str) || str;
+    }
+
+    function splitStoryIds(raw) {
+        if (!raw) return [];
+        return String(raw).split(/[,:]/).map((s) => resolveStoryFullId(s)).filter(Boolean);
+    }
+
+    const rewardItemCodes = new Set();
+
+    // 1. Present Day Kamihama (puellaHistoriaNum: 99, section 103401..103407)
+    // Dynamic stages advance speaker/location/dialogue/outline as episodes are cleared.
+    const commonSec = sectionMap.get(103401) || {};
+    const commonEpisodes = [
+        { idx: 0, title: 'Prologue', storyId: resolveStoryFullId('103401-1') },
+        { idx: 1, title: 'Ep. 1', storyId: resolveStoryFullId('103402-1') },
+        { idx: 2, title: 'Ep. 2', storyId: resolveStoryFullId('103403-1') },
+        { idx: 3, title: 'Ep. 3', storyId: resolveStoryFullId('103404-1') },
+        { idx: 4, title: 'Ep. 4', storyId: resolveStoryFullId('103405-1') },
+        { idx: 5, title: 'Ep. 5', storyId: resolveStoryFullId('103406-1') },
+        { idx: 6, title: 'Ep. 6', storyId: resolveStoryFullId('103407-1') },
+    ].filter((ep) => ep.storyId);
+
+    const commonStageMeta = [
+        { stageIdx: 0, sectionId: 103401, charaId: 1020 },
+        { stageIdx: 1, sectionId: 103402, charaId: 1016 },
+        { stageIdx: 2, sectionId: 103403, charaId: 1017 },
+        { stageIdx: 3, sectionId: 103404, charaId: 1020 },
+        { stageIdx: 4, sectionId: 103405, charaId: 1002 },
+        { stageIdx: 5, sectionId: 103406, charaId: 1005 },
+        { stageIdx: 6, sectionId: 103407, charaId: 1002 },
+    ];
+    const commonStages = commonStageMeta.map((sm) => {
+        const enSt = enSectionMap.get(sm.sectionId) || {};
+        const fallbackCardId = charaCardMap.get(sm.charaId) || (sm.charaId === 1002 ? 10022 : 10204);
+        return {
+            stageIdx: sm.stageIdx,
+            sectionId: sm.sectionId,
+            oneShotSectionId: sm.sectionId,
+            areaDetailName: enSt.areaDetailName || '',
+            charaId: sm.charaId,
+            charaName: enSt.charaName || charaNameMap.get(sm.charaId) || '',
+            message: enSt.message || '',
+            outline: enSt.outline || '',
+            outlineTitle: enSt.title || 'Present Day Kamihama',
+            outlineCardId: fallbackCardId,
+        };
+    });
+    const firstCommonStage = commonStages[0];
+
+    const commonStory = {
+        sectionId: 103401,
+        oneShotSectionId: firstCommonStage.oneShotSectionId,
+        num: 99,
+        title: firstCommonStage.outlineTitle || 'Present Day Kamihama',
+        jpTitle: commonSec.title || '現代神浜編',
+        areaDetailName: firstCommonStage.areaDetailName,
+        imagePath: commonSec.imagePath || '19093',
+        charaId: firstCommonStage.charaId,
+        charaName: firstCommonStage.charaName,
+        message: firstCommonStage.message,
+        outline: firstCommonStage.outline,
+        outlineTitle: firstCommonStage.outlineTitle,
+        outlineCardId: firstCommonStage.outlineCardId,
+        stages: commonStages,
+        ap: 0,
+        difficulty: 1,
+        battles: commonEpisodes.map((ep) => ({
+            id: 1034010 + ep.idx + 1,
+            idx: ep.idx,
+            title: ep.title,
+            type: 'NONE',
+            ap: 0,
+            diff: 1,
+            stories: [ep.storyId],
+            missions: [-1, -1, -1],
+            rc: '',
+            chest: 'bronze_close',
+        })),
+    };
+
+    // 2. The 6 Historical Eras (puellaHistoriaNum: 1..6, sections 103501..104001)
+    // Default stage is Part 1 (103X01); advances dynamically to Part 2 (103X02) once all
+    // Part 1 battles are cleared or any Part 2 battle is cleared.
+    const eraMeta = [
+        { num: 1, sectionId: 103501, part1CharaId: 1045, part2SectionId: 103502, part2CharaId: 1046, eventId: 1183, bgm: 'bgm01_battle05_hca.hca', defaultTitle: 'Battle Maidens of Kamihama' },
+        { num: 2, sectionId: 103601, part1CharaId: 1025, part2SectionId: 103602, part2CharaId: 1048, eventId: 1186, bgm: 'bgm03_story08_hca.hca', defaultTitle: 'Mirage of Alexandria' },
+        { num: 3, sectionId: 103701, part1CharaId: 1049, part2SectionId: 103702, part2CharaId: 1050, eventId: 1190, bgm: 'bgm01_battle04_hca.hca', defaultTitle: 'Valkyrie of Vik' },
+        { num: 4, sectionId: 103801, part1CharaId: 1051, part2SectionId: 103802, part2CharaId: 1051, eventId: 1191, bgm: 'bgm03_story18_hca.hca', defaultTitle: 'Rakshasi of Tibet' },
+        { num: 5, sectionId: 103901, part1CharaId: 1052, part2SectionId: 103902, part2CharaId: 1052, eventId: 1194, bgm: 'bgm05_event10_hca.hca', defaultTitle: 'Heiress of Yamatai' },
+        { num: 6, sectionId: 104001, part1CharaId: 1053, part2SectionId: 104002, part2CharaId: 1053, eventId: 1196, bgm: 'bgm23_magus02_hca.hca', defaultTitle: 'Sweetheart of Pax Romana' },
+    ];
+
+    const eras = eraMeta.map((meta) => {
+        const sec = sectionMap.get(meta.sectionId) || {};
+        const enPart1 = enSectionMap.get(meta.sectionId) || {};
+        const enPart2 = enSectionMap.get(meta.part2SectionId) || enPart1;
+        const storyEntry = phStoryEntries.get(meta.eventId) || { eventName: '', storyList: [] };
+        const ov = overviewJson.overviewList?.[String(meta.num)] || {};
+        const rawTitle = enPart1.title
+            || enPart2.title
+            || String(storyEntry.eventName || '').replace(/^Puella Historia:\s*/i, '').trim()
+            || meta.defaultTitle;
+
+        const rawBattles = (battlesBySection.get(meta.sectionId) || [])
+            .slice()
+            .sort((a, b) => (Number(a.sectionIndex) || 0) - (Number(b.sectionIndex) || 0));
+
+        const coveredStories = new Set();
+        const battles = [];
+
+        // Integrate OP (51XX10-0) into the start of BATTLE 1 (no standalone OP row in game)
+        const opItem = (storyEntry.storyList || []).find((s) => /^OP$/i.test(String(s.storyTitle || '').trim()));
+        const opIds = opItem ? splitStoryIds(opItem.storyIds) : [];
+        opIds.forEach((id) => coveredStories.add(id.split('_')[0]));
+
+        let defaultMissions = [-1, -1, -1];
+        let defaultRc = 'ITEM_PRESENTED_MONEY_3';
+        let defaultAp = Number(sec.ap) || 10;
+        let defaultDiff = Number(sec.difficulty) || 30;
+
+        rawBattles.forEach((qb, i) => {
+            const idx = i + 1;
+            const stories = i === 0 ? [...opIds] : [];
+            for (const key of ['startStory', 'onlyStory', 'endStory']) {
+                const raw = qb[key];
+                if (!raw) continue;
+                const full = resolveStoryFullId(raw);
+                if (full && !stories.includes(full)) {
+                    stories.push(full);
+                    coveredStories.add(full.split('_')[0]);
+                }
+            }
+            const missions = [1, 2, 3].map((n) => {
+                const code = qb[`mission${n}`];
+                const jpDesc = qb[`missionMaster${n}`]?.description || '';
+                return internMission(translateMissionDesc(code, jpDesc));
+            });
+            const rc = qb.missionRewardCode || defaultRc;
+            if (rc) rewardItemCodes.add(rc);
+            if (i === 0) {
+                defaultMissions = missions;
+                defaultRc = rc;
+                defaultAp = Number(qb.ap ?? sec.ap) || 10;
+                defaultDiff = Number(qb.difficulty ?? sec.difficulty) || 30;
+            }
+            battles.push({
+                id: Number(qb.questBattleId),
+                idx,
+                title: qb.questBattleType === 'NONE' ? `STORY ${idx}` : `BATTLE ${idx}`,
+                type: qb.questBattleType || 'NORMAL',
+                ap: Number(qb.ap ?? sec.ap) || 10,
+                diff: Number(qb.difficulty ?? sec.difficulty) || 30,
+                stories,
+                missions,
+                rc,
+                chest: 'bronze_close',
+            });
+        });
+
+        const part1Count = battles.length;
+
+        // Append remaining Part 2 episodes as numbered BATTLE rows matching Part 1's missions/rewards/AP/diff
+        let nextIdx = battles.length + 1;
+        for (const item of (storyEntry.storyList || [])) {
+            const ids = splitStoryIds(item.storyIds);
+            const uncovered = ids.filter((id) => !coveredStories.has(id.split('_')[0]));
+            if (uncovered.length === 0) continue;
+            ids.forEach((id) => coveredStories.add(id.split('_')[0]));
+            if (defaultRc) rewardItemCodes.add(defaultRc);
+            battles.push({
+                id: meta.sectionId * 100 + nextIdx,
+                idx: nextIdx,
+                title: `BATTLE ${nextIdx}`,
+                type: 'NORMAL',
+                ap: defaultAp,
+                diff: defaultDiff,
+                stories: ids,
+                missions: defaultMissions,
+                rc: defaultRc,
+                chest: 'bronze_close',
+            });
+            nextIdx++;
+        }
+
+        const stages = [
+            {
+                part: 1,
+                sectionId: meta.sectionId,
+                oneShotSectionId: meta.sectionId,
+                areaDetailName: enPart1.areaDetailName || sec.areaDetailName || '',
+                charaId: meta.part1CharaId,
+                charaName: enPart1.charaName || charaNameMap.get(meta.part1CharaId) || sec.charaName || '',
+                message: enPart1.message || sec.message || '',
+            },
+            {
+                part: 2,
+                sectionId: meta.part2SectionId,
+                oneShotSectionId: meta.part2SectionId,
+                areaDetailName: enPart2.areaDetailName || enPart1.areaDetailName || sec.areaDetailName || '',
+                charaId: meta.part2CharaId,
+                charaName: enPart2.charaName || charaNameMap.get(meta.part2CharaId) || '',
+                message: enPart2.message || enPart1.message || '',
+            },
+        ];
+
+        return {
+            num: meta.num,
+            sectionId: meta.sectionId,
+            oneShotSectionId: stages[0].oneShotSectionId,
+            eventId: meta.eventId,
+            bgm: meta.bgm,
+            title: rawTitle,
+            jpTitle: sec.title || '',
+            areaDetailName: stages[0].areaDetailName,
+            imagePath: sec.imagePath || '',
+            charaId: stages[0].charaId,
+            charaName: stages[0].charaName,
+            message: stages[0].message,
+            part1Count,
+            stages,
+            ap: Number(sec.ap) || 10,
+            difficulty: Number(sec.difficulty) || 30,
+            overview: {
+                title: ov.title || rawTitle,
+                text: String(ov.mainText || '').replace(/＠/g, '\n'),
+                img: ov.img ? String(ov.img).replace(/^\//, '') : `page/quest/puellaHistoria/top/synopsis_s_0${meta.num}.png`,
+            },
+            battles,
+        };
+    });
+
+    // 3. Pillar of Tomorrow (SingleRaid, eventId: 99)
+    // Fixed coordinates verified verbatim from lastBattle/Model.js
+    const lastEntry = phStoryEntries.get(99) || { storyList: [] };
+    const raidCoords = [
+        { x: 742, y: 1662 },
+        { x: 918, y: 1514 },
+        { x: 1129, y: 1426 },
+        { x: 1296, y: 1330 },
+        { x: 994, y: 1291 },
+        { x: 1197, y: 1211 },
+        { x: 1062, y: 1101 },
+        { x: 1120, y: 861 },
+    ];
+    const raidMissions = [
+        internMission('Clear without losing any Magical Girls'),
+        internMission('Clear within 15 Turn(s)'),
+        internMission('Clear without using a Continue'),
+    ];
+    const raidPoints = raidCoords.map((pt, i) => {
+        const isLast = i === raidCoords.length - 1;
+        const pointId = 10 + i;
+        const stories = isLast
+            ? [resolveStoryFullId('519810-1'), resolveStoryFullId('519810-2')].filter(Boolean)
+            : [resolveStoryFullId(`104101-${i + 1}`)].filter(Boolean);
+        return {
+            pointId,
+            dayId: String(i + 1),
+            battleNo: i + 1,
+            iconType: isLast ? 'LAST' : 'BOSS',
+            x: pt.x,
+            y: pt.y,
+            title: isLast ? 'Ep.9 & Epilogue' : `Ep.${i + 2}`,
+            ap: 10,
+            diff: isLast ? 100 : 60 + i * 5,
+            rc: 'ITEM_PRESENTED_MONEY_3',
+            chest: 'bronze_close',
+            missions: raidMissions,
+            stories,
+        };
+    });
+    rewardItemCodes.add('ITEM_PRESENTED_MONEY_3');
+
+    const lastBattle = {
+        eventId: 99,
+        title: lastEntry.eventName || 'Pillar of Tomorrow',
+        bgm: 'bgm22_battle07_hca.hca',
+        openingStoryId: resolveStoryFullId('519810-0'),
+        epilogueStoryIds: [resolveStoryFullId('519810-1'), resolveStoryFullId('519810-2')].filter(Boolean),
+        points: raidPoints,
+        specials: (lastEntry.storyList || [])
+            .filter((s) => String(s.storyIds || '').includes('519810-1'))
+            .filter((s) => /519810-1[1-8]/.test(String(s.storyIds || '')))
+            .map((s) => ({ title: s.storyTitle, storyIds: splitStoryIds(s.storyIds) })),
+    };
+
+    const phCatalog = {
+        prologueStoryId: resolveStoryFullId('103401-1'),
+        missions: missionStrings,
+        commonStory,
+        eras,
+        lastBattle,
+    };
+
+    ensureDir(path.dirname(OUTPUT_PH_CATALOG));
+    fs.writeFileSync(OUTPUT_PH_CATALOG, JSON.stringify(phCatalog));
+    const kb = (fs.statSync(OUTPUT_PH_CATALOG).size / 1024).toFixed(1);
+    console.log(`[catalog] Wrote ${OUTPUT_PH_CATALOG} (${kb} KB) — ${eras.length} eras, ${commonStory.battles.length} common episodes, ${raidPoints.length} raid points`);
+    return { phCatalog, phRewardItemCodes: rewardItemCodes };
+}
+
 function copyQuestSprites(catalog, rewardItemCodes) {
     const assets = [
         // Bottom tab bar + common quest chrome
@@ -1404,6 +1773,44 @@ function copyQuestSprites(catalog, rewardItemCodes) {
         'page/quest/week/bg_chapter_compose_a.png',
         'page/quest/week/week_header_a.png',
         'page/quest/week/bg_quest_battle_compose.png',
+
+        // Puella Historia hub, popups, ripple, chapter list & SingleRaid drawer chrome
+        'page/quest/puellaHistoria/archives/story_collection_commontitle.png',
+        'page/quest/puellaHistoria/commonStory/bg_puellahistoria_page_title_a.png',
+        'page/quest/puellaHistoria/commonStory/bg_quest_story.png',
+        'page/quest/puellaHistoria/commonStory/btn_puellahistoria.png',
+        'page/quest/puellaHistoria/top/bg_popup_title_c.png',
+        'page/quest/puellaHistoria/top/bg_popup_title_l.png',
+        'page/quest/puellaHistoria/top/bg_popup_title_r.png',
+        'page/quest/puellaHistoria/top/btn_main.png',
+        'page/quest/puellaHistoria/top/btn_turquoise_c.png',
+        'page/quest/puellaHistoria/top/btn_turquoise_l.png',
+        'page/quest/puellaHistoria/top/btn_turquoise_r.png',
+        'page/quest/puellaHistoria/top/efe_circle_01.png',
+        'page/quest/puellaHistoria/top/efe_circle_02.png',
+        'page/quest/puellaHistoria/top/efe_circle_03.png',
+        'page/quest/puellaHistoria/top/efe_circle_04.png',
+        'page/quest/puellaHistoria/top/event_pop.png',
+        'page/quest/puellaHistoria/top/popup_01.png',
+        'page/quest/puellaHistoria/top/popup_window_L.png',
+        'page/quest/puellaHistoria/top/popup_window_M.png',
+        'page/quest/puellaHistoria/top/popup_window_R.png',
+        'page/quest/puellaHistoria/top/popup_window_overview.png',
+        'page/quest/puellaHistoria/top/synopsis_s_01.png',
+        'page/quest/puellaHistoria/top/synopsis_s_02.png',
+        'page/quest/puellaHistoria/top/synopsis_s_03.png',
+        'page/quest/puellaHistoria/top/synopsis_s_04.png',
+        'page/quest/puellaHistoria/top/synopsis_s_05.png',
+        'page/quest/puellaHistoria/top/synopsis_s_06.png',
+        'page/quest/puellaHistoria/top/tab_mapquest.png',
+        'page/quest/puellaHistoria/top/tab_mapquest_off.png',
+        'page/quest/puellaHistoria/top/tab_turquoise.png',
+        'page/quest/puellaHistoria/top/tab_turquoise_gray.png',
+        'page/quest/questBattle/bg_reward.png',
+        'page/quest/questBattle/mission.png',
+        'page/quest/questBattle/complete.png',
+        'page/quest/questBattle/mission_star_s_on.png',
+        'page/quest/questBattle/mission_star_s_off.png',
     ];
 
     // Chapter title graphics (chapter_11_a.png..chapter_23_a.png and chapter_24.png..chapter_33.png)
@@ -1466,5 +1873,6 @@ const { catalog, rewardItemCodes } = buildMainQuestCatalog();
 const { subRewardItemCodes } = buildSubQuestCatalog();
 const { charaRewardItemCodes } = buildCharaQuestCatalog();
 const { eventRewardItemCodes } = buildEventQuestCatalog();
-const allRewardItemCodes = new Set([...rewardItemCodes, ...subRewardItemCodes, ...charaRewardItemCodes, ...eventRewardItemCodes]);
+const { phRewardItemCodes } = buildPuellaHistoriaCatalog();
+const allRewardItemCodes = new Set([...rewardItemCodes, ...subRewardItemCodes, ...charaRewardItemCodes, ...eventRewardItemCodes, ...phRewardItemCodes]);
 copyQuestSprites(catalog, allRewardItemCodes);
