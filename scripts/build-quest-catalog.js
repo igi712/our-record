@@ -28,6 +28,7 @@ const MARE_ADV_DIR = path.join(REPO, 'assets', 'ma-re-data', 'resource', 'scenar
 const OUTPUT_CATALOG = path.join(REPO, 'assets', 'mainQuestCatalog.json');
 const OUTPUT_SUB_CATALOG = path.join(REPO, 'assets', 'subQuestCatalog.json');
 const OUTPUT_CHARA_CATALOG = path.join(REPO, 'assets', 'charaQuestCatalog.json');
+const OUTPUT_EVENT_CATALOG = path.join(REPO, 'assets', 'eventQuestCatalog.json');
 const OUTPUT_IMG_DIR = path.join(REPO, 'magica', 'resource', 'image_web');
 const MARE_ONESHOT_DIR = path.join(REPO, 'assets', 'ma-re-data', 'resource', 'scenario', 'json', 'oneShot');
 
@@ -1118,6 +1119,142 @@ function buildCharaQuestCatalog() {
     return { charaCatalog, charaRewardItemCodes: rewardItemCodes };
 }
 
+const EVENT_PARAM_ORDER = ['FIRE', 'WATER', 'TIMBER', 'LIGHT', 'DARK', 'ALL'];
+const EVENT_PARAM_LABEL = {
+    FIRE: 'Flame',
+    WATER: 'Aqua',
+    TIMBER: 'Forest',
+    LIGHT: 'Light',
+    DARK: 'Dark',
+    ALL: 'All Elements',
+};
+const EVENT_DIFF_TITLE = {
+    1: 'BATTLE ◆ Beginner',
+    2: 'BATTLE ◆ Initiate',
+    3: 'BATTLE ◆ Advanced',
+    4: 'BATTLE ◆ Master',
+};
+const VALID_COMPOSE_ATTRS = new Set(['fire', 'water', 'timber', 'light', 'dark', 'all']);
+
+function resolveEventDropRelPath(code) {
+    if (!code || typeof code !== 'string') return null;
+    const giftMatch = /^GIFT_(\d+)_\d+$/.exec(code);
+    if (giftMatch) {
+        return `gift/item_gift_a_${giftMatch[1]}.png`;
+    }
+    const composeMatch = /^ITEM_COMPOSE_ITEM_([A-Z]+)(?:_(PP|P))?_\d+$/.exec(code);
+    if (composeMatch) {
+        const attr = composeMatch[1].toLowerCase();
+        if (!VALID_COMPOSE_ATTRS.has(attr)) return null;
+        const suffix = composeMatch[2] ? `_${composeMatch[2].toLowerCase()}` : '';
+        return `item/compose_item_${attr}_a${suffix}.png`;
+    }
+    return null;
+}
+
+function buildEventQuestCatalog() {
+    const userSections = readJson(path.join(CONNECT_DIR, 'userSectionList.json'), []);
+    const userBattles = readJson(path.join(CONNECT_DIR, 'userQuestBattleList.json'), []);
+    const imageNativeDir = path.join(REPO, 'assets', 'ma-re-data', 'resource', 'image_native');
+    const hasLocalNative = fs.existsSync(imageNativeDir);
+
+    const battlesBySection = new Map();
+    for (const ub of userBattles) {
+        const qb = ub.questBattle;
+        if (!qb) continue;
+        const secId = Number(qb.sectionId);
+        if (!battlesBySection.has(secId)) battlesBySection.set(secId, []);
+        battlesBySection.get(secId).push(qb);
+    }
+
+    const missionStringToIdx = new Map();
+    const missionStrings = [];
+    function internMission(text) {
+        if (!text) return -1;
+        let idx = missionStringToIdx.get(text);
+        if (idx === undefined) {
+            idx = missionStrings.length;
+            missionStrings.push(text);
+            missionStringToIdx.set(text, idx);
+        }
+        return idx;
+    }
+
+    const rewardItemCodes = new Set();
+    const sections = [];
+    const seenParams = new Set();
+
+    for (const us of userSections) {
+        const sec = us.section;
+        if (!sec || sec.questType !== 'ENHANCEMENT_AROUSAL') continue;
+        const param = String(sec.parameter || '').toUpperCase();
+        if (!EVENT_PARAM_ORDER.includes(param) || seenParams.has(param)) continue;
+        seenParams.add(param);
+
+        const rawBattles = (battlesBySection.get(Number(sec.sectionId)) || [])
+            .slice()
+            .sort((a, b) => (b.sectionIndex || 0) - (a.sectionIndex || 0));
+
+        const battles = rawBattles.map((qb) => {
+            const idx = Number(qb.sectionIndex) || 1;
+            const missions = [1, 2, 3].map((n) => {
+                const code = qb[`mission${n}`];
+                const jpDesc = qb[`missionMaster${n}`]?.description || '';
+                return internMission(translateMissionDesc(code, jpDesc));
+            });
+            const rc = qb.missionRewardCode || '';
+            if (rc) rewardItemCodes.add(rc);
+
+            const dropsSet = new Set();
+            for (const key of ['defaultDropItem', 'dropItem1', 'dropItem2', 'dropItem3', 'dropItem4', 'dropItem5']) {
+                const dropObj = qb[key];
+                if (!dropObj) continue;
+                for (const [dk, dv] of Object.entries(dropObj)) {
+                    if (!dk.startsWith('rewardCode') || typeof dv !== 'string') continue;
+                    const rel = resolveEventDropRelPath(dv);
+                    if (!rel) continue;
+                    if (hasLocalNative && !fs.existsSync(path.join(imageNativeDir, ...rel.split('/')))) continue;
+                    dropsSet.add(rel);
+                }
+            }
+
+            return {
+                id: Number(qb.questBattleId),
+                idx,
+                title: qb.title || EVENT_DIFF_TITLE[idx] || `BATTLE ◆ ${idx}`,
+                ap: Number(qb.ap) || 0,
+                diff: Number(qb.difficulty) || 0,
+                missions,
+                rc,
+                chest: 'gold_close',
+                drops: Array.from(dropsSet),
+            };
+        });
+
+        sections.push({
+            sectionId: Number(sec.sectionId),
+            parameter: param,
+            title: `Labyrinth of Enhancement & Awakening`,
+            subLabel: EVENT_PARAM_LABEL[param] || param,
+            battles,
+        });
+    }
+
+    sections.sort((a, b) => EVENT_PARAM_ORDER.indexOf(a.parameter) - EVENT_PARAM_ORDER.indexOf(b.parameter));
+
+    const eventCatalog = {
+        missions: missionStrings,
+        sections,
+    };
+
+    ensureDir(path.dirname(OUTPUT_EVENT_CATALOG));
+    fs.writeFileSync(OUTPUT_EVENT_CATALOG, JSON.stringify(eventCatalog));
+    const kb = (fs.statSync(OUTPUT_EVENT_CATALOG).size / 1024).toFixed(1);
+    const totalBattles = sections.reduce((n, s) => n + s.battles.length, 0);
+    console.log(`[catalog] Wrote ${OUTPUT_EVENT_CATALOG} (${kb} KB) — ${sections.length} sections, ${totalBattles} battles`);
+    return { eventCatalog, eventRewardItemCodes: rewardItemCodes };
+}
+
 function copyQuestSprites(catalog, rewardItemCodes) {
     const assets = [
         // Bottom tab bar + common quest chrome
@@ -1260,6 +1397,13 @@ function copyQuestSprites(catalog, rewardItemCodes) {
         'common/treasure/gold_close.png',
         'common/filter/icon_filter_on.png',
         'common/filter/icon_filter_off.png',
+
+        // EventQuest (Labyrinth Quests) chrome
+        'page/quest/week/week_title.png',
+        'page/quest/week/bg_mission.png',
+        'page/quest/week/bg_chapter_compose_a.png',
+        'page/quest/week/week_header_a.png',
+        'page/quest/week/bg_quest_battle_compose.png',
     ];
 
     // Chapter title graphics (chapter_11_a.png..chapter_23_a.png and chapter_24.png..chapter_33.png)
@@ -1321,5 +1465,6 @@ function copyQuestSprites(catalog, rewardItemCodes) {
 const { catalog, rewardItemCodes } = buildMainQuestCatalog();
 const { subRewardItemCodes } = buildSubQuestCatalog();
 const { charaRewardItemCodes } = buildCharaQuestCatalog();
-const allRewardItemCodes = new Set([...rewardItemCodes, ...subRewardItemCodes, ...charaRewardItemCodes]);
+const { eventRewardItemCodes } = buildEventQuestCatalog();
+const allRewardItemCodes = new Set([...rewardItemCodes, ...subRewardItemCodes, ...charaRewardItemCodes, ...eventRewardItemCodes]);
 copyQuestSprites(catalog, allRewardItemCodes);

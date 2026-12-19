@@ -707,7 +707,7 @@ export async function enterMainQuest({ fromRoute = null, releaseOutgoing, onRead
         clearStageModels();
         if (initialBgTarget) {
             currentMapBgKey = initialBgTarget.id;
-            const fadeMs = (fromRoute === 'SubQuest' || fromRoute === 'CharaQuest') ? 260 : 0;
+            const fadeMs = (fromRoute === 'SubQuest' || fromRoute === 'CharaQuest' || fromRoute === 'EventQuest') ? 260 : 0;
             changeBg(initialBgTarget, { crossfadeMs: fadeMs }).catch((err) => {
                 console.warn('[main-quest] Failed to display initial map BG:', err);
             });
@@ -835,19 +835,10 @@ export async function enterMainQuest({ fromRoute = null, releaseOutgoing, onRead
         const li = e.target.closest('li[data-href]');
         if (!li || li.classList.contains('current')) return;
         const href = li.dataset.href;
-        if (href === '#/SubQuest' || href === '#/CharaQuest') {
+        if (href === '#/SubQuest' || href === '#/CharaQuest' || href === '#/EventQuest') {
             saveUiState(root);
             window.location.hash = href;
-            return;
         }
-        const names = {
-            '#/EventQuest': 'Labyrinth Quests',
-        };
-        const label = names[href] || 'Story Tab';
-        openStoryNoticePopup({
-            title: label,
-            message: `${label} is not implemented in the Story menu yet.`
-        });
     }, { signal });
 }
 

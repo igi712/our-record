@@ -18,6 +18,7 @@ import { enterStoryCollection, leaveStoryCollection } from './story-collection.j
 import { enterMainQuest, leaveMainQuest, getQuestBackRouteForSection } from './main-quest.js';
 import { enterSubQuest, leaveSubQuest } from './sub-quest.js';
 import { enterCharaQuest, leaveCharaQuest, handleCharaQuestBack } from './chara-quest.js';
+import { enterEventQuest, leaveEventQuest } from './event-quest.js';
 import { enterMainQuestBranch, leaveMainQuestBranch } from './main-quest-branch.js';
 import { enterMainQuestSingleRaid, leaveMainQuestSingleRaid } from './main-quest-singleraid.js';
 import { enterQuestBattleSelect, leaveQuestBattleSelect } from './quest-battle-select.js';
@@ -76,6 +77,7 @@ function isQuestFamilyRoute(routeKey) {
     return routeKey === 'MainQuest'
         || routeKey === 'SubQuest'
         || routeKey === 'CharaQuest'
+        || routeKey === 'EventQuest'
         || routeKey === 'MainQuestBranch'
         || routeKey === 'MainQuestSingleRaid'
         || routeKey === 'QuestBattleSelect';
@@ -93,6 +95,7 @@ function resolveRouteKey(hash) {
     if (hash.startsWith('#/MainQuestSingleRaid')) return 'MainQuestSingleRaid';
     if (hash.startsWith('#/SubQuest')) return 'SubQuest';
     if (hash.startsWith('#/CharaQuest')) return 'CharaQuest';
+    if (hash.startsWith('#/EventQuest')) return 'EventQuest';
     if (hash.startsWith('#/MainQuest')) return 'MainQuest';
     if (hash.startsWith('#/CharaCollectionDetail')) return 'CharaCollectionDetail';
     if (hash.startsWith('#/CharaCollection')) return 'CharaCollection';
@@ -151,7 +154,7 @@ function setupBackBtn() {
         } else if (currentHash.startsWith('#/CharaQuest')) {
             if (handleCharaQuestBack()) return;
             window.location.hash = '#/MyPage';
-        } else if (currentHash.startsWith('#/MainQuest') || currentHash.startsWith('#/SubQuest')) {
+        } else if (currentHash.startsWith('#/MainQuest') || currentHash.startsWith('#/SubQuest') || currentHash.startsWith('#/EventQuest')) {
             window.location.hash = '#/MyPage';
         } else if (currentHash.startsWith('#/CollectionTop')) {
             window.location.hash = '#/MyPage';
@@ -174,7 +177,7 @@ function setupBackBtn() {
 }
 
 function hideAllViews() {
-    const ids = ['CharaCollection', 'StoryCollection', 'CollectionTop', 'ConfigTop', 'cardDetail', 'MyPage', 'BackgroundSet', 'CharaTop', 'CameraTop', 'QuestMap', 'SubQuest', 'CharaQuest', 'MainQuestBranch', 'MainQuestSingleRaid', 'QuestBattleSelect'];
+    const ids = ['CharaCollection', 'StoryCollection', 'CollectionTop', 'ConfigTop', 'cardDetail', 'MyPage', 'BackgroundSet', 'CharaTop', 'CameraTop', 'QuestMap', 'SubQuest', 'CharaQuest', 'EventQuest', 'MainQuestBranch', 'MainQuestSingleRaid', 'QuestBattleSelect'];
     for (const id of ids) {
         const el = document.getElementById(id);
         if (el) {
@@ -215,6 +218,9 @@ function leaveRouteByKey(leavingRouteKey, nextRouteKey) {
             break;
         case 'CharaQuest':
             leaveCharaQuest();
+            break;
+        case 'EventQuest':
+            leaveEventQuest();
             break;
         case 'MainQuestBranch':
             leaveMainQuestBranch();
@@ -273,9 +279,10 @@ export async function handleRoute() {
     // and dim/disable #globalBackBtn during the transition (matching native tapBlock).
     flushPendingTeardown();
     const deferOutgoingTeardown = isQuestFamilyRoute(nextRouteKey) && (
-        (prevRouteKey === 'MyPage' && (nextRouteKey === 'MainQuest' || nextRouteKey === 'SubQuest' || nextRouteKey === 'CharaQuest'))
+        (prevRouteKey === 'MyPage' && (nextRouteKey === 'MainQuest' || nextRouteKey === 'SubQuest' || nextRouteKey === 'CharaQuest' || nextRouteKey === 'EventQuest'))
         || prevRouteKey === 'SubQuest'
         || prevRouteKey === 'CharaQuest'
+        || prevRouteKey === 'EventQuest'
         || prevRouteKey === 'MainQuestBranch'
         || prevRouteKey === 'MainQuestSingleRaid'
         || prevRouteKey === 'QuestBattleSelect'
@@ -567,6 +574,37 @@ export async function handleRoute() {
                     if (generation !== routeGeneration) return;
                     const charaQuestEl = document.getElementById('CharaQuest');
                     await playPageFadeIn(charaQuestEl, generation);
+                    if (generation !== routeGeneration) return;
+                    uiLayer.classList.remove('route-transitioning');
+                    setGlobalBackDisabled(false);
+                }
+            });
+        } else if (nextRouteKey === 'EventQuest') {
+            if (!document.getElementById('globalMenu')) {
+                if (!await loadRouteTemplate('template/base/GlobalMenu.html', generation, 'globalMenu', 'sideMenu')) return;
+            }
+            if (!document.getElementById('EventQuest')) {
+                if (!await loadRouteTemplate('template/quest/EventQuest.html', generation, 'EventQuest')) return;
+            }
+
+            await enterEventQuest({
+                fromRoute: prevRouteKey,
+                releaseOutgoing,
+                onReadyChrome: () => {
+                    if (generation !== routeGeneration) return;
+                    document.body.classList.remove('connecting');
+                    const homeMenuEl = document.getElementById('globalMenu');
+                    const globalBackBtn = document.getElementById('globalBackBtn');
+                    if (homeMenuEl) homeMenuEl.style.display = 'block';
+                    initGlobalMenuForPage({ showHelp: false });
+                    if (globalBackBtn) globalBackBtn.style.display = 'block';
+                    setGlobalBackDisabled(true);
+                    setupBackBtn();
+                },
+                onReveal: async () => {
+                    if (generation !== routeGeneration) return;
+                    const eventQuestEl = document.getElementById('EventQuest');
+                    await playPageFadeIn(eventQuestEl, generation);
                     if (generation !== routeGeneration) return;
                     uiLayer.classList.remove('route-transitioning');
                     setGlobalBackDisabled(false);

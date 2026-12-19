@@ -896,20 +896,11 @@ export async function enterCharaQuest({ fromRoute = null, releaseOutgoing, onRea
         const li = e.target.closest('li[data-href]');
         if (!li || li.classList.contains('current')) return;
         const href = li.dataset.href;
-        if (href === '#/MainQuest' || href === '#/SubQuest') {
+        if (href === '#/MainQuest' || href === '#/SubQuest' || href === '#/EventQuest') {
             shouldQuickRestore = false;
             saveUiState(root);
             window.location.hash = href;
-            return;
         }
-        const names = {
-            '#/EventQuest': 'Labyrinth Quests',
-        };
-        const label = names[href] || 'Story Tab';
-        openStoryNoticePopup({
-            title: label,
-            message: `${label} is not implemented in the Story menu yet.`
-        });
     }, { signal });
 }
 
