@@ -184,7 +184,7 @@ function onClick(e) {
     e.stopPropagation();
 
     const href = link.dataset.href;
-    if (href === '#/CharaListTop' || href === '#/MyPage' || href === '#/MainQuest') {
+    if (href === '#/CharaListTop' || href === '#/MyPage' || href === '#/MainQuest' || href === '#/Scene0Top') {
         if (pendingNavTimer) return;
         const curHash = window.location.hash || '#/MyPage';
         if (curHash === href) return;
@@ -202,7 +202,7 @@ function onClick(e) {
         }
     }
     // All other routes (#/MemoriaTop, #/FormationTop, #/GachaTop, #/MissionTop,
-    // #/ShopTop, #/PatrolTop, #/Scene0Top) are no-ops.
+    // #/ShopTop, #/PatrolTop) are no-ops.
 }
 
 function bindEvents() {

@@ -15,6 +15,7 @@ const REPO = path.resolve(__dirname, '..');
 const PARENT = path.resolve(REPO, '..');
 
 const CONNECT_DIR = path.join(PARENT, 'connect');
+const PH_SERVER_MASTER_DIR = path.join(PARENT, 'puella-historia-server-split', 'master');
 const EN_DATA_DIR = path.join(PARENT, 'assets', 'totentanz', 'en-data');
 const PH_ROOT = path.join(PARENT, 'assets', 'puella-historia', 'magica');
 const PH_IMG_DIR = path.join(PH_ROOT, 'resource', 'image_web');
@@ -245,15 +246,19 @@ function buildStoryCatalog() {
     const userChapters = readJson(path.join(CONNECT_DIR, 'userChapterList.json'), []);
     const userSections = readJson(path.join(CONNECT_DIR, 'userSectionList.json'), []);
     const userBattles = readJson(path.join(CONNECT_DIR, 'userQuestBattleList.json'), []);
-    const sectionStills = readJson(path.join(CONNECT_DIR, 'sectionStillList.json'), []);
+    const sectionStills = readJson(path.join(PH_SERVER_MASTER_DIR, 'sectionStill.json')) ||
+        readJson(path.join(CONNECT_DIR, 'sectionStillList.json'), []);
     const connectArena = readJson(path.join(CONNECT_DIR, 'arenaBattleFreeRankClassList.json'), []);
     const connectLive2d = readJson(path.join(CONNECT_DIR, 'userLive2dList.json'), []);
 
     const puellaSource = readJson(path.join(TEMP_DIR, 'puellaStoryList.json')) ||
+        readJson(path.join(PH_SERVER_MASTER_DIR, 'puellaStory.json')) ||
         readJson(path.join(CONNECT_DIR, 'puellaStoryList.json'), []);
     const campaignSource = readJson(path.join(TEMP_DIR, 'campaignStoryList.json')) ||
+        readJson(path.join(PH_SERVER_MASTER_DIR, 'campaignStory.json')) ||
         readJson(path.join(CONNECT_DIR, 'campaignStoryList.json'), []);
     const eventSource = readJson(path.join(TEMP_DIR, 'eventStoryList.json')) ||
+        readJson(path.join(PH_SERVER_MASTER_DIR, 'eventStory.json')) ||
         readJson(path.join(CONNECT_DIR, 'eventStoryList.json'), []);
 
     const enChapterList = readJson(path.join(EN_DATA_DIR, 'chapterList.json'), []);
@@ -319,23 +324,38 @@ function buildStoryCatalog() {
         if (imgs.length) stillsBySection.set(Number(st.sectionId), imgs);
     }
 
+    const userChapterMap = new Map(userChapters.map((c) => [Number(c.chapterId), c]));
+    const userSectionMap = new Map(userSections.map((s) => [Number(s.sectionId), s]));
+
+    const allMainIds = new Set(
+        userChapters
+            .filter((c) => c.chapter?.questType === 'MAIN' && (c.chapter.partNo === 1 || c.chapter.partNo === 2))
+            .map((c) => Number(c.chapterId))
+    );
+    allMainIds.add(33); // Arc 2 Ch.12
+
     const stills = [];
     const galleryChapterIds = new Set();
-    for (const uc of userChapters) {
-        if (uc.chapter?.questType !== 'MAIN') continue;
-        const cid = Number(uc.chapterId);
-        const secs = userSections
-            .filter((s) => Number(s.section?.genericId) === cid)
-            .sort((a, b) => a.sectionId - b.sectionId);
+    for (const cid of Array.from(allMainIds).sort((a, b) => a - b)) {
+        const uc = userChapterMap.get(cid);
+        const prefix = `10${String(cid).padStart(2, '0')}`;
+        const secIdSet = new Set(
+            userSections
+                .filter((s) => Number(s.section?.genericId) === cid)
+                .map((s) => Number(s.sectionId))
+        );
+        for (const sid of stillsBySection.keys()) {
+            if (String(sid).length === 6 && String(sid).startsWith(prefix)) secIdSet.add(sid);
+        }
         const stillList = [];
-        for (const s of secs) {
-            const imgs = stillsBySection.get(Number(s.sectionId));
+        for (const sid of Array.from(secIdSet).sort((a, b) => a - b)) {
+            const imgs = stillsBySection.get(sid);
             if (imgs) stillList.push(...imgs);
         }
         if (stillList.length) {
             const enCh = enChapterById.get(cid);
-            const chLabel = formatChapterLabel(enCh?.chapterNoForView ?? uc.chapter.chapterNoForView);
-            const partNo = uc.chapter.partNo || 1;
+            const chLabel = formatChapterLabel(enCh?.chapterNoForView ?? uc?.chapter?.chapterNoForView ?? (cid === 33 ? '12' : cid));
+            const partNo = cid === 33 ? 2 : (uc?.chapter?.partNo || 1);
             galleryChapterIds.add(cid);
             stills.push({
                 chapterId: cid,
@@ -348,8 +368,6 @@ function buildStoryCatalog() {
     stills.sort((a, b) => a.chapterId - b.chapterId);
 
     // --- 2. Main Story & Another Story (main, mainSecond, sub, subSecond) ---
-    const userChapterMap = new Map(userChapters.map((c) => [Number(c.chapterId), c]));
-    const userSectionMap = new Map(userSections.map((s) => [Number(s.sectionId), s]));
 
     function buildChapterAndSections(chapterId, questType, partNo) {
         const uc = userChapterMap.get(chapterId);
@@ -441,13 +459,6 @@ function buildStoryCatalog() {
     const mainSecond = [];
     const sub = [];
     const subSecond = [];
-
-    const allMainIds = new Set(
-        userChapters
-            .filter((c) => c.chapter?.questType === 'MAIN' && (c.chapter.partNo === 1 || c.chapter.partNo === 2))
-            .map((c) => Number(c.chapterId))
-    );
-    allMainIds.add(33); // Arc 2 Ch.12
 
     for (const cid of Array.from(allMainIds).sort((a, b) => a - b)) {
         const uc = userChapterMap.get(cid);
@@ -574,6 +585,7 @@ function buildStoryCatalog() {
             const ch = enCharaById.get(cid);
             const suffix = ch?.title ? ` (${ch.title})` : '';
             const rawTitle = enSec?.title ?? sec.title ?? `Ep.${sec.genericIndex}`;
+            const secTitle = cid === 1042 ? rawTitle.replace(/\bKyubert\b/g, 'Lil Kyubey') : rawTitle;
             const rawBattles = battlesBySection.get(sid) || [];
             let storyArr = buildStoryArrFromBattles(rawBattles, sec.secret);
             if (!storyArr.length && scenarioFilesBySection.has(sid)) {
@@ -582,7 +594,7 @@ function buildStoryCatalog() {
             addCharaSection(cid, {
                 sectionId: sid,
                 sectionNo: `Ep.${sec.genericIndex}`,
-                title: `${rawTitle}${suffix}`,
+                title: `${secTitle}${suffix}`,
                 storyArr,
             });
         } else if (sec.questType === 'COSTUME') {
@@ -616,10 +628,11 @@ function buildStoryCatalog() {
             const epNo = sid % 10;
             const ch = enCharaById.get(cid);
             const suffix = ch?.title ? ` (${ch.title})` : '';
+            const rawTitle = cid === 1042 ? String(enSec.title).replace(/\bKyubert\b/g, 'Lil Kyubey') : enSec.title;
             addCharaSection(cid, {
                 sectionId: sid,
                 sectionNo: `Ep.${epNo}`,
-                title: `${enSec.title}${suffix}`,
+                title: `${rawTitle}${suffix}`,
                 storyArr: scenarioFilesBySection.get(sid)?.slice() || [`${sid}-1`],
             });
         } else if (sid >= 700000 && sid < 800000) {
@@ -644,9 +657,10 @@ function buildStoryCatalog() {
         if (!sectionList || sectionList.length === 0) continue;
         sectionList.sort((a, b) => a.sectionId - b.sectionId);
         const displayCardId = defaultCardByCharaId.get(cid) || Number(`${cid}1`);
+        const chName = cid === 1042 ? 'Lil Kyubey' : ch.name;
         chara.push({
             chapterId: cid,
-            title: ch.title ? `${ch.name} (${ch.title})` : ch.name,
+            title: ch.title ? `${chName} (${ch.title})` : chName,
             displayCardId,
             sectionList,
         });
@@ -702,10 +716,11 @@ function buildStoryCatalog() {
 
         const eventName = enEventById.get(String(id)) || ev.eventName || `Event ${id}`;
         const storyList = ev.storyList.map((st) => {
-            const mapped = enStoryById.get(String(st.storyIds));
+            const storyIds = String(st.storyIds || '').replace(/,{2,}/g, ',').replace(/^,+|,+$/g, '');
+            const mapped = enStoryById.get(storyIds);
             const out = {
                 storyTitle: mapped?.storyTitle || formatEpTitle(st.storyTitle),
-                storyIds: String(st.storyIds || ''),
+                storyIds,
             };
             if (st.charaId != null) out.charaId = st.charaId;
             if (mapped?.pointTitle || st.pointTitle) {
@@ -891,6 +906,11 @@ async function main() {
     if (fetchOnly) {
         await fetchAssetsToTemp();
         return;
+    }
+
+    if (!fs.existsSync(path.join(CONNECT_DIR, 'userChapterList.json'))) {
+        console.error(`[catalog] Cannot read ${CONNECT_DIR}/userChapterList.json`);
+        process.exit(1);
     }
 
     const catalog = buildStoryCatalog();

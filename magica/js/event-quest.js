@@ -433,7 +433,7 @@ export async function enterEventQuest({
     ]);
     if (token !== routeToken) return;
 
-    startBgm(QUEST_BGM, { fadeInMs: fromMyPage ? 1500 : 0 });
+    startBgm(QUEST_BGM, { crossfadeMs: 1500 });
 
     const bgFadeMs = fromMyPage ? 300 : 260;
     await changeBg(EVENT_BG, { crossfadeMs: bgFadeMs, waitForCrossfade: bgFadeMs > 0 }).catch((err) => {

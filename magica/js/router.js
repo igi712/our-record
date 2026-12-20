@@ -24,6 +24,16 @@ import { enterPuellaHistoriaSingleRaid, leavePuellaHistoriaSingleRaid } from './
 import { enterMainQuestBranch, leaveMainQuestBranch } from './main-quest-branch.js';
 import { enterMainQuestSingleRaid, leaveMainQuestSingleRaid } from './main-quest-singleraid.js';
 import { enterQuestBattleSelect, leaveQuestBattleSelect } from './quest-battle-select.js';
+import { enterScene0Top, leaveScene0Top } from './scene0-top.js';
+import {
+    enterScene0StoryBefore,
+    leaveScene0StoryBefore,
+    enterScene0StoryAfter,
+    leaveScene0StoryAfter,
+    handleScene0StoryAfterBack
+} from './scene0-story.js';
+import { enterScene0SideStory, leaveScene0SideStory } from './scene0-side.js';
+import { enterScene0Battle, leaveScene0Battle, handleScene0BattleBack } from './scene0-battle.js';
 import { enterCharaCollection, leaveCharaCollection } from './viewer/chara-collection.js';
 import { enterCharaCollectionDetail, leaveCharaCollectionDetail } from './chara-collection-detail.js';
 
@@ -102,6 +112,11 @@ function resolveRouteKey(hash) {
     if (hash.startsWith('#/SubQuest')) return 'SubQuest';
     if (hash.startsWith('#/CharaQuest')) return 'CharaQuest';
     if (hash.startsWith('#/EventQuest')) return 'EventQuest';
+    if (hash.startsWith('#/Scene0StorySelectBeforeFilm1')) return 'Scene0StorySelectBeforeFilm1';
+    if (hash.startsWith('#/Scene0StorySelectAfterFilm1')) return 'Scene0StorySelectAfterFilm1';
+    if (hash.startsWith('#/Scene0SideStorySelect')) return 'Scene0SideStorySelect';
+    if (hash.startsWith('#/Scene0BattleSelect')) return 'Scene0BattleSelect';
+    if (hash.startsWith('#/Scene0Top')) return 'Scene0Top';
     if (hash.startsWith('#/MainQuest')) return 'MainQuest';
     if (hash.startsWith('#/CharaCollectionDetail')) return 'CharaCollectionDetail';
     if (hash.startsWith('#/CharaCollection')) return 'CharaCollection';
@@ -166,6 +181,16 @@ function setupBackBtn() {
         } else if (currentHash.startsWith('#/CharaQuest')) {
             if (handleCharaQuestBack()) return;
             window.location.hash = '#/MyPage';
+        } else if (currentHash.startsWith('#/Scene0StorySelectAfterFilm1')) {
+            if (handleScene0StoryAfterBack()) return;
+            window.location.hash = '#/Scene0Top';
+        } else if (currentHash.startsWith('#/Scene0BattleSelect')) {
+            if (handleScene0BattleBack()) return;
+            window.location.hash = '#/Scene0Top';
+        } else if (currentHash.startsWith('#/Scene0StorySelectBeforeFilm1') || currentHash.startsWith('#/Scene0SideStorySelect')) {
+            window.location.hash = '#/Scene0Top';
+        } else if (currentHash.startsWith('#/Scene0Top')) {
+            window.location.hash = '#/MyPage';
         } else if (currentHash.startsWith('#/MainQuest') || currentHash.startsWith('#/SubQuest') || currentHash.startsWith('#/EventQuest')) {
             window.location.hash = '#/MyPage';
         } else if (currentHash.startsWith('#/CollectionTop')) {
@@ -189,7 +214,7 @@ function setupBackBtn() {
 }
 
 function hideAllViews() {
-    const ids = ['CharaCollection', 'StoryCollection', 'CollectionTop', 'ConfigTop', 'cardDetail', 'MyPage', 'BackgroundSet', 'CharaTop', 'CameraTop', 'QuestMap', 'SubQuest', 'CharaQuest', 'EventQuest', 'PuellaHistoriaTop', 'PuellaHistoriaSingleRaid', 'MainQuestBranch', 'MainQuestSingleRaid', 'QuestBattleSelect'];
+    const ids = ['CharaCollection', 'StoryCollection', 'CollectionTop', 'ConfigTop', 'cardDetail', 'MyPage', 'BackgroundSet', 'CharaTop', 'CameraTop', 'QuestMap', 'SubQuest', 'CharaQuest', 'EventQuest', 'PuellaHistoriaTop', 'PuellaHistoriaSingleRaid', 'MainQuestBranch', 'MainQuestSingleRaid', 'QuestBattleSelect', 'Scene0Top', 'Scene0StorySelectBeforeFilm1', 'Scene0StorySelectAfterFilm1', 'Scene0SideStorySelect', 'Scene0BattleSelect'];
     for (const id of ids) {
         const el = document.getElementById(id);
         if (el) {
@@ -248,6 +273,21 @@ function leaveRouteByKey(leavingRouteKey, nextRouteKey) {
             break;
         case 'QuestBattleSelect':
             leaveQuestBattleSelect();
+            break;
+        case 'Scene0Top':
+            leaveScene0Top();
+            break;
+        case 'Scene0StorySelectBeforeFilm1':
+            leaveScene0StoryBefore();
+            break;
+        case 'Scene0StorySelectAfterFilm1':
+            leaveScene0StoryAfter();
+            break;
+        case 'Scene0SideStorySelect':
+            leaveScene0SideStory();
+            break;
+        case 'Scene0BattleSelect':
+            leaveScene0Battle();
             break;
         case 'CharaCollection':
             leaveCharaCollection();
@@ -789,6 +829,66 @@ export async function handleRoute() {
                     setGlobalBackDisabled(false);
                 }
             });
+        } else if (nextRouteKey === 'Scene0Top'
+            || nextRouteKey === 'Scene0StorySelectBeforeFilm1'
+            || nextRouteKey === 'Scene0StorySelectAfterFilm1'
+            || nextRouteKey === 'Scene0SideStorySelect'
+            || nextRouteKey === 'Scene0BattleSelect') {
+            if (!document.getElementById('globalMenu')) {
+                if (!await loadRouteTemplate('template/base/GlobalMenu.html', generation, 'globalMenu', 'sideMenu')) return;
+            }
+
+            const scene0RouteMap = {
+                Scene0Top: {
+                    tpl: 'template/quest/scene0/Scene0Top.html',
+                    id: 'Scene0Top',
+                    enter: enterScene0Top,
+                },
+                Scene0StorySelectBeforeFilm1: {
+                    tpl: 'template/quest/scene0/Scene0StoryBefore.html',
+                    id: 'Scene0StorySelectBeforeFilm1',
+                    enter: enterScene0StoryBefore,
+                },
+                Scene0StorySelectAfterFilm1: {
+                    tpl: 'template/quest/scene0/Scene0StoryAfter.html',
+                    id: 'Scene0StorySelectAfterFilm1',
+                    enter: enterScene0StoryAfter,
+                },
+                Scene0SideStorySelect: {
+                    tpl: 'template/quest/scene0/Scene0SideStory.html',
+                    id: 'Scene0SideStorySelect',
+                    enter: enterScene0SideStory,
+                },
+                Scene0BattleSelect: {
+                    tpl: 'template/quest/scene0/Scene0Battle.html',
+                    id: 'Scene0BattleSelect',
+                    enter: enterScene0Battle,
+                },
+            };
+            const cfg = scene0RouteMap[nextRouteKey];
+            if (!document.getElementById(cfg.id)) {
+                if (!await loadRouteTemplate(cfg.tpl, generation, cfg.id)) return;
+            }
+
+            const viewEl = document.getElementById(cfg.id);
+            const homeMenuEl = document.getElementById('globalMenu');
+            const globalBackBtn = document.getElementById('globalBackBtn');
+
+            const onReveal = async () => {
+                if (generation !== routeGeneration) return;
+                document.body.classList.remove('connecting');
+                if (homeMenuEl) homeMenuEl.style.display = 'block';
+                initGlobalMenuForPage({ showHelp: false });
+                if (globalBackBtn) globalBackBtn.style.display = 'block';
+                setGlobalBackDisabled(true);
+                setupBackBtn();
+                await playPageFadeIn(viewEl, generation);
+                if (generation !== routeGeneration) return;
+                uiLayer.classList.remove('route-transitioning');
+                setGlobalBackDisabled(false);
+            };
+
+            await cfg.enter({ onReveal });
         } else if (nextRouteKey === 'CharaCollectionDetail') {
             if (!document.getElementById('cardDetail')) {
                 if (!await loadRouteTemplate('template/collection/CharaCollectionDetail.html', generation, 'cardDetail')) return;

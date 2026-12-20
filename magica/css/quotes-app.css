@@ -448,7 +448,7 @@ canvas {
 
 .ts_pink {
     color: #ffffff !important;
-    text-shadow: -1px -1px 1px #ff5e7c, 1px -1px 1px #ff5e7c, -1px 1px 1px #ff5e7c, 1px 1px 1px #ff5e7c, -1px -1px #ff5e7c, 1px -1px #ff5e7c, -1px 1px #ff5e7c, 1px 1px #ff5e7c, -1px -1px 2px #ff5e7c, 1px -1px 2px #ff5e7c, -1px 1px 2px #ff5e7c, 1px 1px 2px #ff5e7c, -1px -1px 2px #ff5e7c, 1px -1px 2px #ff5e7c, -1px 1px 2px #ff5e7c, 1px 1px 2px #ff5e7c, -1px -1px 3px #ff5e7c, 1px -1px 3px #ff5e7c, -1px 1px 3px #ff5e7c, 1px 1px 3px #ff5e7c !important;
+    text-shadow: -1px -1px 1px #ff5e7c, 1px -1px 1px #ff5e7c, -1px 1px 1px #ff5e7c, 1px 1px 1px #ff5e7c, -1px 0 1px #ff5e7c, 1px 0 1px #ff5e7c, 0 -1px 1px #ff5e7c, 0 1px 1px #ff5e7c, -1px -1px #ff5e7c, 1px -1px #ff5e7c, -1px 1px #ff5e7c, 1px 1px #ff5e7c, -1px 0 #ff5e7c, 1px 0 #ff5e7c, 0 -1px #ff5e7c, 0 1px #ff5e7c, -1px -1px 2px #ff5e7c, 1px -1px 2px #ff5e7c, -1px 1px 2px #ff5e7c, 1px 1px 2px #ff5e7c, -1px -1px 2px #ff5e7c, 1px -1px 2px #ff5e7c, -1px 1px 2px #ff5e7c, 1px 1px 2px #ff5e7c, -1px -1px 3px #ff5e7c, 1px -1px 3px #ff5e7c, -1px 1px 3px #ff5e7c, 1px 1px 3px #ff5e7c !important;
 }
 
 .commonFrame3 {
@@ -728,6 +728,34 @@ canvas {
     height: 100%;
     object-fit: contain;
     display: block;
+}
+
+#moviePlayerOverlay .movie-skip-btn {
+    position: absolute;
+    top: 2.5%;
+    right: calc(51px * var(--movie-ui-scale, 1));
+    z-index: 2;
+    width: 84px;
+    height: 38px;
+    padding: 0;
+    border: none;
+    background-color: transparent;
+    background-image: url('../resource/image_native/story/story_ui_sprites00.png');
+    background-repeat: no-repeat;
+    background-size: 2008px 1251px;
+    background-position: -1923px -135px;
+    transform: scale(var(--movie-ui-scale, 1));
+    transform-origin: top right;
+    cursor: pointer;
+    display: none;
+}
+
+#moviePlayerOverlay .movie-skip-btn.visible {
+    display: block;
+}
+
+#moviePlayerOverlay .movie-skip-btn.visible:active {
+    transform: scale(calc(var(--movie-ui-scale, 1) * 0.95));
 }
 
 /* Keyboard/gamepad focus ring (engine/pad-nav.js); only present while navigating without a pointer. */

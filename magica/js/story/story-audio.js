@@ -66,8 +66,20 @@ export function createStoryAudioManager({ resourceBase } = {}) {
     // BGM state
     let bgmPlayer = null;
     let currentBgmName = null;
+    let pendingBgmName = null;
+    let pendingBgmPromise = null;
     let bgmToken = 0;
     let bgmFadeTimer = null;
+    const fadingOutBgmPlayers = new Set();
+
+    function stopFadingOutBgmPlayers(fadeMs = 30) {
+        if (fadingOutBgmPlayers.size === 0) return;
+        const stale = Array.from(fadingOutBgmPlayers);
+        fadingOutBgmPlayers.clear();
+        for (const p of stale) {
+            safeStopHcaPlayer(p, { fadeMs }).catch(() => {});
+        }
+    }
 
     // Surround state (concurrent looping beds or one-shot SFX)
     const surroundPlayers = new Map(); // name -> HCAWebAudioLoopPlayer
@@ -258,6 +270,9 @@ export function createStoryAudioManager({ resourceBase } = {}) {
         cancelBgmFadeTimer();
         bgmToken++;
         currentBgmName = null;
+        pendingBgmName = null;
+        pendingBgmPromise = null;
+        stopFadingOutBgmPlayers(Math.min(fadeMs, 30));
         if (bgmPlayer) {
             const oldPlayer = bgmPlayer;
             bgmPlayer = null;
@@ -267,7 +282,10 @@ export function createStoryAudioManager({ resourceBase } = {}) {
 
     async function playBgm(rawName) {
         const name = normalizeAudioKey(rawName);
-        if (!name || name.toLowerCase() === 'stop') {
+        // Native StorySoundUnit::onBgm only calls SoundManager::bgmStop() on "stop";
+        // empty strings fail FileUtils::isFileExist and leave the current BGM playing.
+        if (!name) return;
+        if (name.toLowerCase() === 'stop') {
             await stopBgm({ fadeMs: BGM_STOP_FADE_MS });
             return;
         }
@@ -282,57 +300,85 @@ export function createStoryAudioManager({ resourceBase } = {}) {
             } catch {}
             return;
         }
+        if (name === pendingBgmName && pendingBgmPromise) {
+            await pendingBgmPromise;
+            return;
+        }
 
         cancelBgmFadeTimer();
         const token = ++bgmToken;
-        const decrypted = await getDecryptedBytes('bgm', name);
-        if (!decrypted || token !== bgmToken || disposed) return;
+        pendingBgmName = name;
 
-        let newPlayer = null;
+        const loadPromise = (async () => {
+            const decrypted = await getDecryptedBytes('bgm', name);
+            if (!decrypted || token !== bgmToken || disposed) return;
+
+            let newPlayer = null;
+            try {
+                const { worker, hcaModule } = await getHcaRuntime();
+                newPlayer = await hcaModule.HCAWebAudioLoopPlayer.create(decrypted.slice(), worker, getBgmVolume());
+            } catch (err) {
+                console.warn(`[story-audio] Failed to create BGM player for ${name}:`, err?.message || err);
+                return;
+            }
+
+            if (token !== bgmToken || disposed) {
+                await safeStopHcaPlayer(newPlayer, { fadeMs: 0 });
+                return;
+            }
+
+            stopFadingOutBgmPlayers(30);
+
+            if (bgmPlayer) {
+                const oldPlayer = bgmPlayer;
+                bgmPlayer = null;
+                // Crossfade out the previous BGM concurrently with the new BGM's 1500ms fade-in
+                fadingOutBgmPlayers.add(oldPlayer);
+                safeStopHcaPlayer(oldPlayer, { fadeMs: BGM_PLAY_FADE_MS })
+                    .catch(() => {})
+                    .finally(() => fadingOutBgmPlayers.delete(oldPlayer));
+            }
+
+            if (token !== bgmToken || disposed) {
+                await safeStopHcaPlayer(newPlayer, { fadeMs: 0 });
+                return;
+            }
+
+            bgmPlayer = newPlayer;
+            currentBgmName = name;
+            pendingBgmName = null;
+            pendingBgmPromise = null;
+            bgmPlayer.playInBackground = true;
+            const targetVol = getBgmVolume();
+            if (bgmPlayer.gainNode && bgmPlayer.audioCtx) {
+                const now = bgmPlayer.audioCtx.currentTime;
+                bgmPlayer.gainNode.gain.setValueAtTime(0, now);
+                if (targetVol > 0) {
+                    bgmPlayer.gainNode.gain.linearRampToValueAtTime(targetVol, now + BGM_PLAY_FADE_MS / 1000);
+                }
+            }
+            bgmPlayer.play();
+        })();
+
+        pendingBgmPromise = loadPromise;
         try {
-            const { worker, hcaModule } = await getHcaRuntime();
-            newPlayer = await hcaModule.HCAWebAudioLoopPlayer.create(decrypted.slice(), worker, getBgmVolume());
-        } catch (err) {
-            console.warn(`[story-audio] Failed to create BGM player for ${name}:`, err?.message || err);
-            return;
-        }
-
-        if (token !== bgmToken || disposed) {
-            await safeStopHcaPlayer(newPlayer, { fadeMs: 0 });
-            return;
-        }
-
-        if (bgmPlayer) {
-            const oldPlayer = bgmPlayer;
-            bgmPlayer = null;
-            // Crossfade out the previous BGM concurrently with the new BGM's 1500ms fade-in
-            safeStopHcaPlayer(oldPlayer, { fadeMs: BGM_PLAY_FADE_MS }).catch(() => {});
-        }
-
-        if (token !== bgmToken || disposed) {
-            await safeStopHcaPlayer(newPlayer, { fadeMs: 0 });
-            return;
-        }
-
-        bgmPlayer = newPlayer;
-        currentBgmName = name;
-        bgmPlayer.playInBackground = true;
-        const targetVol = getBgmVolume();
-        if (bgmPlayer.gainNode && bgmPlayer.audioCtx) {
-            const now = bgmPlayer.audioCtx.currentTime;
-            bgmPlayer.gainNode.gain.setValueAtTime(0, now);
-            if (targetVol > 0) {
-                bgmPlayer.gainNode.gain.linearRampToValueAtTime(targetVol, now + BGM_PLAY_FADE_MS / 1000);
+            await loadPromise;
+        } finally {
+            if (token === bgmToken && pendingBgmPromise === loadPromise) {
+                pendingBgmName = null;
+                pendingBgmPromise = null;
             }
         }
-        bgmPlayer.play();
     }
 
     function fadeOutBgm(durationMs = 1500) {
         cancelBgmFadeTimer();
+        // Native SoundManager::bgmFadeOut clears lastPlayBgmName synchronously and cancels any earlier intent.
+        bgmToken++;
+        currentBgmName = null;
+        pendingBgmName = null;
+        pendingBgmPromise = null;
         if (!bgmPlayer || bgmPlayer.closed) {
-            bgmToken++;
-            currentBgmName = null;
             return;
         }
         const ms = Math.max(50, Number(durationMs) || 1500);
@@ -343,8 +389,9 @@ export function createStoryAudioManager({ resourceBase } = {}) {
             if (targetPlayer.gainNode && targetPlayer.audioCtx && targetPlayer.audioCtx.state !== 'closed') {
                 const now = targetPlayer.audioCtx.currentTime;
                 const g = targetPlayer.gainNode.gain;
+                const startGain = g.value;
                 g.cancelScheduledValues(now);
-                g.setValueAtTime(g.value, now);
+                g.setValueAtTime(startGain, now);
                 g.linearRampToValueAtTime(0, now + ms / 1000);
             }
         } catch {}
@@ -353,7 +400,6 @@ export function createStoryAudioManager({ resourceBase } = {}) {
             bgmFadeTimer = null;
             if (bgmPlayer === targetPlayer && bgmToken === myToken) {
                 bgmPlayer = null;
-                currentBgmName = null;
                 safeStopHcaPlayer(targetPlayer, { fadeMs: 0 });
             }
         }, ms + 30);

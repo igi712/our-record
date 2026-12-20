@@ -32,6 +32,9 @@ let bgmBaseSource = null;
 
 let bgmPlayer = null;
 let currentBgmFile = null;
+let pendingBgmFile = null;
+let pendingBgmPromise = null;
+let pendingBgmAutoplay = false;
 let bgmLoadToken = 0;
 let preparedBgm = null; // { fileName, promise }
 const fadingOutBgmPlayers = new Set();
@@ -298,8 +301,9 @@ export async function safeStopHcaPlayer(hcaPlayer, { fadeMs = 30 } = {}) {
         if (fadeMs > 0 && hcaPlayer.gainNode && hcaPlayer.audioCtx?.state === 'running') {
             const now = hcaPlayer.audioCtx.currentTime;
             const gain = hcaPlayer.gainNode.gain;
+            const startGain = gain.value;
             gain.cancelScheduledValues(now);
-            gain.setValueAtTime(gain.value, now);
+            gain.setValueAtTime(startGain, now);
             gain.linearRampToValueAtTime(0, now + fadeMs / 1000);
             await new Promise((r) => setTimeout(r, fadeMs + 8));
         }
@@ -371,6 +375,10 @@ export async function prefetchBgm(fileName) {
 export async function prepareBgm(fileName) {
     if (!fileName) return;
     if (fileName === currentBgmFile && bgmPlayer && !bgmPlayer.closed) return;
+    if (fileName === pendingBgmFile && pendingBgmPromise) {
+        await pendingBgmPromise;
+        return;
+    }
     if (preparedBgm?.fileName === fileName) {
         await preparedBgm.promise;
         return;
@@ -393,8 +401,9 @@ export async function prepareBgm(fileName) {
     }
 }
 
-// Native CriSoundImpl::criBgmStart (bgmPlayFade) crossfades over 1500ms (0x5dc)
-// when switching from an already-playing BGM; starting from silence uses a 15ms anti-pop ramp.
+// Native CriSoundImpl::criBgmStart (bgmPlayFade) uses 1500ms (0x5dc) fade-in and
+// fade-out on the shared CriAtomExPlayer fader (crossfading when a BGM is active,
+// and fading in over 1500ms from silence). crossfadeMs: 0 falls back to a 15ms anti-pop ramp.
 export async function startBgm(fileName, { autoplay = true, crossfadeMs = 1500 } = {}) {
     if (!fileName) return;
     if (fileName === currentBgmFile && bgmPlayer && !bgmPlayer.closed) {
@@ -408,76 +417,105 @@ export async function startBgm(fileName, { autoplay = true, crossfadeMs = 1500 }
         }
         return;
     }
-
-    const token = ++bgmLoadToken;
-    let newPlayer;
-    if (preparedBgm?.fileName === fileName) {
-        const entry = preparedBgm;
-        preparedBgm = null;
-        newPlayer = await entry.promise;
-    } else {
-        discardPreparedBgm();
-        const { worker: activeWorker, hcaModule: mod } = await getHcaRuntime();
-        const decrypted = await getOrFetchDecryptedBgm(fileName);
-        if (token !== bgmLoadToken) return;
-        newPlayer = await mod.HCAWebAudioLoopPlayer.create(decrypted.slice(), activeWorker, getBgmVolume());
-    }
-    if (token !== bgmLoadToken) {
-        await safeStopHcaPlayer(newPlayer, { fadeMs: 0 });
+    if (fileName === pendingBgmFile && pendingBgmPromise) {
+        if (autoplay) pendingBgmAutoplay = true;
+        await pendingBgmPromise;
         return;
     }
 
-    const oldPlayer = bgmPlayer;
-    const shouldCrossfade = Boolean(
-        autoplay
-        && crossfadeMs > 0
-        && oldPlayer
-        && !oldPlayer.closed
-        && oldPlayer.audioCtx?.state === 'running'
-    );
+    const token = ++bgmLoadToken;
+    pendingBgmFile = fileName;
+    pendingBgmAutoplay = autoplay;
 
-    stopFadingOutBgmPlayers(30);
-
-    if (oldPlayer && !shouldCrossfade) {
-        bgmPlayer = null;
-        await safeStopHcaPlayer(oldPlayer, { fadeMs: 30 });
+    const loadPromise = (async () => {
+        let newPlayer;
+        if (preparedBgm?.fileName === fileName) {
+            const entry = preparedBgm;
+            preparedBgm = null;
+            newPlayer = await entry.promise;
+        } else {
+            discardPreparedBgm();
+            const { worker: activeWorker, hcaModule: mod } = await getHcaRuntime();
+            const decrypted = await getOrFetchDecryptedBgm(fileName);
+            if (token !== bgmLoadToken) return;
+            newPlayer = await mod.HCAWebAudioLoopPlayer.create(decrypted.slice(), activeWorker, getBgmVolume());
+        }
         if (token !== bgmLoadToken) {
             await safeStopHcaPlayer(newPlayer, { fadeMs: 0 });
             return;
         }
-    }
 
-    bgmPlayer = newPlayer;
-    currentBgmFile = fileName;
-    bgmPlayer.playInBackground = true;
-    const targetVolume = getBgmVolume();
+        const oldPlayer = bgmPlayer;
+        const shouldAutoplay = pendingBgmAutoplay;
+        const shouldCrossfade = Boolean(
+            shouldAutoplay
+            && crossfadeMs > 0
+            && oldPlayer
+            && !oldPlayer.closed
+            && oldPlayer.audioCtx?.state === 'running'
+        );
 
-    if (shouldCrossfade) {
-        fadingOutBgmPlayers.add(oldPlayer);
-        safeStopHcaPlayer(oldPlayer, { fadeMs: crossfadeMs })
-            .catch(() => {})
-            .finally(() => fadingOutBgmPlayers.delete(oldPlayer));
-    }
+        stopFadingOutBgmPlayers(30);
 
-    if (autoplay) {
-        if (bgmPlayer.gainNode && bgmPlayer.audioCtx) {
-            const now = bgmPlayer.audioCtx.currentTime;
-            const rampSec = shouldCrossfade ? (crossfadeMs / 1000) : 0.015;
-            bgmPlayer.gainNode.gain.cancelScheduledValues(now);
-            bgmPlayer.gainNode.gain.setValueAtTime(0, now);
-            if (targetVolume > 0) {
-                bgmPlayer.gainNode.gain.linearRampToValueAtTime(targetVolume, now + rampSec);
+        if (oldPlayer && !shouldCrossfade) {
+            bgmPlayer = null;
+            await safeStopHcaPlayer(oldPlayer, { fadeMs: 30 });
+            if (token !== bgmLoadToken) {
+                await safeStopHcaPlayer(newPlayer, { fadeMs: 0 });
+                return;
             }
         }
-        bgmPlayer.play();
-    }
 
-    console.info(`[audio] Prepared ${fileName} (${bgmBaseSource})${autoplay ? ' and started playback' : ''}`);
+        bgmPlayer = newPlayer;
+        currentBgmFile = fileName;
+        const finalAutoplay = pendingBgmAutoplay;
+        pendingBgmFile = null;
+        pendingBgmPromise = null;
+        pendingBgmAutoplay = false;
+        bgmPlayer.playInBackground = true;
+        const targetVolume = getBgmVolume();
+
+        if (shouldCrossfade) {
+            fadingOutBgmPlayers.add(oldPlayer);
+            safeStopHcaPlayer(oldPlayer, { fadeMs: crossfadeMs })
+                .catch(() => {})
+                .finally(() => fadingOutBgmPlayers.delete(oldPlayer));
+        }
+
+        if (finalAutoplay) {
+            if (bgmPlayer.gainNode && bgmPlayer.audioCtx) {
+                const now = bgmPlayer.audioCtx.currentTime;
+                const rampSec = crossfadeMs > 0 ? (crossfadeMs / 1000) : 0.015;
+                bgmPlayer.gainNode.gain.cancelScheduledValues(now);
+                bgmPlayer.gainNode.gain.setValueAtTime(0, now);
+                if (targetVolume > 0) {
+                    bgmPlayer.gainNode.gain.linearRampToValueAtTime(targetVolume, now + rampSec);
+                }
+            }
+            bgmPlayer.play();
+        }
+
+        console.info(`[audio] Prepared ${fileName} (${bgmBaseSource})${finalAutoplay ? ' and started playback' : ''}`);
+    })();
+
+    pendingBgmPromise = loadPromise;
+    try {
+        await loadPromise;
+    } finally {
+        if (token === bgmLoadToken && pendingBgmPromise === loadPromise) {
+            pendingBgmFile = null;
+            pendingBgmPromise = null;
+            pendingBgmAutoplay = false;
+        }
+    }
 }
 
-export async function stopBgm({ fadeMs = 30 } = {}) {
+export async function stopBgm({ fadeMs = 500 } = {}) {
     bgmLoadToken++;
     currentBgmFile = null;
+    pendingBgmFile = null;
+    pendingBgmPromise = null;
+    pendingBgmAutoplay = false;
     discardPreparedBgm();
     stopFadingOutBgmPlayers(Math.min(fadeMs, 30));
     if (bgmPlayer) {
@@ -489,7 +527,10 @@ export async function stopBgm({ fadeMs = 30 } = {}) {
 
 export function playPreparedBgm() {
     if (bgmPlayer && !bgmPlayer.closed) {
-        bgmPlayer.volume = getBgmVolume();
+        // Avoid snapping an active fade-in ramp when MyPage reveals mid-crossfade.
+        if (!bgmPlayer.requestedToPlay) {
+            bgmPlayer.volume = getBgmVolume();
+        }
         bgmPlayer.play();
     }
 }

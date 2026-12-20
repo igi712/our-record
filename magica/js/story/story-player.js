@@ -983,6 +983,7 @@ export async function playStory(storyIds, meta = {}) {
     let prevUiDisplay = '';
     let prevSceneBgVisible = true;
     let prevWorldVisible = true;
+    const prevCameraChildren = [];
 
     const suspendUnderlyingScene = () => {
         if (underlyingSuspended) return;
@@ -1004,6 +1005,23 @@ export async function playStory(storyIds, meta = {}) {
             prevWorldVisible = window.worldContainer.visible;
             window.worldContainer.visible = false;
         }
+        prevCameraChildren.length = 0;
+        const cam = window.cameraContainer;
+        if (cam?.children) {
+            for (const child of cam.children) {
+                if (
+                    child === storyPixiRoot ||
+                    child === window.cameraMask ||
+                    child === cam.mask ||
+                    child === window.sceneBgContainer ||
+                    child === window.worldContainer
+                ) {
+                    continue;
+                }
+                prevCameraChildren.push({ child, visible: child.visible });
+                child.visible = false;
+            }
+        }
     };
 
     const restoreUnderlyingScene = () => {
@@ -1014,6 +1032,12 @@ export async function playStory(storyIds, meta = {}) {
         if (uiLayer) {
             uiLayer.style.display = prevUiDisplay;
         }
+        for (const entry of prevCameraChildren) {
+            if (entry.child && !entry.child.destroyed) {
+                entry.child.visible = entry.visible;
+            }
+        }
+        prevCameraChildren.length = 0;
         setBgVisible(true);
         if (window.sceneBgContainer) {
             window.sceneBgContainer.visible = prevSceneBgVisible;
@@ -1291,7 +1315,8 @@ export async function playStory(storyIds, meta = {}) {
                     if (!pt || typeof pt !== 'object') continue;
                     const ptBg = (pt.bg !== undefined && pt.bg !== '') ? pt.bg : pt.questBg;
                     if (ptBg !== undefined && ptBg !== '') lastBg = String(ptBg);
-                    if (pt.bgm !== undefined) lastBgm = String(pt.bgm);
+                    if (pt.bgmFadeOut != null && Number(pt.bgmFadeOut) > 0) lastBgm = '';
+                    if (pt.bgm !== undefined && String(pt.bgm).trim() !== '') lastBgm = String(pt.bgm);
                     if (pt.nameLeft !== undefined) names.left = resolveSpeakerName(pt.nameLeft);
                     if (pt.nameRight !== undefined) names.right = resolveSpeakerName(pt.nameRight);
                     if (pt.nameCenter !== undefined) names.center = resolveSpeakerName(pt.nameCenter);

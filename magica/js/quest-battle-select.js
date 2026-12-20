@@ -220,9 +220,13 @@ function renderBattleList(listEl, section, battles, missionStrings, clearedSet, 
 
         const titleEl = document.createElement('span');
         titleEl.className = 'questTitle c_white';
-        titleEl.textContent = isPh && battle.title
-            ? battle.title
-            : `${isStoryOnly ? 'STORY' : 'BATTLE'} ${battle.idx}`;
+        if (isPhCommon) {
+            titleEl.textContent = battle.idx === 0 ? 'Prologue' : `STORY ${battle.idx}`;
+        } else {
+            titleEl.textContent = isPh && battle.title
+                ? battle.title
+                : `${isStoryOnly ? 'STORY' : 'BATTLE'} ${battle.idx}`;
+        }
         firstView.appendChild(titleEl);
 
         const starsUl = document.createElement('ul');
@@ -256,13 +260,14 @@ function renderBattleList(listEl, section, battles, missionStrings, clearedSet, 
         treasure.appendChild(tTitle);
 
         const img = document.createElement('img');
+        const chest = battle.chest || 'bronze_close';
         img.className = isCleared && battle.rc ? 'itemImg' : 'treasureImg';
-        img.src = resolveRewardIconSrc(battle.rc, 'bronze_close', isCleared);
+        img.src = resolveRewardIconSrc(battle.rc, chest, isCleared);
         img.alt = '';
         img.onerror = () => {
             img.onerror = null;
             img.className = 'treasureImg';
-            img.src = magicaUrl('resource/image_web/common/treasure/bronze_close.png');
+            img.src = magicaUrl(`resource/image_web/common/treasure/${chest}.png`);
         };
         treasure.appendChild(img);
         li.appendChild(treasure);

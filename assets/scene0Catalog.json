@@ -1,0 +1,3303 @@
+{
+  "films": [
+    {
+      "webFilmNo": 1,
+      "filmNo": 1,
+      "version": 1,
+      "daySection": 0,
+      "sortNo": 3,
+      "isExtra": false,
+      "storyEnd": false,
+      "sectionId": 104201,
+      "title": "film1",
+      "outline": "『『自分以外の時間が止まる』…“愛生まばゆ”は意図しない時間の停止に翻弄され始めた。以来、まばゆは瀕死だったネコ（エイミー）の回復、時間停止後の爆発、結界への侵入といった事象を経験しながら、時間停止の原因を探っていた。＠その後、時間停止中に動ける者を追ったまばゆは、クラスメイトの“巴マミ”を目撃。そこで“佐倉杏子”“暁美ほむら”“鹿目まどか”といった少女たちによる激しい戦いに巻き込まれると、魔女や魔法少女の存在を知るに至った。＠そして、まばゆは時間停止の原因を彼女たちに求めて再び結界の中に入ったが、その魔女の手下に殺されてしまった。",
+      "days": [
+        {
+          "day": 1,
+          "storyIds": [
+            "902101-010",
+            "902101-020",
+            "902101-030",
+            "902101-040",
+            "902101-050",
+            "902101-060"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film01_1_01.png"
+        },
+        {
+          "day": 2,
+          "storyIds": [
+            "902102-010",
+            "902102-020",
+            "902102-030",
+            "902102-050"
+          ],
+          "checkMessage": "周囲の時間が止まってしまう@家には購入した覚えのない@指輪があることに気づく",
+          "needItemNum": 20,
+          "thumb": "film01_1_02.png"
+        },
+        {
+          "day": 3,
+          "storyIds": [
+            "902103-040",
+            "902103-050"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film01_1_03.png"
+        },
+        {
+          "day": 6,
+          "storyIds": [
+            "902106-010"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film01_1_06.png"
+        },
+        {
+          "day": 8,
+          "storyIds": [
+            "902108-020"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film01_1_08.png"
+        },
+        {
+          "day": 10,
+          "storyIds": [
+            "902110-030",
+            "902110-040",
+            "902110-050"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film01_1_10.png"
+        },
+        {
+          "day": 11,
+          "storyIds": [
+            "902111-040"
+          ],
+          "checkMessage": "時間停止中も、自分が触れている@対象の時間は動くことに気づく",
+          "needItemNum": 20,
+          "thumb": "film01_1_11.png"
+        },
+        {
+          "day": 13,
+          "storyIds": [
+            "902113-010",
+            "902113-030"
+          ],
+          "checkMessage": "時間停止中に動ける者に気づく",
+          "needItemNum": 20,
+          "thumb": "film01_1_13.png"
+        },
+        {
+          "day": 14,
+          "storyIds": [
+            "902114-010",
+            "902114-020",
+            "902114-030"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film01_1_14.png"
+        },
+        {
+          "day": 15,
+          "storyIds": [
+            "902115-010",
+            "902115-030"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film01_1_15.png"
+        },
+        {
+          "day": 22,
+          "storyIds": [
+            "902122-050",
+            "902122-060"
+          ],
+          "checkMessage": "原因究明の中で謎の空間に入り@魔法少女や魔女の存在を知る",
+          "needItemNum": 20,
+          "thumb": "film01_1_22.png"
+        },
+        {
+          "day": 23,
+          "storyIds": [
+            "902123-010",
+            "902123-020",
+            "902123-025",
+            "902123-040"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film01_1_23.png"
+        }
+      ]
+    },
+    {
+      "webFilmNo": 2,
+      "filmNo": 2,
+      "version": 1,
+      "daySection": 0,
+      "sortNo": 4,
+      "isExtra": false,
+      "storyEnd": false,
+      "sectionId": 104202,
+      "title": "film2",
+      "outline": "１ヶ月前に戻ったまばゆ。初対面のキュゥべえから知ったのは、自身が魔法少女で願いも覚えていないということや、光を操る魔法で光学迷彩などが使えること。＠その後、姿を隠しながらほむらたちに近づき、自身がほむらの時間停止と時間遡行に巻き込まれていると知ったまばゆ。魔法少女の真実を知るほむらがマミたちに認めてもらうために努力する姿や、魔法少女になったさやかが自身と周りを比較しながら真実に打ちのめされる姿を目撃する。＠そして、傍観者をやめようとするも、ワルプルギスの夜を倒せないと知ったまばゆは、次のループに未来を委ねた。",
+      "days": [
+        {
+          "day": 1,
+          "storyIds": [
+            "903101-010",
+            "903101-020",
+            "903101-030",
+            "903101-040"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film02_1_01.png"
+        },
+        {
+          "day": 2,
+          "storyIds": [
+            "903102-020",
+            "903102-030",
+            "903102-050"
+          ],
+          "checkMessage": "キュゥべえに声をかけられ@自分も魔法少女だと知る",
+          "needItemNum": 20,
+          "thumb": "film02_1_02.png"
+        },
+        {
+          "day": 3,
+          "storyIds": [
+            "903103-010",
+            "903103-020",
+            "903103-030",
+            "903103-040",
+            "903103-050"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film02_1_03.png"
+        },
+        {
+          "day": 4,
+          "storyIds": [
+            "903104-010",
+            "903104-020"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film02_1_04.png"
+        },
+        {
+          "day": 5,
+          "storyIds": [
+            "903105-010"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film02_1_05.png"
+        },
+        {
+          "day": 6,
+          "storyIds": [
+            "903106-010",
+            "903106-030",
+            "903106-050"
+          ],
+          "checkMessage": "時間停止はほむらが原因と知る",
+          "needItemNum": 20,
+          "thumb": "film02_1_06.png"
+        },
+        {
+          "day": 8,
+          "storyIds": [
+            "903108-020"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film02_1_08.png"
+        },
+        {
+          "day": 10,
+          "storyIds": [
+            "903110-010",
+            "903110-030",
+            "903110-040"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film02_1_10.png"
+        },
+        {
+          "day": 11,
+          "storyIds": [
+            "903111-010",
+            "903111-020"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film02_1_11.png"
+        },
+        {
+          "day": 13,
+          "storyIds": [
+            "903113-010",
+            "903113-020",
+            "903113-030"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film02_1_13.png"
+        },
+        {
+          "day": 14,
+          "storyIds": [
+            "903114-010",
+            "903114-020",
+            "903114-025",
+            "903114-030"
+          ],
+          "checkMessage": "自身の願いが光と関係する@可能性があることを知る",
+          "needItemNum": 20,
+          "thumb": "film02_1_14.png"
+        },
+        {
+          "day": 15,
+          "storyIds": [
+            "903115-020",
+            "903115-025",
+            "903115-030"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film02_1_15.png"
+        },
+        {
+          "day": 16,
+          "storyIds": [
+            "903116-020",
+            "903116-030"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film02_1_16.png"
+        },
+        {
+          "day": 17,
+          "storyIds": [
+            "903117-020",
+            "903117-030"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film02_1_17.png"
+        },
+        {
+          "day": 18,
+          "storyIds": [
+            "903118-020",
+            "903118-030"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film02_1_18.png"
+        },
+        {
+          "day": 19,
+          "storyIds": [
+            "903119-010",
+            "903119-020"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film02_1_19.png"
+        },
+        {
+          "day": 20,
+          "storyIds": [
+            "903120-010"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film02_1_20.png"
+        },
+        {
+          "day": 21,
+          "storyIds": [
+            "903121-020"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film02_1_21.png"
+        },
+        {
+          "day": 22,
+          "storyIds": [
+            "903122-050",
+            "903122-060"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film02_1_22.png"
+        },
+        {
+          "day": 23,
+          "storyIds": [
+            "903123-010",
+            "903123-020",
+            "903123-040",
+            "903123-050",
+            "903123-060"
+          ],
+          "checkMessage": "ソウルジェムが魂だと判明する",
+          "needItemNum": 20,
+          "thumb": "film02_1_23.png"
+        },
+        {
+          "day": 24,
+          "storyIds": [
+            "903124-030"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film02_1_24.png"
+        },
+        {
+          "day": 25,
+          "storyIds": [
+            "903125-010",
+            "903125-020"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film02_1_25.png"
+        },
+        {
+          "day": 31,
+          "storyIds": [
+            "903131-010"
+          ],
+          "checkMessage": "ほむらの３周目という発言から@１周目を知らないことに気づく@ワルプルギスの夜と戦わず@次の周に賭けることを決める",
+          "needItemNum": 20,
+          "thumb": "film02_1_31.png"
+        },
+        {
+          "day": 32,
+          "storyIds": [
+            "903132-010",
+            "903132-020"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film02_1_32.png"
+        }
+      ]
+    },
+    {
+      "webFilmNo": 3,
+      "filmNo": 3,
+      "version": 1,
+      "daySection": 0,
+      "sortNo": 5,
+      "isExtra": false,
+      "storyEnd": false,
+      "sectionId": 104203,
+      "title": "film3",
+      "outline": "ほむらはまどかを救うために時間を繰り返している。真実を知ったまばゆは、ほむらの前に出ようとした。だが、変容したほむらがキュゥべえを消す様子を見るとためらってしまう。＠その後、キュゥべえが複数存在し、まどかが契約する危機が迫ると、まばゆは遂にほむらの前に姿を現して状況を伝える。だがそれは、覗きを告白し嫌悪されるのに等しい状況だった。＠それでもまばゆは、魔女に苦戦するまどかを助け、契約をしたまどかと距離を取ろうとするほむらを叱咤し、自身の魔法で未来を見ると、その未来をなぞってほむらを救い自分の命を失う。＠まどかを想うほむらを尊敬していたからこその行動だった。",
+      "days": [
+        {
+          "day": 1,
+          "storyIds": [
+            "904101-010",
+            "904101-030"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film03_1_01.png"
+        },
+        {
+          "day": 2,
+          "storyIds": [
+            "904102-020",
+            "904102-040",
+            "904102-050"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film03_1_02.png"
+        },
+        {
+          "day": 3,
+          "storyIds": [
+            "904103-010",
+            "904103-020",
+            "904103-040",
+            "904103-050"
+          ],
+          "checkMessage": "ほむらに自分の存在を明かす",
+          "needItemNum": 20,
+          "thumb": "film03_1_03.png"
+        },
+        {
+          "day": 4,
+          "storyIds": [
+            "904104-010",
+            "904104-020"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film03_1_04.png"
+        },
+        {
+          "day": 5,
+          "storyIds": [
+            "904105-010",
+            "904105-030"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film03_1_05.png"
+        },
+        {
+          "day": 6,
+          "storyIds": [
+            "904106-010",
+            "904106-030"
+          ],
+          "checkMessage": "自分の魔法で未来を見る@未来に従って犠牲になる",
+          "needItemNum": 20,
+          "thumb": "film03_1_06.png"
+        }
+      ]
+    },
+    {
+      "webFilmNo": 4,
+      "filmNo": 4,
+      "version": 1,
+      "daySection": 0,
+      "sortNo": 6,
+      "isExtra": false,
+      "storyEnd": false,
+      "sectionId": 104204,
+      "title": "film4",
+      "outline": "ほむらの時間遡行によって生還したまばゆ。変えられない最善の未来を視る“未来予知”でほむらを支えるも、まどかはキュゥべえと契約をしてしまった。＠「あの魔女を、絶望から解き放って欲しい」という願いで生まれた“百江なぎさ”だったが、マミの死を知ると、自分がマミを殺したことを確信。加えて杏子を殺したことで罪悪感に苛まれていった。＠その過程で占い師の母との過去を思い出すまばゆ。さらに“記憶のフィルムを切り取る”力を思い出すと、それでなぎさの心を救い、皆でワルプルギスの夜との戦いに挑んだ。",
+      "days": [
+        {
+          "day": 1,
+          "storyIds": [
+            "905101-010",
+            "905101-020",
+            "905101-030"
+          ],
+          "checkMessage": "死んでもほむらの時間遡行で@戻ってくることが判明",
+          "needItemNum": 20,
+          "thumb": "film04_1_01.png"
+        },
+        {
+          "day": 2,
+          "storyIds": [
+            "905102-040",
+            "905102-050"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film04_1_02.png"
+        },
+        {
+          "day": 3,
+          "storyIds": [
+            "905103-030",
+            "905103-035",
+            "905103-040"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film04_1_03.png"
+        },
+        {
+          "day": 4,
+          "storyIds": [
+            "905104-010"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film04_1_04.png"
+        },
+        {
+          "day": 6,
+          "storyIds": [
+            "905106-010",
+            "905106-030",
+            "905106-060"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film04_1_06.png"
+        },
+        {
+          "day": 10,
+          "storyIds": [
+            "905110-040",
+            "905110-050"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film04_1_10.png"
+        },
+        {
+          "day": 13,
+          "storyIds": [
+            "905113-010"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film04_1_13.png"
+        },
+        {
+          "day": 15,
+          "storyIds": [
+            "905115-025",
+            "905115-030",
+            "905115-040",
+            "905115-060"
+          ],
+          "checkMessage": "まどかの願いでなぎさ誕生@レコンパンスに住む",
+          "needItemNum": 20,
+          "thumb": "film04_1_15.png"
+        },
+        {
+          "day": 16,
+          "storyIds": [
+            "905116-010",
+            "905116-030",
+            "905116-040"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film04_1_16.png"
+        },
+        {
+          "day": 17,
+          "storyIds": [
+            "905117-010",
+            "905117-020",
+            "905117-030"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film04_1_17.png"
+        },
+        {
+          "day": 18,
+          "storyIds": [
+            "905118-010",
+            "905118-030"
+          ],
+          "checkMessage": "夢で占い師の母を見ていた",
+          "needItemNum": 20,
+          "thumb": "film04_1_18.png"
+        },
+        {
+          "day": 20,
+          "storyIds": [
+            "905120-010",
+            "905120-020"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film04_1_20.png"
+        },
+        {
+          "day": 21,
+          "storyIds": [
+            "905121-010"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film04_1_21.png"
+        },
+        {
+          "day": 22,
+          "storyIds": [
+            "905122-005",
+            "905122-040",
+            "905122-050"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film04_1_22.png"
+        },
+        {
+          "day": 23,
+          "storyIds": [
+            "905123-010",
+            "905123-035"
+          ],
+          "checkMessage": "記憶を切り取る力で@なぎさの心を救う",
+          "needItemNum": 20,
+          "thumb": "film04_1_23.png"
+        },
+        {
+          "day": 32,
+          "storyIds": [
+            "905132-010",
+            "905132-020"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film04_1_32.png"
+        }
+      ]
+    },
+    {
+      "webFilmNo": 5,
+      "filmNo": 5,
+      "version": 1,
+      "daySection": 0,
+      "sortNo": 7,
+      "isExtra": false,
+      "storyEnd": false,
+      "sectionId": 104205,
+      "title": "film5",
+      "outline": "なぎさとは二度と会えない。それを理解した上で、ほむらはまどかが魔女と接触しないように動き、まばゆはまどかの契約を防ぐ鍵を探るために、さやかをレコンパンスのお手伝いとして迎えた。＠ところが、病院に度々見舞いに行っていたさやかが魔法少女になると、それに乗じてキュゥべえがまどかと接触。事態の悪化を懸念したほむらがさやかの前に出るものの警戒され、まばゆも魔法少女だと知られると不信を買ってしまった。＠以降、ワルプルギスの夜との戦いまでに溝は埋まらず、まばゆたちは、戦いの中で時を繰り返すことを決意した。",
+      "days": [
+        {
+          "day": 1,
+          "storyIds": [
+            "906101-010",
+            "906101-030"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film05_1_01.png"
+        },
+        {
+          "day": 6,
+          "storyIds": [
+            "906106-010",
+            "906106-030"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film05_1_06.png"
+        },
+        {
+          "day": 10,
+          "storyIds": [
+            "906110-035",
+            "906110-040"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film05_1_10.png"
+        },
+        {
+          "day": 11,
+          "storyIds": [
+            "906111-050"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film05_1_11.png"
+        },
+        {
+          "day": 13,
+          "storyIds": [
+            "906113-020",
+            "906113-030"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film05_1_13.png"
+        },
+        {
+          "day": 14,
+          "storyIds": [
+            "906114-025",
+            "906114-040"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film05_1_14.png"
+        },
+        {
+          "day": 15,
+          "storyIds": [
+            "906115-030",
+            "906115-060"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film05_1_15.png"
+        },
+        {
+          "day": 16,
+          "storyIds": [
+            "906116-020",
+            "906116-030"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film05_1_16.png"
+        },
+        {
+          "day": 17,
+          "storyIds": [
+            "906117-010",
+            "906117-015",
+            "906117-030"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film05_1_17.png"
+        },
+        {
+          "day": 18,
+          "storyIds": [
+            "906118-010"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film05_1_18.png"
+        },
+        {
+          "day": 22,
+          "storyIds": [
+            "906122-020",
+            "906122-030",
+            "906122-050"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film05_1_22.png"
+        },
+        {
+          "day": 32,
+          "storyIds": [
+            "906132-010",
+            "906132-020"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film05_1_32.png"
+        }
+      ]
+    },
+    {
+      "webFilmNo": 6,
+      "filmNo": 6,
+      "version": 1,
+      "daySection": 0,
+      "sortNo": 8,
+      "isExtra": false,
+      "storyEnd": false,
+      "sectionId": 104206,
+      "title": "film6",
+      "outline": "同じ時の中で起きる出来事のフローチャート。それを生かしつつまどかの契約を防ぐため、まばゆは再びさやかをレコンパンスのお手伝いに誘った。＠日々、お見舞いに行くさやかを尾けながら“恭介を治す”という彼女の願いや“恋心”へと迫っていくまばゆ。恭介に恋心を打ち明けるという仁美の告白に揺れるさやかと話す中で、彼女は自身の恋心に対して覚悟を決めていった。＠ところが、さやかは人間ではない自分に嘆くとソウルジェムを捨てて死んでしまい、まどかがさやかを救うために魔法少女になる。そして、ワルプルギスの夜へと挑んでいった。",
+      "days": [
+        {
+          "day": 1,
+          "storyIds": [
+            "907101-010",
+            "907101-030"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film06_1_01.png"
+        },
+        {
+          "day": 11,
+          "storyIds": [
+            "907111-050",
+            "907111-060"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film06_1_11.png"
+        },
+        {
+          "day": 14,
+          "storyIds": [
+            "907114-025"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film06_1_14.png"
+        },
+        {
+          "day": 15,
+          "storyIds": [
+            "907115-025",
+            "907115-030",
+            "907115-060"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film06_1_15.png"
+        },
+        {
+          "day": 16,
+          "storyIds": [
+            "907116-015",
+            "907116-017",
+            "907116-020",
+            "907116-030"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film06_1_16.png"
+        },
+        {
+          "day": 18,
+          "storyIds": [
+            "907118-010"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film06_1_18.png"
+        },
+        {
+          "day": 22,
+          "storyIds": [
+            "907122-010",
+            "907122-020",
+            "907122-030",
+            "907122-050"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film06_1_22.png"
+        },
+        {
+          "day": 23,
+          "storyIds": [
+            "907123-015",
+            "907123-038",
+            "907123-039",
+            "907123-060"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film06_1_23.png"
+        },
+        {
+          "day": 32,
+          "storyIds": [
+            "907132-020"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film06_1_32.png"
+        }
+      ]
+    },
+    {
+      "webFilmNo": 7,
+      "filmNo": 7,
+      "version": 1,
+      "daySection": 0,
+      "sortNo": 9,
+      "isExtra": false,
+      "storyEnd": false,
+      "sectionId": 104207,
+      "title": "film7",
+      "outline": "恭介のケガが治らないことは承知で、さやかに契約をさせないことを誓うまばゆ。信頼を勝ち取れる自信があった。＠まばゆは繰り返してきた経験や、知っているさやかの性分を利用して、契約を迷うさやかが契約しない方へと誘導する。＠ところが、キュゥべえによって自身が魔法少女であると知られると、憤慨したさやかは魔法少女になってしまう。＠友だち面でさやかを操った自分に嫌悪するまばゆだったが、ほむらに叱咤されると、さやかに自分の思いの丈をぶつけ、ワルプルギスの夜に挑むと散っていった。",
+      "days": [
+        {
+          "day": 1,
+          "storyIds": [
+            "908101-010",
+            "908101-050"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film07_1_01.png"
+        },
+        {
+          "day": 11,
+          "storyIds": [
+            "908111-050",
+            "908111-060"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film07_1_11.png"
+        },
+        {
+          "day": 14,
+          "storyIds": [
+            "908114-025",
+            "908114-040"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film07_1_14.png"
+        },
+        {
+          "day": 15,
+          "storyIds": [
+            "908115-025",
+            "908115-060"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film07_1_15.png"
+        },
+        {
+          "day": 16,
+          "storyIds": [
+            "908116-005",
+            "908116-015",
+            "908116-017"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film07_1_16.png"
+        },
+        {
+          "day": 32,
+          "storyIds": [
+            "908132-010",
+            "908132-020"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film07_1_32.png"
+        }
+      ]
+    },
+    {
+      "webFilmNo": 8,
+      "filmNo": 8,
+      "version": 1,
+      "daySection": 0,
+      "sortNo": 10,
+      "isExtra": false,
+      "storyEnd": false,
+      "sectionId": 104208,
+      "title": "film8",
+      "outline": "同じ時間を繰り返すことで、身近だった人たちとの心が離れていく実感をするまばゆ。＠彼女は恭介に八つ当たりされた記憶をカットすることで、さやかが魔法少女の契約を決めるトリガーを消し去り、まどかが契約する動機も削ることに成功した。＠ところが、ワルプルギスの夜との戦いの日…。ほむらの様子を見たまどかは魔法少女の契約を果たしてしまう。この時、彼女は既にキュゥべえのエネルギー回収ノルマを概ね達成できるだけの因果を背負っていた。",
+      "days": [
+        {
+          "day": 1,
+          "storyIds": [
+            "909101-010",
+            "909101-030"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film08_1_01.png"
+        },
+        {
+          "day": 15,
+          "storyIds": [
+            "909115-060"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film08_1_15.png"
+        },
+        {
+          "day": 16,
+          "storyIds": [
+            "909116-015",
+            "909116-017"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film08_1_16.png"
+        },
+        {
+          "day": 32,
+          "storyIds": [
+            "909132-010",
+            "909132-020"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film08_1_32.png"
+        }
+      ]
+    },
+    {
+      "webFilmNo": 9,
+      "filmNo": 9,
+      "version": 1,
+      "daySection": 0,
+      "sortNo": 11,
+      "isExtra": false,
+      "storyEnd": false,
+      "sectionId": 104209,
+      "title": "film9",
+      "outline": "まどかの契約回避には、ワルプルギスの夜を倒す必要がある。そのキーマンと言われたまばゆの未来視と、ほむらによる特訓が加わることで、ふたりは効率的に魔女を倒しながら、グリーフシードを最大限蓄えていった。＠しかし、それでもまだワルプルギスの夜を越えられない。＠この時、まばゆは自分がなんのために戦っているのか、折に触れて考え始めていた。",
+      "days": [
+        {
+          "day": 1,
+          "storyIds": [
+            "910101-010"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film09_1_01.png"
+        },
+        {
+          "day": 3,
+          "storyIds": [
+            "910103-050"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film09_1_03.png"
+        },
+        {
+          "day": 10,
+          "storyIds": [
+            "910110-035",
+            "910110-040"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film09_1_10.png"
+        },
+        {
+          "day": 13,
+          "storyIds": [
+            "910113-010"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film09_1_13.png"
+        },
+        {
+          "day": 15,
+          "storyIds": [
+            "910115-030"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film09_1_15.png"
+        },
+        {
+          "day": 16,
+          "storyIds": [
+            "910116-015"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film09_1_16.png"
+        },
+        {
+          "day": 32,
+          "storyIds": [
+            "910132-020"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film09_1_32.png"
+        }
+      ]
+    },
+    {
+      "webFilmNo": 10,
+      "filmNo": 10,
+      "version": 1,
+      "daySection": 0,
+      "sortNo": 12,
+      "isExtra": false,
+      "storyEnd": false,
+      "sectionId": 104210,
+      "title": "film10",
+      "outline": "少しずつ戦えるようになってきたまばゆは、ほむらの提案でより多くのグリーフシードを得るために遠征を開始する。＠遠征先で魔女を倒すと現れたのは杏子。風見野のテリトリーを荒らされて怒る彼女はほむらに対して猛攻。まばゆはほむらを守ろうとして飛び出すと杏子の攻撃を受けて死んでしまった。",
+      "days": [
+        {
+          "day": 3,
+          "storyIds": [
+            "911103-060"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film10_1_03.png"
+        },
+        {
+          "day": 5,
+          "storyIds": [
+            "911105-010",
+            "911105-020"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film10_1_05.png"
+        }
+      ]
+    },
+    {
+      "webFilmNo": 11,
+      "filmNo": 11,
+      "version": 1,
+      "daySection": 0,
+      "sortNo": 13,
+      "isExtra": false,
+      "storyEnd": false,
+      "sectionId": 104211,
+      "title": "film11",
+      "outline": "引き続きワルプルギスの夜を倒すためにグリーフシードを集めるまばゆとほむら。まばゆはひとりで魔女を倒せる力を身に付け、ほむらも杏子から逃げつつ効率的に動けるようになっていた。＠そうした中でまばゆは、自分が命掛けで魔女と戦う理由は、ほむらに憧れていたからだと結論付け、ワルプルギスの夜に挑む準備を進めていく。＠だが、再びまどかは魔法少女としてワルプルギスの夜を倒すと魔女になる。その魔女が成長した理由を理解したキュゥべえは、まばゆがまどかの代わりになれると言っていた。",
+      "days": [
+        {
+          "day": 1,
+          "storyIds": [
+            "912101-010"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film11_1_01.png"
+        },
+        {
+          "day": 13,
+          "storyIds": [
+            "912113-010"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film11_1_13.png"
+        },
+        {
+          "day": 21,
+          "storyIds": [
+            "912121-010",
+            "912121-015"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film11_1_21.png"
+        },
+        {
+          "day": 22,
+          "storyIds": [
+            "912122-010",
+            "912122-040"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film11_1_22.png"
+        },
+        {
+          "day": 31,
+          "storyIds": [
+            "912131-010"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film11_1_31.png"
+        },
+        {
+          "day": 32,
+          "storyIds": [
+            "912132-020"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film11_1_32.png"
+        }
+      ]
+    },
+    {
+      "webFilmNo": 12,
+      "filmNo": 12,
+      "version": 1,
+      "daySection": 0,
+      "sortNo": 14,
+      "isExtra": false,
+      "storyEnd": false,
+      "sectionId": 104212,
+      "title": "film12-1",
+      "outline": "マミを仲間にする提案をほむらに一蹴されたまばゆ。その後、魔女化を知ったマミの記憶を消そうとした彼女は、マミの中に知らない自分を見た。それはマミと共に戦いつつ、少女を魔法少女に勧誘して魔女にしていた罪の記憶だった。＠自分だけ記憶を消した事実に沈むまばゆを救ったのはまどか。彼女の願いで見えたのは、失われた１周目とみんなが救われる未来。１周目のまばゆはその救われる未来へ進むため、自分とキュゥべえから魔法少女の記憶を消していた。＠すべてを思い出したまばゆは、マミを救うために記憶を消してワルプルギスの夜に挑むと、最後のループへ挑む…。",
+      "days": [
+        {
+          "day": 1,
+          "storyIds": [
+            "913101-010",
+            "913101-020",
+            "913101-030",
+            "913101-035"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film12_1_01.png"
+        },
+        {
+          "day": 5,
+          "storyIds": [
+            "913105-020",
+            "913105-030"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film12_1_05.png"
+        },
+        {
+          "day": 6,
+          "storyIds": [
+            "913106-030",
+            "913106-040"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film12_1_06.png"
+        },
+        {
+          "day": 7,
+          "storyIds": [
+            "913107-010"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film12_1_07.png"
+        }
+      ]
+    },
+    {
+      "webFilmNo": 13,
+      "filmNo": 12,
+      "version": 1,
+      "daySection": 1,
+      "sortNo": 14,
+      "isExtra": false,
+      "storyEnd": false,
+      "sectionId": 104213,
+      "title": "film12-2",
+      "outline": "マミを仲間にする提案をほむらに一蹴されたまばゆ。その後、魔女化を知ったマミの記憶を消そうとした彼女は、マミの中に知らない自分を見た。それはマミと共に戦いつつ、少女を魔法少女に勧誘して魔女にしていた罪の記憶だった。＠自分だけ記憶を消した事実に沈むまばゆを救ったのはまどか。彼女の願いで見えたのは、失われた１周目とみんなが救われる未来。１周目のまばゆはその救われる未来へ進むため、自分とキュゥべえから魔法少女の記憶を消していた。＠すべてを思い出したまばゆは、マミを救うために記憶を消してワルプルギスの夜に挑むと、最後のループへ挑む…。",
+      "days": [
+        {
+          "day": 15,
+          "storyIds": [
+            "913115-030",
+            "913115-060",
+            "913115-070"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film12_1_15.png"
+        }
+      ]
+    },
+    {
+      "webFilmNo": 14,
+      "filmNo": 12,
+      "version": 1,
+      "daySection": 2,
+      "sortNo": 14,
+      "isExtra": false,
+      "storyEnd": false,
+      "sectionId": 104214,
+      "title": "film12-2",
+      "outline": "マミを仲間にする提案をほむらに一蹴されたまばゆ。その後、魔女化を知ったマミの記憶を消そうとした彼女は、マミの中に知らない自分を見た。それはマミと共に戦いつつ、少女を魔法少女に勧誘して魔女にしていた罪の記憶だった。＠自分だけ記憶を消した事実に沈むまばゆを救ったのはまどか。彼女の願いで見えたのは、失われた１周目とみんなが救われる未来。１周目のまばゆはその救われる未来へ進むため、自分とキュゥべえから魔法少女の記憶を消していた。＠すべてを思い出したまばゆは、マミを救うために記憶を消してワルプルギスの夜に挑むと、最後のループへ挑む…。",
+      "days": [
+        {
+          "day": 16,
+          "storyIds": [
+            "913116-010",
+            "913116-015"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film12_1_16.png"
+        }
+      ]
+    },
+    {
+      "webFilmNo": 15,
+      "filmNo": 0,
+      "version": 1,
+      "daySection": 0,
+      "sortNo": 1,
+      "isExtra": true,
+      "storyEnd": false,
+      "sectionId": 104215,
+      "title": "film0",
+      "outline": "…",
+      "days": [
+        {
+          "day": 4,
+          "storyIds": [
+            "901304-020"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film00_1_04.png"
+        },
+        {
+          "day": 6,
+          "storyIds": [
+            "901306-030",
+            "901306-050"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film00_1_06.png"
+        },
+        {
+          "day": 10,
+          "storyIds": [
+            "901310-040",
+            "901310-050"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film00_1_10.png"
+        },
+        {
+          "day": 15,
+          "storyIds": [
+            "901315-030"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film00_1_15.png"
+        },
+        {
+          "day": 17,
+          "storyIds": [
+            "901317-020"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film00_1_17.png"
+        },
+        {
+          "day": 32,
+          "storyIds": [
+            "901332-010",
+            "901332-020"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film00_1_32.png"
+        }
+      ]
+    },
+    {
+      "webFilmNo": 16,
+      "filmNo": 1,
+      "version": 0,
+      "daySection": 0,
+      "sortNo": 2,
+      "isExtra": true,
+      "storyEnd": false,
+      "sectionId": 104216,
+      "title": "film1-0",
+      "outline": "『自分以外の時間が止まる』…“愛生まばゆ”は意図しない時間の停止に翻弄され始めた。以来、まばゆは瀕死だったネコ（エイミー）の回復、時間停止後の爆発、結界への侵入といった事象を経験しながら、時間停止の原因を探っていた。＠その後、時間停止中に動ける者を追ったまばゆは、クラスメイトの“巴マミ”を目撃。そこで“佐倉杏子”“暁美ほむら”“鹿目まどか”といった少女たちによる激しい戦いに巻き込まれると、魔女や魔法少女の存在を知るに至った。＠そして、まばゆは時間停止の原因を彼女たちに求めて再び結界の中に入ったが、その魔女の手下に殺されてしまった。",
+      "days": [
+        {
+          "day": 1,
+          "storyIds": [
+            "902401-005"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film01_0_01.png"
+        }
+      ]
+    },
+    {
+      "webFilmNo": 17,
+      "filmNo": 12,
+      "version": 1,
+      "daySection": 3,
+      "sortNo": 14,
+      "isExtra": false,
+      "storyEnd": false,
+      "sectionId": 104217,
+      "title": "film12-3",
+      "outline": "マミを仲間にする提案をほむらに一蹴されたまばゆ。その後、魔女化を知ったマミの記憶を消そうとした彼女は、マミの中に知らない自分を見た。それはマミと共に戦いつつ、少女を魔法少女に勧誘して魔女にしていた罪の記憶だった。＠自分だけ記憶を消した事実に沈むまばゆを救ったのはまどか。彼女の願いで見えたのは、失われた１周目とみんなが救われる未来。１周目のまばゆはその救われる未来へ進むため、自分とキュゥべえから魔法少女の記憶を消していた。＠すべてを思い出したまばゆは、マミを救うために記憶を消してワルプルギスの夜に挑むと、最後のループへ挑む…。",
+      "days": [
+        {
+          "day": 17,
+          "storyIds": [
+            "913117-030",
+            "913117-040",
+            "913117-050",
+            "913117-070",
+            "913117-080",
+            "913117-090",
+            "913117-100",
+            "913117-110",
+            "913117-120",
+            "913132-010",
+            "913132-020"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film12_1_17.png"
+        }
+      ]
+    },
+    {
+      "webFilmNo": 18,
+      "filmNo": 13,
+      "version": 1,
+      "daySection": 0,
+      "sortNo": 15,
+      "isExtra": false,
+      "storyEnd": true,
+      "sectionId": 104218,
+      "title": "film13",
+      "outline": "…",
+      "days": [
+        {
+          "day": 1,
+          "storyIds": [
+            "914101-010",
+            "914101-020",
+            "914101-030",
+            "914101-032",
+            "914101-035",
+            "914101-060"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film13_1_01.png"
+        },
+        {
+          "day": 2,
+          "storyIds": [
+            "914102-010",
+            "914102-015",
+            "914102-020",
+            "914102-025",
+            "914102-030"
+          ],
+          "checkMessage": "",
+          "needItemNum": 20,
+          "thumb": "film13_1_02.png"
+        }
+      ]
+    }
+  ],
+  "sideStories": [
+    {
+      "id": 1,
+      "sectionId": 104221,
+      "title": "Film.1",
+      "stories": [
+        {
+          "id": 1,
+          "questBattleId": 10422101,
+          "charaId": 3,
+          "storyIds": [
+            "902101-010_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 2,
+          "questBattleId": 10422102,
+          "charaId": 3,
+          "storyIds": [
+            "902101-020_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 3,
+          "questBattleId": 10422103,
+          "charaId": 3,
+          "storyIds": [
+            "902101-060_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 4,
+          "questBattleId": 10422104,
+          "charaId": 3,
+          "storyIds": [
+            "902102-020_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 5,
+          "questBattleId": 10422105,
+          "charaId": 6,
+          "storyIds": [
+            "902102-030_mami"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 6,
+          "questBattleId": 10422106,
+          "charaId": 6,
+          "storyIds": [
+            "902106-010_mami"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 7,
+          "questBattleId": 10422107,
+          "charaId": 5,
+          "storyIds": [
+            "902106-020_kyoko"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 8,
+          "questBattleId": 10422108,
+          "charaId": 2,
+          "storyIds": [
+            "902106-030_madoka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 9,
+          "questBattleId": 10422109,
+          "charaId": 5,
+          "storyIds": [
+            "902106-040_kyoko"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 10,
+          "questBattleId": 10422110,
+          "charaId": 3,
+          "storyIds": [
+            "902109-005_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 11,
+          "questBattleId": 10422111,
+          "charaId": 3,
+          "storyIds": [
+            "902110-010_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 12,
+          "questBattleId": 10422112,
+          "charaId": 4,
+          "storyIds": [
+            "902110-015_sayaka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 13,
+          "questBattleId": 10422113,
+          "charaId": 2,
+          "storyIds": [
+            "902110-017_madoka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 14,
+          "questBattleId": 10422114,
+          "charaId": 3,
+          "storyIds": [
+            "902110-020_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 15,
+          "questBattleId": 10422115,
+          "charaId": 6,
+          "storyIds": [
+            "902110-035_mami"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 16,
+          "questBattleId": 10422116,
+          "charaId": 3,
+          "storyIds": [
+            "902110-040_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 17,
+          "questBattleId": 10422117,
+          "charaId": 3,
+          "storyIds": [
+            "902110-070_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 18,
+          "questBattleId": 10422118,
+          "charaId": 3,
+          "storyIds": [
+            "902111-010_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 19,
+          "questBattleId": 10422119,
+          "charaId": 3,
+          "storyIds": [
+            "902111-040_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 20,
+          "questBattleId": 10422120,
+          "charaId": 3,
+          "storyIds": [
+            "902113-010_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 21,
+          "questBattleId": 10422121,
+          "charaId": 3,
+          "storyIds": [
+            "902113-020_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 22,
+          "questBattleId": 10422122,
+          "charaId": 3,
+          "storyIds": [
+            "902113-030_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 23,
+          "questBattleId": 10422123,
+          "charaId": 2,
+          "storyIds": [
+            "902114-010_madoka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 24,
+          "questBattleId": 10422124,
+          "charaId": 3,
+          "storyIds": [
+            "902114-020_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 25,
+          "questBattleId": 10422125,
+          "charaId": 5,
+          "storyIds": [
+            "902116-030_kyoko"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 26,
+          "questBattleId": 10422126,
+          "charaId": 2,
+          "storyIds": [
+            "902117-010_madoka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 27,
+          "questBattleId": 10422127,
+          "charaId": 3,
+          "storyIds": [
+            "902117-015_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 28,
+          "questBattleId": 10422128,
+          "charaId": 3,
+          "storyIds": [
+            "902117-030_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 29,
+          "questBattleId": 10422129,
+          "charaId": 2,
+          "storyIds": [
+            "902122-040_madoka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 30,
+          "questBattleId": 10422130,
+          "charaId": 3,
+          "storyIds": [
+            "902122-050_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 31,
+          "questBattleId": 10422131,
+          "charaId": 3,
+          "storyIds": [
+            "902123-025_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 32,
+          "questBattleId": 10422132,
+          "charaId": 5,
+          "storyIds": [
+            "902123-050_kyoko"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 33,
+          "questBattleId": 10422133,
+          "charaId": 2,
+          "storyIds": [
+            "902124-010_madoka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 34,
+          "questBattleId": 10422134,
+          "charaId": 5,
+          "storyIds": [
+            "902124-020_kyoko"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 35,
+          "questBattleId": 10422135,
+          "charaId": 2,
+          "storyIds": [
+            "902125-010_madoka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 36,
+          "questBattleId": 10422136,
+          "charaId": 3,
+          "storyIds": [
+            "902125-020_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 37,
+          "questBattleId": 10422137,
+          "charaId": 2,
+          "storyIds": [
+            "902132-012_madoka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 38,
+          "questBattleId": 10422138,
+          "charaId": 2,
+          "storyIds": [
+            "902132-020_madoka"
+          ],
+          "needItemNum": 1
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "sectionId": 104222,
+      "title": "Film.2",
+      "stories": [
+        {
+          "id": 1,
+          "questBattleId": 10422201,
+          "charaId": 3,
+          "storyIds": [
+            "903101-010_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 2,
+          "questBattleId": 10422202,
+          "charaId": 3,
+          "storyIds": [
+            "903101-030_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 3,
+          "questBattleId": 10422203,
+          "charaId": 3,
+          "storyIds": [
+            "903102-020_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 4,
+          "questBattleId": 10422204,
+          "charaId": 6,
+          "storyIds": [
+            "903102-030_mami"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 5,
+          "questBattleId": 10422205,
+          "charaId": 3,
+          "storyIds": [
+            "903103-060_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 6,
+          "questBattleId": 10422206,
+          "charaId": 3,
+          "storyIds": [
+            "903104-030_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 7,
+          "questBattleId": 10422207,
+          "charaId": 3,
+          "storyIds": [
+            "903105-010_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 8,
+          "questBattleId": 10422208,
+          "charaId": 3,
+          "storyIds": [
+            "903106-010_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 9,
+          "questBattleId": 10422209,
+          "charaId": 6,
+          "storyIds": [
+            "903106-010_mami"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 10,
+          "questBattleId": 10422210,
+          "charaId": 3,
+          "storyIds": [
+            "903106-040_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 11,
+          "questBattleId": 10422211,
+          "charaId": 3,
+          "storyIds": [
+            "903110-005_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 12,
+          "questBattleId": 10422212,
+          "charaId": 3,
+          "storyIds": [
+            "903110-035_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 13,
+          "questBattleId": 10422213,
+          "charaId": 2,
+          "storyIds": [
+            "903110-040_madoka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 14,
+          "questBattleId": 10422214,
+          "charaId": 3,
+          "storyIds": [
+            "903110-070_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 15,
+          "questBattleId": 10422215,
+          "charaId": 4,
+          "storyIds": [
+            "903114-010_sayaka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 16,
+          "questBattleId": 10422216,
+          "charaId": 4,
+          "storyIds": [
+            "903115-030_sayaka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 17,
+          "questBattleId": 10422217,
+          "charaId": 4,
+          "storyIds": [
+            "903116-015_sayaka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 18,
+          "questBattleId": 10422218,
+          "charaId": 4,
+          "storyIds": [
+            "903116-017_sayaka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 19,
+          "questBattleId": 10422219,
+          "charaId": 4,
+          "storyIds": [
+            "903119-020_sayaka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 20,
+          "questBattleId": 10422220,
+          "charaId": 6,
+          "storyIds": [
+            "903119-030_mami"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 21,
+          "questBattleId": 10422221,
+          "charaId": 6,
+          "storyIds": [
+            "903120-010_mami"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 22,
+          "questBattleId": 10422222,
+          "charaId": 5,
+          "storyIds": [
+            "903121-010_kyoko"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 23,
+          "questBattleId": 10422223,
+          "charaId": 4,
+          "storyIds": [
+            "903121-020_sayaka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 24,
+          "questBattleId": 10422224,
+          "charaId": 4,
+          "storyIds": [
+            "903122-070_sayaka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 25,
+          "questBattleId": 10422225,
+          "charaId": 5,
+          "storyIds": [
+            "903123-045_kyoko"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 26,
+          "questBattleId": 10422226,
+          "charaId": 3,
+          "storyIds": [
+            "903124-040_homura"
+          ],
+          "needItemNum": 1
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "sectionId": 104223,
+      "title": "Film.3",
+      "stories": [
+        {
+          "id": 1,
+          "questBattleId": 10422301,
+          "charaId": 3,
+          "storyIds": [
+            "904101-010_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 2,
+          "questBattleId": 10422302,
+          "charaId": 3,
+          "storyIds": [
+            "904102-020_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 3,
+          "questBattleId": 10422303,
+          "charaId": 3,
+          "storyIds": [
+            "904102-030_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 4,
+          "questBattleId": 10422304,
+          "charaId": 3,
+          "storyIds": [
+            "904103-040_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 5,
+          "questBattleId": 10422305,
+          "charaId": 2,
+          "storyIds": [
+            "904103-045_madoka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 6,
+          "questBattleId": 10422306,
+          "charaId": 2,
+          "storyIds": [
+            "904103-050_madoka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 7,
+          "questBattleId": 10422307,
+          "charaId": 3,
+          "storyIds": [
+            "904103-060_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 8,
+          "questBattleId": 10422308,
+          "charaId": 3,
+          "storyIds": [
+            "904104-010_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 9,
+          "questBattleId": 10422309,
+          "charaId": 3,
+          "storyIds": [
+            "904106-010_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 10,
+          "questBattleId": 10422310,
+          "charaId": 6,
+          "storyIds": [
+            "904106-040_mami"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 11,
+          "questBattleId": 10422311,
+          "charaId": 3,
+          "storyIds": [
+            "904106-050_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 12,
+          "questBattleId": 10422312,
+          "charaId": 3,
+          "storyIds": [
+            "904115-030_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 13,
+          "questBattleId": 10422313,
+          "charaId": 3,
+          "storyIds": [
+            "904115-040_homura"
+          ],
+          "needItemNum": 1
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "sectionId": 104224,
+      "title": "Film.4",
+      "stories": [
+        {
+          "id": 1,
+          "questBattleId": 10422401,
+          "charaId": 3,
+          "storyIds": [
+            "905102-020_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 2,
+          "questBattleId": 10422402,
+          "charaId": 6,
+          "storyIds": [
+            "905102-035_mami"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 3,
+          "questBattleId": 10422403,
+          "charaId": 3,
+          "storyIds": [
+            "905103-020_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 4,
+          "questBattleId": 10422404,
+          "charaId": 2,
+          "storyIds": [
+            "905106-030_madoka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 5,
+          "questBattleId": 10422405,
+          "charaId": 6,
+          "storyIds": [
+            "905107-010_mami"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 6,
+          "questBattleId": 10422406,
+          "charaId": 4,
+          "storyIds": [
+            "905110-010_sayaka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 7,
+          "questBattleId": 10422407,
+          "charaId": 6,
+          "storyIds": [
+            "905110-035_mami"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 8,
+          "questBattleId": 10422408,
+          "charaId": 2,
+          "storyIds": [
+            "905111-030_madoka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 9,
+          "questBattleId": 10422409,
+          "charaId": 6,
+          "storyIds": [
+            "905115-020_mami"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 10,
+          "questBattleId": 10422410,
+          "charaId": 4,
+          "storyIds": [
+            "905115-025_sayaka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 11,
+          "questBattleId": 10422411,
+          "charaId": 5,
+          "storyIds": [
+            "905116-030_kyoko"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 12,
+          "questBattleId": 10422412,
+          "charaId": 2,
+          "storyIds": [
+            "905117-025_madoka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 13,
+          "questBattleId": 10422413,
+          "charaId": 4,
+          "storyIds": [
+            "905118-020_sayaka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 14,
+          "questBattleId": 10422414,
+          "charaId": 3,
+          "storyIds": [
+            "905121-020_homura"
+          ],
+          "needItemNum": 1
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "sectionId": 104225,
+      "title": "Film.5",
+      "stories": [
+        {
+          "id": 1,
+          "questBattleId": 10422501,
+          "charaId": 5,
+          "storyIds": [
+            "906106-020_kyoko"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 2,
+          "questBattleId": 10422502,
+          "charaId": 5,
+          "storyIds": [
+            "906106-030_kyoko"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 3,
+          "questBattleId": 10422503,
+          "charaId": 4,
+          "storyIds": [
+            "906113-030_sayaka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 4,
+          "questBattleId": 10422504,
+          "charaId": 4,
+          "storyIds": [
+            "906114-015_sayaka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 5,
+          "questBattleId": 10422505,
+          "charaId": 3,
+          "storyIds": [
+            "906115-030_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 6,
+          "questBattleId": 10422506,
+          "charaId": 4,
+          "storyIds": [
+            "906120-012_sayaka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 7,
+          "questBattleId": 10422507,
+          "charaId": 4,
+          "storyIds": [
+            "906123-038_sayaka"
+          ],
+          "needItemNum": 1
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "sectionId": 104226,
+      "title": "Film.6",
+      "stories": [
+        {
+          "id": 1,
+          "questBattleId": 10422601,
+          "charaId": 4,
+          "storyIds": [
+            "907122-060_sayaka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 2,
+          "questBattleId": 10422602,
+          "charaId": 2,
+          "storyIds": [
+            "907123-039_madoka"
+          ],
+          "needItemNum": 1
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "sectionId": 104227,
+      "title": "Film.7",
+      "stories": [
+        {
+          "id": 1,
+          "questBattleId": 10422701,
+          "charaId": 3,
+          "storyIds": [
+            "908116-020_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 2,
+          "questBattleId": 10422702,
+          "charaId": 4,
+          "storyIds": [
+            "908117-010_sayaka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 3,
+          "questBattleId": 10422703,
+          "charaId": 2,
+          "storyIds": [
+            "908117-025_madoka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 4,
+          "questBattleId": 10422704,
+          "charaId": 3,
+          "storyIds": [
+            "908117-030_homura"
+          ],
+          "needItemNum": 1
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "sectionId": 104228,
+      "title": "Film.8",
+      "stories": [
+        {
+          "id": 1,
+          "questBattleId": 10422801,
+          "charaId": 4,
+          "storyIds": [
+            "909117-010_sayaka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 2,
+          "questBattleId": 10422802,
+          "charaId": 2,
+          "storyIds": [
+            "909132-012_madoka"
+          ],
+          "needItemNum": 1
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "sectionId": 104229,
+      "title": "Film.10",
+      "stories": [
+        {
+          "id": 1,
+          "questBattleId": 10422901,
+          "charaId": 6,
+          "storyIds": [
+            "911106-020_mami"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 2,
+          "questBattleId": 10422902,
+          "charaId": 3,
+          "storyIds": [
+            "911121-010_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 3,
+          "questBattleId": 10422903,
+          "charaId": 3,
+          "storyIds": [
+            "911132-020_homura"
+          ],
+          "needItemNum": 1
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "sectionId": 104230,
+      "title": "Film.11",
+      "stories": [
+        {
+          "id": 1,
+          "questBattleId": 10423001,
+          "charaId": 6,
+          "storyIds": [
+            "912131-010_mami"
+          ],
+          "needItemNum": 1
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "sectionId": 104231,
+      "title": "Film.12",
+      "stories": [
+        {
+          "id": 1,
+          "questBattleId": 10423101,
+          "charaId": 5,
+          "storyIds": [
+            "913111-040_kyoko"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 2,
+          "questBattleId": 10423102,
+          "charaId": 5,
+          "storyIds": [
+            "913114-025_kyoko"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 3,
+          "questBattleId": 10423103,
+          "charaId": 5,
+          "storyIds": [
+            "913117-030_kyoko"
+          ],
+          "needItemNum": 1
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "sectionId": 104232,
+      "title": "Film.0",
+      "stories": [
+        {
+          "id": 1,
+          "questBattleId": 10423201,
+          "charaId": 3,
+          "storyIds": [
+            "901101-010_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 2,
+          "questBattleId": 10423202,
+          "charaId": 6,
+          "storyIds": [
+            "901101-020_mami"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 3,
+          "questBattleId": 10423203,
+          "charaId": 2,
+          "storyIds": [
+            "901102-030_madoka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 4,
+          "questBattleId": 10423204,
+          "charaId": 2,
+          "storyIds": [
+            "901102-040_madoka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 5,
+          "questBattleId": 10423205,
+          "charaId": 2,
+          "storyIds": [
+            "901103-010_madoka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 6,
+          "questBattleId": 10423206,
+          "charaId": 4,
+          "storyIds": [
+            "901103-020_sayaka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 7,
+          "questBattleId": 10423207,
+          "charaId": 2,
+          "storyIds": [
+            "901103-040_madoka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 8,
+          "questBattleId": 10423208,
+          "charaId": 2,
+          "storyIds": [
+            "901103-045_madoka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 9,
+          "questBattleId": 10423209,
+          "charaId": 4,
+          "storyIds": [
+            "901104-005_sayaka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 10,
+          "questBattleId": 10423210,
+          "charaId": 2,
+          "storyIds": [
+            "901104-020_madoka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 11,
+          "questBattleId": 10423211,
+          "charaId": 2,
+          "storyIds": [
+            "901104-030_madoka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 12,
+          "questBattleId": 10423212,
+          "charaId": 4,
+          "storyIds": [
+            "901106-010_sayaka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 13,
+          "questBattleId": 10423213,
+          "charaId": 5,
+          "storyIds": [
+            "901106-020_kyoko"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 14,
+          "questBattleId": 10423214,
+          "charaId": 2,
+          "storyIds": [
+            "901106-030_madoka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 15,
+          "questBattleId": 10423215,
+          "charaId": 3,
+          "storyIds": [
+            "901110-005_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 16,
+          "questBattleId": 10423216,
+          "charaId": 3,
+          "storyIds": [
+            "901110-010_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 17,
+          "questBattleId": 10423217,
+          "charaId": 3,
+          "storyIds": [
+            "901110-015_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 18,
+          "questBattleId": 10423218,
+          "charaId": 3,
+          "storyIds": [
+            "901110-020_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 19,
+          "questBattleId": 10423219,
+          "charaId": 3,
+          "storyIds": [
+            "901110-040_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 20,
+          "questBattleId": 10423220,
+          "charaId": 4,
+          "storyIds": [
+            "901110-040_sayaka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 21,
+          "questBattleId": 10423221,
+          "charaId": 3,
+          "storyIds": [
+            "901110-050_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 22,
+          "questBattleId": 10423222,
+          "charaId": 2,
+          "storyIds": [
+            "901111-010_madoka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 23,
+          "questBattleId": 10423223,
+          "charaId": 6,
+          "storyIds": [
+            "901111-030_mami"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 24,
+          "questBattleId": 10423224,
+          "charaId": 3,
+          "storyIds": [
+            "901111-040_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 25,
+          "questBattleId": 10423225,
+          "charaId": 3,
+          "storyIds": [
+            "901115-030_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 26,
+          "questBattleId": 10423226,
+          "charaId": 3,
+          "storyIds": [
+            "901115-040_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 27,
+          "questBattleId": 10423227,
+          "charaId": 3,
+          "storyIds": [
+            "901116-005_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 28,
+          "questBattleId": 10423228,
+          "charaId": 2,
+          "storyIds": [
+            "901116-030_madoka"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 29,
+          "questBattleId": 10423229,
+          "charaId": 3,
+          "storyIds": [
+            "901120-010_homura"
+          ],
+          "needItemNum": 1
+        },
+        {
+          "id": 30,
+          "questBattleId": 10423230,
+          "charaId": 3,
+          "storyIds": [
+            "901132-010_homura"
+          ],
+          "needItemNum": 1
+        }
+      ]
+    }
+  ],
+  "battles": [
+    {
+      "level": 1,
+      "sectionId": 104240,
+      "title": "Difficult",
+      "quests": [
+        {
+          "id": 1,
+          "questBattleId": 10424001,
+          "bossName": "委員長の魔女",
+          "ap": 10,
+          "difficulty": 100,
+          "attribute": "DARK",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_25"
+        },
+        {
+          "id": 2,
+          "questBattleId": 10424002,
+          "bossName": "薔薇園の魔女",
+          "ap": 10,
+          "difficulty": 100,
+          "attribute": "WATER",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_25"
+        },
+        {
+          "id": 3,
+          "questBattleId": 10424003,
+          "bossName": "犬の魔女",
+          "ap": 10,
+          "difficulty": 100,
+          "attribute": "LIGHT",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_25"
+        },
+        {
+          "id": 4,
+          "questBattleId": 10424004,
+          "bossName": "銀の魔女",
+          "ap": 10,
+          "difficulty": 100,
+          "attribute": "TIMBER",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_25"
+        },
+        {
+          "id": 5,
+          "questBattleId": 10424005,
+          "bossName": "お菓子の魔女",
+          "ap": 10,
+          "difficulty": 100,
+          "attribute": "FIRE",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_25"
+        },
+        {
+          "id": 6,
+          "questBattleId": 10424006,
+          "bossName": "影の魔女",
+          "ap": 10,
+          "difficulty": 100,
+          "attribute": "DARK",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_25"
+        },
+        {
+          "id": 7,
+          "questBattleId": 10424007,
+          "bossName": "ハコの魔女",
+          "ap": 10,
+          "difficulty": 100,
+          "attribute": "WATER",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_25"
+        },
+        {
+          "id": 8,
+          "questBattleId": 10424008,
+          "bossName": "落書きの魔女",
+          "ap": 10,
+          "difficulty": 100,
+          "attribute": "FIRE",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_25"
+        },
+        {
+          "id": 9,
+          "questBattleId": 10424009,
+          "bossName": "芸術家の魔女",
+          "ap": 10,
+          "difficulty": 100,
+          "attribute": "TIMBER",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_25"
+        },
+        {
+          "id": 10,
+          "questBattleId": 10424010,
+          "bossName": "鳥かごの魔女",
+          "ap": 10,
+          "difficulty": 100,
+          "attribute": "LIGHT",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_25"
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "sectionId": 104250,
+      "title": "Perilous",
+      "quests": [
+        {
+          "id": 1,
+          "questBattleId": 10425001,
+          "bossName": "委員長の魔女",
+          "ap": 10,
+          "difficulty": 100,
+          "attribute": "DARK",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_25"
+        },
+        {
+          "id": 2,
+          "questBattleId": 10425002,
+          "bossName": "薔薇園の魔女",
+          "ap": 10,
+          "difficulty": 100,
+          "attribute": "WATER",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_25"
+        },
+        {
+          "id": 3,
+          "questBattleId": 10425003,
+          "bossName": "犬の魔女",
+          "ap": 10,
+          "difficulty": 100,
+          "attribute": "LIGHT",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_25"
+        },
+        {
+          "id": 4,
+          "questBattleId": 10425004,
+          "bossName": "銀の魔女",
+          "ap": 10,
+          "difficulty": 100,
+          "attribute": "TIMBER",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_25"
+        },
+        {
+          "id": 5,
+          "questBattleId": 10425005,
+          "bossName": "お菓子の魔女",
+          "ap": 10,
+          "difficulty": 100,
+          "attribute": "FIRE",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_25"
+        },
+        {
+          "id": 6,
+          "questBattleId": 10425006,
+          "bossName": "影の魔女",
+          "ap": 10,
+          "difficulty": 100,
+          "attribute": "DARK",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_25"
+        },
+        {
+          "id": 7,
+          "questBattleId": 10425007,
+          "bossName": "ハコの魔女",
+          "ap": 10,
+          "difficulty": 100,
+          "attribute": "WATER",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_25"
+        },
+        {
+          "id": 8,
+          "questBattleId": 10425008,
+          "bossName": "落書きの魔女",
+          "ap": 10,
+          "difficulty": 100,
+          "attribute": "FIRE",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_25"
+        },
+        {
+          "id": 9,
+          "questBattleId": 10425009,
+          "bossName": "芸術家の魔女",
+          "ap": 10,
+          "difficulty": 100,
+          "attribute": "TIMBER",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_25"
+        },
+        {
+          "id": 10,
+          "questBattleId": 10425010,
+          "bossName": "鳥かごの魔女",
+          "ap": 10,
+          "difficulty": 100,
+          "attribute": "LIGHT",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_25"
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "sectionId": 104260,
+      "title": "Despair",
+      "quests": [
+        {
+          "id": 1,
+          "questBattleId": 10426001,
+          "bossName": "委員長の魔女",
+          "ap": 1,
+          "difficulty": 100,
+          "attribute": "DARK",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_1"
+        },
+        {
+          "id": 2,
+          "questBattleId": 10426002,
+          "bossName": "薔薇園の魔女",
+          "ap": 1,
+          "difficulty": 100,
+          "attribute": "WATER",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_1"
+        },
+        {
+          "id": 3,
+          "questBattleId": 10426003,
+          "bossName": "犬の魔女",
+          "ap": 1,
+          "difficulty": 100,
+          "attribute": "LIGHT",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_1"
+        },
+        {
+          "id": 4,
+          "questBattleId": 10426004,
+          "bossName": "銀の魔女",
+          "ap": 1,
+          "difficulty": 100,
+          "attribute": "TIMBER",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_1"
+        },
+        {
+          "id": 5,
+          "questBattleId": 10426005,
+          "bossName": "お菓子の魔女",
+          "ap": 1,
+          "difficulty": 100,
+          "attribute": "FIRE",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_1"
+        },
+        {
+          "id": 6,
+          "questBattleId": 10426006,
+          "bossName": "影の魔女",
+          "ap": 1,
+          "difficulty": 100,
+          "attribute": "DARK",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_1"
+        },
+        {
+          "id": 7,
+          "questBattleId": 10426007,
+          "bossName": "ハコの魔女",
+          "ap": 1,
+          "difficulty": 100,
+          "attribute": "WATER",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_1"
+        },
+        {
+          "id": 8,
+          "questBattleId": 10426008,
+          "bossName": "落書きの魔女",
+          "ap": 1,
+          "difficulty": 100,
+          "attribute": "FIRE",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_1"
+        },
+        {
+          "id": 9,
+          "questBattleId": 10426009,
+          "bossName": "芸術家の魔女",
+          "ap": 1,
+          "difficulty": 100,
+          "attribute": "TIMBER",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_1"
+        },
+        {
+          "id": 10,
+          "questBattleId": 10426010,
+          "bossName": "鳥かごの魔女",
+          "ap": 1,
+          "difficulty": 100,
+          "attribute": "LIGHT",
+          "missions": [
+            "クリア",
+            "1Wave内にクリア",
+            "5人以下のチームでクリア"
+          ],
+          "missionRewardCode": "ITEM_PRESENTED_MONEY_1"
+        }
+      ]
+    }
+  ]
+}

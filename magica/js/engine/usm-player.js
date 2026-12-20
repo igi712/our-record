@@ -881,24 +881,34 @@ function syncOverlayBounds(overlay) {
         overlay.style.top = `${Math.floor(camera.y)}px`;
         overlay.style.width = `${Math.ceil(vp.viewW * scale)}px`;
         overlay.style.height = `${Math.ceil(vp.viewH * scale)}px`;
+        overlay.style.setProperty('--movie-ui-scale', String(scale));
     } else {
         overlay.style.left = '0px';
         overlay.style.top = '0px';
         overlay.style.width = '100vw';
         overlay.style.height = '100vh';
+        overlay.style.setProperty('--movie-ui-scale', '1');
     }
 }
 
-function createOverlayDom() {
+function createOverlayDom({ showSkipBtn = false } = {}) {
     const overlay = document.createElement('div');
     overlay.id = 'moviePlayerOverlay';
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-label', 'Movie playback');
     const canvas = document.createElement('canvas');
     overlay.appendChild(canvas);
+    let skipBtn = null;
+    if (showSkipBtn) {
+        skipBtn = document.createElement('button');
+        skipBtn.type = 'button';
+        skipBtn.className = 'movie-skip-btn se_decide';
+        skipBtn.setAttribute('aria-label', 'Skip movie');
+        overlay.appendChild(skipBtn);
+    }
     syncOverlayBounds(overlay);
     document.body.appendChild(overlay);
-    return { overlay, canvas };
+    return { overlay, canvas, skipBtn };
 }
 
 async function resolveVp9CodecConfig(profile, width, height) {
@@ -977,7 +987,8 @@ export function playUsmMovie(moviePathOrUrl, options = {}) {
 
     const abortController = new AbortController();
     const { signal } = abortController;
-    const { overlay, canvas } = createOverlayDom();
+    const skipMode = options.skipMode === 'button' ? 'button' : 'tap';
+    const { overlay, canvas, skipBtn } = createOverlayDom({ showSkipBtn: skipMode === 'button' });
     const ctx2d = canvas.getContext('2d', { alpha: false });
 
     const gainNode = audioCtx ? audioCtx.createGain() : null;
@@ -1017,8 +1028,26 @@ export function playUsmMovie(moviePathOrUrl, options = {}) {
     let rafId = 0;
     let stopped = false;
     let pointerDownPos = null;
+    let skipBtnHideTimer = 0;
     const fadeInMs = typeof options.fadeInMs === 'number' ? Math.max(0, options.fadeInMs) : FADE_IN_MS;
     const defaultFadeOutMs = typeof options.fadeOutMs === 'number' ? Math.max(0, options.fadeOutMs) : FADE_OUT_MS;
+
+    const showSkipButtonTemporarily = () => {
+        if (!skipBtn || stopped) return;
+        skipBtn.classList.add('visible');
+        if (skipBtnHideTimer) clearTimeout(skipBtnHideTimer);
+        skipBtnHideTimer = setTimeout(() => {
+            skipBtnHideTimer = 0;
+            if (skipBtn && !stopped) skipBtn.classList.remove('visible');
+        }, 3500);
+    };
+
+    const onSkipBtnClick = (e) => {
+        if (stopped) return;
+        e.preventDefault();
+        e.stopPropagation();
+        stop({ skipped: true });
+    };
 
     const syncBoundsHandler = () => syncOverlayBounds(overlay);
 
@@ -1089,12 +1118,17 @@ export function playUsmMovie(moviePathOrUrl, options = {}) {
             cancelAnimationFrame(rafId);
             rafId = 0;
         }
+        if (skipBtnHideTimer) {
+            clearTimeout(skipBtnHideTimer);
+            skipBtnHideTimer = 0;
+        }
 
         window.removeEventListener('mrv2:viewportChange', syncBoundsHandler);
         window.removeEventListener('resize', syncBoundsHandler);
         window.removeEventListener('keydown', onKeyDown, true);
         overlay.removeEventListener('pointerdown', onPointerDown);
         overlay.removeEventListener('pointerup', onPointerUp);
+        if (skipBtn) skipBtn.removeEventListener('click', onSkipBtnClick);
 
         for (const src of activeAudioSources) {
             try { src.onended = null; } catch {}
@@ -1149,18 +1183,27 @@ export function playUsmMovie(moviePathOrUrl, options = {}) {
 
     const onPointerDown = (e) => {
         if (stopped || e.button !== 0) return;
+        if (skipBtn && e.target.closest('.movie-skip-btn')) return;
         pointerDownPos = { x: e.clientX, y: e.clientY };
     };
 
     const onPointerUp = (e) => {
         if (stopped || e.button !== 0 || !pointerDownPos) return;
+        if (skipBtn && e.target.closest('.movie-skip-btn')) {
+            pointerDownPos = null;
+            return;
+        }
         const dx = e.clientX - pointerDownPos.x;
         const dy = e.clientY - pointerDownPos.y;
         pointerDownPos = null;
         if (Math.hypot(dx, dy) < 12) {
             e.preventDefault();
             e.stopPropagation();
-            stop({ skipped: true });
+            if (skipMode === 'button') {
+                showSkipButtonTemporarily();
+            } else {
+                stop({ skipped: true });
+            }
         }
     };
 
@@ -1172,6 +1215,7 @@ export function playUsmMovie(moviePathOrUrl, options = {}) {
     window.addEventListener('keydown', onKeyDown, true);
     overlay.addEventListener('pointerdown', onPointerDown);
     overlay.addEventListener('pointerup', onPointerUp);
+    if (skipBtn) skipBtn.addEventListener('click', onSkipBtnClick);
 
     // Reveal black backdrop with optional fade-in (instant inside StoryPlayer, 260ms over menus).
     if (fadeInMs <= 0) {

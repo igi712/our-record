@@ -14,6 +14,7 @@ const REPO = path.resolve(__dirname, '..');
 const PARENT = path.resolve(REPO, '..');
 
 const CONNECT_DIR = path.join(PARENT, 'connect');
+const PH_SERVER_QB_DIR = path.join(PARENT, 'puella-historia-server-split', 'master', 'questBattle');
 if (!fs.existsSync(path.join(CONNECT_DIR, 'userChapterList.json'))) {
     console.error(`[catalog] Cannot read ${CONNECT_DIR}/userChapterList.json`);
     process.exit(1);
@@ -136,11 +137,34 @@ function resolveStoryId(rawId, secret, bareToFull) {
     return secret ? `${clean}_${secret}` : clean;
 }
 
+function loadServerQuestBattlesBySection(sectionIds) {
+    const wanted = new Set(sectionIds.map(Number));
+    const shards = new Set(Array.from(wanted, (id) => String(id).slice(0, 3)));
+    const bySec = new Map();
+    for (const shard of shards) {
+        const rows = readJson(path.join(PH_SERVER_QB_DIR, `${shard}.json`), []);
+        for (const qb of rows) {
+            const sid = Number(qb?.sectionId);
+            if (!wanted.has(sid)) continue;
+            if (!bySec.has(sid)) bySec.set(sid, []);
+            bySec.get(sid).push(qb);
+        }
+    }
+    return bySec;
+}
+
 function chestColorFromReward(clearReward) {
     const c = clearReward?.item?.treasureChestColor;
     if (c === 'GOLD') return 'gold_close';
     if (c === 'SILVER') return 'silver_close';
     return 'bronze_close';
+}
+
+function chestColorFromCode(rewardCode, fallback = 'bronze_close') {
+    const lc = String(rewardCode || '').toLowerCase();
+    if (lc.includes('doppel') || lc.includes('piece') || lc.includes('presented_money')) return 'gold_close';
+    if (lc.includes('live2d')) return 'silver_close';
+    return fallback;
 }
 
 function translateMissionDesc(code, jpDesc) {
@@ -1005,7 +1029,16 @@ function buildCharaQuestCatalog() {
                     .map((qb) => {
                         const rc = qb.missionRewardCode || 'ITEM_PRISM_1';
                         if (rc.startsWith('ITEM_')) rewardItemCodes.add(rc);
-                        const stories = [qb.startStory, qb.endStory].map(resolveStoryFull).filter(Boolean);
+                        const stories = [];
+                        const pushStory = (raw) => {
+                            const resolved = resolveStoryFull(raw?.storyId || raw);
+                            if (resolved && !stories.includes(resolved)) stories.push(resolved);
+                        };
+                        pushStory(qb.startStory);
+                        if (Array.isArray(qb.questStoryList)) {
+                            for (const extra of qb.questStoryList) pushStory(extra);
+                        }
+                        pushStory(qb.endStory);
                         const m1 = internMission(enMissionMap[qb.mission1] || qb.missionMaster1?.description || enMissionMap.NOT_DEAD);
                         const m2 = internMission(enMissionMap[qb.mission2] || qb.missionMaster2?.description || enMissionMap.ACTION_15);
                         const m3 = internMission(
@@ -1412,8 +1445,37 @@ function buildPuellaHistoriaCatalog() {
         { num: 3, sectionId: 103701, part1CharaId: 1049, part2SectionId: 103702, part2CharaId: 1050, eventId: 1190, bgm: 'bgm01_battle04_hca.hca', defaultTitle: 'Valkyrie of Vik' },
         { num: 4, sectionId: 103801, part1CharaId: 1051, part2SectionId: 103802, part2CharaId: 1051, eventId: 1191, bgm: 'bgm03_story18_hca.hca', defaultTitle: 'Rakshasi of Tibet' },
         { num: 5, sectionId: 103901, part1CharaId: 1052, part2SectionId: 103902, part2CharaId: 1052, eventId: 1194, bgm: 'bgm05_event10_hca.hca', defaultTitle: 'Heiress of Yamatai' },
-        { num: 6, sectionId: 104001, part1CharaId: 1053, part2SectionId: 104002, part2CharaId: 1053, eventId: 1196, bgm: 'bgm23_magus02_hca.hca', defaultTitle: 'Sweetheart of Pax Romana' },
+        { num: 6, sectionId: 104001, part1CharaId: 1053, part2SectionId: 104002, extraSectionIds: [104003], part2CharaId: 1053, eventId: 1196, bgm: 'bgm23_magus02_hca.hca', defaultTitle: 'Sweetheart of Pax Romana' },
     ];
+
+    const phServerSectionIds = [104101, 104102];
+    for (const meta of eraMeta) {
+        phServerSectionIds.push(meta.sectionId, meta.part2SectionId, ...(meta.extraSectionIds || []));
+    }
+    const serverBattlesBySec = loadServerQuestBattlesBySection(phServerSectionIds);
+
+    function extractPhStories(qb, initial = []) {
+        const stories = [...initial];
+        const add = (raw) => {
+            const full = resolveStoryFullId(raw?.storyId || raw);
+            if (full && !stories.includes(full)) stories.push(full);
+        };
+        add(qb.startStory);
+        add(qb.onlyStory);
+        if (Array.isArray(qb.questStoryList)) {
+            for (const extra of qb.questStoryList) add(extra);
+        }
+        add(qb.endStory);
+        return stories;
+    }
+
+    function mapPhMissions(qb) {
+        return [1, 2, 3].map((n) => {
+            const code = qb[`mission${n}`];
+            const jpDesc = qb[`missionMaster${n}`]?.description || '';
+            return internMission(translateMissionDesc(code, jpDesc));
+        });
+    }
 
     const eras = eraMeta.map((meta) => {
         const sec = sectionMap.get(meta.sectionId) || {};
@@ -1426,9 +1488,9 @@ function buildPuellaHistoriaCatalog() {
             || String(storyEntry.eventName || '').replace(/^Puella Historia:\s*/i, '').trim()
             || meta.defaultTitle;
 
-        const rawBattles = (battlesBySection.get(meta.sectionId) || [])
-            .slice()
-            .sort((a, b) => (Number(a.sectionIndex) || 0) - (Number(b.sectionIndex) || 0));
+        const sortBySectionIndex = (list) => list.slice().sort((a, b) => (Number(a.sectionIndex) || 0) - (Number(b.sectionIndex) || 0));
+        const serverPart1 = serverBattlesBySec.get(meta.sectionId) || [];
+        const rawBattles = sortBySectionIndex(serverPart1.length > 0 ? serverPart1 : (battlesBySection.get(meta.sectionId) || []));
 
         const coveredStories = new Set();
         const battles = [];
@@ -1445,21 +1507,9 @@ function buildPuellaHistoriaCatalog() {
 
         rawBattles.forEach((qb, i) => {
             const idx = i + 1;
-            const stories = i === 0 ? [...opIds] : [];
-            for (const key of ['startStory', 'onlyStory', 'endStory']) {
-                const raw = qb[key];
-                if (!raw) continue;
-                const full = resolveStoryFullId(raw);
-                if (full && !stories.includes(full)) {
-                    stories.push(full);
-                    coveredStories.add(full.split('_')[0]);
-                }
-            }
-            const missions = [1, 2, 3].map((n) => {
-                const code = qb[`mission${n}`];
-                const jpDesc = qb[`missionMaster${n}`]?.description || '';
-                return internMission(translateMissionDesc(code, jpDesc));
-            });
+            const stories = extractPhStories(qb, i === 0 ? opIds : []);
+            stories.forEach((full) => coveredStories.add(full.split('_')[0]));
+            const missions = mapPhMissions(qb);
             const rc = qb.missionRewardCode || defaultRc;
             if (rc) rewardItemCodes.add(rc);
             if (i === 0) {
@@ -1478,14 +1528,43 @@ function buildPuellaHistoriaCatalog() {
                 stories,
                 missions,
                 rc,
-                chest: 'bronze_close',
+                chest: chestColorFromCode(rc, 'bronze_close'),
             });
         });
 
         const part1Count = battles.length;
 
-        // Append remaining Part 2 episodes as numbered BATTLE rows matching Part 1's missions/rewards/AP/diff
+        // Append Part 2/3 battles from server master data when available
+        const part2SectionIds = [meta.part2SectionId, ...(meta.extraSectionIds || [])];
+        const part2RawBattles = [];
+        for (const p2SecId of part2SectionIds) {
+            const rows = serverBattlesBySec.get(p2SecId) || [];
+            part2RawBattles.push(...sortBySectionIndex(rows));
+        }
+
         let nextIdx = battles.length + 1;
+        for (const qb of part2RawBattles) {
+            const stories = extractPhStories(qb);
+            stories.forEach((full) => coveredStories.add(full.split('_')[0]));
+            const missions = mapPhMissions(qb);
+            const rc = qb.missionRewardCode || defaultRc;
+            if (rc) rewardItemCodes.add(rc);
+            battles.push({
+                id: Number(qb.questBattleId),
+                idx: nextIdx,
+                title: qb.questBattleType === 'NONE' ? `STORY ${nextIdx}` : `BATTLE ${nextIdx}`,
+                type: qb.questBattleType || 'NORMAL',
+                ap: Number(qb.ap ?? defaultAp) || 10,
+                diff: Number(qb.difficulty ?? defaultDiff) || 30,
+                stories,
+                missions,
+                rc,
+                chest: chestColorFromCode(rc, 'bronze_close'),
+            });
+            nextIdx++;
+        }
+
+        // Fallback: append any story episodes not yet covered by Part 1/2/3 questBattle rows
         for (const item of (storyEntry.storyList || [])) {
             const ids = splitStoryIds(item.storyIds);
             const uncovered = ids.filter((id) => !coveredStories.has(id.split('_')[0]));
@@ -1502,7 +1581,7 @@ function buildPuellaHistoriaCatalog() {
                 stories: ids,
                 missions: defaultMissions,
                 rc: defaultRc,
-                chest: 'bronze_close',
+                chest: chestColorFromCode(defaultRc, 'bronze_close'),
             });
             nextIdx++;
         }
@@ -1572,12 +1651,18 @@ function buildPuellaHistoriaCatalog() {
         internMission('Clear within 15 Turn(s)'),
         internMission('Clear without using a Continue'),
     ];
+    const raid104101 = (serverBattlesBySec.get(104101) || []).slice().sort((a, b) => (Number(a.sectionIndex) || 0) - (Number(b.sectionIndex) || 0));
+    const raid104102 = (serverBattlesBySec.get(104102) || []).slice().sort((a, b) => (Number(a.sectionIndex) || 0) - (Number(b.sectionIndex) || 0));
     const raidPoints = raidCoords.map((pt, i) => {
         const isLast = i === raidCoords.length - 1;
         const pointId = 10 + i;
-        const stories = isLast
+        const qb = isLast ? raid104102[0] : raid104101[i];
+        const fallbackStories = isLast
             ? [resolveStoryFullId('519810-1'), resolveStoryFullId('519810-2')].filter(Boolean)
             : [resolveStoryFullId(`104101-${i + 1}`)].filter(Boolean);
+        const stories = qb ? extractPhStories(qb) : fallbackStories;
+        const rc = qb?.missionRewardCode || 'ITEM_PRESENTED_MONEY_3';
+        if (rc) rewardItemCodes.add(rc);
         return {
             pointId,
             dayId: String(i + 1),
@@ -1586,15 +1671,14 @@ function buildPuellaHistoriaCatalog() {
             x: pt.x,
             y: pt.y,
             title: isLast ? 'Ep.9 & Epilogue' : `Ep.${i + 2}`,
-            ap: 10,
-            diff: isLast ? 100 : 60 + i * 5,
-            rc: 'ITEM_PRESENTED_MONEY_3',
-            chest: 'bronze_close',
-            missions: raidMissions,
+            ap: Number(qb?.ap ?? 10) || 10,
+            diff: Number(qb?.difficulty ?? (isLast ? 100 : 60 + i * 5)) || 20,
+            rc,
+            chest: chestColorFromCode(rc, 'bronze_close'),
+            missions: qb ? mapPhMissions(qb) : raidMissions,
             stories,
         };
     });
-    rewardItemCodes.add('ITEM_PRESENTED_MONEY_3');
 
     const lastBattle = {
         eventId: 99,

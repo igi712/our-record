@@ -4,7 +4,7 @@
 
 import { CocosStudioArmature } from '../../lib/cocos-to-pixi.js';
 import { magicaUrl } from './paths.js';
-import { getImageNativeBase, removeBg, setBgPortrait, setBgWebcamVideo } from './engine/bg.js';
+import { getImageNativeBase, changeBg, setBgPortrait, setBgWebcamVideo } from './engine/bg.js';
 import { startBgm, startSe, stopBgm } from './engine/audio.js';
 import { clearStageModels } from './engine/l2d-stage.js';
 import { loadStoryArmatureAssets } from './story/story-loader.js';
@@ -15,7 +15,7 @@ import {
     markBattleCleared,
     resolveRewardIconSrc
 } from './main-quest.js';
-import { loadPuellaHistoriaCatalog } from './puella-historia-top.js';
+import { loadPuellaHistoriaCatalog, PH_TOP_BG } from './puella-historia-top.js';
 
 const WORLD_W = 1024;
 const DEFAULT_VIEW_H = 576;
@@ -23,12 +23,38 @@ const MAP_SIZE = 2048;
 const MIN_SCALE_PCT = 60;
 const MAX_SCALE_PCT = 100;
 const SCALE_STEP_PCT = 5;
-const TAP_RADIUS = 72;
+const TAP_RADIUS = 60;
+const TAP_GUARD_LEFT = 50;
+const TAP_GUARD_TOP = 50;
+const TAP_GUARD_BOTTOM = 36;
 const DRAG_THRESHOLD = 8;
 const STORAGE_OPENING_KEY = 'watchPuellaHistoriaLastOpening';
 
+// SingleRaidBaseHistoria offset tables (0x1d29fe0, Cocos +Y up -> PIXI +Y down)
+const HISTORIA_NUM_OFFSET = { x: 0, y: 0 };
+const HISTORIA_NEW_OFFSET = { x: 46, y: -34 };
+const HISTORIA_NEW_SCALE = 0.8;
+const HISTORIA_CLEAR_OFFSET = { x: 0, y: 57 };
+const HISTORIA_TARGET_PIN_OFFSET = {
+    BOSS: { x: 0, y: 0 },
+    LAST: { x: 0, y: 14 },
+};
+const HISTORIA_RECENT_OFFSET = { x: 0, y: 0 };
+const HISTORIA_STAR_OFFSETS = {
+    BOSS: [
+        { x: -16, y: 45 },
+        { x: 0, y: 45 },
+        { x: 16, y: 45 },
+    ],
+    LAST: [
+        { x: -16, y: 69 },
+        { x: 0, y: 69 },
+        { x: 16, y: 69 },
+    ],
+};
+
 let assetsPromise = null;
-let savedScalePct = 80;
+let savedScalePct = MAX_SCALE_PCT;
 let activeSession = null;
 let routeToken = 0;
 
@@ -118,24 +144,19 @@ function battleIdForPoint(pt) {
     return 1041000 + Number(pt.battleNo);
 }
 
-function buildNodeDisplay(uiAssets, pt, isCleared, armatures, pulseSprites) {
+function buildNodeDisplay(uiAssets, pt, isCleared, isRecent, armatures) {
     const group = new PIXI.Container();
     group.sortableChildren = true;
     group.position.set(pt.x, pt.y);
-    group.zIndex = pt.iconType === 'LAST' ? 24 : 20;
+    // SingleRaidView::layout / createBase: z = Math.trunc(rawY / 2) + 20
+    group.zIndex = Math.trunc(pt.y / 2) + 20;
 
     if (uiAssets) {
-        const applyMovScale = (arm, movName) => {
-            const mov = uiAssets.json?.animation_data?.[0]?.mov_data?.find((m) => m && m.name === movName);
-            const sc = Number(mov?.sc);
-            if (Number.isFinite(sc) && sc > 0) arm.animationScale = sc;
-        };
-
+        const isLast = pt.iconType === 'LAST';
         try {
             const arm = new CocosStudioArmature(uiAssets.json, uiAssets.textures, uiAssets.particles);
-            const movName = pt.iconType === 'LAST' ? 'last_icon' : 'boss_icon';
-            arm.play(movName, true);
-            applyMovScale(arm, movName);
+            arm.play(isLast ? 'last_icon' : 'boss_icon', true);
+            arm.zIndex = 1;
             arm.update(0);
             group.addChild(arm);
             armatures.push(arm);
@@ -143,36 +164,77 @@ function buildNodeDisplay(uiAssets, pt, isCleared, armatures, pulseSprites) {
             console.warn('[puella-historia-singleraid] Node armature failed:', pt.pointId, err);
         }
 
-        if (pt.iconType !== 'LAST') {
+        if (!isLast) {
             const numFrame = `evt_raid_num_${pt.dayId}.png`;
             const numSp = createTrimmedSprite(uiAssets, numFrame, 0.5, 0.5);
             if (numSp) {
-                numSp.position.set(0, -2);
+                numSp.position.set(HISTORIA_NUM_OFFSET.x, HISTORIA_NUM_OFFSET.y);
+                numSp.zIndex = 1;
                 group.addChild(numSp);
             }
         }
 
-        if (isCleared) {
-            const baseStarY = pt.iconType === 'LAST' ? 76 : 44;
-            const starOffsets = [
-                { x: -24, y: baseStarY - 4 },
-                { x: 0, y: baseStarY + 2 },
-                { x: 24, y: baseStarY - 4 },
-            ];
-            for (const off of starOffsets) {
-                const star = createTrimmedSprite(uiAssets, 'evt_raid_icon_clear.png', 0.5, 0.5);
+        // SingleRaidBaseHistoria::setImageMiddle (target_pin, z=2) and setRecentAnime (recent ring, BOSS only, z=4)
+        if (isRecent) {
+            const pinOff = isLast ? HISTORIA_TARGET_PIN_OFFSET.LAST : HISTORIA_TARGET_PIN_OFFSET.BOSS;
+            try {
+                const pinArm = new CocosStudioArmature(uiAssets.json, uiAssets.textures, uiAssets.particles);
+                pinArm.play('target_pin', true);
+                pinArm.position.set(pinOff.x, pinOff.y);
+                pinArm.zIndex = 2;
+                pinArm.update(0);
+                group.addChild(pinArm);
+                armatures.push(pinArm);
+            } catch (err) {
+                console.warn('[puella-historia-singleraid] target_pin armature failed:', pt.pointId, err);
+            }
+            if (!isLast) {
+                try {
+                    const recentArm = new CocosStudioArmature(uiAssets.json, uiAssets.textures, uiAssets.particles);
+                    recentArm.play('recent', true);
+                    recentArm.position.set(HISTORIA_RECENT_OFFSET.x, HISTORIA_RECENT_OFFSET.y);
+                    recentArm.zIndex = 4;
+                    recentArm.update(0);
+                    group.addChild(recentArm);
+                    armatures.push(recentArm);
+                } catch (err) {
+                    console.warn('[puella-historia-singleraid] recent armature failed:', pt.pointId, err);
+                }
+            }
+        }
+
+        // SingleRaidBaseHistoria::setImageIconAndMission draws stars unconditionally (z=7)
+        const starOffsets = isLast ? HISTORIA_STAR_OFFSETS.LAST : HISTORIA_STAR_OFFSETS.BOSS;
+        for (const off of starOffsets) {
+            if (isCleared) {
+                try {
+                    const starArm = new CocosStudioArmature(uiAssets.json, uiAssets.textures, uiAssets.particles);
+                    starArm.play('star_clear', true);
+                    starArm.position.set(off.x, off.y);
+                    starArm.zIndex = 7;
+                    starArm.update(0);
+                    group.addChild(starArm);
+                    armatures.push(starArm);
+                } catch (err) {
+                    console.warn('[puella-historia-singleraid] star_clear armature failed:', err);
+                }
+            } else {
+                const star = createTrimmedSprite(uiAssets, 'evt_raid_icon_notclear.png', 0.5, 0.5);
                 if (star) {
                     star.position.set(off.x, off.y);
+                    star.zIndex = 7;
                     group.addChild(star);
                 }
             }
-            if (pt.iconType === 'LAST') {
+        }
+
+        if (isCleared) {
+            if (isLast) {
                 try {
                     const clearArm = new CocosStudioArmature(uiAssets.json, uiAssets.textures, uiAssets.particles);
                     clearArm.play('clear', true);
-                    applyMovScale(clearArm, 'clear');
-                    clearArm.position.set(0, 14);
-                    clearArm.zIndex = 26;
+                    clearArm.position.set(HISTORIA_CLEAR_OFFSET.x, HISTORIA_CLEAR_OFFSET.y);
+                    clearArm.zIndex = 5;
                     clearArm.update(0);
                     group.addChild(clearArm);
                     armatures.push(clearArm);
@@ -181,19 +243,17 @@ function buildNodeDisplay(uiAssets, pt, isCleared, armatures, pulseSprites) {
                 }
             }
         } else {
-            const badgeY = pt.iconType === 'LAST' ? 76 : 44;
-            const badge = createTrimmedSprite(uiAssets, 'evt_raid_icon_new.png', 0.5, 0.5);
-            if (badge) {
-                badge.position.set(0, badgeY);
-                group.addChild(badge);
-            }
-            const glow = createTrimmedSprite(uiAssets, 'evt_raid_icon_new.png', 0.5, 0.5);
-            if (glow) {
-                glow.position.set(0, badgeY);
-                glow.blendMode = PIXI.BLEND_MODES.ADD;
-                glow.alpha = 0;
-                group.addChild(glow);
-                pulseSprites.push(glow);
+            try {
+                const newArm = new CocosStudioArmature(uiAssets.json, uiAssets.textures, uiAssets.particles);
+                newArm.play('new', true);
+                newArm.position.set(HISTORIA_NEW_OFFSET.x, HISTORIA_NEW_OFFSET.y);
+                newArm.scale.set(HISTORIA_NEW_SCALE);
+                newArm.zIndex = 8;
+                newArm.update(0);
+                group.addChild(newArm);
+                armatures.push(newArm);
+            } catch (err) {
+                console.warn('[puella-historia-singleraid] NEW badge armature failed:', err);
             }
         }
     }
@@ -205,8 +265,6 @@ function populateBattleInfoDrawer(drawer, pt, missionStrings, isCleared) {
     if (!drawer || !pt) return;
     const titleEl = drawer.querySelector('.title');
     if (titleEl) titleEl.textContent = `BATTLE ${pt.battleNo}`;
-    const subEl = drawer.querySelector('.storySubTitle');
-    if (subEl) subEl.textContent = pt.title || '';
     const diffEl = drawer.querySelector('.diffVal');
     if (diffEl) diffEl.textContent = String(pt.diff ?? '-');
     const apEl = drawer.querySelector('.apVal');
@@ -216,12 +274,13 @@ function populateBattleInfoDrawer(drawer, pt, missionStrings, isCleared) {
     if (tTitle) tTitle.classList.toggle('clear', isCleared);
     const tImg = drawer.querySelector('.treasure img');
     if (tImg) {
+        const chest = pt.chest || 'bronze_close';
         tImg.className = isCleared && pt.rc ? 'itemImg' : 'treasureImg';
-        tImg.src = resolveRewardIconSrc(pt.rc, 'bronze_close', isCleared);
+        tImg.src = resolveRewardIconSrc(pt.rc, chest, isCleared);
         tImg.onerror = () => {
             tImg.onerror = null;
             tImg.className = 'treasureImg';
-            tImg.src = magicaUrl('resource/image_web/common/treasure/bronze_close.png');
+            tImg.src = magicaUrl(`resource/image_web/common/treasure/${chest}.png`);
         };
     }
 
@@ -288,28 +347,21 @@ export async function enterPuellaHistoriaSingleRaid({ fromRoute = null, releaseO
 
     releaseOutgoing?.();
     clearStageModels();
-    await removeBg();
+    changeBg(PH_TOP_BG, { visible: true, autoplay: true, crossfadeMs: 0 }).catch(() => {});
     if (token !== routeToken) return;
 
-    startBgm(bgmFile, { autoplay: true, crossfadeMs: 900 }).catch(() => {});
+    startBgm(bgmFile, { autoplay: true, crossfadeMs: 1500 }).catch(() => {});
 
     const pixiRoot = new PIXI.Container();
     pixiRoot.name = 'puellaHistoriaSingleRaidRoot';
     pixiRoot.visible = false;
     mountPixiRoot(pixiRoot);
 
-    const backdrop = new PIXI.Graphics();
-    backdrop.beginFill(0x000000);
-    backdrop.drawRect(0, 0, WORLD_W, getViewH());
-    backdrop.endFill();
-    pixiRoot.addChild(backdrop);
-
     const mapContainer = new PIXI.Container();
     mapContainer.sortableChildren = true;
     pixiRoot.addChild(mapContainer);
 
     const armatures = [];
-    const pulseSprites = [];
     const nodeGroups = new Map();
 
     if (bundle?.mapTexture) {
@@ -330,10 +382,6 @@ export async function enterPuellaHistoriaSingleRaid({ fromRoute = null, releaseO
             mapFx.position.set(MAP_SIZE * 0.5, MAP_SIZE * 0.5);
             mapFx.zIndex = 5;
             mapFx.play('action', true);
-            const mov = bundle.mapFxAssets.json?.animation_data?.[0]?.mov_data?.find((m) => m && m.name === 'action');
-            if (Number.isFinite(Number(mov?.sc)) && Number(mov.sc) > 0) {
-                mapFx.animationScale = Number(mov.sc);
-            }
             mapFx.update(0);
             mapContainer.addChild(mapFx);
             armatures.push(mapFx);
@@ -374,16 +422,19 @@ export async function enterPuellaHistoriaSingleRaid({ fromRoute = null, releaseO
         // Keep only the mapFx armature (index 0 if present)
         const mapFxCount = bundle?.mapFxAssets ? 1 : 0;
         armatures.length = Math.min(armatures.length, mapFxCount);
-        pulseSprites.length = 0;
 
         const cleared = getClearedBattleIds();
+        const recentPointId = points.find((pt) => !cleared.has(battleIdForPoint(pt)))?.pointId ?? null;
         for (const pt of points) {
-            const g = buildNodeDisplay(bundle?.uiAssets, pt, cleared.has(battleIdForPoint(pt)), armatures, pulseSprites);
+            const isCleared = cleared.has(battleIdForPoint(pt));
+            const isRecent = pt.pointId === recentPointId;
+            const g = buildNodeDisplay(bundle?.uiAssets, pt, isCleared, isRecent, armatures);
             mapContainer.addChild(g);
             nodeGroups.set(pt.pointId, g);
         }
+        return recentPointId;
     };
-    rebuildNodes();
+    const initialRecentPointId = rebuildNodes();
 
     // Pan/zoom state (clamped cleanly inside 2048x2048 tile)
     let scalePct = savedScalePct;
@@ -437,19 +488,16 @@ export async function enterPuellaHistoriaSingleRaid({ fromRoute = null, releaseO
         syncScaleButtons();
     };
 
-    // Focus initially between the vortex and active node cluster
-    const initialFocus = points[points.length - 1] || { x: 1024, y: 1120 };
-    centerOnPoint({ x: 1024, y: (initialFocus.y + 1320) * 0.5 });
+    // Focus initially on the active/first uncleared node (SingleRaidView::centeringByPointId),
+    // falling back to the last node when all are cleared.
+    const initialFocus = points.find((pt) => pt.pointId === initialRecentPointId)
+        || points[points.length - 1]
+        || { x: 1024, y: 1120 };
+    centerOnPoint(initialFocus);
     syncScaleButtons();
 
-    let pulseTime = 0;
     const tickerFn = (delta) => {
-        const dt = (window.app?.ticker?.elapsedMS || (delta * 16.67)) / 1000;
-        pulseTime += dt;
-        const pulse = 0.5 + 0.5 * Math.sin(pulseTime * 4.5);
-        for (const sp of pulseSprites) {
-            sp.alpha = pulse * 0.55;
-        }
+        const dt = delta / 60;
         for (const arm of armatures) {
             try { arm.update(dt); } catch {}
         }
@@ -457,10 +505,6 @@ export async function enterPuellaHistoriaSingleRaid({ fromRoute = null, releaseO
     window.app?.ticker?.add(tickerFn);
 
     const onViewportChange = () => {
-        backdrop.clear();
-        backdrop.beginFill(0x000000);
-        backdrop.drawRect(0, 0, WORLD_W, getViewH());
-        backdrop.endFill();
         clampCamera();
     };
     window.addEventListener('mrv2:viewportChange', onViewportChange);
@@ -538,35 +582,32 @@ export async function enterPuellaHistoriaSingleRaid({ fromRoute = null, releaseO
         dragging = false;
         if (moved) return;
 
-        // Convert pointer to map local coords
+        // Screen-space edge guards & 60px radius hit-test (SingleRaidView::tapQuest)
         const rect = mapWrap?.getBoundingClientRect();
         if (!rect) return;
         const stScale = getStageScale();
         const stageX = (e.clientX - rect.left) / stScale;
         const stageY = (e.clientY - rect.top) / stScale;
+        const vh = getViewH();
+        if (stageX < TAP_GUARD_LEFT || stageX > WORLD_W || stageY < TAP_GUARD_TOP || stageY > vh - TAP_GUARD_BOTTOM) {
+            return;
+        }
         const s = getScale();
-        const mapX = (stageX - camX) / s;
-        const mapY = (stageY - camY) / s;
 
         let hit = null;
-        let bestDist = TAP_RADIUS;
         for (const pt of points) {
-            const d = Math.hypot(mapX - pt.x, mapY - pt.y);
-            const r = pt.iconType === 'LAST' ? TAP_RADIUS * 1.45 : TAP_RADIUS;
-            if (d <= r && d < bestDist + 40) {
-                bestDist = d;
+            const nodeX = camX + pt.x * s;
+            const nodeY = camY + pt.y * s;
+            if (Math.hypot(stageX - nodeX, stageY - nodeY) <= TAP_RADIUS) {
                 hit = pt;
+                break;
             }
         }
 
-        if (hit) {
-            if (selectedPoint?.pointId === hit.pointId) {
-                closeDrawer();
-            } else {
-                openDrawerForPoint(hit);
-            }
-        } else if (selectedPoint) {
+        if (selectedPoint) {
             closeDrawer();
+        } else if (hit) {
+            openDrawerForPoint(hit);
         }
     }, { signal });
 

@@ -1,0 +1,2125 @@
+/* magica/css/quest/Scene0.css — Scene0 Hub, Story Select (Before & After Film.1), Side Story, Battle Select */
+
+#Scene0Top,
+#Scene0StorySelectBeforeFilm1,
+#Scene0StorySelectAfterFilm1,
+#Scene0SideStorySelect,
+#Scene0BattleSelect {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    pointer-events: auto;
+    user-select: none;
+    -webkit-user-select: none;
+    font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    font-weight: 600;
+}
+
+#Scene0Top *,
+#Scene0StorySelectBeforeFilm1 *,
+#Scene0StorySelectAfterFilm1 *,
+#Scene0SideStorySelect *,
+#Scene0BattleSelect *,
+.scene0PopupCurtain * {
+    box-sizing: border-box;
+}
+
+#Scene0StorySelectBeforeFilm1,
+#Scene0SideStorySelect {
+    overflow: clip;
+}
+
+#Scene0Top .mainSec,
+#Scene0StorySelectBeforeFilm1 .mainSec,
+#Scene0StorySelectAfterFilm1 .mainSec,
+#Scene0SideStorySelect .mainSec,
+#Scene0BattleSelect .mainSec {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+/* ==========================================================================
+   Verbatim common.css buttons needed by Scene0 (.sb_gold_02, .b_scene0, .b_scene0_l)
+   ========================================================================== */
+
+#Scene0Top .sb_gold_02 {
+    min-width: 94px;
+    height: 34px;
+    padding: 0 10px;
+    background: url("../../resource/image_web/common/btn/btn_s_gold_02_c.png") center top no-repeat;
+    background-size: calc(100% - 18px) 34px;
+    display: inline-block;
+    position: relative;
+    color: #a47122;
+    font-size: 14px;
+    line-height: 34px;
+    text-align: center;
+    isolation: isolate;
+}
+
+#Scene0Top .sb_gold_02:before,
+#Scene0Top .sb_gold_02:after {
+    width: 10px;
+    height: 34px;
+    display: block;
+    position: absolute;
+    top: 0;
+    content: "";
+}
+
+#Scene0Top .sb_gold_02:before {
+    background: url("../../resource/image_web/common/btn/btn_s_gold_02_l.png") left top no-repeat;
+    left: 0;
+}
+
+#Scene0Top .sb_gold_02:after {
+    background: url("../../resource/image_web/common/btn/btn_s_gold_02_r.png") left top no-repeat;
+    right: 0;
+}
+
+#Scene0SideStorySelect .b_scene0 {
+    min-width: 158px;
+    height: 52px;
+    padding: 0 26px;
+    background: url("../../resource/image_web/page/quest/scene0/common/btn_green_c.png") center top no-repeat;
+    background-size: calc(100% - 46px) 52px;
+    display: inline-block;
+    position: relative;
+    color: #ffffff;
+    font-size: 19px;
+    line-height: 48px;
+    text-align: center;
+    text-shadow: -1px -1px 2px #4cc002, 1px -1px 2px #4cc002, -1px 1px 2px #4cc002, 1px 1px 2px #4cc002;
+    isolation: isolate;
+}
+
+#Scene0SideStorySelect .b_scene0:before,
+#Scene0SideStorySelect .b_scene0:after {
+    width: 30px;
+    height: 52px;
+    display: block;
+    position: absolute;
+    top: 0;
+    content: "";
+    z-index: -1;
+}
+
+#Scene0SideStorySelect .b_scene0:before {
+    background: url("../../resource/image_web/page/quest/scene0/common/btn_green_l.png") left top no-repeat;
+    background-size: cover;
+    left: 0;
+}
+
+#Scene0SideStorySelect .b_scene0:after {
+    background: url("../../resource/image_web/page/quest/scene0/common/btn_green_r.png") left top no-repeat;
+    background-size: cover;
+    right: 0;
+}
+
+/* Shared Recall Lamp counter pill */
+.scene0UseItemSec {
+    position: absolute;
+    top: 12px;
+    right: 264px;
+    width: 112px;
+    height: 36px;
+    background: url("../../resource/image_web/page/quest/scene0/top/zeroitem_base.png") left top no-repeat;
+    z-index: 20;
+    pointer-events: none;
+}
+
+.scene0UseItemSec .itemNum {
+    position: absolute;
+    top: 8px;
+    right: 18px;
+    color: #ffe38f;
+    font-size: 14px;
+    text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.8);
+}
+
+/* ==========================================================================
+   Scene0 Top (#Scene0Top)
+   ========================================================================== */
+
+#Scene0Top .mainSec .mainStoryBtn,
+#Scene0Top .mainSec .battleBtn,
+#Scene0Top .mainSec .sideStoryBtn,
+#Scene0Top .mainSec .missionBtn {
+    position: absolute;
+    cursor: pointer;
+}
+
+#Scene0Top .mainSec .mainStoryBtn {
+    right: 70px;
+    top: 90px;
+    background: url("../../resource/image_web/page/quest/scene0/top/btn_story.png") left top no-repeat;
+    width: 150px;
+    height: 150px;
+}
+
+#Scene0Top .mainSec .battleBtn {
+    display: none;
+    right: 100px;
+    top: 280px;
+    background: url("../../resource/image_web/page/quest/scene0/top/btn_battle.png") left top no-repeat;
+    width: 126px;
+    height: 126px;
+}
+
+#Scene0Top .mainSec .sideStoryBtn {
+    display: none;
+    right: 110px;
+    bottom: 90px;
+    background: url("../../resource/image_web/page/quest/scene0/top/btn_sidestory.png") left top no-repeat;
+    width: 124px;
+    height: 30px;
+}
+
+#Scene0Top .mainSec .missionBtn {
+    display: none;
+    right: 110px;
+    bottom: 30px;
+    background: url("../../resource/image_web/page/quest/scene0/top/btn_mission.png") left top no-repeat;
+    width: 124px;
+    height: 30px;
+    opacity: 0.55;
+    cursor: default;
+    pointer-events: none;
+}
+
+#Scene0Top.AfterFilm1 .battleBtn,
+#Scene0Top.AfterFilm1 .sideStoryBtn,
+#Scene0Top.AfterFilm1 .missionBtn {
+    display: block;
+}
+
+#Scene0Top .mainSec #helpBtn {
+    width: 100px;
+    position: absolute;
+    top: 13px;
+    right: 148px;
+    cursor: pointer;
+    z-index: 20;
+}
+
+#Scene0Top .mainSec #movieBtn,
+#Scene0Top .mainSec .scene0GoldMiniBtn {
+    position: absolute;
+    bottom: 16px;
+    left: 10px;
+    width: 120px;
+    height: 46px;
+    background: url("../../resource/image_web/page/top/btn_bg00.png") center center no-repeat;
+    background-size: 110px 28px;
+    font-size: 11px;
+    line-height: 46px;
+    text-align: center;
+    text-shadow: none;
+    cursor: pointer;
+    z-index: 20;
+}
+
+#Scene0Top .mainSec #scene0UnlockToggleBtn {
+    left: 132px;
+}
+
+#Scene0Top .mainSec #scene0UnlockToggleBtn.active {
+    filter: brightness(1.18) saturate(1.25);
+}
+
+#Scene0Top .mainSec #scene0ResetProgressBtn {
+    left: 254px;
+}
+
+/* ==========================================================================
+   Scene0 Story Select Before Film.1 (#Scene0StorySelectBeforeFilm1)
+   ========================================================================== */
+
+#Scene0StorySelectBeforeFilm1 .mainSec .questListSec {
+    position: absolute;
+    width: 480px;
+    height: calc(100% - 50px);
+    padding: 58px 8px 50px;
+    top: 100px;
+    right: 6px;
+}
+
+#Scene0StorySelectBeforeFilm1 .mainSec .questListSec .listTitle {
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    background: url("../../resource/image_web/page/quest/scene0/storySelect/bg_scene01_title.png") left top no-repeat;
+    width: 480px;
+    height: 58px;
+    z-index: 3;
+}
+
+#Scene0StorySelectBeforeFilm1 .mainSec .questListSec .scrollWrap {
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+}
+
+#Scene0StorySelectBeforeFilm1 .mainSec .questListSec .scrollWrap::-webkit-scrollbar {
+    display: none;
+}
+
+#Scene0StorySelectBeforeFilm1 .mainSec .questListSec .scrollInner {
+    width: 100%;
+    list-style: none;
+    margin: 0;
+    padding: 0 0 80px 0;
+}
+
+#Scene0StorySelectBeforeFilm1 .mainSec .questListSec .scene0QuestListSecWrap {
+    margin: 24px 0px 0px 28px;
+}
+
+#Scene0StorySelectBeforeFilm1 .mainSec .questListSec .scene0QuestListSec {
+    position: relative;
+    width: 412px;
+    height: 76px;
+    cursor: pointer;
+}
+
+#Scene0StorySelectBeforeFilm1 .mainSec .questListSec .scene0QuestListSec .cleardSec,
+#Scene0StorySelectBeforeFilm1 .mainSec .questListSec .scene0QuestListSec .noClearSec {
+    display: none;
+    width: 100%;
+    height: 100%;
+    color: #fff;
+    text-shadow: -1px -1px 2px #68a006, 1px -1px 2px #68a006, -1px 1px 2px #68a006, 1px 1px 2px #68a006;
+    font-size: 20px;
+}
+
+#Scene0StorySelectBeforeFilm1 .mainSec .questListSec .scene0QuestListSec .cleardSec {
+    padding: 21px 0 0 54px;
+    background: url("../../resource/image_web/page/quest/scene0/storySelect/btn_scene01_base.png") left top no-repeat;
+}
+
+#Scene0StorySelectBeforeFilm1 .mainSec .questListSec .scene0QuestListSec .noClearSec {
+    padding: 21px 0 0 30px;
+    background: url("../../resource/image_web/page/quest/scene0/storySelect/btn_scene01_close.png") left top no-repeat;
+}
+
+#Scene0StorySelectBeforeFilm1 .mainSec .questListSec .scene0QuestListSec .noClearSec .newIcon {
+    position: absolute;
+    top: -6px;
+    left: -6px;
+    width: 84px;
+    height: 21px;
+    background: url("../../resource/image_web/page/quest/quest_state_new.png") left top no-repeat;
+    background-size: 100%;
+}
+
+#Scene0StorySelectBeforeFilm1 .mainSec .questListSec .scene0QuestListSec .noClearSec .itemSec {
+    display: inline-block;
+    margin-left: 10px;
+}
+
+#Scene0StorySelectBeforeFilm1 .mainSec .questListSec .scene0QuestListSec .noClearSec .itemSec .icon {
+    display: inline-block;
+    width: 40px;
+    height: 40px;
+    background: url("../../resource/image_web/common/icon/icon_scenezero_play_ticket.png") center center no-repeat;
+    background-size: 100%;
+    vertical-align: middle;
+    margin: -9px -2px -13px 6px;
+}
+
+#Scene0StorySelectBeforeFilm1 .mainSec .questListSec .scene0QuestListSec .noClearSec .itemSec .numSec {
+    display: inline-block;
+    color: #fff;
+    font-size: 16px;
+    margin: 0;
+}
+
+#Scene0StorySelectBeforeFilm1 .mainSec .questListSec .scene0QuestListSec.cleared .cleardSec {
+    display: block;
+}
+
+#Scene0StorySelectBeforeFilm1 .mainSec .questListSec .scene0QuestListSec.noClear .noClearSec {
+    display: block;
+}
+
+/* Film.1 Clear Shatter Animation */
+#Scene0FilmAnimation {
+    position: absolute;
+    inset: 0;
+    z-index: 2500;
+    overflow: hidden;
+    pointer-events: auto;
+}
+
+#Scene0FilmAnimation .mainWrap,
+#Scene0FilmAnimation .flowWrap {
+    position: absolute;
+    inset: 0;
+}
+
+#Scene0FilmAnimation .filmWrap {
+    position: absolute;
+    inset: 0;
+    transform-origin: top;
+    transform: scaleY(0);
+    animation: s0FilmScale 0.06s linear 0.66s 1 forwards;
+}
+
+#Scene0FilmAnimation .filmImg {
+    position: absolute;
+    background: url("../../resource/image_web/page/quest/scene0/top/animation/mov_film_frame.png") center center no-repeat;
+    background-size: cover;
+    inset: -72px -192px;
+}
+
+#Scene0FilmAnimation .filmImg.vibration {
+    animation: s0FilmVibration 0.15s linear infinite alternate;
+}
+
+#Scene0FilmAnimation .noiseWrap {
+    position: absolute;
+    inset: 0;
+}
+
+#Scene0FilmAnimation .noiseWrap > div {
+    position: absolute;
+    inset: 0;
+    background: url("../../resource/image_web/page/quest/scene0/top/animation/mov_film_noise.png") center center no-repeat;
+    background-size: cover;
+    opacity: 0;
+}
+
+#Scene0FilmAnimation .noise1 { animation: s0Noise 0.12s linear 0.85s 1 forwards; }
+#Scene0FilmAnimation .noise2 { animation: s0Noise 0.12s linear 1.60s 1 forwards; }
+#Scene0FilmAnimation .noise3 { animation: s0Noise 0.12s linear 1.80s 1 forwards; }
+#Scene0FilmAnimation .noise4 { animation: s0Noise 0.12s linear 2.35s 1 forwards; }
+#Scene0FilmAnimation .noise5 { animation: s0Noise 0.12s linear 2.85s 1 forwards; }
+#Scene0FilmAnimation .noise6 { animation: s0Noise 0.12s linear 3.35s 1 forwards; }
+#Scene0FilmAnimation .noise7 { animation: s0Noise 0.12s linear 3.85s 1 forwards; }
+
+#Scene0FilmAnimation .fadeWrap {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    opacity: 0;
+    animation: s0FadeWrap 2s linear 1.75s 1 forwards;
+}
+
+#Scene0FilmAnimation .frameWrap {
+    position: absolute;
+    inset: 0;
+    background: url("../../resource/image_web/page/quest/scene0/top/animation/efe_mov_film.png") center center no-repeat;
+    background-size: cover;
+    transform-origin: top;
+    opacity: 0;
+    transform: scaleY(0);
+    animation: s0FrameAnim 1s linear 2.66s 1 forwards;
+}
+
+@keyframes s0FilmScale {
+    0% { transform: scaleY(0); }
+    100% { transform: scaleY(1); }
+}
+
+@keyframes s0FilmVibration {
+    0% { transform: translateY(1px); }
+    100% { transform: translateY(-1px); }
+}
+
+@keyframes s0Noise {
+    0% { opacity: 0; }
+    50% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@keyframes s0FadeWrap {
+    0% { opacity: 0; }
+    100% { opacity: 0.85; }
+}
+
+@keyframes s0FrameAnim {
+    0% { transform: scaleY(0); opacity: 1; }
+    100% { transform: scaleY(1.4); opacity: 1; }
+}
+
+/* ==========================================================================
+   Scene0 Story Select After Film.1 (#Scene0StorySelectAfterFilm1)
+   Exact native ScenarioPageView / ScenarioPageFrame / ScenarioPageMonitor /
+   ScenarioChartView coordinates from libmadomagi_native.so (JP)
+   ========================================================================== */
+
+#Scene0StorySelectAfterFilm1 #scene0RecollectionBtn {
+    position: absolute;
+    min-width: 120px;
+    top: 12px;
+    right: 124px;
+    z-index: 1200;
+    cursor: pointer;
+}
+
+#Scene0StorySelectAfterFilm1 #scene0FilmStage {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+/* z=2: ScenarioPageView::setRingFilms() — Y = max(visH/2 - 174, 102) */
+#Scene0StorySelectAfterFilm1 .filmShelfLayer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: max(calc(50% - 174px), 102px);
+    height: 0;
+    z-index: 2;
+}
+
+#Scene0StorySelectAfterFilm1 .filmReelSpriteBtn {
+    position: absolute;
+    top: 0;
+    transform: translate(-50%, -50%);
+    border: none;
+    padding: 0;
+    background-color: transparent;
+    cursor: pointer;
+}
+
+#Scene0StorySelectAfterFilm1 .filmReelSpriteBtn.tapBounce {
+    animation: s0ReelTapBounce 100ms ease-out 1;
+}
+
+@keyframes s0ReelTapBounce {
+    0% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -50%) scale(1.25); }
+    100% { transform: translate(-50%, -50%) scale(1); }
+}
+
+/* z=4: ScenarioPageView::setFilmBg() — (visW/2, visH/2 + 70) */
+#Scene0StorySelectAfterFilm1 .filmBgLayer {
+    position: absolute;
+    left: 50%;
+    top: calc(50% - 70px);
+    transform: translate(-50%, -50%);
+    z-index: 4;
+    pointer-events: none;
+}
+
+/* ScenarioPageView::setFilmNumber() — film_plateXX_Y.png at (250, 272) inside filmBg */
+#Scene0StorySelectAfterFilm1 .filmHeaderPlate {
+    position: absolute;
+    left: 250px;
+    bottom: 272px;
+    transform: translate(-50%, 50%);
+    color: #fff;
+    font-family: Georgia, serif;
+    font-size: 22px;
+    line-height: 48px;
+    text-align: center;
+}
+
+/* z=5..6: ScenarioPageView::setFilmLine() — centered at X=456, Y=visH/2 + 35 */
+#Scene0StorySelectAfterFilm1 .filmStripViewport {
+    position: absolute;
+    left: 0;
+    top: calc(50% - 175px);
+    width: 100%;
+    height: 230px;
+    overflow: hidden;
+    z-index: 6;
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+}
+
+#Scene0StorySelectAfterFilm1 .filmStripViewport:active {
+    cursor: grabbing;
+}
+
+#Scene0StorySelectAfterFilm1 .filmStripShrinkWrap {
+    position: absolute;
+    left: 0;
+    top: 140px;
+    width: 100%;
+    height: 0;
+    transform-origin: 512px 0;
+    will-change: transform;
+}
+
+#Scene0StorySelectAfterFilm1 .filmStripTrack {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 0;
+    will-change: transform;
+}
+
+#Scene0StorySelectAfterFilm1 .filmDayCell {
+    position: absolute;
+    top: 0;
+    width: 132px;
+    height: 120px;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+#Scene0StorySelectAfterFilm1 .filmDayCell.filmBlankCell {
+    cursor: default;
+    pointer-events: none;
+}
+
+#Scene0StorySelectAfterFilm1 .filmDayCell.empty {
+    pointer-events: none;
+}
+
+#Scene0StorySelectAfterFilm1 .filmFrameSprite {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+}
+
+/* ScenarioPageView::toppingOnFilm() — thumbnail at (filmW*0.5 + 2, filmH*0.5 + 1), scale 0.54 */
+#Scene0StorySelectAfterFilm1 .filmThumbImg {
+    position: absolute;
+    left: calc(50% + 2px);
+    top: calc(50% - 1px);
+    transform: translate(-50%, -50%) scale(0.54);
+    transform-origin: center center;
+    z-index: 2;
+    pointer-events: none;
+    transition: opacity 333ms linear;
+}
+
+/* ScenarioPageView::setFilmLine() — calender_dayXX[_s].png at (cellX - 10, cellY + 96) */
+#Scene0StorySelectAfterFilm1 .filmDayTagImg {
+    position: absolute;
+    left: calc(50% - 10px);
+    top: calc(50% - 96px);
+    transform: translate(-50%, -50%);
+    z-index: 3;
+    pointer-events: none;
+    transition: opacity 167ms linear;
+}
+
+/* ScenarioPageView::toppingOnFilm() — new_icon.png at (cellX + 36, cellY + 34), dr=40 sc=0.5 (30fps => 1333ms) */
+#Scene0StorySelectAfterFilm1 .filmNewSprite {
+    position: absolute;
+    left: calc(50% + 36px);
+    top: calc(50% - 34px);
+    transform: translate(-50%, -50%);
+    z-index: 4;
+    pointer-events: none;
+    transition: opacity 333ms linear;
+}
+
+#Scene0StorySelectAfterFilm1 .filmStripTrack.daysHidden .filmDayTagImg {
+    opacity: 0;
+    transition: opacity 167ms linear;
+}
+
+#Scene0StorySelectAfterFilm1 .filmStripTrack.daysFadingIn .filmDayTagImg {
+    transition: opacity 100ms linear;
+}
+
+#Scene0StorySelectAfterFilm1 .filmStripTrack.thumbsHidden .filmThumbImg,
+#Scene0StorySelectAfterFilm1 .filmStripTrack.thumbsHidden .filmNewSprite {
+    opacity: 0;
+    transition: none;
+}
+
+/* Native ui_scene0_story "new" (dr=40, sc=0.5 => 30fps => 1333ms):
+   new_1 stays solid (opacity: 1); new_2 additive copy (bd_src=1, bd_dst=1) pulses 0->1->0 */
+#Scene0StorySelectAfterFilm1 .filmNewSprite::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: inherit;
+    mix-blend-mode: plus-lighter;
+    pointer-events: none;
+    animation: s0NewGlow 1333ms linear infinite;
+}
+
+@keyframes s0NewGlow {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 1; }
+}
+
+/* z=8: ScenarioPageFrame — fixed at (456, visH/2 + 35) */
+#Scene0StorySelectAfterFilm1 .scenarioPageFrame {
+    position: absolute;
+    left: 456px;
+    top: calc(50% - 35px);
+    width: 0;
+    height: 0;
+    z-index: 8;
+    pointer-events: none;
+}
+
+#Scene0StorySelectAfterFilm1 .selectFrameSprite {
+    position: absolute;
+    left: 2px;
+    top: -2px;
+    transform: translate(-50%, -50%);
+}
+
+#Scene0StorySelectAfterFilm1 .selectCenterSprite {
+    position: absolute;
+    left: 2px;
+    top: 83px;
+    transform: translate(-50%, -50%);
+}
+
+#Scene0StorySelectAfterFilm1 .selectLatestInfoSprite {
+    display: none;
+    position: absolute;
+    left: 168px;
+    top: 5px;
+    transform: translate(-50%, -50%);
+    z-index: 0;
+    pointer-events: none;
+}
+
+#Scene0StorySelectAfterFilm1 .filmNavArrow {
+    position: absolute;
+    top: 83px;
+    border: none;
+    padding: 0;
+    background-color: transparent;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+/* Native ui_scene0_story arrow_left / arrow_right (dr=26, sc=0.16667 => 10fps => 2600ms, linear):
+   double-bounce asymmetric pulse (0 -> +-12 over 10f, +-12 -> 0 over 3f, repeated twice) */
+#Scene0StorySelectAfterFilm1 .filmNavPrev {
+    left: -56px;
+    transform: translate(-50%, -50%) scaleX(-1);
+    animation: s0ArrowLeft 2600ms linear infinite;
+}
+
+#Scene0StorySelectAfterFilm1 .filmNavNext {
+    left: 60px;
+    transform: translate(-50%, -50%);
+    animation: s0ArrowRight 2600ms linear infinite;
+}
+
+@keyframes s0ArrowLeft {
+    0%, 50%, 100% { transform: translate(-50%, -50%) scaleX(-1); }
+    38.46%, 88.46% { transform: translate(calc(-50% - 12px), -50%) scaleX(-1); }
+}
+
+@keyframes s0ArrowRight {
+    0%, 50%, 100% { transform: translate(-50%, -50%); }
+    38.46%, 88.46% { transform: translate(calc(-50% + 12px), -50%); }
+}
+
+/* z=9: rollingFilm & largeFilm Cocos transition layers */
+#Scene0StorySelectAfterFilm1 .filmTransitionLayer {
+    position: absolute;
+    inset: 0;
+    z-index: 9;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+#Scene0StorySelectAfterFilm1 .rollingFilmNode {
+    display: none;
+    position: absolute;
+    bottom: max(calc(50% - 174px), 102px);
+    width: 0;
+    height: 0;
+}
+
+#Scene0StorySelectAfterFilm1 .rollingFilmNode.active {
+    display: block;
+}
+
+#Scene0StorySelectAfterFilm1 .rollingFilmReelSprite {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translate(-50%, -50%);
+}
+
+#Scene0StorySelectAfterFilm1 .rollingFilmStripSprite {
+    position: absolute;
+    left: 0;
+    top: 0;
+    /* film_s.png (1000x33), skin_data=(-499, 0): right edge (999, 16.5) anchored at tapped reel */
+    transform-origin: 999px 16.5px;
+    transform: translate(-999px, -16.5px) rotate(117deg) scaleX(0);
+    opacity: 0;
+}
+
+#Scene0StorySelectAfterFilm1 .rollingFilmNode.active .rollingFilmStripSprite {
+    animation: s0RollingStripShoot 475ms linear forwards;
+}
+
+/* Native rollingFilm (sc=0.6667 => 40fps, 19f=475ms): film_s has kX=-4.241 rad (CSS rotate(117deg)
+   so local -X extends up-right at -63deg with 0px below the reel). f6..9 scaleX 0->1,
+   f9..15 hold, f15..19 CIRC_EASEIN (twE=19) shoot (+359, -747 CSS) off the top of the screen. */
+@keyframes s0RollingStripShoot {
+    0%, 31% { opacity: 0; transform: translate(-999px, -16.5px) rotate(117deg) scaleX(0); }
+    31.6% { opacity: 1; transform: translate(-999px, -16.5px) rotate(117deg) scaleX(0); }
+    47.4%, 78.9% {
+        opacity: 1;
+        transform: translate(-999px, -16.5px) rotate(117deg) scaleX(1);
+        animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    99% { opacity: 1; transform: translate(calc(-999px + 359px), calc(-16.5px - 747px)) rotate(117deg) scaleX(1); }
+    100% { opacity: 0; transform: translate(calc(-999px + 359px), calc(-16.5px - 747px)) rotate(117deg) scaleX(1); }
+}
+
+/* Native largeFilm (dr=15, sc=0.6667 => 375ms): film_l_main at Cocos (297.24, 551.30),
+   sweeps (-2161, +1414 CSS) over f6..14 (CUBIC_EASEIN, twE=7) along -33deg diagonal */
+#Scene0StorySelectAfterFilm1 .largeFilmNode {
+    display: none;
+    position: absolute;
+    left: 297.24px;
+    bottom: 551.3px;
+    width: 0;
+    height: 0;
+}
+
+#Scene0StorySelectAfterFilm1 .largeFilmNode.active {
+    display: block;
+    animation: s0LargeFilmWipe 375ms linear forwards;
+}
+
+#Scene0StorySelectAfterFilm1 .largeFilmStripSprite {
+    position: absolute;
+    /* film_l.png (1392x194), skin_data=(-652.222, -1.111) Cocos => bone origin at (1348.22, 95.89) */
+    transform-origin: 1348.22px 95.89px;
+    transform: translate(-1348.22px, -95.89px) rotate(-33deg);
+}
+
+#Scene0StorySelectAfterFilm1 .largeFilm01 {
+    left: 70.59px;
+    top: -43.49px;
+}
+
+#Scene0StorySelectAfterFilm1 .largeFilmNode.active .largeFilm01 {
+    animation: s0LargeFilm01Unroll 375ms linear forwards;
+}
+
+#Scene0StorySelectAfterFilm1 .largeFilm02 {
+    left: 1167.26px;
+    top: -755.16px;
+}
+
+#Scene0StorySelectAfterFilm1 .largeFilmNode.active .largeFilm02 {
+    animation: s0LargeFilm02Show 375ms linear forwards;
+}
+
+@keyframes s0LargeFilm01Unroll {
+    0%, 6.5% { opacity: 0; transform: translate(-1348.22px, -95.89px) rotate(-33deg) scaleX(0); }
+    6.7% { opacity: 1; transform: translate(-1348.22px, -95.89px) rotate(-33deg) scaleX(0); }
+    40%, 100% { opacity: 1; transform: translate(-1348.22px, -95.89px) rotate(-33deg) scaleX(1); }
+}
+
+@keyframes s0LargeFilm02Show {
+    0%, 6.5% { opacity: 0; }
+    6.7%, 100% { opacity: 1; }
+}
+
+@keyframes s0LargeFilmWipe {
+    0%, 40% {
+        opacity: 1;
+        transform: translate(0, 0);
+        animation-timing-function: cubic-bezier(0.32, 0, 0.67, 0);
+    }
+    93.3% { opacity: 1; transform: translate(-2161px, 1414px); }
+    100% { opacity: 0; transform: translate(-2161px, 1414px); }
+}
+
+/* z=10: ScenarioPageMonitor — fixed at (visW - 124, visH/2 + 68) = (900, 50% - 68px) */
+#Scene0StorySelectAfterFilm1 .scenarioPageMonitor {
+    position: absolute;
+    left: 900px;
+    top: calc(50% - 68px);
+    width: 0;
+    height: 0;
+    z-index: 10;
+    will-change: transform;
+}
+
+#Scene0StorySelectAfterFilm1 .monitorBgSprite {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translate(-50%, -50%);
+    z-index: 0;
+}
+
+#Scene0StorySelectAfterFilm1 .monitorInfoNode {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    z-index: 2;
+}
+
+/* ScenarioPageMonitor::setInfo() — screen_dayXX[_s].png at (0, +106) => top: -106px */
+#Scene0StorySelectAfterFilm1 .monitorDayWrap {
+    position: absolute;
+    left: 0;
+    top: -106px;
+    transform: translate(-50%, -50%);
+    z-index: 3;
+    pointer-events: none;
+}
+
+#Scene0StorySelectAfterFilm1 #scene0MonitorDayImg {
+    display: block;
+}
+
+/* ScenarioPageMonitor::setInfo() — thumb at (-1, +13) => top: -13px */
+#Scene0StorySelectAfterFilm1 .monitorThumbWrap {
+    position: absolute;
+    left: -1px;
+    top: -13px;
+    transform: translate(-50%, -50%);
+    z-index: 4;
+    pointer-events: none;
+}
+
+#Scene0StorySelectAfterFilm1 #scene0MonitorThumb {
+    display: block;
+    border-radius: 6px;
+}
+
+#Scene0StorySelectAfterFilm1 .monitorBrokenMask {
+    display: none;
+}
+
+/* Unreleased (NEW) overlay: plate (0,2), icon (-24,-14) s=0.5, text (30,-14), cost (43,-14) */
+#Scene0StorySelectAfterFilm1 .monitorUnreleaseWrap {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    z-index: 5;
+    pointer-events: none;
+}
+
+#Scene0StorySelectAfterFilm1 .monitorUnreleaseWrap[hidden] {
+    display: none;
+}
+
+#Scene0StorySelectAfterFilm1 .monitorUnreleasePlate {
+    position: absolute;
+    left: 0;
+    top: -2px;
+    transform: translate(-50%, -50%);
+}
+
+#Scene0StorySelectAfterFilm1 .monitorUnreleaseIcon {
+    position: absolute;
+    left: -24px;
+    top: 14px;
+    transform: translate(-50%, -50%) scale(0.5);
+}
+
+#Scene0StorySelectAfterFilm1 .monitorUnreleaseText {
+    position: absolute;
+    left: 20px;
+    top: 14px;
+    transform: translate(-50%, -50%);
+}
+
+#Scene0StorySelectAfterFilm1 .monitorUnreleaseCost {
+    position: absolute;
+    left: 43px;
+    top: 14px;
+    transform: translate(0, -50%);
+    font-size: 19px;
+    line-height: 1;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+    white-space: nowrap;
+}
+
+/* Native ui_scene0_story "monitor" armature (dr=80, sc=0.08333 => 5fps => 16000ms loop) */
+#Scene0StorySelectAfterFilm1 .monitorFrontSprite {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translate(-50%, -50%);
+    z-index: 7;
+    pointer-events: none;
+    animation: s0MonitorPulse 16000ms linear infinite;
+}
+
+@keyframes s0MonitorPulse {
+    0% { opacity: 1; }
+    12.5% { opacity: 0.39; }
+    25% { opacity: 1; }
+    37.5% { opacity: 0.39; }
+    50% { opacity: 1; }
+    62.5% { opacity: 0.39; }
+    75% { opacity: 1; }
+    87.5% { opacity: 0; }
+    100% { opacity: 1; }
+}
+
+/* ScenarioPageMonitor::setImage() — btn_start at (0, -98) => top: +98px */
+#Scene0StorySelectAfterFilm1 .monitorPlaybackBtn {
+    position: absolute;
+    left: 0;
+    top: 98px;
+    transform: translate(-50%, -50%);
+    border: none;
+    padding: 0;
+    background-color: transparent;
+    cursor: pointer;
+    z-index: 5;
+}
+
+#Scene0StorySelectAfterFilm1 .monitorPlaybackBtn:disabled {
+    cursor: default;
+}
+
+/* Story List Button (bottom-right, verbatim from StorySelectAfterFilm1.css) */
+#Scene0StorySelectAfterFilm1 #changeStoryAllListBtn {
+    display: none;
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    width: 148px;
+    height: 34px;
+    background: url("../../resource/image_web/page/quest/scene0/storySelect/btn_scenario_list.png") left top no-repeat;
+    z-index: 18;
+    cursor: pointer;
+}
+
+#Scene0StorySelectAfterFilm1 #changeStoryAllListBtn.disp {
+    display: block;
+}
+
+/* ==========================================================================
+   ScenarioChartView (Mabayu's Film — Story List Overlay)
+   ========================================================================== */
+
+#Scene0StorySelectAfterFilm1 #scene0StoryListOverlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1100;
+}
+
+#Scene0StorySelectAfterFilm1 #scene0StoryListOverlay[hidden] {
+    display: none;
+}
+
+#Scene0StorySelectAfterFilm1 #returnStoryListBtn {
+    width: 96px;
+    height: 65px;
+    background: url("../../resource/image_web/common/global/global_back.png") right 9px no-repeat;
+    background-size: 89px 43px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 102;
+    cursor: pointer;
+}
+
+#Scene0StorySelectAfterFilm1 .storyChartScroll {
+    position: absolute;
+    inset: 0;
+    overflow: auto;
+    scrollbar-width: none;
+}
+
+#Scene0StorySelectAfterFilm1 .storyChartScroll::-webkit-scrollbar {
+    display: none;
+}
+
+#Scene0StorySelectAfterFilm1 .storyChartCanvas {
+    position: relative;
+    width: 1420px;
+    margin-top: 64px;
+}
+
+#Scene0StorySelectAfterFilm1 .storyChartBgTop,
+#Scene0StorySelectAfterFilm1 .storyChartBgCenter,
+#Scene0StorySelectAfterFilm1 .storyChartBgBottom {
+    position: absolute;
+    left: 29px;
+    pointer-events: none;
+}
+
+#Scene0StorySelectAfterFilm1 .storyChartBgTop {
+    top: 0;
+    z-index: 1;
+}
+
+#Scene0StorySelectAfterFilm1 .storyChartBgCenter {
+    z-index: 0;
+    transform-origin: top left;
+}
+
+#Scene0StorySelectAfterFilm1 .storyChartBgBottom {
+    z-index: 1;
+}
+
+#Scene0StorySelectAfterFilm1 .storyChartRows {
+    position: relative;
+    z-index: 2;
+}
+
+#Scene0StorySelectAfterFilm1 .storyChartRow {
+    position: absolute;
+    left: 0;
+    display: flex;
+    align-items: flex-start;
+}
+
+/* Native ScenarioChartView::update() — chart_plate stays pinned to left edge */
+#Scene0StorySelectAfterFilm1 .storyChartPlate {
+    position: sticky;
+    left: 0;
+    z-index: 5;
+    flex: 0 0 auto;
+    cursor: pointer;
+    color: #fff;
+    font-family: Georgia, serif;
+    font-size: 18px;
+    line-height: 38px;
+    text-align: center;
+}
+
+#Scene0StorySelectAfterFilm1 .storyChartFilmSprite {
+    position: relative;
+    z-index: 2;
+    flex: 0 0 auto;
+    cursor: pointer;
+}
+
+#Scene0StorySelectAfterFilm1 .storyChartCheckSprite {
+    position: absolute;
+    top: 28px;
+    transform: translateX(-50%);
+    z-index: 4;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+/* Native ScenarioChartView::onTapOut() — 3-slice speech bubble tooltip */
+#Scene0StorySelectAfterFilm1 .storyChartExplain {
+    position: absolute;
+    transform: translateX(-50%);
+    z-index: 20;
+    pointer-events: none;
+}
+
+#Scene0StorySelectAfterFilm1 .storyChartExplain[hidden] {
+    display: none;
+}
+
+#Scene0StorySelectAfterFilm1 .storyChartExplainTop,
+#Scene0StorySelectAfterFilm1 .storyChartExplainCenter,
+#Scene0StorySelectAfterFilm1 .storyChartExplainBottom {
+    position: absolute;
+    left: 0;
+}
+
+#Scene0StorySelectAfterFilm1 .storyChartExplainTop {
+    top: 0;
+    z-index: 1;
+}
+
+#Scene0StorySelectAfterFilm1 .storyChartExplainCenter {
+    z-index: 0;
+    transform-origin: top left;
+}
+
+#Scene0StorySelectAfterFilm1 .storyChartExplainBottom {
+    z-index: 1;
+}
+
+#Scene0StorySelectAfterFilm1 .storyChartExplainLines {
+    position: absolute;
+    left: 23px;
+    width: 256px;
+    z-index: 2;
+}
+
+#Scene0StorySelectAfterFilm1 .storyChartExplainLine {
+    font-size: 15px;
+    line-height: 21px;
+    color: #ffffff;
+    text-align: left;
+    white-space: pre-wrap;
+}
+
+/* ==========================================================================
+   Scene0 Side Story Select (#Scene0SideStorySelect)
+   ========================================================================== */
+
+#Scene0SideStorySelect .mainSec #storyListSec {
+    position: absolute;
+    top: 66px;
+    left: 20px;
+    width: 776px;
+    height: 100%;
+    padding: 40px 10px 66px 10px;
+    background: rgba(255, 255, 255, 0.4) url("../../resource/image_web/page/quest/scene0/sideStorySelect/btn_battle.png") left top no-repeat;
+}
+
+#Scene0SideStorySelect .mainSec #storyListSec .mainTitle {
+    position: absolute;
+    font-size: 18px;
+    top: 8px;
+    left: 20px;
+    color: #ffffff;
+    text-shadow: -1px -1px 2px #68a006, 1px -1px 2px #68a006, -1px 1px 2px #68a006, 1px 1px 2px #68a006;
+    z-index: 3;
+}
+
+#Scene0SideStorySelect .mainSec #storyListSec .scrollWrap {
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+}
+
+#Scene0SideStorySelect .mainSec #storyListSec .scrollWrap::-webkit-scrollbar {
+    display: none;
+}
+
+#Scene0SideStorySelect .mainSec #storyListSec .scrollInner {
+    width: 100%;
+    padding-bottom: 48px;
+}
+
+#Scene0SideStorySelect .listWrapSec {
+    position: relative;
+    width: 754px;
+    margin: 10px auto 0;
+    padding: 30px 10px 32px 10px;
+    background: url("../../resource/image_web/page/quest/scene0/sideStorySelect/btn_sidestory_collection.png") left top no-repeat;
+}
+
+#Scene0SideStorySelect .listWrapSec:last-child {
+    padding: 30px 10px 80px 10px;
+}
+
+#Scene0SideStorySelect .listWrapSec .title {
+    position: absolute;
+    top: 12px;
+    left: 30px;
+    font-size: 22px;
+    color: #ffffff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+#Scene0SideStorySelect .listWrapSec .titleCover {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 754px;
+    height: 62px;
+    cursor: pointer;
+}
+
+#Scene0SideStorySelect .listWrapSec .titleCover .toggleBtn {
+    position: absolute;
+    background: url("../../resource/image_web/page/quest/scene0/sideStorySelect/btn_down.png") left top no-repeat;
+    top: 9px;
+    right: 14px;
+    width: 42px;
+    height: 42px;
+}
+
+#Scene0SideStorySelect .listWrapSec .titleCover .toggleBtn.up {
+    background: url("../../resource/image_web/page/quest/scene0/sideStorySelect/btn_up.png") left top no-repeat;
+}
+
+#Scene0SideStorySelect .listWrapSec .listSec {
+    margin: 44px 0 0 10px;
+    display: none;
+}
+
+#Scene0SideStorySelect .listWrapSec .listSec.open {
+    display: block;
+}
+
+#Scene0SideStorySelect .storyBtnWrap {
+    display: inline-block;
+    margin: 0 12px 16px 0;
+}
+
+#Scene0SideStorySelect .storyBtn {
+    position: relative;
+    display: inline-block;
+    background: #d8d8d6;
+    border: #898989 solid 2px;
+    padding: 12px 0px;
+    text-align: center;
+    min-width: 78px;
+    color: #606060;
+    font-size: 15px;
+}
+
+#Scene0SideStorySelect .storyBtn.finish {
+    cursor: pointer;
+}
+
+#Scene0SideStorySelect .storyBtn .effectWrap {
+    display: block;
+    position: absolute;
+    z-index: 10;
+    pointer-events: none;
+}
+
+#Scene0SideStorySelect .storyBtn .effectWrap .effect {
+    background: url("../../resource/image_web/page/quest/scene0/sideStorySelect/animation/sidestory_efect.png") left top no-repeat;
+    width: 102px;
+    height: 100px;
+    position: relative;
+    top: -66px;
+    left: -10px;
+    opacity: 0;
+}
+
+#Scene0SideStorySelect .storyBtn .effectWrap .effect.on {
+    animation: s0SideEffect 0.5s linear 0.6s 1 normal;
+}
+
+#Scene0SideStorySelect .storyBtn .effectWrap .effect2 {
+    background: url("../../resource/image_web/page/quest/scene0/sideStorySelect/animation/sidestory_efect3.png") left top no-repeat;
+    width: 90px;
+    height: 90px;
+    position: relative;
+    top: -160px;
+    left: 0px;
+    opacity: 0;
+}
+
+#Scene0SideStorySelect .storyBtn .effectWrap .effect2.on {
+    animation: s0SideEffect 0.5s linear 0.6s 1 normal;
+}
+
+#Scene0SideStorySelect .storyBtn.chara_1.finish { background: #cbe68e; border-color: #3e7123; color: #3e7123; }
+#Scene0SideStorySelect .storyBtn.chara_2.finish { background: #f4c1e2; border-color: #bb649c; color: #bb649c; }
+#Scene0SideStorySelect .storyBtn.chara_3.finish { background: #c9b7e8; border-color: #7f5fb8; color: #7f5fb8; }
+#Scene0SideStorySelect .storyBtn.chara_4.finish { background: #bad9ef; border-color: #4b7fa4; color: #4b7fa4; }
+#Scene0SideStorySelect .storyBtn.chara_5.finish { background: #e8bebe; border-color: #be6f6f; color: #be6f6f; }
+#Scene0SideStorySelect .storyBtn.chara_6.finish { background: #f0eca7; border-color: #868016; color: #868016; }
+
+#Scene0SideStorySelect .storyBtn.chara_1.on { animation: s0SideGreen 1s linear 0s 1 normal; }
+#Scene0SideStorySelect .storyBtn.chara_2.on { animation: s0SidePink 1s linear 0s 1 normal; }
+#Scene0SideStorySelect .storyBtn.chara_3.on { animation: s0SidePurple 1s linear 0s 1 normal; }
+#Scene0SideStorySelect .storyBtn.chara_4.on { animation: s0SideBlue 1s linear 0s 1 normal; }
+#Scene0SideStorySelect .storyBtn.chara_5.on { animation: s0SideRed 1s linear 0s 1 normal; }
+#Scene0SideStorySelect .storyBtn.chara_6.on { animation: s0SideYellow 1s linear 0s 1 normal; }
+
+@keyframes s0SideGreen {
+    49% { background-color: #fff; border-color: #fff; color: #fff; }
+    61% { background-color: #ffff9e; border-color: #3e7123; color: #ffff9e; }
+    100% { background-color: #cbe68e; border-color: #3e7123; color: #3e7123; }
+}
+
+@keyframes s0SidePink {
+    49% { background-color: #fff; border-color: #fff; color: #fff; }
+    61% { background-color: #ffff9e; border-color: #ffff9e; color: #ffff9e; }
+    100% { background-color: #f4c1e2; border-color: #bb649c; color: #bb649c; }
+}
+
+@keyframes s0SidePurple {
+    49% { background-color: #fff; border-color: #fff; color: #fff; }
+    61% { background-color: #ffff9e; border-color: #ffff9e; color: #ffff9e; }
+    100% { background-color: #c9b7e8; border-color: #7f5fb8; color: #7f5fb8; }
+}
+
+@keyframes s0SideBlue {
+    49% { background-color: #fff; border-color: #fff; color: #fff; }
+    61% { background-color: #ffff9e; border-color: #ffff9e; color: #ffff9e; }
+    100% { background-color: #bad9ef; border-color: #4b7fa4; color: #4b7fa4; }
+}
+
+@keyframes s0SideRed {
+    49% { background-color: #fff; border-color: #fff; color: #fff; }
+    61% { background-color: #ffff9e; border-color: #ffff9e; color: #ffff9e; }
+    100% { background-color: #e8bebe; border-color: #be6f6f; color: #be6f6f; }
+}
+
+@keyframes s0SideYellow {
+    49% { background-color: #fff; border-color: #fff; color: #fff; }
+    61% { background-color: #ffff9e; border-color: #ffff9e; color: #ffff9e; }
+    100% { background-color: #f0eca7; border-color: #868016; color: #868016; }
+}
+
+@keyframes s0SideEffect {
+    0% { opacity: 0; transform: scale(0); }
+    50% { opacity: 1; }
+    100% { opacity: 0; transform: scale(5); }
+}
+
+#Scene0SideStorySelect #playBtnSec {
+    position: absolute;
+    background: url("../../resource/image_web/page/quest/scene0/sideStorySelect/bg_sidestory_main.png") left top no-repeat;
+    top: 70px;
+    right: 0px;
+    width: 220px;
+    height: 400px;
+}
+
+#Scene0SideStorySelect #playBtnSec .textSec {
+    position: absolute;
+    width: 160px;
+    top: 120px;
+    left: 24px;
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: center;
+    color: #4a453a;
+}
+
+#Scene0SideStorySelect #playBtnSec .itemSec {
+    position: absolute;
+    bottom: 136px;
+    right: 56px;
+    text-align: right;
+    color: #4a453a;
+    text-shadow: -1px -1px 2px #fff, 1px -1px 2px #fff, -1px 1px 2px #fff, 1px 1px 2px #fff;
+}
+
+#Scene0SideStorySelect #playBtnSec #scene0SidePlayBtn {
+    position: absolute;
+    bottom: 58px;
+    left: 25px;
+    cursor: pointer;
+}
+
+#Scene0SideStorySelect #playBtnSec #scene0SidePlayBtn.off {
+    opacity: 0.5;
+    filter: grayscale(0.8);
+    pointer-events: none;
+}
+
+/* ==========================================================================
+   Scene0 Battle Select (#Scene0BattleSelect)
+   ========================================================================== */
+
+#Scene0BattleSelect #QuestMainSec {
+    position: absolute;
+    top: calc(50% - 240px);
+    left: -10px;
+}
+
+#Scene0BattleSelect #changeDifficultyLevelBtn {
+    position: absolute;
+    top: 20px;
+    right: 33px;
+    min-width: 76px;
+    z-index: 10;
+    cursor: pointer;
+}
+
+#Scene0BattleSelect #QuestMainSec .listSec {
+    width: 1044px;
+    height: 520px;
+    position: relative;
+}
+
+#Scene0BattleSelect #QuestMainSec .listSec.level1 {
+    background: url("../../resource/image_web/page/quest/scene0/battleSelect/battle_top/battle_top_base_01.png") left top no-repeat;
+}
+
+#Scene0BattleSelect #QuestMainSec .listSec.level2 {
+    background: url("../../resource/image_web/page/quest/scene0/battleSelect/battle_top/battle_top_base_02.png") left top no-repeat;
+}
+
+#Scene0BattleSelect #QuestMainSec .listSec.level3 {
+    background: url("../../resource/image_web/page/quest/scene0/battleSelect/battle_top/battle_top_base_03.png") left top no-repeat;
+}
+
+#Scene0BattleSelect .battleBtn {
+    position: absolute;
+}
+
+#Scene0BattleSelect .battleBtn .tapSec {
+    position: absolute;
+    cursor: pointer;
+}
+
+#Scene0BattleSelect .battleBtn .badge {
+    display: none;
+    position: absolute;
+    width: 100px;
+    height: 38px;
+    pointer-events: none;
+}
+
+#Scene0BattleSelect .battleBtn.new .badge {
+    display: block;
+    background: url("../../resource/image_web/page/quest/scene0/battleSelect/battle_top/badge_battle_new.png") left top no-repeat;
+}
+
+#Scene0BattleSelect .battleBtn.clear .badge {
+    display: block;
+    background: url("../../resource/image_web/page/quest/scene0/battleSelect/battle_top/badge_battle_complete.png") left top no-repeat;
+}
+
+#Scene0BattleSelect .battleBtn.battle1 { width: 212px; height: 186px; top: 26px; left: 53px; background: url("../../resource/image_web/page/quest/scene0/battleSelect/battle_top/thumbnail/thumb_battle1.png") left top no-repeat; }
+#Scene0BattleSelect .battleBtn.battle1 .badge { top: 6px; left: 50px; }
+#Scene0BattleSelect .battleBtn.battle1 .tapSec { width: 110px; height: 160px; top: 10px; left: 54px; transform: rotate(79deg); }
+
+#Scene0BattleSelect .battleBtn.battle2 { width: 180px; height: 194px; top: 72px; left: 248px; background: url("../../resource/image_web/page/quest/scene0/battleSelect/battle_top/thumbnail/thumb_battle2.png") left top no-repeat; }
+#Scene0BattleSelect .battleBtn.battle2 .badge { top: -9px; left: 51px; }
+#Scene0BattleSelect .battleBtn.battle2 .tapSec { width: 120px; height: 160px; top: 15px; left: 29px; transform: rotate(5deg); }
+
+#Scene0BattleSelect .battleBtn.battle3 { width: 216px; height: 208px; top: 22px; left: 420px; background: url("../../resource/image_web/page/quest/scene0/battleSelect/battle_top/thumbnail/thumb_battle3.png") left top no-repeat; }
+#Scene0BattleSelect .battleBtn.battle3 .badge { top: 24px; left: 60px; }
+#Scene0BattleSelect .battleBtn.battle3 .tapSec { width: 150px; height: 112px; top: 43px; left: 28px; transform: rotate(-22deg); }
+
+#Scene0BattleSelect .battleBtn.battle4 { width: 188px; height: 170px; top: 78px; left: 612px; background: url("../../resource/image_web/page/quest/scene0/battleSelect/battle_top/thumbnail/thumb_battle4.png") left top no-repeat; }
+#Scene0BattleSelect .battleBtn.battle4 .badge { top: -6px; left: 58px; }
+#Scene0BattleSelect .battleBtn.battle4 .tapSec { width: 162px; height: 112px; top: 28px; left: 8px; transform: rotate(5deg); }
+
+#Scene0BattleSelect .battleBtn.battle5 { width: 200px; height: 210px; top: 86px; left: 792px; background: url("../../resource/image_web/page/quest/scene0/battleSelect/battle_top/thumbnail/thumb_battle5.png") left top no-repeat; }
+#Scene0BattleSelect .battleBtn.battle5 .badge { top: 4px; left: 72px; }
+#Scene0BattleSelect .battleBtn.battle5 .tapSec { width: 142px; height: 149px; top: 28px; left: 29px; transform: rotate(17deg); }
+
+#Scene0BattleSelect .battleBtn.battle6 { width: 198px; height: 208px; top: 260px; left: 50px; background: url("../../resource/image_web/page/quest/scene0/battleSelect/battle_top/thumbnail/thumb_battle6.png") left top no-repeat; }
+#Scene0BattleSelect .battleBtn.battle6 .badge { top: 8px; left: 52px; }
+#Scene0BattleSelect .battleBtn.battle6 .tapSec { width: 138px; height: 150px; top: 28px; left: 35px; transform: rotate(-12deg); }
+
+#Scene0BattleSelect .battleBtn.battle7 { width: 210px; height: 202px; top: 274px; left: 258px; background: url("../../resource/image_web/page/quest/scene0/battleSelect/battle_top/thumbnail/thumb_battle7.png") left top no-repeat; }
+#Scene0BattleSelect .battleBtn.battle7 .badge { top: 6px; left: 68px; }
+#Scene0BattleSelect .battleBtn.battle7 .tapSec { width: 155px; height: 112px; top: 47px; left: 23px; transform: rotate(18deg); }
+
+#Scene0BattleSelect .battleBtn.battle8 { width: 172px; height: 184px; top: 264px; left: 453px; background: url("../../resource/image_web/page/quest/scene0/battleSelect/battle_top/thumbnail/thumb_battle8.png") left top no-repeat; }
+#Scene0BattleSelect .battleBtn.battle8 .badge { top: -13px; left: 51px; }
+#Scene0BattleSelect .battleBtn.battle8 .tapSec { width: 128px; height: 152px; top: 23px; left: 23px; transform: rotate(4deg); }
+
+#Scene0BattleSelect .battleBtn.battle9 { width: 210px; height: 206px; top: 270px; left: 624px; background: url("../../resource/image_web/page/quest/scene0/battleSelect/battle_top/thumbnail/thumb_battle9.png") left top no-repeat; }
+#Scene0BattleSelect .battleBtn.battle9 .badge { top: 14px; left: 52px; }
+#Scene0BattleSelect .battleBtn.battle9 .tapSec { width: 128px; height: 146px; top: 31px; left: 40px; transform: rotate(-19deg); }
+
+#Scene0BattleSelect .battleBtn.battle10 { width: 174px; height: 192px; top: 285px; left: 814px; background: url("../../resource/image_web/page/quest/scene0/battleSelect/battle_top/thumbnail/thumb_battle10.png") left top no-repeat; }
+#Scene0BattleSelect .battleBtn.battle10 .badge { top: 5px; left: 53px; }
+#Scene0BattleSelect .battleBtn.battle10 .tapSec { width: 130px; height: 155px; top: 24px; left: 21px; transform: rotate(6deg); }
+
+/* ==========================================================================
+   Scene0 Popups (z-index: 2000 — above #globalMenu's 1000)
+   ========================================================================== */
+
+.scene0PopupCurtain {
+    position: absolute;
+    inset: 0;
+    z-index: 100001;
+    background: rgba(0, 0, 0, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+    font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    font-weight: 600;
+}
+
+/* How to Play Tutorial Popup — verbatim from common.css (.popupContent.tutorial) */
+.scene0PopupCurtain.popupContent.tutorial .popupInner {
+    width: 100%;
+    height: 518px;
+    padding-top: 10px;
+    background: url("../../resource/image_web/page/tutorial/popup/navi_bg.png") left top repeat-x;
+    background-color: #ffffff;
+    position: absolute;
+    top: calc(50% - 268px);
+    left: 0;
+    border: none;
+    border-radius: 0;
+    text-shadow: none;
+    z-index: 902;
+}
+
+.scene0PopupCurtain.popupContent.tutorial .closeDefault {
+    position: absolute;
+    width: 56px;
+    height: 56px;
+    top: -20px;
+    right: calc((100% - 1024px) / 2);
+    background: url("../../resource/image_web/common/popup/popup_close.png") center center no-repeat;
+    cursor: pointer;
+    z-index: 120;
+}
+
+.scene0PopupCurtain.popupContent.tutorial #naviCarousel {
+    width: 1024px;
+    height: 530px;
+    margin-left: calc((100% - 1024px) / 2);
+    position: relative;
+    overflow: hidden;
+}
+
+.scene0PopupCurtain.popupContent.tutorial #naviCarousel .imgWrap {
+    height: 498px;
+    position: relative;
+    display: flex;
+    transition: transform 0.3s ease;
+    z-index: 10;
+}
+
+.scene0PopupCurtain.popupContent.tutorial #naviCarousel .imgWrap .elm {
+    width: 1024px;
+    min-width: 1024px;
+    flex: 0 0 1024px;
+    position: relative;
+    text-align: center;
+}
+
+.scene0PopupCurtain.popupContent.tutorial #naviCarousel .imgWrap .elm img {
+    display: inline-block;
+    max-width: 100%;
+    max-height: 498px;
+}
+
+.scene0PopupCurtain.popupContent.tutorial #naviCarousel .arrow {
+    width: 72px;
+    height: 88px;
+    position: absolute;
+    top: 252px;
+    z-index: 100;
+    cursor: pointer;
+}
+
+.scene0PopupCurtain.popupContent.tutorial #naviCarousel .arrow.hide {
+    display: none;
+}
+
+.scene0PopupCurtain.popupContent.tutorial #naviCarousel .arrow.left {
+    background: url("../../resource/image_web/page/tutorial/popup/navi_arrow_l.png") left top no-repeat;
+    left: 8px;
+}
+
+.scene0PopupCurtain.popupContent.tutorial #naviCarousel .arrow.right {
+    background: url("../../resource/image_web/page/tutorial/popup/navi_arrow_r.png") left top no-repeat;
+    right: 8px;
+}
+
+.scene0PopupCurtain.popupContent.tutorial #naviCarousel .indicatorWrap {
+    width: 100%;
+    display: flex;
+    gap: 8px;
+    position: absolute;
+    bottom: 6px;
+    left: 0;
+    justify-content: center;
+    z-index: 100;
+}
+
+.scene0PopupCurtain.popupContent.tutorial #naviCarousel .indicatorWrap .indiIcon {
+    width: 16px;
+    height: 16px;
+    background: url("../../resource/image_web/page/mypage/indicator_off.png") left top no-repeat;
+    cursor: pointer;
+}
+
+.scene0PopupCurtain.popupContent.tutorial #naviCarousel .indicatorWrap .indiIcon.on {
+    background: url("../../resource/image_web/page/mypage/indicator_on.png") left top no-repeat;
+}
+
+/* Recollections Popup — verbatim from StorySelectAfterFilm1.css */
+.scene0PopupCurtain.scene0RecollectionPopup .popupInner {
+    position: absolute;
+    width: 964px;
+    height: 552px;
+    top: calc(50% - 276px);
+    left: calc((100% - 964px) / 2);
+    padding: 28px 50px;
+    border-radius: 0;
+    border-width: 0;
+    border-image: none;
+    background: url("../../resource/image_web/page/quest/scene0/battleSelect/popup/popup_base_l.png") left top no-repeat;
+    background-color: transparent;
+}
+
+.scene0PopupCurtain.scene0RecollectionPopup .popupInner .closeDefault {
+    position: absolute;
+    width: 70px;
+    height: 66px;
+    background: url("../../resource/image_web/page/quest/scene0/battleSelect/popup/btn_popup_close.png") left top no-repeat;
+    background-size: 70px 66px;
+    top: -14px;
+    right: -20px;
+    cursor: pointer;
+    z-index: 10;
+}
+
+.scene0PopupCurtain.scene0RecollectionPopup .recollectionPopupSec .mainImg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+
+.scene0PopupCurtain.scene0RecollectionPopup .recollectionPopupSec .mainTextSec {
+    position: absolute;
+    top: 32px;
+    right: 48px;
+    width: 590px;
+    height: 350px;
+    background: url("../../resource/image_web/page/quest/scene0/storySelect/recollectionPopup/frame_recollection.png") left top no-repeat;
+}
+
+.scene0PopupCurtain.scene0RecollectionPopup .recollectionPopupSec .mainTextSec .textWrap {
+    position: absolute;
+    top: 48px;
+    left: 26px;
+    width: 548px;
+    height: 280px;
+}
+
+.scene0PopupCurtain.scene0RecollectionPopup .recollectionPopupSec .mainTextSec #recollectionPopupScrollWrap {
+    width: 548px;
+    height: 280px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+}
+
+.scene0PopupCurtain.scene0RecollectionPopup .recollectionPopupSec .mainTextSec #recollectionPopupScrollWrap::-webkit-scrollbar {
+    display: none;
+}
+
+.scene0PopupCurtain.scene0RecollectionPopup .recollectionPopupSec .mainTextSec #recollectionPopupScrollWrap .scrollInner {
+    width: 538px;
+    text-align: justify;
+    font-family: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    font-weight: 500;
+    font-size: 18px;
+    line-height: 27px;
+    color: #5c5b53;
+}
+
+.scene0PopupCurtain.scene0RecollectionPopup .recollectionPopupSec .mainTextSec .textTitle {
+    position: absolute;
+    top: 0;
+    left: 48px;
+    width: 516px;
+    height: 38px;
+    text-align: center;
+}
+
+.scene0PopupCurtain.scene0RecollectionPopup .recollectionPopupSec .mainTextSec .textTitle #titleImg {
+    display: inline-block;
+    margin-top: 8px;
+    width: 160px;
+    height: 24px;
+}
+
+.scene0PopupCurtain.scene0RecollectionPopup #titleImg.film1 { background: url("../../resource/image_web/page/quest/scene0/storySelect/recollectionPopup/header/header_text_film01_1.png") left top no-repeat; }
+.scene0PopupCurtain.scene0RecollectionPopup #titleImg.film2 { background: url("../../resource/image_web/page/quest/scene0/storySelect/recollectionPopup/header/header_text_film02_1.png") left top no-repeat; }
+.scene0PopupCurtain.scene0RecollectionPopup #titleImg.film3 { background: url("../../resource/image_web/page/quest/scene0/storySelect/recollectionPopup/header/header_text_film03_1.png") left top no-repeat; }
+.scene0PopupCurtain.scene0RecollectionPopup #titleImg.film4 { background: url("../../resource/image_web/page/quest/scene0/storySelect/recollectionPopup/header/header_text_film04_1.png") left top no-repeat; }
+.scene0PopupCurtain.scene0RecollectionPopup #titleImg.film5 { background: url("../../resource/image_web/page/quest/scene0/storySelect/recollectionPopup/header/header_text_film05_1.png") left top no-repeat; }
+.scene0PopupCurtain.scene0RecollectionPopup #titleImg.film6 { background: url("../../resource/image_web/page/quest/scene0/storySelect/recollectionPopup/header/header_text_film06_1.png") left top no-repeat; }
+.scene0PopupCurtain.scene0RecollectionPopup #titleImg.film7 { background: url("../../resource/image_web/page/quest/scene0/storySelect/recollectionPopup/header/header_text_film07_1.png") left top no-repeat; }
+.scene0PopupCurtain.scene0RecollectionPopup #titleImg.film8 { background: url("../../resource/image_web/page/quest/scene0/storySelect/recollectionPopup/header/header_text_film08_1.png") left top no-repeat; }
+.scene0PopupCurtain.scene0RecollectionPopup #titleImg.film9 { background: url("../../resource/image_web/page/quest/scene0/storySelect/recollectionPopup/header/header_text_film09_1.png") left top no-repeat; }
+.scene0PopupCurtain.scene0RecollectionPopup #titleImg.film10 { background: url("../../resource/image_web/page/quest/scene0/storySelect/recollectionPopup/header/header_text_film10_1.png") left top no-repeat; }
+.scene0PopupCurtain.scene0RecollectionPopup #titleImg.film11 { background: url("../../resource/image_web/page/quest/scene0/storySelect/recollectionPopup/header/header_text_film11_1.png") left top no-repeat; }
+.scene0PopupCurtain.scene0RecollectionPopup #titleImg.film12 { background: url("../../resource/image_web/page/quest/scene0/storySelect/recollectionPopup/header/header_text_film12_1.png") left top no-repeat; }
+
+.scene0PopupCurtain.scene0RecollectionPopup .filmBtnListSec {
+    position: absolute;
+    bottom: 62px;
+    left: 288px;
+    right: 44px;
+    height: 98px;
+}
+
+.scene0PopupCurtain.scene0RecollectionPopup .filmBtnList {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    text-align: left;
+}
+
+.scene0PopupCurtain.scene0RecollectionPopup .filmBtnList .filmBtnSec {
+    width: 84px;
+    height: 40px;
+    background: url("../../resource/image_web/page/quest/scene0/storySelect/recollectionPopup/btn_film_off.png") left top no-repeat;
+    display: inline-block;
+    padding-top: 9px;
+    margin: 0 8px 10px 0;
+    text-align: center;
+    color: #f8f7ea;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.scene0PopupCurtain.scene0RecollectionPopup .filmBtnList .filmBtnSec.on {
+    background: url("../../resource/image_web/page/quest/scene0/storySelect/recollectionPopup/btn_film_on.png") left top no-repeat;
+    color: #54700c;
+}
+
+/* Battle Select Boss Popup — verbatim from BattleSelect.css */
+.scene0PopupCurtain.scene0BattleSelectBossPopup .popupInner {
+    position: absolute;
+    width: 964px;
+    height: 552px;
+    top: calc(50% - 276px);
+    left: calc((100% - 964px) / 2);
+    padding: 28px 50px;
+    border-radius: 0;
+    border-width: 0;
+    border-image: none;
+    background:
+        url("../../resource/image_web/page/quest/scene0/battleSelect/popup/popup_base_l_splash.png") left top no-repeat,
+        url("../../resource/image_web/page/quest/scene0/battleSelect/popup/popup_base_l.png") left top no-repeat;
+    background-color: transparent;
+}
+
+.scene0PopupCurtain.scene0BattleSelectBossPopup .popupInner .closeDefault {
+    position: absolute;
+    width: 70px;
+    height: 66px;
+    background: url("../../resource/image_web/page/quest/scene0/battleSelect/popup/btn_popup_close.png") left top no-repeat;
+    background-size: 70px 66px;
+    top: -14px;
+    right: -20px;
+    cursor: pointer;
+    z-index: 10;
+}
+
+.scene0PopupCurtain.scene0BattleSelectBossPopup .popupInner .popupTitle {
+    position: relative;
+    width: 866px;
+    height: 44px;
+    color: #5b5b5b;
+    background: url("../../resource/image_web/page/quest/scene0/battleSelect/popup/title_frame_l.png") left top no-repeat;
+    text-align: center;
+}
+
+.scene0PopupCurtain.scene0BattleSelectBossPopup .popupInner .popupTitle:before,
+.scene0PopupCurtain.scene0BattleSelectBossPopup .popupInner .popupTitle:after {
+    background: none;
+}
+
+.scene0PopupCurtain.scene0BattleSelectBossPopup .popupInner .popupTitle .badgeDifficultyLevel {
+    background: url("../../resource/image_web/page/quest/scene0/battleSelect/battle_detail/badge_battle_challenge01.png") center top no-repeat;
+    width: 110px;
+    height: 26px;
+    position: absolute;
+    top: 9px;
+    left: 112px;
+}
+
+.scene0PopupCurtain.scene0BattleSelectBossPopup .popupInner .popupTitle .badgeDifficultyLevel.level2 {
+    background: url("../../resource/image_web/page/quest/scene0/battleSelect/battle_detail/badge_battle_challenge02.png") center top no-repeat;
+}
+
+.scene0PopupCurtain.scene0BattleSelectBossPopup .popupInner .popupTitle .badgeDifficultyLevel.level3 {
+    background: url("../../resource/image_web/page/quest/scene0/battleSelect/battle_detail/badge_battle_challenge03.png") center top no-repeat;
+}
+
+.scene0PopupCurtain.scene0BattleSelectBossPopup .popupInner .popupTitle .battleTitle {
+    display: inline-block;
+    background: url("../../resource/image_web/page/quest/scene0/battleSelect/popup/header/header_text_battle1.png") center top no-repeat;
+    width: 160px;
+    height: 24px;
+    margin-top: 10px;
+}
+
+.scene0PopupCurtain.scene0BattleSelectBossPopup .battleTitle.battle2 { background-image: url("../../resource/image_web/page/quest/scene0/battleSelect/popup/header/header_text_battle2.png"); }
+.scene0PopupCurtain.scene0BattleSelectBossPopup .battleTitle.battle3 { background-image: url("../../resource/image_web/page/quest/scene0/battleSelect/popup/header/header_text_battle3.png"); }
+.scene0PopupCurtain.scene0BattleSelectBossPopup .battleTitle.battle4 { background-image: url("../../resource/image_web/page/quest/scene0/battleSelect/popup/header/header_text_battle4.png"); }
+.scene0PopupCurtain.scene0BattleSelectBossPopup .battleTitle.battle5 { background-image: url("../../resource/image_web/page/quest/scene0/battleSelect/popup/header/header_text_battle5.png"); }
+.scene0PopupCurtain.scene0BattleSelectBossPopup .battleTitle.battle6 { background-image: url("../../resource/image_web/page/quest/scene0/battleSelect/popup/header/header_text_battle6.png"); }
+.scene0PopupCurtain.scene0BattleSelectBossPopup .battleTitle.battle7 { background-image: url("../../resource/image_web/page/quest/scene0/battleSelect/popup/header/header_text_battle7.png"); }
+.scene0PopupCurtain.scene0BattleSelectBossPopup .battleTitle.battle8 { background-image: url("../../resource/image_web/page/quest/scene0/battleSelect/popup/header/header_text_battle8.png"); }
+.scene0PopupCurtain.scene0BattleSelectBossPopup .battleTitle.battle9 { background-image: url("../../resource/image_web/page/quest/scene0/battleSelect/popup/header/header_text_battle9.png"); }
+.scene0PopupCurtain.scene0BattleSelectBossPopup .battleTitle.battle10 { background-image: url("../../resource/image_web/page/quest/scene0/battleSelect/popup/header/header_text_battle10.png"); }
+
+.scene0PopupCurtain.scene0BattleSelectBossPopup .popupInner .popupTextArea {
+    display: block;
+    position: relative;
+    width: 870px;
+    height: 420px;
+    overflow: visible;
+}
+
+.scene0PopupCurtain.scene0BattleSelectBossPopup .bossSec .bossImg {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.scene0PopupCurtain.scene0BattleSelectBossPopup .bossSec .bossInfo {
+    position: absolute;
+    bottom: -26px;
+    left: 0;
+    width: 344px;
+    height: 136px;
+    background: url("../../resource/image_web/page/quest/scene0/battleSelect/battle_detail/film_boss.png") center top no-repeat;
+}
+
+.scene0PopupCurtain.scene0BattleSelectBossPopup .bossSec .bossInfo .bossName {
+    position: absolute;
+    bottom: 64px;
+    left: 0;
+    font-family: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    font-weight: 500;
+    font-size: 15px;
+    width: 344px;
+    text-align: center;
+    color: #ffffff;
+}
+
+.scene0PopupCurtain.scene0BattleSelectBossPopup .questSec {
+    position: absolute;
+    top: 0;
+    left: 350px;
+    width: 504px;
+    height: 420px;
+    text-align: left;
+}
+
+.scene0PopupCurtain.scene0BattleSelectBossPopup .questSec .missionSec .treasure {
+    width: 66px;
+    height: 66px;
+    background: url("../../resource/image_web/page/quest/questBattle/bg_reward.png") left top no-repeat;
+    background-size: contain;
+    display: flex;
+    position: absolute;
+    right: 2px;
+    top: 9px;
+    justify-content: center;
+    align-items: center;
+    z-index: 2;
+}
+
+.scene0PopupCurtain.scene0BattleSelectBossPopup .questSec .missionSec .treasure .title {
+    width: 88px;
+    height: 20px;
+    background: url("../../resource/image_web/page/quest/questBattle/mission.png") left top no-repeat;
+    background-size: contain;
+    position: absolute;
+    top: -4px;
+    left: -10px;
+}
+
+.scene0PopupCurtain.scene0BattleSelectBossPopup .questSec .missionSec .treasure .treasureImg {
+    width: 42px;
+    height: 42px;
+}
+
+.scene0PopupCurtain.scene0BattleSelectBossPopup .questSec .missionSec .missionTitle {
+    background: url("../../resource/image_web/page/quest/scene0/battleSelect/battle_detail/header_mission.png") left top no-repeat;
+    position: absolute;
+    width: 502px;
+    height: 30px;
+    top: 34px;
+    left: 12px;
+}
+
+.scene0PopupCurtain.scene0BattleSelectBossPopup .questSec .missionSec .missionList {
+    position: absolute;
+    top: 74px;
+    left: 12px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.scene0PopupCurtain.scene0BattleSelectBossPopup .questSec .missionSec .missionList li {
+    padding: 7px 0 7px 54px;
+    text-align: left;
+    position: relative;
+    border-radius: 26px;
+    font-family: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    font-weight: 500;
+    font-size: 16px;
+    margin: 0 0 8px 0;
+    background-color: #cccaba;
+    color: #5c5b53;
+    width: 498px;
+}
+
+.scene0PopupCurtain.scene0BattleSelectBossPopup .questSec .missionSec .missionList li:before {
+    width: 36px;
+    height: 36px;
+    background: url("../../resource/image_web/page/quest/questBattle/mission_star_l_off.png") left top no-repeat;
+    background-size: 36px;
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 12px;
+    content: "";
+}
+
+.scene0PopupCurtain.scene0BattleSelectBossPopup .questSec .rewardSec {
+    position: absolute;
+    top: 190px;
+}
+
+.scene0PopupCurtain.scene0BattleSelectBossPopup .questSec .rewardSec .rewardTitle {
+    background: url("../../resource/image_web/page/quest/scene0/battleSelect/battle_detail/header_reward.png") left top no-repeat;
+    position: absolute;
+    width: 502px;
+    height: 30px;
+    top: 34px;
+    left: 12px;
+}
+
+.scene0PopupCurtain.scene0BattleSelectBossPopup .questSec .apSec {
+    position: absolute;
+    bottom: 22px;
+    left: 110px;
+    width: 120px;
+    height: 26px;
+    margin: 0;
+    background: url("../../resource/image_web/page/quest/scene0/battleSelect/battle_detail/ap_base.png") left top no-repeat;
+    background-size: 100%;
+}
+
+.scene0PopupCurtain.scene0BattleSelectBossPopup .questSec .apSec span {
+    position: absolute;
+    top: 4px;
+    left: 14px;
+    font-size: 11px;
+    color: #ffffff;
+}
+
+.scene0PopupCurtain.scene0BattleSelectBossPopup .questSec .apSec span.num {
+    text-align: right;
+    left: 85px;
+}
+
+.scene0PopupCurtain.scene0BattleSelectBossPopup .questSec .decideBtn {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 262px;
+    height: 62px;
+    background: url("../../resource/image_web/page/quest/scene0/battleSelect/battle_detail/btn_battle.png") left top no-repeat;
+    background-size: 100%;
+}
+
+.scene0PopupCurtain.scene0BattleSelectBossPopup .questSec .decideBtn.off {
+    opacity: 0.55;
+    filter: grayscale(0.85);
+    cursor: default;
+}
+
+/* Difficulty Select Popup — verbatim from BattleSelect.css */
+.scene0PopupCurtain.scene0BattleSelectChangeDifficultyLevelPopup .popupInner {
+    position: absolute;
+    width: 530px;
+    height: 400px;
+    top: calc(50% - 200px);
+    left: calc((100% - 530px) / 2);
+    padding: 44px 58px;
+    border-radius: 0;
+    border-width: 0;
+    border-image: none;
+    background:
+        url("../../resource/image_web/page/quest/scene0/battleSelect/popup/popup_base_s_splash.png") left top no-repeat,
+        url("../../resource/image_web/page/quest/scene0/battleSelect/popup/popup_base_s.png") left top no-repeat;
+    background-color: transparent;
+}
+
+.scene0PopupCurtain.scene0BattleSelectChangeDifficultyLevelPopup .popupInner .closeDefault {
+    position: absolute;
+    width: 70px;
+    height: 66px;
+    background: url("../../resource/image_web/page/quest/scene0/battleSelect/popup/btn_popup_close.png") left top no-repeat;
+    background-size: 70px 66px;
+    top: 0;
+    right: -30px;
+    cursor: pointer;
+    z-index: 10;
+}
+
+.scene0PopupCurtain.scene0BattleSelectChangeDifficultyLevelPopup .popupInner .popupTitle {
+    width: 432px;
+    height: 44px;
+    color: #5b5b5b;
+    background: url("../../resource/image_web/page/quest/scene0/battleSelect/popup/title_frame_s.png") left top no-repeat;
+    padding-top: 5px;
+    text-align: center;
+}
+
+.scene0PopupCurtain.scene0BattleSelectChangeDifficultyLevelPopup .popupInner .popupTitle:before,
+.scene0PopupCurtain.scene0BattleSelectChangeDifficultyLevelPopup .popupInner .popupTitle:after {
+    background: none;
+}
+
+.scene0PopupCurtain.scene0BattleSelectChangeDifficultyLevelPopup .popupInner .popupTitle .titleImg {
+    display: inline-block;
+    background: url("../../resource/image_web/page/quest/scene0/battleSelect/popup/header/header_text_difficulty_change.png") left top no-repeat;
+    width: 160px;
+    height: 24px;
+}
+
+.scene0PopupCurtain.scene0BattleSelectChangeDifficultyLevelPopup .popupInner .popupTextArea {
+    display: block;
+    position: relative;
+    width: 414px;
+    height: 278px;
+    overflow: visible;
+}
+
+.scene0PopupCurtain.scene0BattleSelectChangeDifficultyLevelPopup .popupTextArea .btnListSec {
+    margin-top: -8px;
+    text-align: center;
+}
+
+.scene0PopupCurtain.scene0BattleSelectChangeDifficultyLevelPopup .popupTextArea #btnList {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.scene0PopupCurtain.scene0BattleSelectChangeDifficultyLevelPopup .popupTextArea #btnList .changeBtnSec {
+    position: relative;
+    display: block;
+    margin: 14px 0 14px -32px;
+}
+
+.scene0PopupCurtain.scene0BattleSelectChangeDifficultyLevelPopup .popupTextArea #btnList .checkIcon {
+    display: inline-block;
+    visibility: hidden;
+    width: 34px;
+    height: 26px;
+    background: url("../../resource/image_web/page/quest/scene0/battleSelect/battle_top/icon_check.png") left top no-repeat;
+    background-size: 100%;
+    margin-bottom: -4px;
+}
+
+.scene0PopupCurtain.scene0BattleSelectChangeDifficultyLevelPopup .popupTextArea #btnList .changeBtn {
+    display: inline-block;
+    width: 226px;
+    height: 56px;
+    background: url("../../resource/image_web/page/quest/scene0/battleSelect/battle_top/btn_green_off.png") left top no-repeat;
+    background-size: 100%;
+    text-align: center;
+    padding: 15px 0;
+    color: #ffffff;
+    font-size: 17px;
+    cursor: pointer;
+}
+
+.scene0PopupCurtain.scene0BattleSelectChangeDifficultyLevelPopup .popupTextArea #btnList.level1 .changeBtnSec.level1 .checkIcon,
+.scene0PopupCurtain.scene0BattleSelectChangeDifficultyLevelPopup .popupTextArea #btnList.level2 .changeBtnSec.level2 .checkIcon,
+.scene0PopupCurtain.scene0BattleSelectChangeDifficultyLevelPopup .popupTextArea #btnList.level3 .changeBtnSec.level3 .checkIcon {
+    visibility: visible;
+}
+
+.scene0PopupCurtain.scene0BattleSelectChangeDifficultyLevelPopup .popupTextArea #btnList.level1 .changeBtnSec.level1 .changeBtn,
+.scene0PopupCurtain.scene0BattleSelectChangeDifficultyLevelPopup .popupTextArea #btnList.level2 .changeBtnSec.level2 .changeBtn,
+.scene0PopupCurtain.scene0BattleSelectChangeDifficultyLevelPopup .popupTextArea #btnList.level3 .changeBtnSec.level3 .changeBtn {
+    background: url("../../resource/image_web/page/quest/scene0/battleSelect/battle_top/btn_green_on.png") left top no-repeat;
+    background-size: 100%;
+    color: #628b23;
+}

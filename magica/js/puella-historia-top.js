@@ -216,8 +216,8 @@ function syncHitLayer(hitLayer, layout) {
         if (!btn) continue;
         btn.style.left = `${m.x}px`;
         btn.style.top = `${m.y}px`;
-        btn.style.width = `${Math.round(146 * m.scale)}px`;
-        btn.style.height = `${Math.round(310 * m.scale)}px`;
+        btn.style.width = `${Math.round(112 * m.scale)}px`;
+        btn.style.height = `${Math.round(376 * m.scale)}px`;
     }
 }
 
@@ -272,10 +272,7 @@ function playRippleTransition(onComplete) {
         finished = true;
         stopSfx();
         if (typeof onComplete === 'function') onComplete();
-        setTimeout(() => {
-            overlay.classList.add('fade-out');
-            setTimeout(() => overlay.remove(), 380);
-        }, 180);
+        setTimeout(() => overlay.remove(), 100);
     };
 
     const r7 = ul.querySelector('.ripple7');
@@ -333,7 +330,7 @@ async function mountHubScene(root, catalog, token) {
         const sv = new CocosStudioArmature(svAssets.json, svAssets.textures, svAssets.particles);
         sv.position.set(layout.soul.x, layout.soul.y);
         sv.scale.set(layout.soul.scale);
-        sv.zIndex = 5;
+        sv.zIndex = 0;
         sv.play('idle', true);
         setVesselSignFrame(sv, svAssets, 8);
         sv.update(0);
@@ -352,9 +349,9 @@ async function mountHubScene(root, catalog, token) {
         const mArm = new CocosStudioArmature(assets.json, assets.textures, assets.particles);
         mArm.position.set(mLayout.x, mLayout.y);
         mArm.scale.set(mLayout.scale);
-        mArm.zIndex = 10 + (i % 2);
-        // Atlas entries for clear_event / logo_event are blank placeholders; swap in the
-        // standalone PNGs and reset anchor to (0.5, 0.5) for the untrimmed full textures.
+        mArm.zIndex = 0;
+        // Atlas entries are placeholders (clear_event is flat solid-color, logo_event is 1x1 transparent);
+        // swap in standalone PNGs and reset anchor to (0.5, 0.5) to match Cocos Skin defaults.
         if (assets.clearTex) {
             mArm.setBoneDisplayTexture('clear_event', assets.clearTex, 0);
             const clearDisp = mArm.bones?.clear_event?.displays?.[0];
@@ -438,7 +435,6 @@ function bindEvents(root, catalog, signal) {
         const num = Number(hit.dataset.num);
         const era = (catalog.eras || []).find((er) => Number(er.num) === num);
         if (!era) return;
-        startSe(1002);
         const imgUrl = magicaUrl(`resource/image_web/${era.overview?.img || `page/quest/puellaHistoria/top/synopsis_s_0${num}.png`}`);
         openPuellaHistoriaOverviewPopup({
             title: era.overview?.title || era.title,
@@ -517,7 +513,7 @@ export async function enterPuellaHistoriaTop({ fromRoute = null, releaseOutgoing
     }).catch((err) => console.warn('[puella-historia-top] BG failed:', err));
     if (token !== routeToken) return;
 
-    startBgm(PH_TOP_BGM, { autoplay: true, crossfadeMs: 1200 }).catch(() => {});
+    startBgm(PH_TOP_BGM, { autoplay: true, crossfadeMs: 1500 }).catch(() => {});
 
     // First-time prologue auto-play (matching Top.js localStorage flag)
     let watchedPrologue = false;
@@ -532,7 +528,7 @@ export async function enterPuellaHistoriaTop({ fromRoute = null, releaseOutgoing
             console.warn('[puella-historia-top] Prologue skipped/failed:', err);
         }
         if (token !== routeToken) return;
-        startBgm(PH_TOP_BGM, { autoplay: true, crossfadeMs: 800 }).catch(() => {});
+        startBgm(PH_TOP_BGM, { autoplay: true, crossfadeMs: 1500 }).catch(() => {});
         await changeBg(PH_TOP_BG, { visible: true, autoplay: true, crossfadeMs: 0 }).catch(() => {});
     }
 

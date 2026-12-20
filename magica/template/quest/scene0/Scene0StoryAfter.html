@@ -1,0 +1,92 @@
+<div id="Scene0StorySelectAfterFilm1">
+    <div class="mainSec">
+        <div class="scene0UseItemSec">
+            <div class="itemNum">200</div>
+        </div>
+        <div id="scene0RecollectionBtn" class="sb_gold_01 TE se_decide" role="button" tabindex="0">Recollections</div>
+
+        <!-- Native ScenarioPageView + ScenarioPageFrame + ScenarioPageMonitor -->
+        <div id="scene0FilmStage">
+            <!-- z=2: Bottom tilted film reels (setRingFilms) -->
+            <div class="filmShelfLayer" id="scene0FilmShelfRow"></div>
+
+            <!-- z=4: scroll_bg.png / scroll_bg_another.png + film_plateXX_Y.png -->
+            <div class="filmBgLayer" id="scene0FilmBg">
+                <div class="filmHeaderPlate" id="scene0FilmTitlePlate"></div>
+            </div>
+
+            <!-- z=5..6: Horizontal filmstrip track centered at X=456, Y=50%-35px -->
+            <div class="filmStripViewport" id="scene0FilmStripViewport">
+                <div class="filmStripShrinkWrap" id="scene0FilmStripShrinkWrap">
+                    <div class="filmStripTrack" id="scene0FilmStripTrack"></div>
+                </div>
+            </div>
+
+            <!-- z=8: ScenarioPageFrame fixed at X=456, Y=50%-35px -->
+            <div class="scenarioPageFrame" id="scene0PageFrame">
+                <div class="selectFrameSprite" id="scene0SelectFrame"></div>
+                <button type="button" class="filmNavArrow filmNavPrev se_tabs" id="scene0DayPrevBtn" aria-label="Previous day"></button>
+                <div class="selectCenterSprite" id="scene0NavCenter"></div>
+                <button type="button" class="filmNavArrow filmNavNext se_tabs" id="scene0DayNextBtn" aria-label="Next day"></button>
+                <div class="selectLatestInfoSprite" id="scene0LatestInfo"></div>
+            </div>
+
+            <!-- z=9: rollingFilm & largeFilm Cocos transition layers -->
+            <div class="filmTransitionLayer" id="scene0TransitionLayer" aria-hidden="true">
+                <div class="rollingFilmNode" id="scene0RollingFilm">
+                    <div class="rollingFilmReelSprite" id="scene0RollingReelSprite"></div>
+                    <div class="rollingFilmStripSprite" id="scene0RollingStripSprite"></div>
+                </div>
+                <div class="largeFilmNode" id="scene0LargeFilm">
+                    <div class="largeFilmStripSprite largeFilm01" id="scene0LargeFilm01"></div>
+                    <div class="largeFilmStripSprite largeFilm02" id="scene0LargeFilm02"></div>
+                </div>
+            </div>
+
+            <!-- z=10: ScenarioPageMonitor fixed at X=900, Y=50%-68px -->
+            <div class="scenarioPageMonitor" id="scene0MonitorPanel">
+                <div class="monitorBgSprite" id="scene0MonitorBg"></div>
+                <div class="monitorInfoNode" id="scene0MonitorInfoNode">
+                    <div class="monitorDayWrap">
+                        <img id="scene0MonitorDayImg" src="" alt="">
+                    </div>
+                    <div class="monitorThumbWrap">
+                        <img id="scene0MonitorThumb" src="" alt="">
+                        <div class="monitorBrokenMask" id="scene0MonitorBrokenMask"></div>
+                    </div>
+                    <!-- Unreleased (NEW) overlay: monitor_unrelease_plate + item_icon + item_text + cost -->
+                    <div class="monitorUnreleaseWrap" id="scene0MonitorUnrelease" hidden>
+                        <div class="monitorUnreleasePlate" id="scene0MonitorUnreleasePlate"></div>
+                        <div class="monitorUnreleaseIcon" id="scene0MonitorUnreleaseIcon"></div>
+                        <div class="monitorUnreleaseText" id="scene0MonitorUnreleaseText"></div>
+                        <span class="monitorUnreleaseCost" id="scene0MonitorUnreleaseCost">20</span>
+                    </div>
+                    <div class="monitorFrontSprite" id="scene0MonitorFront"></div>
+                </div>
+                <button type="button" class="monitorPlaybackBtn se_decide TE" id="scene0PlaybackBtn" aria-label="Playback"></button>
+            </div>
+
+            <div id="changeStoryAllListBtn" class="disp se_decide TE" role="button" tabindex="0" aria-label="Story List"></div>
+        </div>
+
+        <!-- z=12: ScenarioChartView (Mabayu's Film) -->
+        <div id="scene0StoryListOverlay" hidden>
+            <div id="returnStoryListBtn" class="se_cancel TE" role="button" tabindex="0" aria-label="Back"></div>
+            <div class="storyChartScroll" id="scene0StoryListScroll">
+                <div class="storyChartCanvas" id="scene0StoryChartCanvas">
+                    <div class="storyChartBgTop" id="scene0ChartBgTop"></div>
+                    <div class="storyChartBgCenter" id="scene0ChartBgCenter"></div>
+                    <div class="storyChartBgBottom" id="scene0ChartBgBottom"></div>
+                    <div class="storyChartRows" id="scene0StoryListRows"></div>
+                    <!-- Native chart_explain_top/center/bottom speech bubble tooltip -->
+                    <div class="storyChartExplain" id="scene0ChartExplain" hidden>
+                        <div class="storyChartExplainTop" id="scene0ChartExplainTop"></div>
+                        <div class="storyChartExplainCenter" id="scene0ChartExplainCenter"></div>
+                        <div class="storyChartExplainBottom" id="scene0ChartExplainBottom"></div>
+                        <div class="storyChartExplainLines" id="scene0ChartExplainLines"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
