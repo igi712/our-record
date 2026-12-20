@@ -12,7 +12,7 @@ import { setTapEffectSuppressed } from '../engine/common-events.js';
 import { playUsmMovie, stopUsmMovie, isUsmMoviePlaying, resolveMovieBase } from '../engine/usm-player.js';
 import { setBackgroundActivity } from '../engine/background-runtime.js';
 import { cacheStoryAssets, preloadStory, resolveStoryResourceBase } from './story-loader.js';
-import { getStoryCredits } from './story-credits.js';
+import { ensureStoryCreditsLoaded, getStoryCredits } from './story-credits.js';
 import { isJpStoryByNametags } from './story-overrides.js';
 import {
     showStoryLoading,
@@ -238,6 +238,7 @@ function startTurnVoices(turn, charaManager, audioManager, partSignal) {
     const endedPromises = [];
     const promises = specs.map((spec) => {
         let lipHandle = null;
+        let activeAnalyser = null;
         let resolveEnd = null;
         endedPromises.push(new Promise((res) => { resolveEnd = res; }));
         const onAbortVoice = () => resolveEnd?.();
@@ -249,13 +250,27 @@ function startTurnVoices(turn, charaManager, audioManager, partSignal) {
             isAutoStop: spec.isAutoStop,
             actorKey: spec.actorKey,
             onAnalyserReady: (analyser, freqBuf) => {
+                const useDoll = spec.dollLipSynch && !spec.mainLipSynch;
+                activeAnalyser = analyser;
                 if (spec.actorKey && (spec.mainLipSynch || spec.dollLipSynch)) {
                     lipHandle = charaManager.startAudioLipSync(spec.actorKey, analyser, freqBuf, {
-                        dollLipSynch: spec.dollLipSynch && !spec.mainLipSynch
+                        dollLipSynch: useDoll
                     });
+                }
+                if (spec.actorKey) {
+                    // Lets a later lipSynch/dollLipSynch turn attach or detach lip-sync while this clip plays.
+                    charaManager.setVoiceAnalyser(
+                        spec.actorKey,
+                        analyser,
+                        freqBuf,
+                        lipHandle,
+                        null,
+                        lipHandle ? (useDoll ? 'doll' : 'main') : null
+                    );
                 }
             },
             onEnded: () => {
+                if (spec.actorKey) charaManager.setVoiceAnalyser(spec.actorKey, null, null, null, activeAnalyser);
                 lipHandle?.stop();
                 lipHandle = null;
                 if (partSignal) partSignal.removeEventListener('abort', onAbortVoice);
@@ -381,9 +396,11 @@ export async function playStory(storyIds, meta = {}) {
         // in parallel with voice playback; StoryTurnQueueBase::update then polls isVoicePlaying()
         // and calls gotoNextTurn() immediately (0ms extra delay) once voice ends.
         // Unvoiced turns keep the calibrated 1685ms total (0.1s + 1.3s + 30fps dispatch overhead).
-        const textAutoDelayMs = ctx.hasVoice
-            ? (ctx.isDialogue ? 1400 : 1300)
-            : 1685;
+        const textAutoDelayMs = ctx.noAutoDelay
+            ? (ctx.isDialogue ? 100 : 0)
+            : (ctx.hasVoice
+                ? (ctx.isDialogue ? 1400 : 1300)
+                : 1685);
         const textAutoDone = (ctx.textPromise || Promise.resolve()).then(() => new Promise((resolve) => {
             if (isStale()) {
                 resolve();
@@ -1007,7 +1024,9 @@ export async function playStory(storyIds, meta = {}) {
     };
 
     let currentBundle = null;
+    let lastShownCredits = '';
     try {
+        ensureStoryCreditsLoaded();
         const resourceBase = await resolveStoryResourceBase();
         audioManager = createStoryAudioManager({ resourceBase });
         effectsManager = createStoryEffectsManager({
@@ -1049,7 +1068,32 @@ export async function playStory(storyIds, meta = {}) {
             const bundle = await preloadStory(storyId, {
                 signal,
                 onStorySource: ({ storySource }) => {
-                    setStoryLoadingCredits(storySource === 'en-download' ? getStoryCredits(storyId) : '');
+                    if (storySource !== 'en-download') {
+                        lastShownCredits = '';
+                        setStoryLoadingCredits('');
+                        return;
+                    }
+                    const creditsPartIdx = partIdx;
+                    ensureStoryCreditsLoaded().then(() => {
+                        if (stopped || signal.aborted || partSignal.aborted || currentPartIdx !== creditsPartIdx) return;
+                        const credits = getStoryCredits(storyId);
+                        if (!credits) {
+                            lastShownCredits = '';
+                            setStoryLoadingCredits('');
+                            return;
+                        }
+                        if (credits === lastShownCredits) {
+                            setStoryLoadingCredits('');
+                            return;
+                        }
+                        setStoryLoadingCredits(credits, {
+                            onShown: () => {
+                                if (currentPartIdx === creditsPartIdx) {
+                                    lastShownCredits = credits;
+                                }
+                            }
+                        });
+                    });
                 },
                 prevAssets: currentBundle?.assets || null,
                 inlineJson: (partIdx === 0 && meta?.inlineStoryJson) ? meta.inlineStoryJson : null
@@ -1982,7 +2026,9 @@ export async function playStory(storyIds, meta = {}) {
                         activeLipSync.stop();
                         activeLipSync = null;
                     }
-                    charaManager.onMessageStart();
+                    if (dialogueText !== null) {
+                        charaManager.onMessageStart();
+                    }
                     turnVoiceStatus = startCurrentTurnVoices();
                     if (!turnVoiceStatus.hasVoice) {
                         activeLipSync = charaManager.startTextLipSync(speakerSlotPos, {
@@ -2104,12 +2150,6 @@ export async function playStory(storyIds, meta = {}) {
                             continue;
                         }
                     }
-                } else if (Number(turn.autoTurnNoDelay) === 1) {
-                    if (activeTypewriter) {
-                        await activeTypewriter.promise;
-                        activeTypewriter = null;
-                    }
-                    if (applyPendingSkipIfNeeded()) continue;
                 } else if (turn.autoTurnLast != null) {
                     if (activeTypewriter) {
                         await activeTypewriter.promise;
@@ -2173,6 +2213,7 @@ export async function playStory(storyIds, meta = {}) {
                         voiceDonePromise: turnVoiceStatus?.allEndedPromise || Promise.resolve(),
                         hasVoice: Boolean(turnVoiceStatus?.hasVoice),
                         isDialogue: activeDlgText !== null,
+                        noAutoDelay: Number(turn.autoTurnNoDelay) === 1,
                         charCount: turnLogCharCount
                     });
                     clearAutoTimer();

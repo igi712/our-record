@@ -23,8 +23,7 @@ const KYUBEY_FRAME_H = 64;
 const KYUBEY_FRAMES = 8;
 const KYUBEY_FPS = 7.5;
 
-const CREDIT_REVEAL_DELAY_MS = 900;
-const CREDIT_VISIBLE_MS = 4200;
+const CREDIT_REVEAL_DELAY_MS = 350;
 
 let overlayEl = null;
 let stageEl = null;
@@ -41,8 +40,7 @@ let lastKyubeyFrame = -1;
 let showTimer = 0;
 let hideTimer = 0;
 let creditsRevealTimer = 0;
-let creditsHideTimer = 0;
-let creditsToken = 0;
+let loadingStartedAt = 0;
 let exitCurtainEl = null;
 let exitCurtainTimer = 0;
 
@@ -116,7 +114,6 @@ function ensureOverlayDom() {
 
     creditsEl = document.createElement('div');
     creditsEl.className = 'storyLoadingCredits';
-    creditsEl.setAttribute('aria-hidden', 'true');
 
     indicatorEl.appendChild(bubblesEl);
     indicatorEl.appendChild(kyubeyEl);
@@ -173,41 +170,31 @@ export function isStoryLoadingVisible() {
     return isVisible;
 }
 
-function clearStoryLoadingCredits() {
-    creditsToken += 1;
+function clearStoryLoadingCredits({ clearDom = true } = {}) {
     if (creditsRevealTimer) {
         clearTimeout(creditsRevealTimer);
         creditsRevealTimer = 0;
     }
-    if (creditsHideTimer) {
-        clearTimeout(creditsHideTimer);
-        creditsHideTimer = 0;
-    }
-    if (creditsEl) {
+    if (clearDom && creditsEl) {
         creditsEl.classList.remove('visible');
         creditsEl.textContent = '';
     }
 }
 
-export function setStoryLoadingCredits(credits) {
+export function setStoryLoadingCredits(credits, { onShown } = {}) {
     clearStoryLoadingCredits();
     if (!isVisible || !creditsEl) return;
-    const text = Array.isArray(credits) ? credits.filter(Boolean).join('\n') : String(credits || '').trim();
+    const text = String(credits || '').trim();
     if (!text) return;
 
     creditsEl.textContent = text;
-    const token = creditsToken;
+    const revealDelay = Math.max(0, CREDIT_REVEAL_DELAY_MS - (performance.now() - loadingStartedAt));
     creditsRevealTimer = setTimeout(() => {
         creditsRevealTimer = 0;
-        if (!isVisible || token !== creditsToken || !creditsEl) return;
+        if (!isVisible || !creditsEl) return;
         creditsEl.classList.add('visible');
-        creditsHideTimer = setTimeout(() => {
-            creditsHideTimer = 0;
-            if (token !== creditsToken || !creditsEl) return;
-            creditsEl.classList.remove('visible');
-            creditsEl.textContent = '';
-        }, CREDIT_VISIBLE_MS);
-    }, CREDIT_REVEAL_DELAY_MS);
+        if (typeof onShown === 'function') onShown();
+    }, revealDelay);
 }
 
 export function showStoryLoading({ fadeBackdrop = true, fadeMs = 500 } = {}) {
@@ -221,6 +208,8 @@ export function showStoryLoading({ fadeBackdrop = true, fadeMs = 500 } = {}) {
         clearTimeout(hideTimer);
         hideTimer = 0;
     }
+
+    loadingStartedAt = performance.now();
 
     ensureOverlayDom();
     if (indicatorEl) {
@@ -257,6 +246,7 @@ export function showStoryLoading({ fadeBackdrop = true, fadeMs = 500 } = {}) {
         showTimer = setTimeout(() => {
             showTimer = 0;
             if (isVisible) {
+                loadingStartedAt = performance.now();
                 if (indicatorEl) indicatorEl.classList.add('visible');
                 startAnimation();
             }
@@ -266,7 +256,8 @@ export function showStoryLoading({ fadeBackdrop = true, fadeMs = 500 } = {}) {
 }
 
 export function hideStoryLoading({ instant = false } = {}) {
-    clearStoryLoadingCredits();
+    clearStoryLoadingCredits({ clearDom: instant });
+    loadingStartedAt = 0;
     if (showTimer) {
         clearTimeout(showTimer);
         showTimer = 0;
@@ -299,6 +290,7 @@ export function hideStoryLoading({ instant = false } = {}) {
     return new Promise((resolve) => {
         hideTimer = setTimeout(() => {
             hideTimer = 0;
+            clearStoryLoadingCredits({ clearDom: true });
             if (overlayEl && overlayEl.parentNode) {
                 overlayEl.parentNode.removeChild(overlayEl);
             }

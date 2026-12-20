@@ -426,6 +426,23 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
             } else if (!ctrl.setExpressionByName?.(rawFace) && !ctrl.setExpressionByName?.(normalizeExpressionName(rawFace))) {
                 console.warn(`[story-chara] Missing expression "${rawFace}" on model ${actor.id}`);
             }
+            // Native StoryCharaLive2DSprite::setFace (0x00ca68bc) resets cached cheek/tear/mouthOpen/
+            // dollMouthOpen/eyeClose after applying them, so omitted params revert on face changes.
+            if (ch.cheek === undefined) ctrl.clearCheekManualIfUnlocked?.();
+            if (ch.tear === undefined) ctrl.clearTearManualIfUnlocked?.();
+            if (ch.mouthOpen === undefined) {
+                actor.mouthHeldOpen = false;
+                actor.lipSyncCurrent = 0;
+                ctrl.clearMouthManualIfUnlocked?.();
+            }
+            if (ch.dollMouthOpen === undefined) {
+                actor.dollMouthHeldOpen = false;
+                actor.customParams?.delete('ParamDollMouthOpenY');
+            }
+            if (ch.eyeClose === undefined && actor.eyeCloseActive) {
+                actor.eyeCloseActive = false;
+                ctrl.setNativeEyeClose?.(false);
+            }
         } else if (actor.isNew) {
             const defExpr = findDefaultExpression(actor.modelJson?.FileReferences?.Expressions ?? []);
             if (defExpr) ctrl.setExpressionByName?.(defExpr);
@@ -491,10 +508,12 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
 
         if (ch.cheek !== undefined) ctrl.setCheek?.(ch.cheek, false);
         if (ch.eyeClose !== undefined) {
+            const closed = Number(ch.eyeClose) === 1;
+            actor.eyeCloseActive = closed;
             if (typeof ctrl.setNativeEyeClose === 'function') {
-                ctrl.setNativeEyeClose(Number(ch.eyeClose) === 1);
+                ctrl.setNativeEyeClose(closed);
             } else {
-                ctrl.setEyeClose?.(Number(ch.eyeClose) === 1, false, EYE_TWEEN_MS);
+                ctrl.setEyeClose?.(closed, false, EYE_TWEEN_MS);
             }
         }
         if (ch.mouthOpen !== undefined) {
@@ -507,11 +526,13 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
             const close = Number(ch.lipSynch) === 0;
             actor.shouldCloseMouth = close;
             actor.lipSynchEnabled = !close;
+            syncVoiceLipSync(actor);
         }
         if (ch.dollLipSynch !== undefined) {
             const closeDoll = Number(ch.dollLipSynch) === 0;
             actor.shouldCloseDollMouth = closeDoll;
             actor.dollLipSynchEnabled = !closeDoll;
+            syncVoiceLipSync(actor);
         }
         if (ch.dollMouthOpen !== undefined) {
             const dollVal = Number(ch.dollMouthOpen) ? 1 : 0;
@@ -1347,7 +1368,48 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
             }
             actor.shouldCloseMouth = false;
             actor.shouldCloseDollMouth = true;
+            syncVoiceLipSync(actor);
         }
+    }
+
+    // Native LAppModelCustom::MouthMotion (0x009d47ec) polls isVoicePlaying() every frame and gates
+    // output on notLipSynchForce / notDollLipSynchForce, which onLipSynch/onDollLipSynch update
+    // immediately. Keep the analyser alive so later lipSynch/dollLipSynch flips take effect mid-clip.
+    function syncVoiceLipSync(actor) {
+        const voice = actor.voiceAnalyser;
+        if (!voice || actor.destroyed) return;
+        const wantMode = actor.lipSynchEnabled !== false
+            ? 'main'
+            : (actor.dollLipSynchEnabled ? 'doll' : null);
+        if (wantMode === actor.voiceLipMode && (!wantMode || actor.voiceLipHandle)) return;
+        if (actor.voiceLipHandle) {
+            actor.voiceLipHandle.stop();
+            actor.voiceLipHandle = null;
+        }
+        actor.voiceLipMode = wantMode;
+        if (wantMode) {
+            actor.voiceLipHandle = startAudioLipSync(actor.key, voice.analyser, voice.freqBuf, {
+                dollLipSynch: wantMode === 'doll'
+            });
+        }
+    }
+
+    function setVoiceAnalyser(actorKey, analyser, freqBuf, lipHandle = null, expectedAnalyser = null, mode = null) {
+        const actor = actorKey ? actors.get(actorKey) : null;
+        if (!actor) return;
+        if (!analyser && expectedAnalyser && actor.voiceAnalyser?.analyser !== expectedAnalyser) {
+            return;
+        }
+        if (!analyser) {
+            actor.voiceLipHandle?.stop();
+            actor.voiceAnalyser = null;
+            actor.voiceLipHandle = null;
+            actor.voiceLipMode = null;
+            return;
+        }
+        actor.voiceAnalyser = { analyser, freqBuf };
+        actor.voiceLipHandle = lipHandle;
+        actor.voiceLipMode = lipHandle ? (mode || 'main') : null;
     }
 
     function getLipSynchState(actorKeyOrChara) {
@@ -1606,16 +1668,12 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
                 actor.shouldCloseMouth = !enable;
                 actor.lipSynchEnabled = enable;
                 actor.inlineLipSynchDisabled = !enable;
-                if (!enable && actor.audioLipSyncActive) {
-                    cancelActorLipSync(actor);
-                }
+                syncVoiceLipSync(actor);
             } else if (kind === 'dolllipsynch') {
                 const enable = Number(arg) !== 0;
                 actor.shouldCloseDollMouth = !enable;
                 actor.dollLipSynchEnabled = enable;
-                if (!enable && actor.audioLipSyncActive && actor.audioLipSyncDoll) {
-                    cancelActorLipSync(actor);
-                }
+                syncVoiceLipSync(actor);
             } else if (kind === 'pos') {
                 const newPos = Number(arg);
                 if (Number.isFinite(newPos)) {
@@ -1641,6 +1699,7 @@ export function createStoryCharaManager(container, { onCharaEffect = null, onCha
         onMessageStart,
         getLipSynchState,
         startAudioLipSync,
+        setVoiceAnalyser,
         startTextLipSync,
         stopAllLipSync,
         getActorLayout,

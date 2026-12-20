@@ -702,6 +702,14 @@
                 setManualParam(state.soulGem, value, locked);
             },
 
+            clearCheekManualIfUnlocked() {
+                if (!state.cheek.locked) state.cheek.manualActive = false;
+            },
+
+            clearTearManualIfUnlocked() {
+                if (!state.tear.locked) state.tear.manualActive = false;
+            },
+
             clearMouthManualIfUnlocked() {
                 if (!state.mouth.locked) state.mouth.manualActive = false;
             },
