@@ -153,6 +153,21 @@ function loadServerQuestBattlesBySection(sectionIds) {
     return bySec;
 }
 
+function loadDefaultCardIdMap() {
+    const map = new Map();
+    const list = readJson(path.join(CONNECT_DIR, 'charaList.json'), []);
+    for (const entry of list) {
+        const cid = Number(entry?.charaId ?? entry?.chara?.id);
+        const cardId = Number(entry?.chara?.defaultCardId ?? entry?.cardList?.[0]?.cardId);
+        if (Number.isFinite(cid) && Number.isFinite(cardId)) {
+            map.set(cid, cardId);
+        }
+    }
+    return map;
+}
+
+const DEFAULT_CARD_ID_BY_CHARA = loadDefaultCardIdMap();
+
 function chestColorFromReward(clearReward) {
     const c = clearReward?.item?.treasureChestColor;
     if (c === 'GOLD') return 'gold_close';
@@ -249,7 +264,7 @@ function buildMainQuestCatalog() {
             const cid = Math.floor(Number(firstCharaId) / 100);
             if (cid >= 1000) {
                 charaId = cid;
-                defaultCardId = Number(`${cid}1`);
+                defaultCardId = DEFAULT_CARD_ID_BY_CHARA.get(cid) ?? defaultCardId;
             }
         }
 
@@ -572,7 +587,7 @@ function buildSubQuestCatalog() {
             const cid = Math.floor(Number(firstCharaId) / 100);
             if (cid >= 1000) {
                 charaId = cid;
-                defaultCardId = Number(`${cid}1`);
+                defaultCardId = DEFAULT_CARD_ID_BY_CHARA.get(cid) ?? defaultCardId;
             }
         }
 
