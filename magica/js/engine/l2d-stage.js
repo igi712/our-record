@@ -390,12 +390,14 @@ export async function loadScenarioForOutfit(charaId, live2dId, changeToken) {
     let scenarioUrl = null;
     let scenarioJson = null;
     let voicePrefix = null;
+    let scenarioSource = null;
 
     if (live2dIdStr !== '00') {
         const result = await checkScenarioUrlExists(pathSuffix);
         if (result) {
             voicePrefix = live2dIdStr;
             scenarioUrl = result.url;
+            scenarioSource = result.source === 'primary' ? 'en-download' : 'ma-re-data';
             const cached = scenarioCache.get(scenarioUrl);
             if (cached) {
                 scenarioJson = cached;
@@ -404,6 +406,7 @@ export async function loadScenarioForOutfit(charaId, live2dId, changeToken) {
                 if (fetchResult.json) {
                     scenarioJson = fetchResult.json;
                     scenarioUrl = fetchResult.url;
+                    scenarioSource = fetchResult.source || scenarioSource;
                     scenarioCache.set(scenarioUrl, scenarioJson);
                 }
             }
@@ -416,6 +419,7 @@ export async function loadScenarioForOutfit(charaId, live2dId, changeToken) {
         if (fetchResult.json) {
             scenarioJson = fetchResult.json;
             scenarioUrl = fetchResult.url;
+            scenarioSource = fetchResult.source || null;
             scenarioCache.set(scenarioUrl, scenarioJson);
         }
     }
@@ -424,7 +428,8 @@ export async function loadScenarioForOutfit(charaId, live2dId, changeToken) {
 
     activeVoicePrefix = voicePrefix;
     activeScenarioUrl = scenarioUrl;
-    return { scenarioJson, scenarioUrl, voicePrefix };
+    const scenarioId = voicePrefix ? `${charaId}${voicePrefix}` : '';
+    return { scenarioJson, scenarioUrl, voicePrefix, scenarioId, scenarioSource };
 }
 
 export async function loadOutfitModels(

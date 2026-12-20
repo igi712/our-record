@@ -1,6 +1,7 @@
 // magica/js/chara-collection-detail.js — Character Quotes & Outfits Detail controller (#/CharaCollectionDetail).
 
 import { state, getOutfitsForCharacter, buildModelId } from './viewer/model.js';
+import { repoUrl } from './paths.js';
 import { preloadModelToRam } from './viewer/model-assets.js';
 import { preloadScenarioVoices, scenarioCache } from './viewer/quotes-sequence.js';
 import { fetchScenarioJson } from './viewer/model-scenario.js';
@@ -31,14 +32,97 @@ import {
 const DETAIL_BG = 'bg/web/web_0015.ExportJson';
 const DETAIL_BGM = 'bgm02_anime11_hca.hca';
 const DETAIL_X_OFFSET = -262;
+const QUOTE_CREDITS_URL = repoUrl('assets/quoteCredits.json');
+const QUOTE_CREDITS_VISIBLE_MS = 1800;
 
 let currentLoadedCharaId = null;
 let detailVoicePrefix = '00';
 let detailScenarioUrl = '';
+let detailScenarioId = '';
 let detailActive = false;
 let detailRequestToken = 0;
 let voiceFullScreen = false;
 let detailFullscreenActive = false;
+let quoteCreditsData = null;
+let quoteCreditsPromise = null;
+let quoteCreditsEl = null;
+let quoteCreditsTimer = 0;
+let lastShownQuoteCredits = '';
+
+function ensureQuoteCreditsLoaded() {
+    if (quoteCreditsData) return Promise.resolve(quoteCreditsData);
+    if (!quoteCreditsPromise) {
+        quoteCreditsPromise = fetch(QUOTE_CREDITS_URL)
+            .then((resp) => (resp.ok ? resp.json() : null))
+            .then((data) => {
+                quoteCreditsData = (data && typeof data === 'object' && !Array.isArray(data)) ? data : {};
+                return quoteCreditsData;
+            })
+            .catch(() => {
+                quoteCreditsData = {};
+                return quoteCreditsData;
+            });
+    }
+    return quoteCreditsPromise;
+}
+
+function hideQuoteCredits() {
+    if (quoteCreditsTimer) {
+        clearTimeout(quoteCreditsTimer);
+        quoteCreditsTimer = 0;
+    }
+    if (quoteCreditsEl) {
+        quoteCreditsEl.classList.remove('visible');
+        quoteCreditsEl.textContent = '';
+    }
+}
+
+function ensureQuoteCreditsEl() {
+    if (quoteCreditsEl && quoteCreditsEl.isConnected) return quoteCreditsEl;
+    const cardDetail = document.getElementById('cardDetail');
+    if (!cardDetail) return null;
+    if (!quoteCreditsEl) {
+        quoteCreditsEl = document.createElement('div');
+        quoteCreditsEl.className = 'quoteCreditsOverlay';
+    }
+    cardDetail.appendChild(quoteCreditsEl);
+    return quoteCreditsEl;
+}
+
+function showQuoteCreditsForScenario(scenarioId, scenarioSource) {
+    if (!detailActive || detailFullscreenActive || scenarioSource !== 'en-download' || !scenarioId) {
+        lastShownQuoteCredits = '';
+        hideQuoteCredits();
+        return;
+    }
+    const reqToken = detailRequestToken;
+    const activeId = String(scenarioId);
+    ensureQuoteCreditsLoaded().then((data) => {
+        if (!detailActive || detailFullscreenActive || reqToken !== detailRequestToken || activeId !== detailScenarioId) {
+            return;
+        }
+        const lines = Object.hasOwn(data, activeId) ? data[activeId] : null;
+        const text = Array.isArray(lines) ? lines.filter(Boolean).join('\n') : '';
+        if (!text) {
+            lastShownQuoteCredits = '';
+            hideQuoteCredits();
+            return;
+        }
+        if (text === lastShownQuoteCredits) return;
+
+        hideQuoteCredits();
+        const el = ensureQuoteCreditsEl();
+        if (!el) return;
+        el.textContent = text;
+        el.classList.add('visible');
+        lastShownQuoteCredits = text;
+
+        quoteCreditsTimer = setTimeout(() => {
+            quoteCreditsTimer = 0;
+            hideQuoteCredits();
+        }, QUOTE_CREDITS_VISIBLE_MS);
+    });
+}
 
 function fadeInActiveModels(ms = 200) {
     cancelModelFades();
@@ -52,6 +136,9 @@ function fadeInActiveModels(ms = 200) {
 
 function setFullscreenUi(active) {
     detailFullscreenActive = Boolean(active);
+    if (detailFullscreenActive) {
+        hideQuoteCredits();
+    }
     const cardDetail = document.getElementById('cardDetail');
     cardDetail?.classList.toggle('showLive2dFullscreen', detailFullscreenActive);
     if (detailActive) {
@@ -117,10 +204,12 @@ function applyScenarioResult(charaId, result) {
     if (!result) return;
     detailVoicePrefix = result.voicePrefix || '00';
     detailScenarioUrl = result.scenarioUrl || '';
+    detailScenarioId = result.scenarioId || '';
     if (result.scenarioJson) {
         const availableKeys = getAvailableVoiceKeys(result.scenarioJson);
         updateVoiceButtonsVisibility(charaId, detailVoicePrefix, availableKeys);
     }
+    showQuoteCreditsForScenario(detailScenarioId, result.scenarioSource);
 }
 
 function setupOutfitButtons(charaId) {
@@ -420,6 +509,9 @@ export async function enterCharaCollectionDetail({ charaId = DEFAULT_CHARA_ID, o
     resetDetailViewState();
     currentLoadedCharaId = charaId;
     state.currentCharacterId = charaId;
+    lastShownQuoteCredits = '';
+    detailScenarioId = '';
+    hideQuoteCredits();
 
     const cardEl = document.querySelector(`.chara[data-chara-id="${charaId}"]`);
     if (cardEl) {
@@ -520,6 +612,9 @@ export function leaveCharaCollectionDetail({ keepStage = false } = {}) {
     detailActive = false;
     detailRequestToken++;
     currentLoadedCharaId = null;
+    detailScenarioId = '';
+    lastShownQuoteCredits = '';
+    hideQuoteCredits();
     resetDetailViewState();
     if (!keepStage) {
         clearStageModels();

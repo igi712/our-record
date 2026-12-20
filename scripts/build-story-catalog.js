@@ -814,7 +814,7 @@ function buildStoryCatalog() {
 
 function findOverlaySource(relPosix) {
     const parts = relPosix.split('/');
-    for (const root of [EN_IMG_CACHE_DIR, TOTENTANZ_EN_IMG_DIR, MAGIRECO_STATIC_IMG_DIR, PH_IMG_DIR]) {
+    for (const root of [TOTENTANZ_EN_IMG_DIR, EN_IMG_CACHE_DIR, MAGIRECO_STATIC_IMG_DIR, PH_IMG_DIR]) {
         const candidate = path.join(root, ...parts);
         if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
             return candidate;

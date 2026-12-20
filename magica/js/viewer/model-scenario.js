@@ -8,6 +8,7 @@ const SCENARIO_LOCAL_MARE_BASE = new URL('../../../assets/ma-re-data/resource/sc
 
 let _scenarioPrimaryBase = null;
 let _scenarioLocalMareAvailable = null;
+const scenarioSourceCache = new Map();
 
 export async function resolveScenarioBase() {
     if (!_scenarioPrimaryBase) {
@@ -42,7 +43,11 @@ export async function resolveMaReScenarioBases() {
 
 export async function fetchScenarioJson(pathSuffix) {
     if (scenarioCache.has(pathSuffix)) {
-        return { json: scenarioCache.get(pathSuffix), url: pathSuffix };
+        return {
+            json: scenarioCache.get(pathSuffix),
+            url: pathSuffix,
+            source: scenarioSourceCache.get(pathSuffix) || null
+        };
     }
 
     const primaryBase = await resolveScenarioBase();
@@ -52,7 +57,8 @@ export async function fetchScenarioJson(pathSuffix) {
     if (resp && resp.ok) {
         const json = await resp.json();
         scenarioCache.set(pathSuffix, json);
-        return { json, url: primaryUrl };
+        scenarioSourceCache.set(pathSuffix, 'en-download');
+        return { json, url: primaryUrl, source: 'en-download' };
     }
 
     const fallbackBases = await resolveMaReScenarioBases();
@@ -64,11 +70,13 @@ export async function fetchScenarioJson(pathSuffix) {
             const json = await resp.json();
             scenarioCache.set(pathSuffix, json);
             scenarioCache.set(fallbackUrl, json);
-            return { json, url: fallbackUrl };
+            scenarioSourceCache.set(pathSuffix, 'ma-re-data');
+            scenarioSourceCache.set(fallbackUrl, 'ma-re-data');
+            return { json, url: fallbackUrl, source: 'ma-re-data' };
         }
     }
 
-    return { json: null, url: primaryUrl };
+    return { json: null, url: primaryUrl, source: null };
 }
 
 async function checkUrlExists(url) {

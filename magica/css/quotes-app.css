@@ -609,6 +609,34 @@ canvas {
     display: none;
 }
 
+#cardDetail .quoteCreditsOverlay {
+    position: absolute;
+    left: 28px;
+    bottom: 20px;
+    max-width: 460px;
+    color: #000;
+    font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: pre-line;
+    overflow-wrap: break-word;
+    -webkit-text-stroke: 3px #fff;
+    paint-order: stroke fill;
+    text-shadow: 0 0 3px rgba(255, 255, 255, 0.4);
+    pointer-events: none;
+    display: none;
+    z-index: 90;
+}
+
+#cardDetail .quoteCreditsOverlay.visible {
+    display: block;
+}
+
+#cardDetail.showLive2dFullscreen .quoteCreditsOverlay {
+    display: none;
+}
+
 #cardDetail.showLive2dFullscreen #detailCardName,
 #cardDetail.showLive2dFullscreen #detailTab,
 #cardDetail.showLive2dFullscreen #cardDetailWrap,
