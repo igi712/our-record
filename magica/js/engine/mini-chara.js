@@ -1,9 +1,10 @@
 // magica/js/engine/mini-chara.js — Cocos2d-x MiniChara armature + unit marker renderer.
 
-import { CocosStudioArmature, CocosStudioParticleEmitter, parsePlist } from '../../../lib/cocos-to-pixi.js';
+import { CocosStudioArmature } from '../../../lib/cocos-to-pixi.js';
 import { loadCocosBackgroundAssets } from '../home-bg.js';
 import { magicaUrl } from '../paths.js';
 import { collectCocosBaseTextures, disposeCocosAssets, getImageNativeBase } from './bg.js';
+import { SPFXInstance, loadSpfxAsset } from './spfx-player.js';
 
 const CH_TOP_MARKER_URL = magicaUrl('resource/image_native/effect/web_ef_unit_marker/web_ef_unit_marker.ExportJson');
 const MINI_CHARA_X = 400;
@@ -34,186 +35,157 @@ let miniLoadToken = 0;
 const miniAssetCache = new Map();
 
 export class MiniCharArmature extends CocosStudioArmature {
-    constructor(json, textures, particles, frameMeta = {}) {
-        super({ ...json, __frameMeta: frameMeta || {} }, textures, particles);
-        this.frameMeta = frameMeta || {};
+    constructor(json, textures, particles) {
+        super(json, textures, particles, { flatBones: true });
         this.selfTrigger = null;
         this.returnToMov = null;
         this._playingSelfUnique = false;
+        this._vfxToken = 0;
+        this._vfxDir = null;
+        this._vfxDataMap = new Map(); // keyframe -> Array<{ trigger, parentBoneName, vfxbName, instance, loading, wantPlay, pendingTrigger }>
+        this._spfxEntries = [];
+        this._boneEventMap = new Map();
+
+        // Parse boneEvent@<animeName>@<eventStr> bones (matches CommonAvatar::setup @ 0x008f1bf0)
+        const bones = json?.armature_data?.[0]?.bone_data || [];
+        for (const b of bones) {
+            const name = b?.name;
+            if (typeof name === 'string' && name.includes('boneEvent')) {
+                const parts = name.split('@');
+                if (parts.length >= 3 && parts[1] && parts[2]) {
+                    this._boneEventMap.set(parts[1], parts[2]);
+                }
+            }
+        }
+
+        this.onFrameEvent = (evt) => this.handleVfxEvent(evt);
     }
 
-    buildHierarchy() {
-        const armatureData = this.json.armature_data?.[0];
-        if (!armatureData) return;
+    attachVfxConfig(vfxj, vfxDir) {
+        this._vfxDir = vfxDir || null;
+        this._vfxDataMap.clear();
+        if (!vfxj || !Array.isArray(vfxj.spark_gear_data)) return;
 
-        const textureData = this.json.texture_data || [];
-        const frameMeta = this.json.__frameMeta || this.frameMeta || {};
-        this.boneOrder = [];
+        for (const group of vfxj.spark_gear_data) {
+            if (!group || !group.keyframe || group.is_need_sd === false) continue;
+            const list = [];
+            for (const ef of group.ef_list || []) {
+                if (!ef?.name) continue;
+                list.push({
+                    trigger: Number(ef.trigger) || 0,
+                    parentBoneName: ef.parent_bone || '',
+                    vfxbName: ef.name,
+                    instance: null,
+                    loading: false,
+                    wantPlay: false,
+                    pendingFinishTrigger: 0,
+                });
+            }
+            if (list.length > 0) {
+                this._vfxDataMap.set(group.keyframe, list);
+            }
+        }
+    }
 
-        for (const bone of armatureData.bone_data) {
-            const container = new PIXI.Container();
-            container.name = bone.name;
-            container.parentBoneName = bone.parent || '';
+    stopEffectExceptLoop() {
+        for (const entry of this._spfxEntries) {
+            const inst = entry.instance;
+            if (!inst || inst.destroyed) continue;
+            if (inst.playing && !inst.isLoopTrigger(entry.trigger)) {
+                inst.stop();
+                entry.wantPlay = false;
+            }
+        }
+    }
 
-            container.setupX = bone.x ?? 0;
-            container.setupY = bone.y ?? 0;
-            container.setupScaleX = bone.cX ?? 1;
-            container.setupScaleY = bone.cY ?? 1;
-            container.setupSkewX = bone.kX ?? 0;
-            container.setupSkewY = bone.kY ?? 0;
-            container.setupZ = bone.z ?? 0;
+    handleVfxEvent(evtStr) {
+        if (!evtStr || !this._vfxDataMap.size) return;
+        const cmds = String(evtStr).split(',');
+        for (const rawCmd of cmds) {
+            const cmd = rawCmd.trim();
+            if (!cmd) continue;
+            const tokens = cmd.split('_');
+            if (tokens[0] !== 'vfx' || tokens.length < 2) continue;
 
-            container.localX = container.setupX;
-            container.localY = container.setupY;
-            container.localScaleX = container.setupScaleX;
-            container.localScaleY = container.setupScaleY;
-            container.localSkewX = container.setupSkewX;
-            container.localSkewY = container.setupSkewY;
-            container.zOrder = container.setupZ;
+            // Keyframe name is tokens[1]; subcommand (if any) is tokens[2] ('stop' or 'finish<N>')
+            const keyframe = tokens[1];
+            const sub = tokens.length >= 3 ? tokens[2] : null;
+            const list = this._vfxDataMap.get(keyframe);
+            if (!list) continue;
 
-            this.bones[bone.name] = container;
-            this.boneOrder.push(bone.name);
-
-            if (bone.display_data) {
-                container.displays = [];
-                for (const disp of bone.display_data) {
-                    if (disp.displayType === 0) {
-                        let tex = this.textures[disp.name];
-                        if (!tex) {
-                            const cleanName = disp.name.replace(/\.png$/i, '');
-                            tex = this.textures[cleanName] || this.textures[cleanName + '.png'];
+            for (const entry of list) {
+                if (!sub) {
+                    this._startVfxEntry(entry);
+                } else if (sub === 'stop') {
+                    entry.wantPlay = false;
+                    entry.pendingFinishTrigger = 0;
+                    if (entry.instance && !entry.instance.destroyed && entry.instance.playing) {
+                        entry.instance.stop();
+                    }
+                } else if (sub.startsWith('finish')) {
+                    const trigId = parseInt(sub.slice(6), 10);
+                    if (Number.isInteger(trigId) && trigId >= 1) {
+                        if (entry.instance && !entry.instance.destroyed && entry.instance.playing) {
+                            entry.instance.kickTrigger(trigId);
+                        } else if (entry.loading) {
+                            entry.pendingFinishTrigger = trigId;
                         }
-                        if (tex) {
-                            const sprite = new PIXI.Sprite(tex);
-                            const baseName = disp.name.replace(/\.png$/i, '');
-                            const texInfo = textureData.find((t) => t.name === baseName);
-                            const pX = texInfo ? (texInfo.pX ?? 0.5) : 0.5;
-                            const pY = texInfo ? (texInfo.pY ?? 0.5) : 0.5;
-
-                            const meta = frameMeta[disp.name] || frameMeta[baseName + '.png'];
-                            const w = tex.orig?.width || tex.width || 1;
-                            const h = tex.orig?.height || tex.height || 1;
-                            const origW = meta?.originalWidth ?? w;
-                            const origH = meta?.originalHeight ?? h;
-                            const offX = meta?.offsetX ?? 0;
-                            const offY = meta?.offsetY ?? 0;
-                            const anchorX = 0.5 + (((pX - 0.5) * origW) - offX) / w;
-                            const anchorY = 0.5 + (((0.5 - pY) * origH) + offY) / h;
-                            sprite.anchor.set(anchorX, anchorY);
-
-                            const skin = disp.skin_data?.[0] || { x: 0, y: 0, cX: 1, cY: 1, kX: 0, kY: 0 };
-                            sprite.x = skin.x ?? 0;
-                            sprite.y = -(skin.y ?? 0);
-                            sprite.scale.set(skin.cX ?? 1, skin.cY ?? 1);
-                            sprite.skew.set(-(skin.kX ?? 0), -(skin.kY ?? 0));
-
-                            sprite.visible = false;
-                            container.addChild(sprite);
-                            container.displays.push(sprite);
-                        } else {
-                            container.displays.push(null);
-                        }
-                    } else if (disp.displayType === 1) {
-                        const childArmData = this.json.armature_data.find((a) => a.name === disp.name);
-                        if (childArmData) {
-                            const childJson = { ...this.json, armature_data: [childArmData] };
-                            const subArm = new MiniCharArmature(childJson, this.textures, this.particles, frameMeta);
-                            subArm.visible = false;
-                            container.addChild(subArm);
-                            container.displays.push(subArm);
-                            this.nestedArmatures.push(subArm);
-                        } else {
-                            container.displays.push(null);
-                        }
-                    } else if (disp.displayType === 2) {
-                        const config = this.particles[disp.plist];
-                        if (config) {
-                            const emitter = new CocosStudioParticleEmitter(config);
-                            emitter.visible = false;
-                            container.addChild(emitter);
-                            container.displays.push(emitter);
-                            this.particleEmitters.push(emitter);
-                        } else {
-                            container.displays.push(null);
-                        }
-                    } else {
-                        container.displays.push(null);
                     }
                 }
             }
-
-            this.addChild(container);
         }
-
-        this.applyWorldTransforms();
-        this.sortAllChildren();
     }
 
-    applyWorldTransforms() {
-        const order = this.boneOrder || Object.keys(this.bones);
-        for (const name of order) {
-            const bone = this.bones[name];
-            if (!bone) continue;
-            const parent = bone.parentBoneName ? this.bones[bone.parentBoneName] : null;
-            if (parent) {
-                const x = bone.localX;
-                const y = bone.localY;
-                bone.worldX = x * parent.matA + y * parent.matC + parent.worldX;
-                bone.worldY = x * parent.matB + y * parent.matD + parent.worldY;
-                bone.worldScaleX = bone.localScaleX * parent.worldScaleX;
-                bone.worldScaleY = bone.localScaleY * parent.worldScaleY;
-                bone.worldSkewX = bone.localSkewX + parent.worldSkewX;
-                bone.worldSkewY = bone.localSkewY + parent.worldSkewY;
-            } else {
-                bone.worldX = bone.localX;
-                bone.worldY = bone.localY;
-                bone.worldScaleX = bone.localScaleX;
-                bone.worldScaleY = bone.localScaleY;
-                bone.worldSkewX = bone.localSkewX;
-                bone.worldSkewY = bone.localSkewY;
+    _startVfxEntry(entry) {
+        entry.wantPlay = true;
+        entry.pendingFinishTrigger = 0;
+        if (entry.instance && !entry.instance.destroyed) {
+            if (!entry.instance.playing) {
+                const parentBone = this.bones?.[entry.parentBoneName] || null;
+                entry.instance.setRootFromBone(parentBone);
+                entry.instance.zOrder = (parentBone?.zOrder ?? 0) + 0.5;
+                entry.instance.play(entry.trigger);
             }
-
-            bone.matA = bone.worldScaleX * Math.cos(bone.worldSkewY);
-            bone.matB = bone.worldScaleX * Math.sin(bone.worldSkewY);
-            bone.matC = bone.worldScaleY * Math.sin(bone.worldSkewX);
-            bone.matD = bone.worldScaleY * Math.cos(bone.worldSkewX);
-
-            bone.x = bone.worldX;
-            bone.y = -bone.worldY;
-            bone.scale.set(bone.worldScaleX, bone.worldScaleY);
-            bone.skew.set(-bone.worldSkewX, -bone.worldSkewY);
+            return;
         }
+        if (entry.loading || !this._vfxDir) return;
+        entry.loading = true;
+        const token = this._vfxToken;
+        const url = `${this._vfxDir}/${entry.vfxbName}`;
+        loadSpfxAsset(url).then(({ pkg, textures }) => {
+            entry.loading = false;
+            if (this.destroyed || token !== this._vfxToken) return;
+            const inst = new SPFXInstance(pkg, textures);
+            const parentBone = this.bones?.[entry.parentBoneName] || null;
+            inst.setRootFromBone(parentBone);
+            inst.zOrder = (parentBone?.zOrder ?? 0) + 0.5;
+            this.addChild(inst);
+            this.children.sort((a, b) => (a.zOrder || 0) - (b.zOrder || 0));
+            entry.instance = inst;
+            this._spfxEntries.push(entry);
+            if (entry.wantPlay) {
+                inst.play(entry.trigger);
+                if (entry.pendingFinishTrigger >= 1) {
+                    inst.kickTrigger(entry.pendingFinishTrigger);
+                    entry.pendingFinishTrigger = 0;
+                }
+            }
+        }).catch(() => {
+            entry.loading = false;
+        });
     }
 
     play(movementNameOrIndex, loop = true) {
-        const animationData = this.json.animation_data?.[0];
-        if (!animationData) return;
-
-        const movement = typeof movementNameOrIndex === 'number'
-            ? animationData.mov_data[movementNameOrIndex]
-            : animationData.mov_data.find((m) => m.name === movementNameOrIndex);
-
-        if (!movement) {
-            console.warn('[mini-chara] Movement not found:', movementNameOrIndex);
-            return;
-        }
-
-        const scale = Number(movement.sc);
-        this.animationScale = (Number.isFinite(scale) && scale > 0) ? scale : 1;
-
         if (!this._playingSelfUnique) {
             this.returnToMov = null;
         }
         this.selfTrigger = null;
 
-        this.currentMovement = movement;
-        this.currentFrame = 0;
-        this.elapsedTime = 0;
-        this.playing = true;
-        this.loop = loop;
+        this.stopEffectExceptLoop();
+        super.play(movementNameOrIndex, loop);
 
-        if (loop) {
-            for (const timeline of movement.mov_bone_data || []) {
+        if (loop && this.currentMovement) {
+            for (const timeline of this.currentMovement.mov_bone_data || []) {
                 for (const f of timeline.frame_data || []) {
                     if (!f.evt) continue;
                     const m = String(f.evt).match(/^playSelf_([^_]+)_(\d+)_(\d+)$/i);
@@ -229,172 +201,44 @@ export class MiniCharArmature extends CocosStudioArmature {
             }
         }
 
-        for (const name in this.bones) {
-            const bone = this.bones[name];
-            bone.localX = bone.setupX;
-            bone.localY = bone.setupY;
-            bone.localScaleX = bone.setupScaleX;
-            bone.localScaleY = bone.setupScaleY;
-            bone.localSkewX = bone.setupSkewX;
-            bone.localSkewY = bone.setupSkewY;
-            bone.zOrder = bone.setupZ;
-            bone.alpha = 1;
-            if (bone.displays) {
-                for (const disp of bone.displays) {
-                    if (disp) disp.visible = false;
-                }
+        // play() hides stale displays; apply frame 0 now so movement changes do not render a blank tick.
+        if (this.currentMovement) {
+            this.update(0);
+            const boneEvt = this._boneEventMap.get(this.currentMovement.name);
+            if (boneEvt) {
+                this.handleVfxEvent(boneEvt);
             }
         }
-
-        for (const subArm of this.nestedArmatures) {
-            subArm.play(movementNameOrIndex, loop);
-        }
-
-        this.applyWorldTransforms();
-        this.sortAllChildren();
-
-        if (this.onMovementEvent) {
-            try { this.onMovementEvent('start', this.currentMovement.name); } catch {}
-        }
-
-        // play() hides stale displays; apply frame 0 now so movement changes do not render a blank tick.
-        this.update(0);
     }
 
     update(dt) {
         if (!this.playing || !this.currentMovement) return;
 
-        const prevFrame = this.currentFrame;
-        this.elapsedTime += dt;
-        const fps = 60;
-        let frame = this.elapsedTime * fps * this.animationScale;
         const duration = this.currentMovement.dr || 1;
+        const willLoopComplete = this.loop && dt > 0 && ((this.elapsedTime + dt) * 60 * this.animationScale) >= duration;
 
-        let loopCompleted = false;
-        let completed = false;
+        super.update(dt);
 
-        if (this.loop) {
-            if (frame >= duration) loopCompleted = true;
-            frame = frame % duration;
-        } else if (frame >= duration - 1) {
-            frame = duration - 1;
-            const hasLiveParticles = this.particleEmitters.some(
-                (emitter) => emitter.particlesList && emitter.particlesList.length > 0
-            );
-            if (!hasLiveParticles) {
-                completed = true;
-                this.playing = false;
-            }
-        }
-
-        this.currentFrame = frame;
-
-        if (this.onFrameEvent) {
-            for (const timeline of this.currentMovement.mov_bone_data || []) {
-                for (const f of timeline.frame_data || []) {
-                    if (!f.evt) continue;
-                    const crossed = loopCompleted
-                        ? (f.fi >= prevFrame && f.fi < duration) || (f.fi >= 0 && f.fi <= this.currentFrame)
-                        : (prevFrame <= this.currentFrame && f.fi > prevFrame && f.fi <= this.currentFrame);
-                    if (crossed) {
-                        try { this.onFrameEvent(f.evt); } catch {}
-                    }
+        if (this._spfxEntries.length > 0) {
+            let needsSort = false;
+            for (const entry of this._spfxEntries) {
+                const inst = entry.instance;
+                if (!inst || inst.destroyed || !inst.playing) continue;
+                const parentBone = this.bones?.[entry.parentBoneName] || null;
+                inst.setRootFromBone(parentBone);
+                const targetZ = (parentBone?.zOrder ?? 0) + 0.5;
+                if (inst.zOrder !== targetZ) {
+                    inst.zOrder = targetZ;
+                    needsSort = true;
                 }
+                inst.update(dt);
+            }
+            if (needsSort) {
+                this.children.sort((a, b) => (a.zOrder || 0) - (b.zOrder || 0));
             }
         }
 
-        if (loopCompleted && this.onMovementEvent) {
-            try { this.onMovementEvent('loopComplete', this.currentMovement.name); } catch {}
-        }
-        if (completed && this.onMovementEvent) {
-            try { this.onMovementEvent('complete', this.currentMovement.name); } catch {}
-        }
-
-        for (const timeline of this.currentMovement.mov_bone_data || []) {
-            const bone = this.bones[timeline.name];
-            if (!bone) continue;
-
-            const frames = timeline.frame_data || [];
-            if (frames.length === 0) continue;
-
-            let prevKey = frames[0];
-            let nextKey = frames[0];
-
-            if (frame < frames[0].fi) {
-                prevKey = frames[0];
-                nextKey = frames[0];
-            } else if (frame >= frames[frames.length - 1].fi) {
-                prevKey = frames[frames.length - 1];
-                nextKey = frames[frames.length - 1];
-            } else {
-                for (let i = 0; i < frames.length - 1; i++) {
-                    if (frame >= frames[i].fi && frame < frames[i + 1].fi) {
-                        prevKey = frames[i];
-                        nextKey = frames[i + 1];
-                        break;
-                    }
-                }
-            }
-
-            const ratio = nextKey.fi !== prevKey.fi
-                ? (frame - prevKey.fi) / (nextKey.fi - prevKey.fi)
-                : 0;
-
-            const twE = prevKey.twE ?? 0;
-            const tween = prevKey.tweenFrame !== false && twE !== -2
-                && (prevKey.dI ?? 0) >= 0 && (nextKey.dI ?? 0) >= 0;
-            const t = tween ? this.getTweenPercent(ratio, twE) : 0;
-
-            bone.localX = bone.setupX + prevKey.x + t * (nextKey.x - prevKey.x);
-            bone.localY = bone.setupY + prevKey.y + t * (nextKey.y - prevKey.y);
-            bone.localScaleX = bone.setupScaleX * (prevKey.cX + t * (nextKey.cX - prevKey.cX));
-            bone.localScaleY = bone.setupScaleY * (prevKey.cY + t * (nextKey.cY - prevKey.cY));
-            bone.localSkewX = bone.setupSkewX + prevKey.kX + t * (nextKey.kX - prevKey.kX);
-            bone.localSkewY = bone.setupSkewY + prevKey.kY + t * (nextKey.kY - prevKey.kY);
-
-            const prevColor = prevKey.color || { r: 255, g: 255, b: 255, a: 255 };
-            const nextColor = nextKey.color || { r: 255, g: 255, b: 255, a: 255 };
-            const currR = prevColor.r + t * (nextColor.r - prevColor.r);
-            const currG = prevColor.g + t * (nextColor.g - prevColor.g);
-            const currB = prevColor.b + t * (nextColor.b - prevColor.b);
-            const currA = prevColor.a + t * (nextColor.a - prevColor.a);
-            bone.alpha = currA / 255;
-
-            const prevZ = prevKey.z ?? 0;
-            const nextZ = nextKey.z ?? 0;
-            bone.zOrder = bone.setupZ + Math.round(prevZ + t * (nextZ - prevZ));
-
-            const displayIndex = prevKey.dI;
-            let blendMode = PIXI.BLEND_MODES.NORMAL;
-            if ((prevKey.bd_src === 770 && prevKey.bd_dst === 1) || (prevKey.bd_src === 1 && prevKey.bd_dst === 1)) {
-                blendMode = PIXI.BLEND_MODES.ADD;
-            }
-            const tintHex = (Math.round(currR) << 16) | (Math.round(currG) << 8) | Math.round(currB);
-
-            if (bone.displays) {
-                for (let j = 0; j < bone.displays.length; j++) {
-                    const dispNode = bone.displays[j];
-                    if (!dispNode) continue;
-                    const show = (j === displayIndex);
-                    if (dispNode instanceof CocosStudioParticleEmitter) {
-                        dispNode.active = show;
-                        dispNode.visible = show || (dispNode.particlesList && dispNode.particlesList.length > 0);
-                    } else {
-                        dispNode.visible = show;
-                        dispNode.blendMode = blendMode;
-                        if (dispNode instanceof PIXI.Sprite) dispNode.tint = tintHex;
-                    }
-                }
-            }
-        }
-
-        for (const emitter of this.particleEmitters) emitter.update(dt);
-        for (const subArm of this.nestedArmatures) subArm.update(dt);
-
-        this.applyWorldTransforms();
-        this.sortAllChildren();
-
-        if (this.loop && loopCompleted && this.selfTrigger) {
+        if (this.loop && willLoopComplete && this.selfTrigger) {
             this.selfTrigger.remainingLoops--;
             if (this.selfTrigger.remainingLoops <= 0) {
                 const movs = this.json.animation_data?.[0]?.mov_data || [];
@@ -407,11 +251,23 @@ export class MiniCharArmature extends CocosStudioArmature {
                     this._playingSelfUnique = false;
                 }
             }
-        } else if (!this.loop && completed && this.returnToMov) {
+        } else if (!this.loop && !this.playing && this.returnToMov) {
             const backMov = this.returnToMov;
             this.returnToMov = null;
             this.play(backMov, true);
         }
+    }
+
+    destroy(options) {
+        this._vfxToken++;
+        for (const entry of this._spfxEntries) {
+            if (entry.instance && !entry.instance.destroyed) {
+                entry.instance.destroy();
+            }
+        }
+        this._spfxEntries.length = 0;
+        this._vfxDataMap.clear();
+        super.destroy(options);
     }
 }
 
@@ -524,26 +380,6 @@ function destroyMiniCharacterOnly() {
     activeMiniCharaNo = null;
 }
 
-async function fetchMiniCompanionFile(primaryDir, fallbackDir, filename, asBinary = false) {
-    const urls = [`${primaryDir}/${filename}`];
-    if (fallbackDir && fallbackDir !== primaryDir) urls.push(`${fallbackDir}/${filename}`);
-    for (const url of urls) {
-        try {
-            const resp = await fetch(url);
-            if (!resp.ok) continue;
-            const buf = await resp.arrayBuffer();
-            const bytes = new Uint8Array(buf);
-            const isGzip = bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b;
-            if (isGzip && typeof DecompressionStream === 'function') {
-                const decompressed = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-                return asBinary ? await new Response(decompressed).arrayBuffer() : await new Response(decompressed).text();
-            }
-            return asBinary ? buf : new TextDecoder().decode(bytes);
-        } catch {}
-    }
-    return null;
-}
-
 async function getMiniAssets(miniCharaNo) {
     const key = String(miniCharaNo);
     if (miniAssetCache.has(key)) {
@@ -555,36 +391,23 @@ async function getMiniAssets(miniCharaNo) {
     const base = await getImageNativeBase();
     const v2Dir = `${base}/mini/anime_v2`;
     const v1Dir = `${base}/mini/anime`;
-    let assetsDir = v2Dir;
     let assets = null;
+    let vfxDir = v2Dir;
     try {
         assets = await loadCocosBackgroundAssets(`${v2Dir}/mini_${key}_r.ExportJson.gz`);
     } catch {
-        assetsDir = v1Dir;
+        vfxDir = v1Dir;
         assets = await loadCocosBackgroundAssets(`${v1Dir}/mini_${key}_r.ExportJson`);
     }
 
-    const frameMeta = {};
-    const plistPaths = (assets.json?.config_file_path || []).filter((p) => typeof p === 'string' && /\.plist$/i.test(p));
-    await Promise.all(plistPaths.map(async (plistPath) => {
-        try {
-            const xml = await fetchMiniCompanionFile(assetsDir, v1Dir, plistPath, false);
-            if (!xml) return;
-            const parsed = parsePlist(xml);
-            if (!parsed?.frames) return;
-            for (const [frameName, frame] of Object.entries(parsed.frames)) {
-                frameMeta[frameName] = {
-                    width: Number(frame.width) || 0,
-                    height: Number(frame.height) || 0,
-                    originalWidth: Number(frame.originalWidth ?? frame.width) || 0,
-                    originalHeight: Number(frame.originalHeight ?? frame.height) || 0,
-                    offsetX: Number(frame.offsetX) || 0,
-                    offsetY: Number(frame.offsetY) || 0
-                };
-            }
-        } catch {}
-    }));
-    assets.frameMeta = frameMeta;
+    // Fetch optional SparkGear .vfxj manifest (fails softly for characters without VFX)
+    let vfxj = null;
+    try {
+        const vfxResp = await fetch(`${vfxDir}/mini_${key}_r.vfxj`);
+        if (vfxResp.ok) vfxj = await vfxResp.json();
+    } catch {}
+    assets.vfxj = vfxj;
+    assets.vfxDir = vfxDir;
 
     if (miniAssetCache.size >= MINI_CACHE_LIMIT) {
         const oldestKey = miniAssetCache.keys().next().value;
@@ -629,7 +452,10 @@ export async function showMiniChara(miniCharaNo, options = {}) {
 
         destroyMiniCharacterOnly();
 
-        const armature = new MiniCharArmature(assets.json, assets.textures, assets.particles, assets.frameMeta);
+        const armature = new MiniCharArmature(assets.json, assets.textures, assets.particles);
+        if (assets.vfxj) {
+            armature.attachVfxConfig(assets.vfxj, assets.vfxDir);
+        }
         armature.x = MINI_CHARA_X;
         armature.y = getMiniCharaY();
         armature.scale.set(1.0);

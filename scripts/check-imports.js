@@ -54,6 +54,8 @@ const FILES = [
   'magica/js/engine/background-runtime.js',
   'magica/js/engine/bg.js',
   'magica/js/engine/vfx.js',
+  'magica/js/engine/spfx-parser.js',
+  'magica/js/engine/spfx-player.js',
   'magica/js/engine/mini-chara.js',
   'magica/js/engine/l2d-stage.js',
   'magica/js/engine/common-events.js',

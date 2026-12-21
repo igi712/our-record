@@ -92,7 +92,7 @@ function saveUiState(root) {
     const wrap = root.querySelector('#charaQuestWrap');
     const prev = loadUiState() || {};
     const scrollTopByType = { ...(prev.scrollTopByType || {}) };
-    if (wrap && !root.querySelector('#charaList')?.classList.contains('hide')) {
+    if (wrap && wrap.clientHeight > 0 && !root.querySelector('#charaList')?.classList.contains('hide')) {
         scrollTopByType[currentViewType] = wrap.scrollTop;
     }
     try {

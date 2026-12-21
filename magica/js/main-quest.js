@@ -218,7 +218,11 @@ function saveUiState(root) {
             openIds.push(Number(el.dataset.chapterId));
         });
         openChaptersByPart[part] = openIds;
-        scrollTopByPart[part] = wrap.scrollTop;
+        // Hidden wrappers (inactive Arc or display: none during teardown)
+        // report scrollTop === 0; keep the last visible scrollTop instead.
+        if (wrap.clientHeight > 0) {
+            scrollTopByPart[part] = wrap.scrollTop;
+        }
     }
 
     try {

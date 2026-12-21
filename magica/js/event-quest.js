@@ -72,15 +72,19 @@ function loadUiState() {
 
 function saveUiState(root) {
     if (!root) return;
+    const prev = loadUiState() || {};
     const wrap = root.querySelector('#questLinkListWrap');
     const openParams = [];
     root.querySelectorAll('.questLinkList.open[data-param]').forEach((el) => {
         openParams.push(el.dataset.param);
     });
+    const scrollTop = (wrap && wrap.clientHeight > 0)
+        ? wrap.scrollTop
+        : (Number(prev.scrollTop) || 0);
     try {
         sessionStorage.setItem(STORAGE_UI_STATE_KEY, JSON.stringify({
             openParams,
-            scrollTop: wrap ? wrap.scrollTop : 0,
+            scrollTop,
             missionView: wrap?.classList.contains('second') ? 'second' : 'first',
         }));
     } catch {}

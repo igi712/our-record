@@ -370,8 +370,11 @@ function renderCharaDataCard(card) {
     const attEl = document.getElementById('charaDataAtt');
     if (attEl) attEl.className = `type_f ${card.attributeId || 'LIGHT'}`;
 
-    const rareEl = document.getElementById('rare');
-    if (rareEl) rareEl.className = card.rank || 'RANK_5';
+    const rareEl = dataEl.querySelector('#rare');
+    if (rareEl) {
+        rareEl.className = card.rank || 'RANK_5';
+        rareEl.innerHTML = '<span></span>'.repeat(card.maxRare || card.rankNum || 5);
+    }
 
     const nameEl = document.getElementById('charaDataName');
     if (nameEl) nameEl.textContent = card.name || '';
