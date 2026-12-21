@@ -286,7 +286,7 @@ async function applyBackground(entry, previousBgId) {
             }
 
             const keepBaseTextures = collectCocosBaseTextures(assets);
-            const armature = new CocosStudioArmature(assets.json, assets.textures, assets.particles);
+            const armature = new CocosStudioArmature(assets.json, assets.textures, assets.particles, { flatBones: true });
             armature.x = WORLD_W / 2;
             armature.y = WORLD_H / 2;
 

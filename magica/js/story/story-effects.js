@@ -306,7 +306,10 @@ export function createStoryEffectsManager({
     function mountArmature(armAssets, { isBack = false, zIndex = 10, x = WORLD_W / 2, y = WORLD_H / 2 } = {}) {
         const container = isBack ? pixiBackContainer : pixiFrontContainer;
         if (!container || container.destroyed) return null;
-        const arm = new CocosStudioArmature(armAssets.json, armAssets.textures, armAssets.particles);
+        // Match cocostudio::Armature flat bone rendering so child bones with lower zOrder
+        // than their parent (e.g. adv_eve_1150 cut3_chara02 z=35 under cut3_chara01 z=36)
+        // sort behind their parent's display.
+        const arm = new CocosStudioArmature(armAssets.json, armAssets.textures, armAssets.particles, { flatBones: true });
         arm.x = x;
         arm.y = y;
         arm.zIndex = zIndex;

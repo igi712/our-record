@@ -39,7 +39,7 @@ export async function playTransformVfx(x) {
         const assets = await loadTransformationEffectAssets();
         if (token !== effectLoadToken) return;
 
-        const effectArmature = new CocosStudioArmature(assets.json, assets.textures, assets.particles);
+        const effectArmature = new CocosStudioArmature(assets.json, assets.textures, assets.particles, { flatBones: true });
         stopActiveArmature();
 
         effectArmature.x = x;

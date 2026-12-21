@@ -351,7 +351,7 @@ export async function changeBg(bgInput = 'bg/web/web_0015.ExportJson', { visible
         armature.textures = assets.textures;
         armature.particles = null;
     } else {
-        armature = new CocosStudioArmature(assets.json, assets.textures, assets.particles);
+        armature = new CocosStudioArmature(assets.json, assets.textures, assets.particles, { flatBones: true });
         const movData = assets.json?.animation_data?.[0]?.mov_data || [];
         const hasAction = movData.some((m) => m && m.name === 'action');
         movement = movData.length > 0 ? (hasAction ? 'action' : 0) : null;
