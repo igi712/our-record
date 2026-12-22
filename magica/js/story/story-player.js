@@ -1550,27 +1550,6 @@ export async function playStory(storyIds, meta = {}) {
                 if (turn.textAvClear === 1) {
                     hideAvDialogue(dom);
                 }
-                if (turn.narrationEffect === 'out') {
-                    await hideNarrationLayer(dom, { instant: curtainClosed, signal: turnSignal });
-                    narrationActive = false;
-                    narrationLogName = '';
-                    narrationCoverOpacity = DEFAULT_NARRATION_COVER_OPACITY;
-                    narrationAnchor = 'center';
-                    narrationFontSize = null;
-                    narrationLineSpace = null;
-                    narrationLineMargin = null;
-                    narrationHAlignment = 'center';
-                    narrationPosX = 0;
-                    if (applyPendingSkipIfNeeded()) continue;
-                    if (stopped || signal.aborted || partSignal.aborted) break;
-                }
-                if (turn.FnarrationEffect === 'out') {
-                    await hideFnarrationLayer(dom, { instant: curtainClosed, signal: turnSignal });
-                    resetFnarrationState();
-                    fnarrationLogName = '';
-                    if (applyPendingSkipIfNeeded()) continue;
-                    if (stopped || signal.aborted || partSignal.aborted) break;
-                }
 
                 if (turn.deleteArmatureList) {
                     effectsManager.deleteArmatureList(turn.deleteArmatureList);
@@ -1590,14 +1569,14 @@ export async function playStory(storyIds, meta = {}) {
                     : (turn.progressFnarration !== undefined ? String(turn.progressFnarration) : null);
                 const isProgressFnarration = turn.progressFnarration !== undefined;
 
-                if (narrationActive && dom.narrationText.childElementCount > 0 && !curtainClosed && narrationStr !== null) {
+                if (narrationActive && turn.narrationEffect !== 'out' && dom.narrationText.childElementCount > 0 && !curtainClosed && narrationStr !== null) {
                     dom.narrationText.classList.add('fading-out');
                     await waitMs(NARRATION_TEXT_FADEOUT_MS, partSignal);
                     dom.narrationText.textContent = '';
                     dom.narrationText.classList.remove('fading-out');
                     if (stopped || signal.aborted || partSignal.aborted) break;
                 }
-                if (fnarrationState.active && dom.fnarrationText.childElementCount > 0 && !curtainClosed && fnarrationStr !== null) {
+                if (fnarrationState.active && turn.FnarrationEffect !== 'out' && dom.fnarrationText.childElementCount > 0 && !curtainClosed && fnarrationStr !== null) {
                     dom.fnarrationText.classList.add('fading-out');
                     await waitMs(NARRATION_TEXT_FADEOUT_MS, partSignal);
                     dom.fnarrationText.textContent = '';
@@ -1762,6 +1741,31 @@ export async function playStory(storyIds, meta = {}) {
                             if (stopped || signal.aborted || partSignal.aborted) break;
                         }
                     }
+                }
+
+                // Native StoryDataParseJson::parseTurn gives narrationEffect/FnarrationEffect "out"
+                // priority 0x30 (after bg at 0x31, before turnChangeOut at 0x2e), so a same-turn bg
+                // swaps behind the opaque narration layer before the narration layer fades out.
+                if (turn.narrationEffect === 'out') {
+                    await hideNarrationLayer(dom, { instant: isBehindCurtain, signal: turnSignal });
+                    narrationActive = false;
+                    narrationLogName = '';
+                    narrationCoverOpacity = DEFAULT_NARRATION_COVER_OPACITY;
+                    narrationAnchor = 'center';
+                    narrationFontSize = null;
+                    narrationLineSpace = null;
+                    narrationLineMargin = null;
+                    narrationHAlignment = 'center';
+                    narrationPosX = 0;
+                    if (applyPendingSkipIfNeeded()) continue;
+                    if (stopped || signal.aborted || partSignal.aborted) break;
+                }
+                if (turn.FnarrationEffect === 'out') {
+                    await hideFnarrationLayer(dom, { instant: isBehindCurtain, signal: turnSignal });
+                    resetFnarrationState();
+                    fnarrationLogName = '';
+                    if (applyPendingSkipIfNeeded()) continue;
+                    if (stopped || signal.aborted || partSignal.aborted) break;
                 }
 
                 const willEnterNarration = !curtainClosed && enteringNarration;

@@ -2,7 +2,7 @@
 
 import { WORLD_W, HOME16_H, loadStoryImage } from './story-utils.js';
 
-const BG_CROSSFADE_MS = 500;
+const BG_CROSSFADE_MS = 400; // Native StoryBgUnit::setBgChangeEffect("fade"): FadeOut(0.4f) @ 0x00cbde38
 const BG_CAMERA_PAN_MS = 420;
 const BG_EXIT_WITCH_SPACE_MS = 1600;
 const EXIT_WITCH_SPACE_GRID = 50;

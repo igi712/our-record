@@ -409,6 +409,10 @@ function parseMassParticleData(bytes, view, start, end) {
         mvAX: 0, mvAY: 0, mvAZ: 0,
         mvRX: 1, mvRY: 1, mvRZ: 1,
         bpoX: 0, bpoY: 0, bszX: 1, bszY: 1,
+        fTyp: 0, fInf: 0, fNS: 12345,
+        fArX: 1, fArY: 1, fArZ: 1,
+        fFrX: 1, fFrY: 1, fFrZ: 1,
+        poVB: 0, poBE: 0, poTB: 0, poTE: 0, poBC: 0,
     };
     iterChunks(bytes, view, start, end, (tag, s, e, sz) => {
         if (sz < 1) return;
@@ -522,6 +526,20 @@ function parseMassParticleData(bytes, view, start, end) {
             case 'BPOY': mp.bpoY = f32; break;
             case 'BSZX': mp.bszX = f32; break;
             case 'BSZY': mp.bszY = f32; break;
+            case 'FTyp': mp.fTyp = u32; break;
+            case 'FInf': mp.fInf = f32; break;
+            case 'FNS':  mp.fNS = u32; break;
+            case 'FArX': mp.fArX = f32; break;
+            case 'FArY': mp.fArY = f32; break;
+            case 'FArZ': mp.fArZ = f32; break;
+            case 'FFrX': mp.fFrX = f32; break;
+            case 'FFrY': mp.fFrY = f32; break;
+            case 'FFrZ': mp.fFrZ = f32; break;
+            case 'POVB': mp.poVB = f32; break;
+            case 'POBE': mp.poBE = f32; break;
+            case 'POTB': mp.poTB = i32; break;
+            case 'POTE': mp.poTE = i32; break;
+            case 'PObC': mp.poBC = u32; break;
         }
     });
     return mp;
@@ -529,6 +547,7 @@ function parseMassParticleData(bytes, view, start, end) {
 
 function parseBuiltInModelMesh(bytes, view, start, end) {
     let vertices = null;     // Float32Array [x, y, z, u0, v0, r, g, b, a] per vertex
+    let normals = null;      // Float32Array [nx, ny, nz] per vertex
     let uv1 = null;          // Float32Array [u1, v1] per vertex
     let uv2 = null;          // Float32Array [u2, v2] per vertex
     let uv3 = null;          // Float32Array [u3, v3] per vertex
@@ -536,11 +555,13 @@ function parseBuiltInModelMesh(bytes, view, start, end) {
     let uv5 = null;          // Float32Array [u5, v5] per vertex
     let indices = null;      // Uint16Array
     let emitterVerts = null; // Float32Array [x, y, z, nx, ny, nz] per vertex (VxER/VxEL, 16 bytes/vert)
+    let freT = 0, frCB = null, frCE = null, frC = null, frO = null, frD = null;
     iterChunks(bytes, view, start, end, (tag, s, e, sz) => {
-        if ((tag === 'V2R' || tag === 'V2L') && sz >= 48) {
+        if ((tag === 'V2R' || tag === 'V2L' || tag === 'V2MR' || tag === 'V2ML') && sz >= 48) {
             const count = Math.floor(sz / 48);
             // JP OpenGL BuiltInModelParticle::LoadBinary (0x00f087d0) does NOT flip X on V2R.
             vertices = new Float32Array(count * 9);
+            normals = new Float32Array(count * 3);
             uv1 = new Float32Array(count * 2);
             uv2 = new Float32Array(count * 2);
             uv3 = new Float32Array(count * 2);
@@ -552,6 +573,9 @@ function parseBuiltInModelMesh(bytes, view, start, end) {
                 const y = readF32(view, o + 4);
                 const z = readF32(view, o + 8);
                 // VertexModel (48 bytes): pos(12) + normal(4) + tangent(4) + color(4) + uv0..uv5(6*4)
+                normals[i * 3]     = readI8(bytes, o + 12) / 127;
+                normals[i * 3 + 1] = readI8(bytes, o + 13) / 127;
+                normals[i * 3 + 2] = readI8(bytes, o + 14) / 127;
                 const cr = bytes[o + 20] / 255;
                 const cg = bytes[o + 21] / 255;
                 const cb = bytes[o + 22] / 255;
@@ -579,7 +603,7 @@ function parseBuiltInModelMesh(bytes, view, start, end) {
                 uv5[i * 2] = readI16(view, o + 44) / 8192;
                 uv5[i * 2 + 1] = readI16(view, o + 46) / 8192;
             }
-        } else if ((tag === 'Idx' || tag === 'IxD') && sz >= 2) {
+        } else if ((tag === 'Idx' || tag === 'IxD' || tag === 'IxMD') && sz >= 2) {
             const count = sz >> 1;
             indices = new Uint16Array(count);
             for (let i = 0; i < count; i++) indices[i] = readU16(view, s + i * 2);
@@ -596,26 +620,41 @@ function parseBuiltInModelMesh(bytes, view, start, end) {
                 emitterVerts[vi + 4] = readI8(bytes, o + 13) / 127;
                 emitterVerts[vi + 5] = readI8(bytes, o + 14) / 127;
             }
+        } else if (tag === 'FreT' && sz >= 4) {
+            freT = readU32(view, s);
+        } else if (tag === 'FrCB') {
+            frCB = parseColorCurve(bytes, view, s, e);
+        } else if (tag === 'FrCE') {
+            frCE = parseColorCurve(bytes, view, s, e);
+        } else if (tag === 'FrC') {
+            frC = parseValueParameter(bytes, view, s, e, 1);
+        } else if (tag === 'FrO') {
+            frO = parseValueParameter(bytes, view, s, e, 0);
+        } else if (tag === 'FrD') {
+            frD = parseAxis3(bytes, view, s, e, 0);
         }
     });
-    return { vertices, uv1, uv2, uv3, uv4, uv5, indices, emitterVerts };
+    const falloff = freT > 0 ? { type: freT, colB: frCB, colE: frCE, coeff: frC, offset: frO, dir: frD } : null;
+    return { vertices, normals, uv1, uv2, uv3, uv4, uv5, indices, emitterVerts, falloff };
 }
 
 function parseParticle(bytes, view, start, end) {
     const ptcl = {
         type: 4, // PrV2
         dMod: 1, // Blend mode
+        dFac: 2, // Face culling: 0=CullBack(Front), 1=CullFront(Back), 2=Both
         bill: 0, // 0=local, 1=billboard
         dPri: 0,
         uvSets: [],
         dwSz: null, dwPs: null, dwRt: null, dwCl: null,
         tCo1: null, tCo2: null, tCo3: null, tPlt: null, tDs1: null,
-        quad: null, simple: null, mass: null, builtInModel: null, polyline: null,
+        quad: null, simple: null, mass: null, builtInModel: null, polyline: null, ring: null,
     };
 
     iterChunks(bytes, view, start, end, (tag, s, e, sz) => {
         if (tag === 'PrV2' && sz >= 4) ptcl.type = readU32(view, s);
         else if (tag === 'DMod' && sz >= 4) ptcl.dMod = readU32(view, s);
+        else if (tag === 'DFac' && sz >= 4) ptcl.dFac = readU32(view, s);
         else if (tag === 'Bill' && sz >= 4) ptcl.bill = readU32(view, s);
         else if (tag === 'DPri' && sz >= 4) ptcl.dPri = readI32(view, s);
         else if (tag === 'TUvS') ptcl.uvSets.push(parseTextureUvSet(bytes, view, s, e));
@@ -675,6 +714,32 @@ function parseParticle(bytes, view, start, end) {
                 iterChunks(bytes, view, s, e, (dt, ds, de, dsz) => {
                     if (dt === 'List' && dsz >= 2) ptcl.modelIdx = readU16(view, ds);
                 });
+            } else if (ptcl.type === 6) {
+                const rg = {
+                    ptCn: 16, bECE: false, bTcR: false, bCV1: false,
+                    colC: null, colI: null, colO: null,
+                    rad: makeConstParam(1), wid: makeConstParam(0.5), widI: makeConstParam(0), widO: makeConstParam(0),
+                    hei: makeConstParam(0), heiI: makeConstParam(0), heiO: makeConstParam(0),
+                };
+                iterChunks(bytes, view, s, e, (dt, ds, de, dsz) => {
+                    if (dt === 'ColC') rg.colC = parseColorCurve(bytes, view, ds, de);
+                    else if (dt === 'ColI') rg.colI = parseColorCurve(bytes, view, ds, de);
+                    else if (dt === 'ColO') rg.colO = parseColorCurve(bytes, view, ds, de);
+                    else if (dt === 'Rad') rg.rad = parseValueParameter(bytes, view, ds, de, 1);
+                    else if (dt === 'Wid') rg.wid = parseValueParameter(bytes, view, ds, de, 0.5);
+                    else if (dt === 'WidI') rg.widI = parseValueParameter(bytes, view, ds, de, 0);
+                    else if (dt === 'WidO') rg.widO = parseValueParameter(bytes, view, ds, de, 0);
+                    else if (dt === 'Hei') rg.hei = parseValueParameter(bytes, view, ds, de, 0);
+                    else if (dt === 'HeiI') rg.heiI = parseValueParameter(bytes, view, ds, de, 0);
+                    else if (dt === 'HeiO') rg.heiO = parseValueParameter(bytes, view, ds, de, 0);
+                    else if (dsz >= 4) {
+                        if (dt === 'PtCn') rg.ptCn = Math.max(3, readU32(view, ds));
+                        else if (dt === 'bECE') rg.bECE = readU32(view, ds) !== 0;
+                        else if (dt === 'bTcR') rg.bTcR = readU32(view, ds) !== 0;
+                        else if (dt === 'bCV1') rg.bCV1 = readU32(view, ds) !== 0;
+                    }
+                });
+                ptcl.ring = rg;
             } else if (ptcl.type === 7 || ptcl.type === 8) {
                 const pl = {
                     polyType: 0, axis: 0, ptCn: 8,
@@ -734,6 +799,7 @@ function parseEmitter(bytes, view, start, end) {
         mdlN: 0,
         gnCT: 0, // 0=CenterToPoint, 1=PointAlongNormal, 2=PointAlongAnyAxis
         gnPT: 0, // 0=Random, 1=Sequence
+        pnts: null,
         ijSp: makeConstParam(0),
         radI: makeConstParam(0),
         radO: makeConstParam(0),
@@ -804,6 +870,21 @@ function parseEmitter(bytes, view, start, end) {
                 else if (dk === 'MdlN' && dsz >= 4) emit.mdlN = readI32(view, ds);
                 else if (dk === 'GnCT' && dsz >= 4) emit.gnCT = readU32(view, ds);
                 else if (dk === 'GnPT' && dsz >= 4) emit.gnPT = readU32(view, ds);
+                else if (dk === 'Pnts' && dsz >= 16) {
+                    const count = Math.floor(dsz / 16);
+                    const arr = new Float32Array(count * 6);
+                    for (let i = 0; i < count; i++) {
+                        const o = ds + i * 16;
+                        const vi = i * 6;
+                        arr[vi]     = readF32(view, o);
+                        arr[vi + 1] = readF32(view, o + 4);
+                        arr[vi + 2] = readF32(view, o + 8);
+                        arr[vi + 3] = readI8(bytes, o + 12) / 127;
+                        arr[vi + 4] = readI8(bytes, o + 13) / 127;
+                        arr[vi + 5] = readI8(bytes, o + 14) / 127;
+                    }
+                    emit.pnts = arr;
+                }
             });
         }
     });
@@ -822,6 +903,7 @@ function parseUnit(bytes, view, start, end) {
         trsO: 0, // SRT default
         bPCo: false, bPSc: true, bPRo: false, bPPo: true,
         scl: null, rot: null, pos: null, col: null,
+        graG: null, graL: null, res: null,
         emitters: [],
         particles: [],
     };
@@ -840,6 +922,9 @@ function parseUnit(bytes, view, start, end) {
         else if (tag === 'Rot') unit.rot = parseAxis3(bytes, view, s, e, 0);
         else if (tag === 'Pos') unit.pos = parseAxis3(bytes, view, s, e, 0);
         else if (tag === 'Col') unit.col = parseColorCurve(bytes, view, s, e);
+        else if (tag === 'GraG') unit.graG = parseAxis3(bytes, view, s, e, 0);
+        else if (tag === 'GraL') unit.graL = parseAxis3(bytes, view, s, e, 0);
+        else if (tag === 'Res') unit.res = parseAxis3(bytes, view, s, e, 1);
         else if (tag === 'Emit') unit.emitters.push(parseEmitter(bytes, view, s, e));
         else if (tag === 'Ptcl') unit.particles.push(parseParticle(bytes, view, s, e));
     });

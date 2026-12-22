@@ -78,6 +78,7 @@ export class MiniCharArmature extends CocosStudioArmature {
                     instance: null,
                     loading: false,
                     wantPlay: false,
+                    finishing: false,
                     pendingFinishTrigger: 0,
                 });
             }
@@ -94,6 +95,7 @@ export class MiniCharArmature extends CocosStudioArmature {
             if (inst.playing && !inst.isLoopTrigger(entry.trigger)) {
                 inst.stop();
                 entry.wantPlay = false;
+                entry.finishing = false;
             }
         }
     }
@@ -118,6 +120,7 @@ export class MiniCharArmature extends CocosStudioArmature {
                     this._startVfxEntry(entry);
                 } else if (sub === 'stop') {
                     entry.wantPlay = false;
+                    entry.finishing = false;
                     entry.pendingFinishTrigger = 0;
                     if (entry.instance && !entry.instance.destroyed && entry.instance.playing) {
                         entry.instance.stop();
@@ -126,6 +129,7 @@ export class MiniCharArmature extends CocosStudioArmature {
                     const trigId = parseInt(sub.slice(6), 10);
                     if (Number.isInteger(trigId) && trigId >= 1) {
                         if (entry.instance && !entry.instance.destroyed && entry.instance.playing) {
+                            entry.finishing = true;
                             entry.instance.kickTrigger(trigId);
                         } else if (entry.loading) {
                             entry.pendingFinishTrigger = trigId;
@@ -138,9 +142,11 @@ export class MiniCharArmature extends CocosStudioArmature {
 
     _startVfxEntry(entry) {
         entry.wantPlay = true;
+        const wasFinishing = entry.finishing;
+        entry.finishing = false;
         entry.pendingFinishTrigger = 0;
         if (entry.instance && !entry.instance.destroyed) {
-            if (!entry.instance.playing) {
+            if (!entry.instance.playing || wasFinishing) {
                 const parentBone = this.bones?.[entry.parentBoneName] || null;
                 entry.instance.setRootFromBone(parentBone);
                 entry.instance.zOrder = (parentBone?.zOrder ?? 0) + 0.5;
@@ -301,7 +307,8 @@ async function ensureUnitMarker(layer, token) {
         const marker = new MiniCharArmature(assets.json, assets.textures, assets.particles);
         marker.x = MINI_CHARA_X;
         marker.y = getMiniCharaY();
-        marker.scale.set(0.8, 0.2);
+        // Matches JP web_DisplayMiniChar.asm (0x00d336d0..0x00d336f4): scaleX=viewScale(1.0), scaleY=viewScale*0.25.
+        marker.scale.set(1.0, 0.25);
         marker.play('player_marker_01', true);
         layer.addChildAt(marker, 0);
         unitMarkerArmature = marker;

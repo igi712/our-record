@@ -162,7 +162,9 @@ function evalParam(param, frame, normTime, initRand) {
             let v = evalFCurveKeys(param.keys, t, param.bPre, param.bPos);
             if (param.randKeys && param.randKeys.length > 0) {
                 const rv = evalFCurveKeys(param.randKeys, t, param.bPre, param.bPos);
-                v += rv * initRand;
+                // rTyp 1/3: per-frame random jitter (e.g. Ayaka Mariko's glittering sparks)
+                const r = (param.rTyp === 1 || param.rTyp === 3) ? randRange(-1, 1) : initRand;
+                v += rv * r;
             }
             return v;
         }
@@ -270,6 +272,8 @@ function evalColorCurve(col, frame, normTime, rands, out) {
     if (col.g) out[1] *= evalParam(col.g, frame, normTime, rands[2]);
     if (col.b) out[2] *= evalParam(col.b, frame, normTime, rands[3]);
     if (col.a) out[3] *= evalParam(col.a, frame, normTime, rands[4]);
+    // Do not clamp alpha per-curve: artists use dwCl.a > 1 (e.g. 2..10) to boost soft texture alpha
+    // or compensate for Unit.col.a < 1; final fragment Color.a is clamped to [0, 1] in GLSL.
     if (col.brig) {
         const br = evalParam(col.brig, frame, normTime, rands[0]);
         out[0] *= br; out[1] *= br; out[2] *= br;
@@ -420,7 +424,7 @@ function glslBlendColor(tcct, tcat, srcVar) {
         case 2: s += `Color.rgb-=${srcVar}.rgb;\n`; break;
         case 3: s += `Color.rgb=min(Color.rgb,${srcVar}.rgb);\n`; break;
         case 4: s += `Color.rgb=max(Color.rgb,${srcVar}.rgb);\n`; break;
-        case 6: s += `Color.rgb=mix(Color.rgb,${srcVar}.rgb,${srcVar}.a);\n`; break;
+        case 6: s += `Color.rgb=mix(Color.rgb,${srcVar}.rgb,clamp(${srcVar}.a,0.0,1.0));\n`; break;
         default: break;
     }
     switch (tcat) {
@@ -449,6 +453,7 @@ function getSpfxProgram(ptcl) {
         c3 ? `${c3.tcst}_${c3.cscl}_${c3.tcct}_${c3.tcat}_${c3.uvC}_${c3.tbut}_${c3.tbvt}` : 'n',
         pal ? `${pal.patt}_${pal.ppt}_${pal.ebR?1:0}${pal.ebG?1:0}${pal.ebB?1:0}${pal.ebA?1:0}_${pal.oeR?1:0}${pal.oeG?1:0}${pal.oeB?1:0}${pal.oeA?1:0}` : 'n',
         dst ? `${dst.l8?1:0}_${dst.mask?1:0}_${dst.uvSt}_${dst.uvSM}_${dst.tbut}_${dst.tbvt}_${dst.targets.map(t => t ? 1 : 0).join('')}` : 'n',
+        ptcl.type === 12 ? 'mp' : 'n',
         ptcl.dMod,
     ].join('|');
 
@@ -533,13 +538,14 @@ void main(void) {
     // (0x0110a5c8..0x0110a630) inserts it after Color1 (patt=0), Color2 (patt=1), or Color3 (patt=2).
     let palSnippet = '';
     if (pal) {
+        const palOffExpr = ptcl.type === 12 ? '(uPalOffset + vUv5.x)' : 'uPalOffset';
         if (pal.ppt === 9 || pal.ppt === 10) {
             palSnippet += `    { float pL = dot(Color.rgb, vec3(0.3, 0.59, 0.11)); Color.rgb = vec3(pL, pL, pL); }\n`;
         }
-        if (pal.oeR) palSnippet += `    Color.r += uPalOffset;\n`;
-        if (pal.oeG) palSnippet += `    Color.g += uPalOffset;\n`;
-        if (pal.oeB) palSnippet += `    Color.b += uPalOffset;\n`;
-        if (pal.oeA) palSnippet += `    Color.a += uPalOffset;\n`;
+        if (pal.oeR) palSnippet += `    Color.r += ${palOffExpr};\n`;
+        if (pal.oeG) palSnippet += `    Color.g += ${palOffExpr};\n`;
+        if (pal.oeB) palSnippet += `    Color.b += ${palOffExpr};\n`;
+        if (pal.oeA) palSnippet += `    Color.a += ${palOffExpr};\n`;
 
         if (pal.ppt === 0) {
             if (pal.ebR) palSnippet += `    Color.r = texture2D(uTexPal, vec2(clamp(Color.r, 0.0, 1.0), 0.5)).r;\n`;
@@ -594,10 +600,10 @@ void main(void) {
     if (Color.a <= 0.002) discard;
 `;
     if (ptcl.dMod === 0) {
-        frag += `    gl_FragColor = vec4(Color.rgb, 1.0);\n}\n`;
+        frag += `    gl_FragColor = vec4(clamp(Color.rgb, 0.0, 1.0), 1.0);\n}\n`;
     } else {
-        // Premultiply RGB by alpha so PIXI NORMAL/ADD/SCREEN match native SRC_ALPHA blends
-        frag += `    gl_FragColor = vec4(Color.rgb * Color.a, Color.a);\n}\n`;
+        // Clamp RGB to [0,1] before premultiplying by alpha so HDR brig/cscl > 1 matches OpenGL ES pre-blend clamping.
+        frag += `    gl_FragColor = vec4(clamp(Color.rgb, 0.0, 1.0) * Color.a, Color.a);\n}\n`;
     }
 
     const prog = PIXI.Program.from(VERT_SRC, frag);
@@ -605,10 +611,16 @@ void main(void) {
     return prog;
 }
 
-function getPixiState(dMod) {
+function getPixiState(dMod, dFac = 2, is3DMesh = false) {
     const state = new PIXI.State();
     state.depthTest = false;
-    state.culling = false;
+    if (is3DMesh && (dFac === 0 || dFac === 1)) {
+        // DFac: 0=CullBack (show front), 1=CullFront (show back), 2=Both
+        state.culling = true;
+        state.clockwiseFrontFace = (dFac === 1);
+    } else {
+        state.culling = false;
+    }
     if (dMod === 0) {
         state.blend = false;
     } else if (dMod === 2) {
@@ -660,16 +672,77 @@ function pickTexFromSlot(slot, textures, frame, normTime, initRand) {
     return textures[idx] || PIXI.Texture.WHITE;
 }
 
+// --- 3D Perlin Noise (matches SPFXCore::PerlinNoise::Noise for MassItemControl::Update_VectorField<1/2>) ---
+
+const PERLIN_P = new Uint8Array(512);
+(() => {
+    // Standard Ken Perlin 256-entry permutation table
+    const p = [
+        151,160,137,91,90,15,131,13,201,95,96,53,194,233,7,225,140,36,103,30,69,142,8,99,37,240,21,10,23,
+        190,6,148,247,120,234,75,0,26,197,62,94,252,219,203,117,35,11,32,57,177,33,88,237,149,56,87,174,20,
+        125,136,171,168,68,175,74,165,71,134,139,48,27,166,77,146,158,231,83,111,229,122,60,211,133,230,220,
+        105,92,41,55,46,245,40,244,102,143,54,65,25,63,161,1,216,80,73,209,76,132,187,208,89,18,169,200,196,
+        135,130,116,188,159,86,164,100,109,198,173,186,3,64,52,217,226,250,124,123,5,202,38,147,118,126,255,
+        82,85,212,207,206,59,227,47,16,58,17,182,189,28,42,223,183,170,213,119,248,152,2,44,154,163,70,221,
+        153,101,155,167,43,172,9,129,22,39,253,19,98,108,110,79,113,224,232,178,185,112,104,218,246,97,228,
+        251,34,242,193,238,210,144,12,191,179,162,241,81,51,145,235,249,14,239,107,49,192,214,31,181,199,
+        106,157,184,84,204,176,115,121,50,45,127,4,150,254,138,236,205,93,222,114,67,29,24,72,243,141,128,
+        195,78,66,215,61,156,180,
+    ];
+    for (let i = 0; i < 256; i++) { PERLIN_P[i] = p[i]; PERLIN_P[i + 256] = p[i]; }
+})();
+
+function perlinGrad(hash, x, y, z) {
+    const h = hash & 15;
+    const u = h < 8 ? x : y;
+    const v = h < 4 ? y : (h === 12 || h === 14 ? x : z);
+    return ((h & 1) === 0 ? u : -u) + ((h & 2) === 0 ? v : -v);
+}
+
+function perlinNoise3(x, y, z) {
+    const fx = Math.floor(x), fy = Math.floor(y), fz = Math.floor(z);
+    const X = fx & 255, Y = fy & 255, Z = fz & 255;
+    const dx = x - fx, dy = y - fy, dz = z - fz;
+    const u = dx * dx * dx * (dx * (dx * 6 - 15) + 10);
+    const v = dy * dy * dy * (dy * (dy * 6 - 15) + 10);
+    const w = dz * dz * dz * (dz * (dz * 6 - 15) + 10);
+    const A = PERLIN_P[X] + Y, AA = PERLIN_P[A] + Z, AB = PERLIN_P[A + 1] + Z;
+    const B = PERLIN_P[X + 1] + Y, BA = PERLIN_P[B] + Z, BB = PERLIN_P[B + 1] + Z;
+    const g000 = perlinGrad(PERLIN_P[AA], dx, dy, dz);
+    const g100 = perlinGrad(PERLIN_P[BA], dx - 1, dy, dz);
+    const g010 = perlinGrad(PERLIN_P[AB], dx, dy - 1, dz);
+    const g110 = perlinGrad(PERLIN_P[BB], dx - 1, dy - 1, dz);
+    const g001 = perlinGrad(PERLIN_P[AA + 1], dx, dy, dz - 1);
+    const g101 = perlinGrad(PERLIN_P[BA + 1], dx - 1, dy, dz - 1);
+    const g011 = perlinGrad(PERLIN_P[AB + 1], dx, dy - 1, dz - 1);
+    const g111 = perlinGrad(PERLIN_P[BB + 1], dx - 1, dy - 1, dz - 1);
+    const x00 = g000 + u * (g100 - g000);
+    const x10 = g010 + u * (g110 - g010);
+    const x01 = g001 + u * (g101 - g001);
+    const x11 = g011 + u * (g111 - g011);
+    const y0 = x00 + v * (x10 - x00);
+    const y1 = x01 + v * (x11 - x01);
+    return y0 + w * (y1 - y0);
+}
+
 // --- MassParticle Simulation (PrV2 = 12, MPDt) ---
 
 class MassParticleSim {
-    constructor(mp) {
+    constructor(mp, pkgModels) {
         this.mp = mp;
+        this.pkgModels = pkgModels || null;
         this.count = Math.max(1, Math.min(mp.crCt || 1, 256));
         this.items = new Array(this.count);
+        // Deterministic phase offset from FNS seed for vector field noise
+        let seed = (mp.fNS || 12345) >>> 0;
+        const nextSeed = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return (seed & 0xfffff) / 1048575; };
+        this.noiseOffX = nextSeed() * 256;
+        this.noiseOffY = nextSeed() * 256;
+        this.noiseOffZ = nextSeed() * 256;
         const iv = mp.crIv > 0 ? mp.crIv : 0;
         for (let i = 0; i < this.count; i++) {
             this.items[i] = {
+                idx: i,
                 state: 0, // 0=Sleep, 2=Run, 3=Dead
                 time: -i * iv,
                 age: 0,
@@ -706,6 +779,21 @@ class MassParticleSim {
             nx = st * Math.sin(phi); ny = Math.cos(theta); nz = st * Math.cos(phi);
             const r = mp.crA1 + (mp.crA2 - mp.crA1) * Math.cbrt(rand01());
             lx = r * nx; ly = r * ny; lz = r * nz;
+        } else if (crPT === 1 || crPT === 2) {
+            // 1: Model Vertex, 2: Model Surface (SPFXCore::Engine::InitializeMassParameter @ 0x00f0d038)
+            const mdl = this.pkgModels && mp.crMd >= 0 ? this.pkgModels[mp.crMd] : null;
+            if (mdl?.emitterVerts && mdl.emitterVerts.length >= 6) {
+                const vCount = mdl.emitterVerts.length / 6;
+                const vi = (Math.floor(rand01() * vCount)) * 6;
+                lx = mdl.emitterVerts[vi]; ly = mdl.emitterVerts[vi + 1]; lz = mdl.emitterVerts[vi + 2];
+                nx = mdl.emitterVerts[vi + 3]; ny = mdl.emitterVerts[vi + 4]; nz = mdl.emitterVerts[vi + 5];
+            } else if (mdl?.vertices && mdl.vertices.length >= 9) {
+                const vCount = mdl.vertices.length / 9;
+                const vi = (Math.floor(rand01() * vCount)) * 9;
+                lx = mdl.vertices[vi]; ly = mdl.vertices[vi + 1]; lz = mdl.vertices[vi + 2];
+                const len = Math.hypot(lx, ly, lz) || 1;
+                nx = lx / len; ny = ly / len; nz = lz / len;
+            }
         } else if (crPT === 3 || crPT === 4 || crPT === 5) {
             // 3: Rect XY, 4: Rect YZ, 5: Rect XZ
             const sgn = rand01() < 0.5 ? -1 : 1;
@@ -751,8 +839,8 @@ class MassParticleSim {
         ly *= mp.gssY * mp.ggsY;
         lz *= mp.gssZ * mp.ggsZ;
 
-        // Direction (CrDT @ 0x00f0dee4, jump table @ 0x17aefec):
-        // 0=Cone+X, 1=Cone+Y, 2=Cone+Z, 3=Fixed+X, 4=Fixed+Y, 5=Fixed+Z, 6/7=ShapeNormal
+        // Direction (CrDT @ 0x00f0dee4):
+        // 0=Cone+X/None, 1=Cone+Y, 2=Cone+Z, 3=SphereRandom/Outward, 4=Fixed+Y, 5=Fixed+Z, 6/7=ShapeNormal
         let dx = nx, dy = ny, dz = nz;
         if (mp.crDT === 0 || mp.crDT === 1 || mp.crDT === 2) {
             const c1 = Math.cos(mp.ijA1), c2 = Math.cos(mp.ijA2);
@@ -762,8 +850,12 @@ class MassParticleSim {
             if (mp.crDT === 0) { dx = ct; dy = st * Math.sin(phi); dz = st * Math.cos(phi); }
             else if (mp.crDT === 1) { dx = st * Math.sin(phi); dy = ct; dz = st * Math.cos(phi); }
             else { dx = st * Math.cos(phi); dy = st * Math.sin(phi); dz = ct; }
-        } else if (mp.crDT === 3) { dx = 1; dy = 0; dz = 0; }
-        else if (mp.crDT === 4) { dx = 0; dy = 1; dz = 0; }
+        } else if (mp.crDT === 3) {
+            const theta = Math.acos(1 - 2 * rand01());
+            const phi = rand01() * TWO_PI;
+            const st = Math.sin(theta);
+            dx = st * Math.sin(phi); dy = Math.cos(theta); dz = st * Math.cos(phi);
+        } else if (mp.crDT === 4) { dx = 0; dy = 1; dz = 0; }
         else if (mp.crDT === 5) { dx = 0; dy = 0; dz = 1; }
 
         const spd = randRange(mp.msp1, mp.msp2);
@@ -787,18 +879,19 @@ class MassParticleSim {
             it.vz = vx * worldMat[2] + vy * worldMat[6] + vz * worldMat[10];
         }
 
-        const wsX = isLocal ? 1 : (Math.hypot(worldMat[0], worldMat[1], worldMat[2]) || 1);
-        const wsY = isLocal ? 1 : (Math.hypot(worldMat[4], worldMat[5], worldMat[6]) || 1);
-        const wsZ = isLocal ? 1 : (Math.hypot(worldMat[8], worldMat[9], worldMat[10]) || 1);
+        const useParentScl = !isLocal && mp.bLSC;
+        const wsX = useParentScl ? (Math.hypot(worldMat[0], worldMat[1], worldMat[2]) || 1) : 1;
+        const wsY = useParentScl ? (Math.hypot(worldMat[4], worldMat[5], worldMat[6]) || 1) : 1;
+        const wsZ = useParentScl ? (Math.hypot(worldMat[8], worldMat[9], worldMat[10]) || 1) : 1;
 
         const sx = randRange(mp.siX1, mp.siX2);
         it.sx = sx * wsX;
         it.sy = (mp.bScL ? sx : randRange(mp.siY1, mp.siY2)) * wsY;
         it.sz = (mp.bScL ? sx : randRange(mp.siZ1, mp.siZ2)) * wsZ;
 
-        const vsScaleX = (!isLocal && !mp.bISV) ? wsX : 1;
-        const vsScaleY = (!isLocal && !mp.bISV) ? wsY : 1;
-        const vsScaleZ = (!isLocal && !mp.bISV) ? wsZ : 1;
+        const vsScaleX = (useParentScl && !mp.bISV) ? wsX : 1;
+        const vsScaleY = (useParentScl && !mp.bISV) ? wsY : 1;
+        const vsScaleZ = (useParentScl && !mp.bISV) ? wsZ : 1;
         const vsx = randRange(mp.ssX1, mp.ssX2);
         it.vsx = vsx * vsScaleX;
         it.vsy = (mp.bScL ? vsx : randRange(mp.ssY1, mp.ssY2)) * vsScaleY;
@@ -822,6 +915,14 @@ class MassParticleSim {
         const sResY = Math.pow(mp.srY || 1, df);
         const rResZ = Math.pow(mp.rrZ || 1, df);
 
+        const isLocal = mp.bOPT || mp.bFPL;
+        const wsX = isLocal ? 1 : (Math.hypot(worldMat[0], worldMat[1], worldMat[2]) || 1);
+        const wsY = isLocal ? 1 : (Math.hypot(worldMat[4], worldMat[5], worldMat[6]) || 1);
+        const wsZ = isLocal ? 1 : (Math.hypot(worldMat[8], worldMat[9], worldMat[10]) || 1);
+        const freqX = (mp.fFrX * 256) / (mp.fArX || 1);
+        const freqY = (mp.fFrY * 256) / (mp.fArY || 1);
+        const freqZ = (mp.fFrZ * 256) / (mp.fArZ || 1);
+
         for (let i = 0; i < this.count; i++) {
             const it = this.items[i];
             it.time += df;
@@ -843,9 +944,41 @@ class MassParticleSim {
                 continue;
             }
 
-            it.vx = (it.vx + (mp.mvAX + mp.ogaX) * df) * resistX;
-            it.vy = (it.vy + (mp.mvAY + mp.ogaY) * df) * resistY;
-            it.vz = (it.vz + (mp.mvAZ + mp.ogaZ) * df) * resistZ;
+            it.vx = (it.vx + (mp.mvAX * wsX + mp.ogaX) * df) * resistX;
+            it.vy = (it.vy + (mp.mvAY * wsY + mp.ogaY) * df) * resistY;
+            it.vz = (it.vz + (mp.mvAZ * wsZ + mp.ogaZ) * df) * resistZ;
+
+            // Exact JP MassItemControl::Update_VectorField<1/2> (0x01103924 / 0x01103ab8)
+            if (mp.fTyp === 1 && mp.fInf !== 0) {
+                const nx = (freqX * it.x) / wsX + this.noiseOffX;
+                const ny = (freqY * it.y) / wsY + this.noiseOffY;
+                const nz = (freqZ * it.z) / wsZ + this.noiseOffZ;
+                const fx = perlinNoise3(nx, ny + 1, nz + 1);
+                const fy = perlinNoise3(nx + 1, ny, nz + 1);
+                const fz = perlinNoise3(nx + 1, ny + 1, nz);
+                const lenSq = fx * fx + fy * fy + fz * fz;
+                if (lenSq > 1e-5) {
+                    const k = (mp.fInf / 60) * df / Math.sqrt(lenSq);
+                    it.vx += fx * wsX * k;
+                    it.vy += fy * wsY * k;
+                    it.vz += fz * wsZ * k;
+                }
+            } else if (mp.fTyp === 2 && mp.fInf !== 0) {
+                const s150 = 1 / 150;
+                const nx = (it.x * freqX * s150) / wsX + this.noiseOffX;
+                const ny = (it.y * freqY * s150) / wsY + this.noiseOffY;
+                const nz = (it.z * freqZ * s150) / wsZ + this.noiseOffZ;
+                const gx = perlinNoise3(nx + 0.5, ny, nz) - perlinNoise3(nx - 0.5, ny, nz);
+                const gy = perlinNoise3(nx, ny + 0.5, nz) - perlinNoise3(nx, ny - 0.5, nz);
+                const gz = perlinNoise3(nx, ny, nz + 0.5) - perlinNoise3(nx, ny, nz - 0.5);
+                const lenSq = gx * gx + gy * gy + gz * gz;
+                if (lenSq > 1e-5) {
+                    const k = (mp.fInf / 6000) * df / Math.sqrt(lenSq);
+                    it.vx += gx * wsX * k;
+                    it.vy += gy * wsY * k;
+                    it.vz += gz * wsZ * k;
+                }
+            }
 
             it.x += it.vx * df;
             it.y += it.vy * df;
@@ -871,26 +1004,34 @@ class MassParticleSim {
         }
     }
 
-    evalColor(age, out) {
+    evalColor(age, life, out) {
         const mp = this.mp;
+        const effAge = (life > 0 && mp.life > 0) ? age * (mp.life / life) : age;
         const f = mp.coF;
         let i = 0;
-        if (age <= f[0]) {
+        if (effAge <= f[0]) {
             out[0] = mp.coR[0]; out[1] = mp.coG[0]; out[2] = mp.coB[0]; out[3] = mp.coA[0];
             return;
         }
-        if (age >= f[3]) {
+        if (effAge >= f[3]) {
             out[0] = mp.coR[3]; out[1] = mp.coG[3]; out[2] = mp.coB[3]; out[3] = mp.coA[3];
             return;
         }
-        if (age >= f[2]) i = 2;
-        else if (age >= f[1]) i = 1;
+        if (effAge >= f[2]) i = 2;
+        else if (effAge >= f[1]) i = 1;
         const span = f[i + 1] - f[i];
-        const u = span > 1e-5 ? (age - f[i]) / span : 0;
+        const u = span > 1e-5 ? (effAge - f[i]) / span : 0;
         out[0] = mp.coR[i] + (mp.coR[i + 1] - mp.coR[i]) * u;
         out[1] = mp.coG[i] + (mp.coG[i + 1] - mp.coG[i]) * u;
         out[2] = mp.coB[i] + (mp.coB[i + 1] - mp.coB[i]) * u;
         out[3] = mp.coA[i] + (mp.coA[i + 1] - mp.coA[i]) * u;
+    }
+
+    evalPalOffset(age) {
+        const mp = this.mp;
+        if (mp.poTE <= mp.poTB) return mp.poVB;
+        const u = Math.max(0, Math.min(1, (age - mp.poTB) / (mp.poTE - mp.poTB)));
+        return mp.poVB + (mp.poBE - mp.poVB) * u;
     }
 }
 
@@ -905,20 +1046,27 @@ class ParticleRenderBatch {
             : (ptcl.type === 2 && pkgModels ? (pkgModels[ptcl.modelIdx || 0] || null) : null);
         const isModelMesh = (ptcl.type === 13 || ptcl.type === 2) && this.meshData?.vertices && this.meshData?.indices;
         const isSimple4Quad = ptcl.type === 11 && ptcl.simple && (ptcl.simple.uvT === 1 || ptcl.simple.uvT === 2);
+        const isRing = ptcl.type === 6 && ptcl.ring;
+        const ringSegs = isRing ? Math.max(3, ptcl.ring.ptCn || 16) : 0;
+        const ringRows = isRing ? (ptcl.ring.bECE ? 3 : 2) : 0;
         this.maxVerts = ptcl.type === 12
             ? Math.max(4, (ptcl.mass?.crCt || 1) * 4)
             : (isModelMesh
                 ? this.meshData.vertices.length / 9
-                : (ptcl.type === 7 || ptcl.type === 8
-                    ? Math.max(4, (ptcl.polyline?.ptCn || 8) * 2)
-                    : (isSimple4Quad ? 16 : 4)));
+                : (isRing
+                    ? (ringSegs + 1) * ringRows
+                    : (ptcl.type === 7 || ptcl.type === 8
+                        ? Math.max(4, (ptcl.polyline?.ptCn || 8) * 2)
+                        : (isSimple4Quad ? 16 : 4))));
         this.maxIndices = ptcl.type === 12
             ? Math.max(6, (ptcl.mass?.crCt || 1) * 6)
             : (isModelMesh
                 ? this.meshData.indices.length
-                : (ptcl.type === 7 || ptcl.type === 8
-                    ? Math.max(6, ((ptcl.polyline?.ptCn || 8) - 1) * 6)
-                    : (isSimple4Quad ? 24 : 6)));
+                : (isRing
+                    ? ringSegs * (ringRows - 1) * 6
+                    : (ptcl.type === 7 || ptcl.type === 8
+                        ? Math.max(6, ((ptcl.polyline?.ptCn || 8) - 1) * 6)
+                        : (isSimple4Quad ? 24 : 6))));
 
         this.posArr = new Float32Array(this.maxVerts * 2);
         this.uvArr = new Float32Array(this.maxVerts * 2);
@@ -931,6 +1079,18 @@ class ParticleRenderBatch {
         // Pre-populate quad indices for Quad / Simple / Mass
         if (isModelMesh) {
             this.idxArr.set(this.meshData.indices);
+        } else if (isRing) {
+            let ii = 0;
+            for (let s = 0; s < ringSegs; s++) {
+                for (let r = 0; r < ringRows - 1; r++) {
+                    const v0 = s * ringRows + r;
+                    const v1 = v0 + 1;
+                    const v2 = (s + 1) * ringRows + r;
+                    const v3 = v2 + 1;
+                    this.idxArr[ii++] = v0; this.idxArr[ii++] = v1; this.idxArr[ii++] = v2;
+                    this.idxArr[ii++] = v1; this.idxArr[ii++] = v3; this.idxArr[ii++] = v2;
+                }
+            }
         } else if (ptcl.type === 7 || ptcl.type === 8) {
             const segs = (this.maxVerts >> 1) - 1;
             for (let i = 0; i < segs; i++) {
@@ -979,7 +1139,7 @@ class ParticleRenderBatch {
 
         const program = getSpfxProgram(ptcl);
         this.shader = new PIXI.Shader(program, this.uniforms);
-        this.state = getPixiState(ptcl.dMod);
+        this.state = getPixiState(ptcl.dMod, ptcl.dFac, isModelMesh);
         this.mesh = new PIXI.Mesh(this.geometry, this.shader, this.state);
         this.mesh.zIndex = ptcl.dPri || 0;
         this.mesh.visible = false;
@@ -1002,7 +1162,23 @@ class ParticleRenderBatch {
             rot: initParamRand(u.rot),
         }));
 
-        this.massSim = ptcl.type === 12 && ptcl.mass ? new MassParticleSim(ptcl.mass) : null;
+        this.massSim = ptcl.type === 12 && ptcl.mass ? new MassParticleSim(ptcl.mass, pkgModels) : null;
+        if (isRing) {
+            const rg = ptcl.ring;
+            this.ringRands = {
+                rad: initParamRand(rg.rad), wid: initParamRand(rg.wid), widI: initParamRand(rg.widI), widO: initParamRand(rg.widO),
+                hei: initParamRand(rg.hei), heiI: initParamRand(rg.heiI), heiO: initParamRand(rg.heiO),
+                colC: initColorRand(rg.colC), colI: initColorRand(rg.colI), colO: initColorRand(rg.colO),
+            };
+        }
+        if (this.meshData?.falloff) {
+            const fo = this.meshData.falloff;
+            this.foRands = {
+                colB: initColorRand(fo.colB), colE: initColorRand(fo.colE),
+                coeff: initParamRand(fo.coeff), offset: initParamRand(fo.offset),
+                dir: initAxis3Rand(fo.dir),
+            };
+        }
         this.atlasStartOffset = (ptcl.quad?.bAt1 && ptcl.quad?.atRS) ? Math.floor(rand01() * (ptcl.quad.atE1 || 1)) : 0;
         this.trailHistory = (ptcl.type === 7 || ptcl.type === 8) ? [] : null;
         if (ptcl.polyline) {
@@ -1101,17 +1277,18 @@ class ParticleRenderBatch {
             for (let i = 0; i < this.massSim.count; i++) {
                 const it = this.massSim.items[i];
                 if (it.state !== 2) continue;
-                this.massSim.evalColor(it.age, pCol);
+                this.massSim.evalColor(it.age, it.life, pCol);
                 const r = cr * pCol[0], g = cg * pCol[1], b = cb * pCol[2], a = ca * pCol[3];
                 if (a <= 0.002) continue;
 
+                const palOff = this.massSim.evalPalOffset(it.age);
                 const hw = mp.bszX * 0.5 * it.sx * localSclX * dwSz[0] * PX_PER_UNIT;
                 const hh = mp.bszY * 0.5 * it.sy * localSclY * dwSz[1] * PX_PER_UNIT;
                 if (hw <= 0.01 && hh <= 0.01) continue;
 
                 let pxW, pyW;
                 if (isLocal) {
-                    const lx = it.x + dwPs[0], ly = it.y + dwPs[1], lz = it.z + dwPs[2];
+                    const lx = it.x * dwSz[0] + dwPs[0], ly = it.y * dwSz[1] + dwPs[1], lz = it.z * dwSz[2] + dwPs[2];
                     pxW = lx * worldMat[0] + ly * worldMat[4] + lz * worldMat[8] + worldMat[12];
                     pyW = lx * worldMat[1] + ly * worldMat[5] + lz * worldMat[9] + worldMat[13];
                 } else {
@@ -1152,6 +1329,8 @@ class ParticleRenderBatch {
                 this.uvArr[p2 + 6] = u1; this.uvArr[p2 + 7] = v1;
 
                 for (let k = 0; k < 4; k++) {
+                    this.uv5Arr[(vi + k) * 2]     = palOff;
+                    this.uv5Arr[(vi + k) * 2 + 1] = 0;
                     this.colArr[c4 + k * 4]     = r;
                     this.colArr[c4 + k * 4 + 1] = g;
                     this.colArr[c4 + k * 4 + 2] = b;
@@ -1268,10 +1447,17 @@ class ParticleRenderBatch {
                     ];
                 }
                 const vCount = vtx.length >> 2;
+                let m = worldMat;
+                if (dwRt[0] !== 0 || dwRt[1] !== 0 || dwRt[2] !== 0) {
+                    const rMat = new Float32Array(16);
+                    buildRotMat(dwRt[0], dwRt[1], dwRt[2], 4, rMat);
+                    m = new Float32Array(16);
+                    mat4Mul(rMat, worldMat, m);
+                }
                 for (let k = 0; k < vCount; k++) {
                     const lx = vtx[k * 4], ly = vtx[k * 4 + 1];
-                    const wx = lx * worldMat[0] + ly * worldMat[4] + worldMat[12];
-                    const wy = lx * worldMat[1] + ly * worldMat[5] + worldMat[13];
+                    const wx = lx * m[0] + ly * m[4] + m[12];
+                    const wy = lx * m[1] + ly * m[5] + m[13];
                     this.posArr[k * 2]     = wx * PX_PER_UNIT;
                     this.posArr[k * 2 + 1] = -wy * PX_PER_UNIT;
                     this.uvArr[k * 2]      = vtx[k * 4 + 2];
@@ -1281,9 +1467,77 @@ class ParticleRenderBatch {
                 }
                 activeIndices = (vCount >> 2) * 6;
             }
+        } else if (ptcl.type === 6 && ptcl.ring && this.ringRands) {
+            // RingParticle (PrV2 = 6, e.g. Tsukasa Amane)
+            const rg = ptcl.ring;
+            const rr = this.ringRands;
+            if (ca > 0.002) {
+                const segs = Math.max(3, rg.ptCn || 16);
+                const rad = evalParam(rg.rad, frame, normTime, rr.rad);
+                const wid = evalParam(rg.wid, frame, normTime, rr.wid);
+                const hei = evalParam(rg.hei, frame, normTime, rr.hei);
+                const colC = [1, 1, 1, 1], colI = [1, 1, 1, 1], colO = [1, 1, 1, 1];
+                if (rg.colC) evalColorCurve(rg.colC, frame, normTime, rr.colC, colC);
+                if (rg.colI) evalColorCurve(rg.colI, frame, normTime, rr.colI, colI);
+                if (rg.colO) evalColorCurve(rg.colO, frame, normTime, rr.colO, colO);
+
+                let m = worldMat;
+                if (dwRt[0] !== 0 || dwRt[1] !== 0 || dwRt[2] !== 0) {
+                    const rMat = new Float32Array(16);
+                    buildRotMat(dwRt[0], dwRt[1], dwRt[2], 4, rMat);
+                    m = new Float32Array(16);
+                    mat4Mul(rMat, worldMat, m);
+                }
+
+                const rows = rg.bECE ? 3 : 2;
+                let rVals, zVals, cVals, vVals;
+                if (rg.bECE) {
+                    const widI = evalParam(rg.widI, frame, normTime, rr.widI);
+                    const widO = evalParam(rg.widO, frame, normTime, rr.widO);
+                    const heiI = evalParam(rg.heiI, frame, normTime, rr.heiI);
+                    const heiO = evalParam(rg.heiO, frame, normTime, rr.heiO);
+                    rVals = [Math.max(0, rad - wid * 0.5 - widI), rad, rad + wid * 0.5 + widO];
+                    zVals = [heiI, hei, heiO];
+                    cVals = [colI, colC, colO];
+                    vVals = [0, 0.5, 1];
+                } else {
+                    rVals = [Math.max(0, rad - wid * 0.5), rad + wid * 0.5];
+                    zVals = [-hei * 0.5, hei * 0.5];
+                    cVals = [colI, colO];
+                    vVals = [0, 1];
+                }
+
+                // RingParticle lies in local XY plane (radius in XY, height along Z) before dwRt/worldMat
+                let vi = 0;
+                for (let s = 0; s <= segs; s++) {
+                    const u = s / segs;
+                    const ang = u * TWO_PI;
+                    const caA = Math.cos(ang), saA = Math.sin(ang);
+                    for (let r = 0; r < rows; r++) {
+                        const lx = (caA * rVals[r]) * dwSz[0] + dwPs[0];
+                        const ly = (saA * rVals[r]) * dwSz[1] + dwPs[1];
+                        const lz = zVals[r] * dwSz[2] + dwPs[2];
+                        const wx = lx * m[0] + ly * m[4] + lz * m[8] + m[12];
+                        const wy = lx * m[1] + ly * m[5] + lz * m[9] + m[13];
+                        this.posArr[vi * 2]     = wx * PX_PER_UNIT;
+                        this.posArr[vi * 2 + 1] = -wy * PX_PER_UNIT;
+                        this.uvArr[vi * 2]      = rg.bTcR ? vVals[r] : u;
+                        this.uvArr[vi * 2 + 1]  = rg.bTcR ? u : vVals[r];
+                        const rc = cVals[r];
+                        this.colArr[vi * 4]     = cr * rc[0];
+                        this.colArr[vi * 4 + 1] = cg * rc[1];
+                        this.colArr[vi * 4 + 2] = cb * rc[2];
+                        this.colArr[vi * 4 + 3] = ca * rc[3];
+                        vi++;
+                    }
+                }
+                activeIndices = segs * (rows - 1) * 6;
+            }
         } else if ((ptcl.type === 13 || ptcl.type === 2) && this.meshData?.vertices && this.meshData?.indices) {
             if (ca > 0.002) {
                 const verts = this.meshData.vertices;
+                const norms = this.meshData.normals;
+                const fo = this.meshData.falloff;
                 const bUv1 = this.meshData.uv1;
                 const bUv2 = this.meshData.uv2;
                 const bUv3 = this.meshData.uv3;
@@ -1296,6 +1550,33 @@ class ParticleRenderBatch {
                     buildRotMat(dwRt[0], dwRt[1], dwRt[2], 4, rMat);
                     m = new Float32Array(16);
                     mat4Mul(rMat, worldMat, m);
+                }
+                // Precompute Fresnel/Falloff parameters (BuiltInModelParticleUnit::ExecuteDraw @ 0x00faedbc)
+                let foActive = false;
+                let foCB, foCE, foCoeff = 1, foOff = 0, foDirX = 0, foDirY = 0, foDirZ = 1, foInvert = false;
+                if (fo && norms && this.foRands) {
+                    foActive = true;
+                    foCB = [1, 1, 1, 1]; foCE = [1, 1, 1, 1];
+                    if (fo.colB) evalColorCurve(fo.colB, frame, normTime, this.foRands.colB, foCB);
+                    if (fo.colE) evalColorCurve(fo.colE, frame, normTime, this.foRands.colE, foCE);
+                    if (fo.coeff) foCoeff = evalParam(fo.coeff, frame, normTime, this.foRands.coeff);
+                    if (fo.offset) foOff = evalParam(fo.offset, frame, normTime, this.foRands.offset);
+                    foInvert = (fo.type === 2 || fo.type === 4);
+                    if ((fo.type === 3 || fo.type === 4) && fo.dir) {
+                        const fd = [0, 0, 0];
+                        evalAxis3(fo.dir, frame, normTime, this.foRands.dir, fd, 0);
+                        const sx = Math.sin(fd[0]), cx = Math.cos(fd[0]);
+                        const sy = Math.sin(fd[1]), cy = Math.cos(fd[1]);
+                        const sz = Math.sin(fd[2]), cz = Math.cos(fd[2]);
+                        const vx = -(sz * sx + cz * cx * sy);
+                        const vy = cz * sx - sz * cx * sy;
+                        const vz = -cx * cy;
+                        const tx = vx * m[0] + vy * m[4] + vz * m[8];
+                        const ty = vx * m[1] + vy * m[5] + vz * m[9];
+                        const tz = vx * m[2] + vy * m[6] + vz * m[10];
+                        const tl = Math.hypot(tx, ty, tz) || 1;
+                        foDirX = tx / tl; foDirY = ty / tl; foDirZ = tz / tl;
+                    }
                 }
                 for (let i = 0; i < vCount; i++) {
                     const vi = i * 9;
@@ -1319,10 +1600,25 @@ class ParticleRenderBatch {
                     this.uv34Arr[i * 4 + 3] = bUv4 ? bUv4[i * 2 + 1] : v0;
                     this.uv5Arr[i * 2]      = bUv5 ? bUv5[i * 2] : u0;
                     this.uv5Arr[i * 2 + 1]  = bUv5 ? bUv5[i * 2 + 1] : v0;
-                    this.colArr[i * 4]     = cr * verts[vi + 5];
-                    this.colArr[i * 4 + 1] = cg * verts[vi + 6];
-                    this.colArr[i * 4 + 2] = cb * verts[vi + 7];
-                    this.colArr[i * 4 + 3] = ca * verts[vi + 8];
+                    let fr = 1, fg = 1, fb = 1, fa = 1;
+                    if (foActive) {
+                        const nx = norms[i * 3], ny = norms[i * 3 + 1], nz = norms[i * 3 + 2];
+                        const wnx = nx * m[0] + ny * m[4] + nz * m[8];
+                        const wny = nx * m[1] + ny * m[5] + nz * m[9];
+                        const wnz = nx * m[2] + ny * m[6] + nz * m[10];
+                        const nl = Math.hypot(wnx, wny, wnz) || 1;
+                        let dotVal = Math.abs((wnx * foDirX + wny * foDirY + wnz * foDirZ) / nl);
+                        if (foInvert) dotVal = 1 - dotVal;
+                        const rate = Math.max(0, Math.min(1, Math.pow(dotVal, foCoeff) + foOff));
+                        fr = foCB[0] + (foCE[0] - foCB[0]) * rate;
+                        fg = foCB[1] + (foCE[1] - foCB[1]) * rate;
+                        fb = foCB[2] + (foCE[2] - foCB[2]) * rate;
+                        fa = foCB[3] + (foCE[3] - foCB[3]) * rate;
+                    }
+                    this.colArr[i * 4]     = cr * verts[vi + 5] * fr;
+                    this.colArr[i * 4 + 1] = cg * verts[vi + 6] * fg;
+                    this.colArr[i * 4 + 2] = cb * verts[vi + 7] * fb;
+                    this.colArr[i * 4 + 3] = ca * verts[vi + 8] * fa;
                 }
                 activeIndices = this.meshData.indices.length;
             }
@@ -1397,7 +1693,9 @@ class ParticleRenderBatch {
                     this.uv12Arr[i4 + 2] = u0; this.uv12Arr[i4 + 3] = v0;
                     this.uv34Arr[i4] = u0; this.uv34Arr[i4 + 1] = v0;
                     this.uv34Arr[i4 + 2] = u0; this.uv34Arr[i4 + 3] = v0;
-                    this.uv5Arr[i * 2] = u0; this.uv5Arr[i * 2 + 1] = v0;
+                    if (ptcl.type !== 12) {
+                        this.uv5Arr[i * 2] = u0; this.uv5Arr[i * 2 + 1] = v0;
+                    }
                 }
             }
             this.geometry.getBuffer('aVertexPosition').update();
@@ -1425,14 +1723,18 @@ class ParticleRenderBatch {
 // --- UnitInstance & TimelineInstance ---
 
 class UnitInstance {
-    constructor(spfxInst, unitDef, parentUnit, life, speed, apCd, apCl, initTime) {
+    constructor(spfxInst, unitDef, parentUnit, life, speed, apCd, apCl, initTime, apbS = true, apbR = true, apbT = true) {
         this.spfxInst = spfxInst;
         this.def = unitDef;
         this.parent = parentUnit;
         this.life = life; // <= 0 means infinite
         this.speed = speed || 1;
-        this.apCd = apCd; // 0=None, 1=Always, 2=CreateTime, 3=EachParameter
+        // Native JP UnitInstance (0x00f2b690..0x00f4d754): 0=None, 1=CreateTime, 2=Always, 3=EachParameter
+        this.apCd = apCd;
         this.apCl = apCl;
+        this.apbS = apbS;
+        this.apbR = apbR;
+        this.apbT = apbT;
         this.frame = initTime || 0;
         this.alive = true;
         this.killEmission = false;
@@ -1441,6 +1743,9 @@ class UnitInstance {
         this.rotRand = initAxis3Rand(unitDef.rot);
         this.posRand = initAxis3Rand(unitDef.pos);
         this.colRand = initColorRand(unitDef.col);
+        this.graGRand = initAxis3Rand(unitDef.graG);
+        this.graLRand = initAxis3Rand(unitDef.graL);
+        this.resRand = initAxis3Rand(unitDef.res);
 
         this.localMat = mat4Identity(new Float32Array(16));
         this.worldMat = mat4Identity(new Float32Array(16));
@@ -1448,9 +1753,13 @@ class UnitInstance {
         this.snapParentCol = new Float32Array(parentUnit ? parentUnit.color : [1, 1, 1, 1]);
         this.color = new Float32Array([1, 1, 1, 1]);
 
-        // Initial spawn offset/velocity from emitter
+        // Initial spawn offset/velocity & integrated physics (UnitInstance::UpdateTransform @ 0x00eeb80c)
         this.spawnOffset = [0, 0, 0];
         this.spawnVel = [0, 0, 0];
+        this.vGravG = [0, 0, 0];
+        this.pGravG = [0, 0, 0];
+        this.vGravL = [0, 0, 0];
+        this.pVel = [0, 0, 0];
 
         // Emitter state (delayed on-create spawns + continuous GeTI timers)
         this.pendingSpawns = [];
@@ -1498,6 +1807,30 @@ class UnitInstance {
 
         const normTime = this.life > 0 ? Math.max(0, Math.min(1, this.frame / this.life)) : 0;
 
+        // Evaluate GraG, GraL, Res (UnitInstance::UpdateTransform @ 0x00eeb80c)
+        if (this.def.graG) {
+            const g = [0, 0, 0];
+            evalAxis3(this.def.graG, this.frame, normTime, this.graGRand, g, 0);
+            this.vGravG[0] += g[0] * step;
+            this.vGravG[1] += g[1] * step;
+            this.vGravG[2] += g[2] * step;
+            this.pGravG[0] += this.vGravG[0] * step;
+            this.pGravG[1] += this.vGravG[1] * step;
+            this.pGravG[2] += this.vGravG[2] * step;
+        }
+        if (this.def.graL) {
+            const gl = [0, 0, 0];
+            evalAxis3(this.def.graL, this.frame, normTime, this.graLRand, gl, 0);
+            this.vGravL[0] += gl[0] * step;
+            this.vGravL[1] += gl[1] * step;
+            this.vGravL[2] += gl[2] * step;
+        }
+        const res = [1, 1, 1];
+        if (this.def.res) evalAxis3(this.def.res, this.frame, normTime, this.resRand, res, 1);
+        this.pVel[0] += (this.vGravL[0] + this.spawnVel[0]) * step * res[0];
+        this.pVel[1] += (this.vGravL[1] + this.spawnVel[1]) * step * res[1];
+        this.pVel[2] += (this.vGravL[2] + this.spawnVel[2]) * step * res[2];
+
         // Evaluate Pos, Rot, Scl, Col
         const scl = [1, 1, 1];
         const rot = [0, 0, 0];
@@ -1506,25 +1839,49 @@ class UnitInstance {
         evalAxis3(this.def.rot, this.frame, normTime, this.rotRand, rot, 0);
         evalAxis3(this.def.pos, this.frame, normTime, this.posRand, pos, 0);
 
-        // Apply spawn offset + velocity
-        pos[0] += this.spawnOffset[0] + this.spawnVel[0] * this.frame;
-        pos[1] += this.spawnOffset[1] + this.spawnVel[1] * this.frame;
-        pos[2] += this.spawnOffset[2] + this.spawnVel[2] * this.frame;
+        // Apply spawn offset + integrated velocity/local gravity
+        pos[0] += this.spawnOffset[0] + this.pVel[0];
+        pos[1] += this.spawnOffset[1] + this.pVel[1];
+        pos[2] += this.spawnOffset[2] + this.pVel[2];
 
         buildLocalMat(scl[0], scl[1], scl[2], rot[0], rot[1], rot[2], pos[0], pos[1], pos[2], this.def.rotO, this.def.trsO, this.localMat);
 
-        const parentMat = (this.apCd === 0)
-            ? this.spfxInst.rootMat
-            : (this.apCd === 1
-                ? (this.parent ? this.parent.worldMat : this.spfxInst.rootMat)
-                : this.snapParentMat);
+        // ApCd: 0=None, 1=CreateTime, 2=Always, 3=EachParameter (UnitInstance @ 0x00f4b904..0x00f4d754)
+        let parentMat;
+        if (this.apCd === 0) {
+            parentMat = this.spfxInst.rootMat;
+        } else if (this.apCd === 2) {
+            if (this.parent) {
+                if (this.parent.alive) this.snapParentMat.set(this.parent.worldMat);
+                parentMat = this.snapParentMat;
+            } else {
+                parentMat = this.spfxInst.rootMat;
+            }
+        } else if (this.apCd === 3) {
+            const liveP = (this.parent && this.parent.alive) ? this.parent.worldMat : this.snapParentMat;
+            const snapP = this.snapParentMat;
+            const pm = new Float32Array(this.apbR || this.apbS ? liveP : snapP);
+            if (!this.apbT) {
+                pm[12] = snapP[12]; pm[13] = snapP[13]; pm[14] = snapP[14];
+            } else {
+                pm[12] = liveP[12]; pm[13] = liveP[13]; pm[14] = liveP[14];
+            }
+            parentMat = pm;
+        } else {
+            parentMat = this.snapParentMat;
+        }
         mat4Mul(this.localMat, parentMat, this.worldMat);
+        // Global gravity is added in world space after parent matrix multiplication
+        this.worldMat[12] += this.pGravG[0];
+        this.worldMat[13] += this.pGravG[1];
+        this.worldMat[14] += this.pGravG[2];
 
         evalColorCurve(this.def.col, this.frame, normTime, this.colRand, this.color);
-        if (this.apCl === 1) {
-            const pc = this.parent ? this.parent.color : [1, 1, 1, 1];
+        // Native JP apCl matches apCd: 0=None, 1=CreateTime (snapshot), 2=Always (live parent)
+        if (this.apCl === 2) {
+            const pc = (this.parent && this.parent.alive) ? this.parent.color : this.snapParentCol;
             this.color[0] *= pc[0]; this.color[1] *= pc[1]; this.color[2] *= pc[2]; this.color[3] *= pc[3];
-        } else if (this.apCl === 2) {
+        } else if (this.apCl === 1) {
             this.color[0] *= this.snapParentCol[0]; this.color[1] *= this.snapParentCol[1];
             this.color[2] *= this.snapParentCol[2]; this.color[3] *= this.snapParentCol[3];
         }
@@ -1573,15 +1930,21 @@ class UnitInstance {
             let childSpeed = 1;
             if (g.ovLf === 1 && this.life > 0) {
                 childLife = Math.max(1, this.life - this.frame);
-                if (g.bLfS && targetDef.life > 0) childSpeed = targetDef.life / childLife;
+                if (g.bLfS && targetDef.life > 0) {
+                    childSpeed = targetDef.life / childLife;
+                    childLife = targetDef.life;
+                }
             } else if (g.ovLf === 2) {
                 childLife = g.lif + (g.lifR > 0 ? Math.floor(rand01() * (g.lifR + 1)) : 0);
-                if (g.bLfS && targetDef.life > 0 && childLife > 0) childSpeed = targetDef.life / childLife;
+                if (g.bLfS && targetDef.life > 0 && childLife > 0) {
+                    childSpeed = targetDef.life / childLife;
+                    childLife = targetDef.life;
+                }
             } else if (g.ovLf === 3) {
                 childLife = -1; // Bound to parent / infinite until killed
             }
 
-            const child = new UnitInstance(this.spfxInst, targetDef, this, childLife, childSpeed, g.apCd, g.apCl, g.ust);
+            const child = new UnitInstance(this.spfxInst, targetDef, this, childLife, childSpeed, g.apCd, g.apCl, g.ust, g.apbS, g.apbR, g.apbT);
 
             // Compute emitter shape spawn offset & injection velocity
             const spd = evalParam(em.ijSp, this.frame, normTime, initParamRand(em.ijSp));
@@ -1626,10 +1989,10 @@ class UnitInstance {
                     if (spd !== 0) child.spawnVel[1] = spd;
                 }
             } else if (em.type === 3 || em.type === 4) {
-                // Cone / Disk emitter
+                // Cone / Disk emitter (area-uniform radius in [rI, rO])
                 const rI = evalParam(em.radI, this.frame, normTime, initParamRand(em.radI));
                 const rO = evalParam(em.radO, this.frame, normTime, initParamRand(em.radO));
-                const r = randRange(rI, rO);
+                const r = Math.sqrt(Math.max(0, rI * rI + (rO * rO - rI * rI) * rand01()));
                 const theta = rand01() * TWO_PI;
                 child.spawnOffset[0] = Math.cos(theta) * r;
                 child.spawnOffset[2] = Math.sin(theta) * r;
@@ -1643,24 +2006,62 @@ class UnitInstance {
                     child.spawnVel[2] = Math.sin(theta) * Math.sin(ang) * spd;
                 }
             } else if (em.type === 6) {
-                // Cylinder emitter
+                // CylinderModelEmitter (uses Pnts if present, else parametric cylinder)
                 const r = evalParam(em.radO, this.frame, normTime, initParamRand(em.radO));
                 const h = evalParam(em.len, this.frame, normTime, initParamRand(em.len));
-                const theta = rand01() * TWO_PI;
-                child.spawnOffset[0] = Math.cos(theta) * r;
-                child.spawnOffset[1] = (rand01() - 0.5) * h;
-                child.spawnOffset[2] = Math.sin(theta) * r;
-                if (spd !== 0) {
-                    child.spawnVel[0] = Math.cos(theta) * spd;
-                    child.spawnVel[2] = Math.sin(theta) * spd;
+                if (em.pnts && em.pnts.length >= 6) {
+                    const vCount = em.pnts.length / 6;
+                    const idx = em.gnPT === 1 ? (this.emitSeqIdx++ % vCount) : Math.floor(rand01() * vCount);
+                    const vi = idx * 6;
+                    const vx = em.pnts[vi] * r, vy = em.pnts[vi + 1] * h, vz = em.pnts[vi + 2] * r;
+                    if (em.gnCT !== 0) {
+                        child.spawnOffset[0] = vx; child.spawnOffset[1] = vy; child.spawnOffset[2] = vz;
+                    }
+                    if (spd !== 0) {
+                        if (em.gnCT === 1) {
+                            child.spawnVel[0] = em.pnts[vi + 3] * spd;
+                            child.spawnVel[1] = em.pnts[vi + 4] * spd;
+                            child.spawnVel[2] = em.pnts[vi + 5] * spd;
+                        } else {
+                            const len = Math.hypot(vx, vy, vz) || 1;
+                            child.spawnVel[0] = (vx / len) * spd;
+                            child.spawnVel[1] = (vy / len) * spd;
+                            child.spawnVel[2] = (vz / len) * spd;
+                        }
+                    }
+                } else {
+                    const theta = rand01() * TWO_PI;
+                    child.spawnOffset[0] = Math.cos(theta) * r;
+                    child.spawnOffset[1] = (rand01() - 0.5) * h;
+                    child.spawnOffset[2] = Math.sin(theta) * r;
+                    if (spd !== 0) {
+                        child.spawnVel[0] = Math.cos(theta) * spd;
+                        child.spawnVel[2] = Math.sin(theta) * spd;
+                    }
                 }
             } else if (em.type === 9) {
-                // Plane emitter
+                // PlaneModelEmitter: lies on XZ plane (y=0) before LRot (e.g. Ryo's LRot.x=90 deg tilts XZ->XY)
                 const sz = [1, 1, 1];
                 evalAxis3(em.size, this.frame, normTime, [0, 0, 0], sz, 1);
-                child.spawnOffset[0] = (rand01() - 0.5) * sz[0];
-                child.spawnOffset[1] = (rand01() - 0.5) * sz[1];
-                child.spawnVel[1] = spd;
+                if (em.pnts && em.pnts.length >= 6) {
+                    const vCount = em.pnts.length / 6;
+                    const idx = em.gnPT === 1 ? (this.emitSeqIdx++ % vCount) : Math.floor(rand01() * vCount);
+                    const vi = idx * 6;
+                    const vx = em.pnts[vi] * sz[0], vy = em.pnts[vi + 1] * sz[2], vz = em.pnts[vi + 2] * sz[1];
+                    if (em.gnCT !== 0) {
+                        child.spawnOffset[0] = vx; child.spawnOffset[1] = vy; child.spawnOffset[2] = vz;
+                    }
+                    if (spd !== 0) {
+                        child.spawnVel[0] = em.pnts[vi + 3] * spd;
+                        child.spawnVel[1] = em.pnts[vi + 4] * spd;
+                        child.spawnVel[2] = em.pnts[vi + 5] * spd;
+                    }
+                } else {
+                    child.spawnOffset[0] = (rand01() - 0.5) * sz[0];
+                    child.spawnOffset[1] = 0;
+                    child.spawnOffset[2] = (rand01() - 0.5) * sz[1];
+                    child.spawnVel[1] = spd;
+                }
             } else if (spd !== 0) {
                 child.spawnVel[1] = spd;
             }
@@ -1800,7 +2201,7 @@ export class SPFXInstance extends PIXI.Container {
                         const uDef = this.pkg.units[it.tgtI];
                         // LCT 3 = infinite / bound to timeline; otherwise use EdFr - StFr or uDef.life
                         const uLife = (it.lct === 3 || def.len < 0) ? -1 : (uDef.life > 0 ? uDef.life : (it.edFr - it.stFr));
-                        const unit = new UnitInstance(this, uDef, null, uLife, 1, 1, 1, 0);
+                        const unit = new UnitInstance(this, uDef, null, uLife, 1, 2, 1, 0);
                         this.activeUnits.push(unit);
                     }
                 }
