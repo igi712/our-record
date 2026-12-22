@@ -1,37 +1,47 @@
 # our-record
-Magia Record Live2D home viewer. No build step: it's plain HTML and JS, and `index.html` links to the viewer, homescreen, quotes, and sound mode.
 
-## [main hub](https://igi712.github.io/our-record/)
-[**Homescreen**](https://igi712.github.io/our-record/quotes.html#/MyPage)  
-View the Magia Record homescreen  
-[**Quotes**](https://igi712.github.io/our-record/quotes.html)  
-Play quotes for each playable unit  
-[**Sound Mode**](https://igi712.github.io/our-record/sound.html)  
-Play the OST  
-[**Live2D Viewer**](https://igi712.github.io/our-record/viewer.html)  
-View Live2D models for each playable units  
+Unofficial web viewer and partial UI port of *Magia Record*, written in plain HTML, CSS, and JS with no build step.
 
-Attach `?id=1001` to the end of the Homescreen and Quotes pages, and replace with the character's ID of your choice to view them quickly. Character IDs can be found by going to the [Magia Record Wiki](https://magireco.fandom.com/wiki/Magia_Record_English_Wiki) and going to the page of your character. Also helpful might be [this page](https://magireco.fandom.com/wiki/Category:Magical_Girl_by_ID) which lists characters in order by their ID.
+Live site: [igi712.github.io/our-record](https://igi712.github.io/our-record/)
 
-> `1XXX` is main story characters original to the Magia Record game.  
-> `2XXX` is characters from the original anime (including Nagisa).  
-> `3XXX` is side story characters original to the Magia Record game.  
-> `4XXX` is crossover characters, including from other branches of the Madoka franchise as well as non-Madoka characters.
+## Pages
 
-[Puella Magi Wiki — units by ID](https://wiki.puella-magi.net/Category:Magia_Record_Units_by_ID)
+- [**Homescreen**](https://igi712.github.io/our-record/magica/index.html#/MyPage): Switch your favorite unit, outfit, and animated background, or open Camera mode and volume settings.
+- [**Quests**](https://igi712.github.io/our-record/magica/index.html#/MainQuest): Browse quest maps and play episodes from [Main Story](https://igi712.github.io/our-record/magica/index.html#/MainQuest) (Arc 1, Arc 2, and Puella Historia), [Another Story](https://igi712.github.io/our-record/magica/index.html#/SubQuest), [Magical Girl Story](https://igi712.github.io/our-record/magica/index.html#/CharaQuest), and [scene0](https://igi712.github.io/our-record/magica/index.html#/Scene0Top).
+- [**Archive**](https://igi712.github.io/our-record/magica/index.html#/CollectionTop): Open [Quotes](https://igi712.github.io/our-record/magica/index.html#/CharaCollection) for playable units, outfits, motions, and translated voice lines, or [Story Viewer](https://igi712.github.io/our-record/magica/index.html#/StoryCollection) for ADV scripts with Live2D, backgrounds, audio, choices, and backlog.
+- [**Sound Mode**](https://igi712.github.io/our-record/sound.html): Play the game's BGM tracks.
+- [**Live2D Viewer**](https://igi712.github.io/our-record/viewer.html): Standalone model viewer with expression and motion controls, voice playback, mic lipsync, backgrounds, and PNG snapshots.
 
-## run it
-1. Needs http (ES modules), so navigate to the repo root
-2. Run `python3 -m http.server 8000`
-3. Open http://localhost:8000/ to view the hub
+## URL shortcuts
 
+Append `?id=1001` to `#/MyPage` or `#/CharaCollectionDetail` (for example, `magica/index.html#/MyPage?id=1001`) to jump to a specific character. For stories, `#/StoryPlayer/101101-1` opens an episode, and you can add `?turn=N` to start at a specific turn.
 
-With auto-reload, watching only root + `magica` (skips the huge `assets/` etc):
+You can look up character IDs on a character's [Magia Record Wiki](https://magireco.fandom.com/wiki/Magia_Record_English_Wiki) page, in [Magical Girl by ID](https://magireco.fandom.com/wiki/Category:Magical_Girl_by_ID), or on the [Puella Magi Wiki](https://wiki.puella-magi.net/Category:Magia_Record_Units_by_ID).
 
+- `1XXX`: Main story characters original to Magia Record.
+- `2XXX`: Characters from the original anime (including Nagisa).
+- `3XXX`: Side story characters original to Magia Record.
+- `4XXX`: Crossover characters from other Madoka branches and collaborations.
+
+## Running locally
+
+The app uses ES modules and `fetch`, so opening the HTML files via `file://` will not work. From the repo root, start a local HTTP server:
+
+```sh
+python -m http.server 8000
 ```
-npx --yes browser-sync start --server --files "*.html, magica/**/*" --port 8000 --no-open --no-notify
-```
 
-## notes
-- Live2D models/BGM live in `assets/ma-re-data/` (local-only, not deployed). Missing = falls back to remote, don't panic.
-- `S` stop, `C` snapshot. Mic lipsync needs https or localhost.
+Then open `http://localhost:8000/`.
+
+## Notes
+
+- Heavy assets (Live2D models, BGM, voices, stills, scenarios) live in `assets/ma-re-data/` locally and are not committed to this repo. When they are missing locally, the app fetches English scripts and sprites from [Puella-Care/en-download](https://github.com/Puella-Care/en-download) and Live2D, audio, and untranslated JP assets from [igi712/ma-re-data](https://github.com/igi712/ma-re-data).
+- The browser decodes `.hca` audio and `.usm` movies using Web Audio and WebCodecs, so you don't need to decrypt or convert files manually.
+- Game screens scale dynamically between `16:9` and `4:3` (`1024x576` to `1024x768`) and support mouse, touch, keyboard (`Arrow` keys, `Enter`/`Space`, `Esc`), and gamepads.
+- In `viewer.html`, press `S` to stop playback and `C` to save a PNG snapshot. Mic lipsync and webcam backgrounds require `https` or `localhost`.
+
+## Credits
+
+Built with [Pixi.js](https://pixijs.com/), [pixi-live2d-display](https://github.com/guansss/pixi-live2d-display) (Live2D Cubism 2 and 4), [hca.js](https://github.com/y2361547758/hca.js), and USM unmasking from [usm.js](https://github.com/y2361547758/usm.js). English fan translations and translator credits come from [Magia Union Translations / Puella Care](https://github.com/Puella-Care/en-download).
+
+This is an unofficial fan project. *Magia Record: Puella Magi Madoka Magica Side Story* assets belong to Magica Quartet / Aniplex / Magia Record Partners.
