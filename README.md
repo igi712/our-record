@@ -2,8 +2,10 @@
 
 Unofficial web viewer and partial UI port of *Magia Record*, written in plain HTML, CSS, and JS with no build step.
 
-> AI disclosure:
 > ![Ai-chan](assets/ai-chan.webp)
+>
+> AI disclosure:
+>
 > I asked Ai-chan to build much of the code here (and to make no mistakes)
 
 Live site: [igi712.github.io/our-record](https://igi712.github.io/our-record/)
