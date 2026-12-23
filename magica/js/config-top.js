@@ -2,14 +2,15 @@
 
 import { getCommittedHomeBg, setCommittedHomeBg } from './background-set.js';
 import { resolveSavedHomeBackground, DEFAULT_HOME_BGM_FILE } from './home-bg.js';
-import { changeBg, preloadBg, setBgPortrait, setBgWebcamVideo } from './engine/bg.js';
+import { changeBg, preloadBg, setBgPortrait, setBgWebcamVideo, clearBgCache } from './engine/bg.js';
 import {
     startBgm,
     startSe,
     getVolumeSteps,
     setBgmVolumeStep,
     setSeVolumeStep,
-    setVoiceVolumeStep
+    setVoiceVolumeStep,
+    clearAudioCache
 } from './engine/audio.js';
 import {
     clearStageModels
@@ -19,6 +20,7 @@ import {
     getPlayerId,
     openNameChangePopup,
     openConfigNoticePopup,
+    openConfigConfirmPopup,
     copyTextToClipboard
 } from './popups.js';
 import {
@@ -26,16 +28,145 @@ import {
     listStoryOverridePacks,
     setStoryOverridePackEnabled,
     deleteStoryOverridePack,
-    clearAllStoryOverridePacks,
     parseLocalStoryJsonFile
 } from './story/story-overrides.js';
-import { playStory, isStoryPlaying } from './story/story-player.js';
+import { playStory, isStoryPlaying, getStoryBookmark, clearStoryBookmark } from './story/story-player.js';
+import { clearStoryAssetCache } from './story/story-loader.js';
+import { loadScene0Progress, hasWatchedScene0Op, resetScene0Progress } from './scene0-state.js';
+import { ramFolderCache } from './viewer/model-assets.js';
+import { scenarioCache, voiceCache } from './viewer/scenario-sequence.js';
 
 const CONFIG_COMMON_BG = { dir: 'web', file: 'web_common.ExportJson', id: 'web_common' };
 const CONFIG_TAB_TITLES = Object.freeze({
     user: 'Game Settings',
     datas: 'Manage Data'
 });
+
+const STORY_CHOICES_KEY = 'mrStorySelectedChoices';
+const QUEST_PROGRESS_LOCAL_KEYS = Object.freeze([
+    'mrMainQuestClearedBattles',
+    'mrMainQuestSeenOutlines',
+    'MainQuestSelectPart',
+    'SubQuestSelectPart',
+    'watchPuellaHistoriaPrologue',
+    'watchPuellaHistoriaLastOpening'
+]);
+const QUEST_PROGRESS_SESSION_KEYS = Object.freeze([
+    'mrMainQuestUiState',
+    'mrSubQuestUiState',
+    'mrCharaQuestUiState',
+    'mrEventQuestUiState',
+    'mrStoryCollectionUiState'
+]);
+const SCENE0_OP_KEY = 'watchScene0OP';
+
+function readJsonArrayLength(key) {
+    try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return 0;
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr.length : 0;
+    } catch {
+        return 0;
+    }
+}
+
+function getStoryProgressSummary() {
+    const hasBookmark = Boolean(getStoryBookmark());
+    const choiceCount = readJsonArrayLength(STORY_CHOICES_KEY);
+    const parts = [];
+    if (hasBookmark) parts.push('1 bookmark');
+    if (choiceCount > 0) parts.push(choiceCount === 1 ? '1 choice' : `${choiceCount} choices`);
+    return {
+        hasData: parts.length > 0,
+        label: parts.length > 0 ? `${parts.join(', ')} saved` : 'Nothing saved'
+    };
+}
+
+function getQuestProgressSummary() {
+    const battleCount = readJsonArrayLength('mrMainQuestClearedBattles');
+    const outlineCount = readJsonArrayLength('mrMainQuestSeenOutlines');
+    let watchedPhIntros = false;
+    let hasPartSelection = false;
+    try {
+        watchedPhIntros = localStorage.getItem('watchPuellaHistoriaPrologue') === 'true'
+            || localStorage.getItem('watchPuellaHistoriaLastOpening') === 'true';
+        hasPartSelection = Boolean(
+            localStorage.getItem('MainQuestSelectPart') || localStorage.getItem('SubQuestSelectPart')
+        );
+    } catch {}
+
+    const parts = [];
+    if (battleCount > 0) parts.push(battleCount === 1 ? '1 battle cleared' : `${battleCount} battles cleared`);
+    if (outlineCount > 0) parts.push(outlineCount === 1 ? '1 outline seen' : `${outlineCount} outlines seen`);
+    if (watchedPhIntros) parts.push('Intros watched');
+
+    const hasData = parts.length > 0 || hasPartSelection;
+    return {
+        hasData,
+        label: parts.length > 0 ? parts.join(', ') : (hasPartSelection ? 'Chapter selection saved' : 'Default')
+    };
+}
+
+function getScene0ProgressSummary() {
+    const p = loadScene0Progress();
+    const watchedOp = hasWatchedScene0Op();
+    let dayCount = 0;
+    for (const days of Object.values(p.clearedDays || {})) {
+        if (Array.isArray(days)) dayCount += days.length;
+    }
+    let sideCount = 0;
+    for (const eps of Object.values(p.clearedSideStories || {})) {
+        if (Array.isArray(eps)) sideCount += eps.length;
+    }
+
+    const parts = [];
+    if (p.unlockAll) parts.push('All unlocked');
+    if (dayCount > 0) parts.push(dayCount === 1 ? '1 day cleared' : `${dayCount} days cleared`);
+    if (sideCount > 0) parts.push(sideCount === 1 ? '1 side story' : `${sideCount} side stories`);
+    if (watchedOp) parts.push('OP watched');
+
+    const hasOther = Boolean(p.beforeFilm1AnimSeen || p.lastFilmKey || (p.battleDifficulty && p.battleDifficulty !== 1));
+    const hasData = parts.length > 0 || hasOther;
+    return {
+        hasData,
+        label: parts.length > 0 ? parts.join(', ') : (hasOther ? 'State saved' : 'Default')
+    };
+}
+
+function clearStoryProgress() {
+    clearStoryBookmark();
+    try { localStorage.removeItem(STORY_CHOICES_KEY); } catch {}
+}
+
+function clearQuestProgress() {
+    for (const key of QUEST_PROGRESS_LOCAL_KEYS) {
+        try { localStorage.removeItem(key); } catch {}
+    }
+    for (const key of QUEST_PROGRESS_SESSION_KEYS) {
+        try { sessionStorage.removeItem(key); } catch {}
+    }
+}
+
+function clearScene0Progress() {
+    resetScene0Progress();
+    try { localStorage.removeItem(SCENE0_OP_KEY); } catch {}
+}
+
+async function clearRuntimeCaches() {
+    clearStoryAssetCache();
+    clearBgCache();
+    clearAudioCache();
+    ramFolderCache.clear();
+    scenarioCache.clear();
+    voiceCache.clear();
+    if (typeof caches !== 'undefined' && typeof caches.keys === 'function') {
+        try {
+            const keys = await caches.keys();
+            await Promise.all(keys.map((k) => caches.delete(k)));
+        } catch {}
+    }
+}
 
 let activeController = null;
 let configTopActive = false;
@@ -110,11 +241,27 @@ function setupConfigTopView() {
     const listTitle = root.querySelector('#listTitle');
     const tabItems = root.querySelectorAll('#menuPanel .common_tab li.se_tabs');
     const packsWrap = root.querySelector('#storyOverridePacksWrap');
-    const clearAllBtn = root.querySelector('#storyOverrideClearBtn');
+    const resetProgressWrap = root.querySelector('#resetProgressWrap');
+    const cacheClearBtn = root.querySelector('#cacheClearBtn');
     const importBtn = root.querySelector('#storyOverrideImportBtn');
     const importInput = root.querySelector('#storyOverrideFileInput');
     const localPlayBtn = root.querySelector('#storyLocalPlayBtn');
     const localPlayInput = root.querySelector('#storyLocalPlayInput');
+
+    const renderProgressRows = () => {
+        if (!resetProgressWrap || signal.aborted) return;
+        const summaries = {
+            story: getStoryProgressSummary(),
+            quest: getQuestProgressSummary(),
+            scene0: getScene0ProgressSummary()
+        };
+        for (const [key, info] of Object.entries(summaries)) {
+            const statusEl = resetProgressWrap.querySelector(`[data-status="${key}"]`);
+            const btnEl = resetProgressWrap.querySelector(`[data-reset-btn="${key}"]`);
+            if (statusEl) statusEl.textContent = info.label;
+            if (btnEl) btnEl.classList.toggle('off', !info.hasData);
+        }
+    };
 
     const switchConfigTab = (tabType) => {
         if (!CONFIG_TAB_TITLES[tabType]) return;
@@ -130,6 +277,7 @@ function setupConfigTopView() {
         }
         if (tabType === 'datas') {
             renderOverridePacks();
+            renderProgressRows();
         }
     };
 
@@ -138,7 +286,6 @@ function setupConfigTopView() {
         const packs = await listStoryOverridePacks();
         if (signal.aborted) return;
 
-        clearAllBtn?.classList.toggle('off', packs.length === 0);
         packsWrap.innerHTML = '';
 
         if (packs.length === 0) {
@@ -278,6 +425,7 @@ function setupConfigTopView() {
                 inlineStoryJson: parsed.json
             });
             if (configTopActive && !signal.aborted) {
+                renderProgressRows();
                 const savedBg = getCommittedHomeBg() || await resolveSavedHomeBackground();
                 if (configTopActive && !signal.aborted) {
                     await startBgm(savedBg.bgmFile, { autoplay: true }).catch(() => {});
@@ -293,16 +441,62 @@ function setupConfigTopView() {
         }
     }, { signal });
 
-    clearAllBtn?.addEventListener('click', async (e) => {
+    resetProgressWrap?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-reset-btn]');
+        if (!btn || btn.classList.contains('off')) return;
         e.preventDefault();
-        if (clearAllBtn.classList.contains('off')) return;
-        await clearAllStoryOverridePacks();
-        await renderOverridePacks();
-        openConfigNoticePopup('Manage Data', 'All story override packs have been cleared.', 'OK');
+        const kind = btn.dataset.resetBtn;
+        if (kind === 'story') {
+            openConfigConfirmPopup({
+                title: 'Reset Story Data',
+                message: 'Clear your saved story bookmark and selected dialogue choices?',
+                confirmLabel: 'Reset',
+                onConfirm: () => {
+                    clearStoryProgress();
+                    renderProgressRows();
+                    openConfigNoticePopup('Manage Data', 'Story bookmark and choice history have been reset.', 'OK');
+                }
+            });
+        } else if (kind === 'quest') {
+            openConfigConfirmPopup({
+                title: 'Reset Quest Progress',
+                message: 'Reset cleared battles, seen chapter outlines, and watched Puella Historia intros?',
+                confirmLabel: 'Reset',
+                onConfirm: () => {
+                    clearQuestProgress();
+                    renderProgressRows();
+                    openConfigNoticePopup('Manage Data', 'Quest and intro progress has been reset.', 'OK');
+                }
+            });
+        } else if (kind === 'scene0') {
+            openConfigConfirmPopup({
+                title: 'Reset Scene 0 Progress',
+                message: 'Reset all Scene 0 cleared films, side stories, unlock state, and watched OP?',
+                confirmLabel: 'Reset',
+                onConfirm: () => {
+                    clearScene0Progress();
+                    renderProgressRows();
+                    openConfigNoticePopup('Manage Data', 'Scene 0 progress has been reset.', 'OK');
+                }
+            });
+        }
+    }, { signal });
+
+    cacheClearBtn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        openConfigConfirmPopup({
+            title: 'Clear Cache',
+            message: 'Clear cached stories, backgrounds, Live2D models, and audio? Settings and progress will not be affected.',
+            confirmLabel: 'Clear',
+            onConfirm: async () => {
+                await clearRuntimeCaches();
+                openConfigNoticePopup('Clear Cache', 'Cache has been cleared.', 'OK');
+            }
+        });
     }, { signal });
 
     root.addEventListener('pointerdown', (e) => {
-        const btn = e.target.closest('#ConfigTop .sb_gold_01, #ConfigTop .b_pink:not(.off)');
+        const btn = e.target.closest('#ConfigTop .sb_gold_01:not(.off), #ConfigTop .b_pink:not(.off)');
         if (btn) btn.classList.add('touch');
     }, { signal });
 

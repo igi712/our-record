@@ -1,0 +1,381 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600&family=Open+Sans:wght@400;600&display=swap');
+
+/* Match the original game UI: suppress the browser's blue tap flash. */
+* {
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    margin: 0;
+    overflow: hidden;
+    background-color: #000000;
+    font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    font-weight: 400;
+}
+
+#app {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+}
+
+#cameraVideo {
+    position: fixed;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+    z-index: -1;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Connecting / preloader UI */
+.connecting {
+    cursor: progress !important;
+}
+
+#loading {
+    display: none;
+    position: absolute;
+    width: 334px;
+    height: 54px;
+    background: url('../../assets/connecting.png') right bottom no-repeat;
+    z-index: 1000;
+    pointer-events: none;
+    transform-origin: bottom right;
+}
+
+.connecting #loading {
+    display: block;
+}
+
+/* Position relative to the active game viewport (updated dynamically by updateUILayer) */
+#loading {
+    right: 0;
+    bottom: 20px;
+}
+
+/* UI layer for centering and scaling dynamic 1024x576..768 coordinates */
+#ui-layer {
+    position: absolute;
+    width: 1024px;
+    height: 576px;
+    transform-origin: top left;
+    pointer-events: none;
+    z-index: 100;
+    left: 0;
+    top: 0;
+    overflow: hidden;
+}
+
+#ui-layer.route-transitioning,
+#ui-layer.route-transitioning * {
+    pointer-events: none !important;
+}
+
+#globalBackBtn {
+    position: absolute;
+    top: 9px !important;
+    left: 7px !important;
+    width: 92px;
+    height: 43px;
+    background-image: url("../resource/image_web/common/global/global_back.png");
+    background-repeat: no-repeat;
+    background-size: contain;
+    pointer-events: auto !important;
+    cursor: pointer;
+    z-index: 101;
+    display: none;
+    filter: brightness(100%);
+}
+
+#globalBackBtn.off {
+    pointer-events: none !important;
+    filter: brightness(80%);
+    cursor: default;
+}
+
+@keyframes readyFadeIn {
+    0% {
+        opacity: 0;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+
+.page-fadein {
+    animation: readyFadeIn 0.25s ease-in forwards;
+}
+
+#ui-layer #subtitle {
+    position: absolute;
+    left: 232px;
+    transform: translateX(-50%);
+    top: calc(50% + 172px);
+    width: 440px;
+    color: #000;
+    font-family: 'Open Sans', sans-serif;
+    font-weight: 600;
+    font-size: 19px;
+    line-height: 1.4;
+    text-align: center;
+    white-space: pre-line;
+    -webkit-text-stroke: 4px #fff;
+    paint-order: stroke fill;
+    text-shadow: 0 0 3px rgba(255, 255, 255, 0.4);
+    pointer-events: none;
+    z-index: 20;
+}
+
+/* Homescreen subtitle placement from notes/live2d_positioning_and_subtitles.md. */
+#ui-layer.home-mode #subtitle {
+    left: 377px;
+}
+
+/* Menu closed: the model recenters at x=512 (offset.x = 0 → target X = -5). */
+#ui-layer.home-mode.menu-closed #subtitle {
+    left: 507px;
+}
+
+/* Shared common.css primitives */
+.c_pink {
+    color: #ff4f9e !important;
+}
+
+.ts_pink {
+    color: #ffffff !important;
+    text-shadow: -1px -1px 1px #ff5e7c, 1px -1px 1px #ff5e7c, -1px 1px 1px #ff5e7c, 1px 1px 1px #ff5e7c, -1px 0 1px #ff5e7c, 1px 0 1px #ff5e7c, 0 -1px 1px #ff5e7c, 0 1px 1px #ff5e7c, -1px -1px #ff5e7c, 1px -1px #ff5e7c, -1px 1px #ff5e7c, 1px 1px #ff5e7c, -1px 0 #ff5e7c, 1px 0 #ff5e7c, 0 -1px #ff5e7c, 0 1px #ff5e7c, -1px -1px 2px #ff5e7c, 1px -1px 2px #ff5e7c, -1px 1px 2px #ff5e7c, 1px 1px 2px #ff5e7c, -1px -1px 2px #ff5e7c, 1px -1px 2px #ff5e7c, -1px 1px 2px #ff5e7c, 1px 1px 2px #ff5e7c, -1px -1px 3px #ff5e7c, 1px -1px 3px #ff5e7c, -1px 1px 3px #ff5e7c, 1px 1px 3px #ff5e7c !important;
+}
+
+.commonFrame3 {
+    margin: 2px;
+    background: #ffffff;
+    position: relative;
+    border: 2px solid #ffffff;
+    border-radius: 6px;
+    box-shadow: 0 0 0 2px #c6a882, 0 0 5px #eee9e0 inset;
+}
+
+.commonFrame4 {
+    margin: 2px;
+    background: #fdfbf7;
+    background: -webkit-linear-gradient(bottom, #f8f2e6 0%, white 100%);
+    background: linear-gradient(to top, #f8f2e6 0%, white 100%);
+    position: relative;
+    border: 2px solid #ffffff;
+    border-radius: 6px;
+    box-shadow: 0 0 0 2px #c6a882, 0 0 5px #e1c08d inset;
+}
+
+.common_title_frame {
+    min-width: 138px;
+    min-height: 28px;
+    padding: 0 34px !important;
+    background: url("../resource/image_web/common/frame/title_frame_c.png") center top no-repeat;
+    background-size: calc(100% - 64px) 100%;
+    display: inline-block;
+    position: relative;
+    color: #ffffff !important;
+    line-height: 28px;
+    text-align: center;
+    white-space: nowrap !important;
+    width: auto !important;
+    box-sizing: border-box !important;
+}
+
+.common_title_frame:before,
+.common_title_frame:after {
+    width: 34px;
+    height: 28px;
+    display: block;
+    position: absolute;
+    top: 0;
+    content: "";
+}
+
+.common_title_frame:before {
+    background: url("../resource/image_web/common/frame/title_frame_l.png") left top no-repeat;
+    left: 0;
+}
+
+.common_title_frame:after {
+    background: url("../resource/image_web/common/frame/title_frame_r.png") left top no-repeat;
+    right: 0;
+}
+
+/* Fullscreen USM movie player overlay framed to the active game viewport */
+#moviePlayerOverlay {
+    position: fixed;
+    z-index: 16000;
+    background: #000000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 250ms ease;
+    cursor: pointer;
+    pointer-events: auto;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#moviePlayerOverlay.visible {
+    opacity: 1;
+}
+
+#moviePlayerOverlay canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+#moviePlayerOverlay .movie-skip-btn {
+    position: absolute;
+    top: 2.5%;
+    right: calc(51px * var(--movie-ui-scale, 1));
+    z-index: 2;
+    width: 84px;
+    height: 38px;
+    padding: 0;
+    border: none;
+    background-color: transparent;
+    background-image: url('../resource/image_native/story/story_ui_sprites00.png');
+    background-repeat: no-repeat;
+    background-size: 2008px 1251px;
+    background-position: -1923px -135px;
+    transform: scale(var(--movie-ui-scale, 1));
+    transform-origin: top right;
+    cursor: pointer;
+    display: none;
+}
+
+#moviePlayerOverlay .movie-skip-btn.visible {
+    display: block;
+}
+
+#moviePlayerOverlay .movie-skip-btn.visible:active {
+    transform: scale(calc(var(--movie-ui-scale, 1) * 0.95));
+}
+
+/* Keyboard/gamepad focus ring (engine/pad-nav.js); only present while navigating without a pointer. */
+.padnav-focus {
+    outline: 3px solid #fff;
+    outline-offset: -3px;
+    box-shadow: 0 0 8px 2px rgba(255, 105, 180, 0.9);
+}
+
+/* Idle mouse pointer auto-hide (pad-nav.js) */
+html.mr-cursor-hidden, html.mr-cursor-hidden * { cursor: none !important; }
+
+/* Focus ring for non-DOM targets (engine/pad-nav.js `registerPadNavTargets`), e.g. MainQuestBranch nodes. */
+.padnav-ring {
+    position: fixed;
+    display: none;
+    box-sizing: border-box;
+    pointer-events: none;
+    z-index: 2147483000;
+    border-radius: 50%;
+    outline: 3px solid #fff;
+    outline-offset: -3px;
+    box-shadow: 0 0 8px 2px rgba(255, 105, 180, 0.9);
+}
+
+/* AudioContext suspended/locked freeze overlay (engine/audio-lock.js) */
+#audioLockOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    background: rgba(0, 0, 0, 0.55);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+}
+
+#audioLockOverlay[hidden] {
+    display: none !important;
+}
+
+#audioLockOverlay .audio-lock-stage {
+    position: fixed;
+    overflow: visible;
+}
+
+#audioLockOverlay .popupContent {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+#audioLockOverlay .popupInner {
+    box-sizing: border-box;
+}
+
+#audioLockOverlay .btn {
+    min-width: 190px;
+    height: 64px;
+    padding: 0 35px;
+    box-sizing: border-box;
+    display: inline-block;
+    position: relative;
+    font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 64px;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+}
+
+#audioLockOverlay .btn:before,
+#audioLockOverlay .btn:after {
+    width: 35px;
+    height: 64px;
+    display: block;
+    position: absolute;
+    top: 0;
+    content: "";
+}
+
+#audioLockOverlay .btn:before {
+    left: 0;
+}
+
+#audioLockOverlay .btn:after {
+    right: 0;
+}
+
+#audioLockOverlay .b_pink {
+    background: url("../resource/image_web/common/btn/btn_pink_c.png") center top no-repeat;
+    background-size: calc(100% - 62px) 64px;
+    color: #ffffff;
+    text-shadow: -1px -1px 2px #ff5e7c, 1px -1px 2px #ff5e7c, -1px 1px 2px #ff5e7c, 1px 1px 2px #ff5e7c, -1px -1px 2px #ff5e7c, 1px -1px 2px #ff5e7c, -1px 1px 2px #ff5e7c, 1px 1px 2px #ff5e7c;
+}
+
+#audioLockOverlay .b_pink:before {
+    background: url("../resource/image_web/common/btn/btn_pink_l.png") left top no-repeat;
+}
+
+#audioLockOverlay .b_pink:after {
+    background: url("../resource/image_web/common/btn/btn_pink_r.png") left top no-repeat;
+}
+
+#audioLockOverlay .b_pink:active {
+    transform: scale(0.95);
+}
+
+body.audio-locked *:not(#audioLockOverlay):not(#audioLockOverlay *),
+body.audio-locked *:not(#audioLockOverlay):not(#audioLockOverlay *)::before,
+body.audio-locked *:not(#audioLockOverlay):not(#audioLockOverlay *)::after {
+    animation-play-state: paused !important;
+    transition: none !important;
+}

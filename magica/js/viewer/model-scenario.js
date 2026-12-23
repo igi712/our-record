@@ -1,6 +1,6 @@
 // Scenario resolution and dual-unit config helper.
 
-import { scenarioCache } from './quotes-sequence.js';
+import { scenarioCache } from './scenario-sequence.js';
 import { buildModelId } from './model.js';
 
 const SCENARIO_REMOTE_MARE_BASE = 'https://raw.githubusercontent.com/igi712/ma-re-data/main/resource/scenario/json/general';

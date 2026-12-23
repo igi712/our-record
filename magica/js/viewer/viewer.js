@@ -165,7 +165,7 @@ function updateViewport() {
     // Opaque borders are updated at the end of the function
 
     const overrideMode = getInitialViewOverride();
-    const configMode = window.__QUOTES_CONFIG?.viewMode;
+    const configMode = window.__MAGICA_CONFIG?.viewMode;
     const isPortraitViewport = h > w;
 
     let mode;
@@ -238,8 +238,8 @@ function updateViewport() {
     cameraMask.drawRect(0, 0, viewW, viewH);
     cameraMask.endFill();
 
-    const isQuotesMode = Boolean(window.__QUOTES_CONFIG?.noGameBg);
-    const isSolidBg = !isQuotesMode && viewerBgState.type === 'solid';
+    const noGameBg = Boolean(window.__MAGICA_CONFIG?.noGameBg);
+    const isSolidBg = !noGameBg && viewerBgState.type === 'solid';
     const stageColor = isSolidBg ? viewerBgState.color : 0x000000;
 
     app.renderer.backgroundColor = stageColor;
@@ -247,7 +247,7 @@ function updateViewport() {
     // Always clear gameBg; fill behind scene backgrounds unless suppressed by config.
     // Solid backgrounds already clear the canvas to stageColor, so skip the redundant fill.
     gameBg.clear();
-    if (!isQuotesMode && !isSolidBg) {
+    if (!noGameBg && !isSolidBg) {
         gameBg.beginFill(stageColor);
         gameBg.drawRect(0, 0, viewW, viewH);
         gameBg.endFill();
@@ -277,7 +277,7 @@ function updateViewport() {
         const hasLeft = vx > 0.5;
         const hasRight = (w - (vx + activeW)) > 0.5;
 
-        if (isQuotesMode) {
+        if (noGameBg) {
             if (hasTop || hasBottom) {
                 viewerBgGraphics.beginFill(0x000000);
                 if (hasTop) viewerBgGraphics.drawRect(0, 0, w, vy);
@@ -329,14 +329,14 @@ function updateViewport() {
 }
 
 window.setViewerViewMode = function setViewerViewMode(nextMode) {
-    if (window.__QUOTES_CONFIG?.viewMode) return currentViewMode;
+    if (window.__MAGICA_CONFIG?.viewMode) return currentViewMode;
     userViewMode = nextMode || null;
     updateViewport();
     return currentViewMode;
 };
 
 window.cycleViewerViewMode = function cycleViewerViewMode() {
-    if (window.__QUOTES_CONFIG?.viewMode) return currentViewMode;
+    if (window.__MAGICA_CONFIG?.viewMode) return currentViewMode;
     const isPortraitViewport = (window.innerHeight || 0) > (window.innerWidth || 0);
     if (isPortraitViewport) {
         userViewMode = (currentViewMode === 'portrait-full') ? 'full43' : 'full';
@@ -383,7 +383,7 @@ window.addEventListener('resize', updateViewport);
 
 PIXI.live2d.Live2DModel.registerTicker(PIXI.Ticker);
 
-if (!window.__QUOTES_CONFIG) {
+if (!window.__MAGICA_CONFIG) {
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
             app.ticker.stop();

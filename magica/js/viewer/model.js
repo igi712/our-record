@@ -938,7 +938,7 @@ function applyModelPlacement(model, params, modelId, xOverride) {
     if (xOverride != null) {
         xGame = xOverride;
     } else if (viewMode === 'home16' || viewMode === 'dynamic') {
-        const homeOffsetX = (window.__QUOTES_CONFIG?.xOffset ?? HOME16_OFFSET_X);
+        const homeOffsetX = (window.__MAGICA_CONFIG?.xOffset ?? HOME16_OFFSET_X);
         xGame = (WORLD_W / 2) + homeOffsetX;
     } else if (isPortraitMode) {
         xGame = WORLD_W / 2;

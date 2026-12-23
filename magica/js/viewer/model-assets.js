@@ -536,7 +536,7 @@ export function isLoadTokenStale(token) {
 // Prime the preloader for the initial/default model id so the first visible load benefits from parallel fetching.
 export function primePreloadForInitialModel() {
     try {
-        if (window.__QUOTES_CONFIG) return;
+        if (window.__MAGICA_CONFIG) return;
         const id = state.currentModelId;
         if (!id) return;
         if (ramFolderCache.has(id)) {

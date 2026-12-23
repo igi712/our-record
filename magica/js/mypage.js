@@ -2,7 +2,7 @@
 
 import { state } from './viewer/model.js';
 import { preloadModelToRam, setAssetPreloadConnecting, ramFolderCache } from './viewer/model-assets.js';
-import { preloadScenarioVoices, scenarioCache } from './viewer/quotes-sequence.js';
+import { preloadScenarioVoices, scenarioCache } from './viewer/scenario-sequence.js';
 import { fetchScenarioJson } from './viewer/model-scenario.js';
 import { magicaUrl } from './paths.js';
 import { resolveSavedHomeBackground, DEFAULT_HOME_BG_FILE, DEFAULT_HOME_BGM_FILE } from './home-bg.js';

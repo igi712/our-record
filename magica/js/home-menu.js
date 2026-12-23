@@ -10,7 +10,7 @@
 //     `.anim` / `.close` state classes, and drives the MyPage left column via
 //     the mypage.js menuShow()/menuHide() callbacks (window.mypageMenuShow /
 //     window.mypageMenuHide), replicating GlobalMenuView.menuToggle's coupling
-//   - hover / press overlays (.overlayOn, .touch)
+//   - press overlays (.overlayOn, .touch)
 //   - data-href routing: Unit -> #/CharaCollection, homeBtn -> #/MyPage,
 //     everything else no-op
 //   - static demo values for the player status bar (no live game data)
@@ -159,16 +159,6 @@ function onPointerUp() {
     clearPress();
 }
 
-function onMouseOver(e) {
-    const el = e.target.closest(MENU_OVERLAY);
-    if (el && el !== pressedEl) el.classList.add('overlayOn');
-}
-
-function onMouseOut(e) {
-    const el = e.target.closest(MENU_OVERLAY);
-    if (el && el !== pressedEl) el.classList.remove('overlayOn');
-}
-
 function onClick(e) {
     const menuBtn = e.target.closest(MENU_TOGGLE);
     if (menuBtn) {
@@ -211,8 +201,6 @@ function bindEvents() {
     document.addEventListener('pointerdown', onPointerDown, true);
     document.addEventListener('pointerup', onPointerUp, true);
     document.addEventListener('pointercancel', onPointerUp, true);
-    document.addEventListener('mouseover', onMouseOver);
-    document.addEventListener('mouseout', onMouseOut);
     document.addEventListener('click', onClick);
 }
 

@@ -43,25 +43,47 @@
 		</div>
 		<div id="dataWrap" class="commonConfigMain">
 			<div class="configScroll">
-				<h3>Story Override Packs</h3>
+				<h3>Story Overrides</h3>
 				<div class="commonFrame3 dataFrames">
-					Import a .zip or .json pack to override default stories.<br>
-					<div id="storyOverrideImportBtn" class="btn se_decide b_pink TE"><span class="b_screen"></span>Import Pack</div>
+					Import a .zip or .json override pack, or play a local .json story file directly.<br>
+					<div class="dataBtnRow">
+						<div id="storyOverrideImportBtn" class="btn se_decide b_pink TE"><span class="b_screen"></span>Import Pack</div>
+						<div id="storyLocalPlayBtn" class="btn se_decide b_pink TE"><span class="b_screen"></span>Play JSON</div>
+					</div>
 				</div>
 				<div class="nowDataSet commonFrame3" id="storyOverridePacksWrap">
 					<div class="overrideEmpty">No override packs imported.</div>
 				</div>
 
-				<h3>Play Local Story JSON</h3>
-				<div class="commonFrame3 dataFrames">
-					Play a single local .json story file directly without saving it.<br>
-					<div id="storyLocalPlayBtn" class="btn se_decide b_pink TE"><span class="b_screen"></span>Play JSON</div>
+				<h3>Reset Progress</h3>
+				<div class="nowDataSet commonFrame3" id="resetProgressWrap">
+					<div class="dataActionRow" data-reset="story">
+						<span class="dataActionMeta">
+							<span class="dataActionName">Story Bookmark &amp; Choices</span>
+							<span class="dataActionStatus" data-status="story">Nothing saved</span>
+						</span>
+						<span class="btn sb_gold_01 TE se_decide dataActionBtn" data-reset-btn="story"><span class="b_screen"></span>Reset</span>
+					</div>
+					<div class="dataActionRow" data-reset="quest">
+						<span class="dataActionMeta">
+							<span class="dataActionName">Quests &amp; Intros</span>
+							<span class="dataActionStatus" data-status="quest">Default</span>
+						</span>
+						<span class="btn sb_gold_01 TE se_decide dataActionBtn" data-reset-btn="quest"><span class="b_screen"></span>Reset</span>
+					</div>
+					<div class="dataActionRow" data-reset="scene0">
+						<span class="dataActionMeta">
+							<span class="dataActionName">Scene 0</span>
+							<span class="dataActionStatus" data-status="scene0">Default</span>
+						</span>
+						<span class="btn sb_gold_01 TE se_decide dataActionBtn" data-reset-btn="scene0"><span class="b_screen"></span>Reset</span>
+					</div>
 				</div>
 
-				<h3>Clear Override Data</h3>
+				<h3>Clear Cache</h3>
 				<div class="commonFrame3 dataFrames">
-					Remove all imported story override packs from local storage.<br>
-					<div id="storyOverrideClearBtn" class="btn se_decide b_pink TE"><span class="b_screen"></span>Clear All</div>
+					Try doing this when images, backgrounds, or audio are not playing or displaying properly.<br>
+					<div id="cacheClearBtn" class="btn se_decide b_pink TE"><span class="b_screen"></span>Clear Cache</div>
 				</div>
 
 				<input id="storyOverrideFileInput" type="file" accept=".zip,.json,application/zip,application/json" multiple style="display:none">

@@ -2,7 +2,7 @@
 
 import { loadModel, loadAdditionalModel, destroyCurrentModels, state, getOutfitsForCharacter, buildModelId, findDefaultExpression } from '../viewer/model.js';
 import { preloadModelToRam, ramFolderCache } from '../viewer/model-assets.js';
-import { ScenarioSequencePlayer, scenarioCache } from '../viewer/quotes-sequence.js';
+import { ScenarioSequencePlayer, scenarioCache } from '../viewer/scenario-sequence.js';
 import { fetchScenarioJson, checkScenarioUrlExists, getDualUnitConfig } from '../viewer/model-scenario.js';
 import { repoUrl } from '../paths.js';
 import { getHcaRuntime, getVoiceVolume, onVoiceVolumeChange, startSe, stopSfx } from './audio.js';
@@ -77,7 +77,7 @@ export function getScenarioPlayer() {
             subtitleElement: document.getElementById('subtitle'),
             getHcaRuntime,
             getVoiceVolume,
-            onActivityChange: (active) => setBackgroundActivity('quote-sequence', active)
+            onActivityChange: (active) => setBackgroundActivity('scenario-sequence', active)
         });
         onVoiceVolumeChange((level) => scenarioPlayer?.setVolume(level));
         window.scenarioPlayer = scenarioPlayer;
@@ -106,7 +106,7 @@ export function getStageContext() {
 }
 
 export function setStageXOffset(xOffset) {
-    const config = window.__QUOTES_CONFIG || (window.__QUOTES_CONFIG = {});
+    const config = window.__MAGICA_CONFIG || (window.__MAGICA_CONFIG = {});
     config.viewMode = 'dynamic';
     config.xOffset = xOffset;
 }

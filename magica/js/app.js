@@ -1,6 +1,7 @@
 // magica/js/app.js — SPA bootstrapper for /magica/index.html
 
 import { initBackgroundRuntime } from './engine/background-runtime.js';
+import { initAudioLock } from './engine/audio-lock.js';
 import { initCommonEvents } from './engine/common-events.js';
 import { initPadNav } from './engine/pad-nav.js';
 import { preloadCoreSe } from './engine/audio.js';
@@ -12,6 +13,7 @@ async function init() {
         return;
     }
     initBackgroundRuntime();
+    const audioReady = initAudioLock();
     document.body.classList.add('connecting');
 
     const uiLayer = document.getElementById('ui-layer');
@@ -24,7 +26,7 @@ async function init() {
     preloadCoreSe();
     getScenarioPlayer();
 
-    await loadCharaAttributes();
+    await Promise.all([loadCharaAttributes(), audioReady]);
 
     const bareSearchId = new URLSearchParams(window.location.search).get('id');
     const bareEntry = !window.location.hash || window.location.hash === '#' || window.location.hash === '#/';

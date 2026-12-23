@@ -15,11 +15,10 @@ const FILES = [
   'magica/js/viewer/model-follow.js',
   'magica/js/viewer/model-snapshot.js',
   'magica/js/viewer/model-scenario.js',
-  'magica/js/viewer/quotes-sequence.js',
+  'magica/js/viewer/scenario-sequence.js',
   'magica/js/viewer/ui.js',
   'magica/js/viewer/viewer-bg.js',
   'magica/js/viewer/main.js',
-  'magica/js/viewer/chara-collection.js',
   'magica/js/paths.js',
   'magica/js/app.js',
   'magica/js/router.js',
@@ -46,10 +45,12 @@ const FILES = [
   'magica/js/scene0-side.js',
   'magica/js/scene0-battle.js',
   'magica/js/background-set.js',
+  'magica/js/chara-collection.js',
   'magica/js/chara-collection-detail.js',
   'magica/js/popups.js',
   'magica/js/view-loader.js',
   'magica/js/engine/audio.js',
+  'magica/js/engine/audio-lock.js',
   'magica/js/engine/pad-nav.js',
   'magica/js/engine/background-runtime.js',
   'magica/js/engine/bg.js',
@@ -260,7 +261,7 @@ for (const f of FILES) {
       continue;
     }
     // Resolve relative path against the importing file's own directory,
-    // e.g. '../router.js' from 'magica/js/viewer/quotes-main.js'
+    // e.g. '../router.js' from 'magica/js/engine/l2d-stage.js'
     // resolves to 'magica/js/router.js', and
     // '../../../lib/cocos-to-pixi.js' resolves to 'lib/cocos-to-pixi.js'.
     const importerAbs = path.join(REPO, f);

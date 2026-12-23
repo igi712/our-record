@@ -14,6 +14,7 @@ let nextVirtualId = 1;
 
 let idleSince = performance.now();
 let idlePaused = false;
+let runtimeFrozen = false;
 let pumpRunning = false;
 let tickWorker = null;
 let tickWorkerBlobUrl = null;
@@ -137,11 +138,28 @@ function exitIdlePause() {
     } catch {}
 }
 
+function enterFrozen() {
+    stopPump();
+    detachNativeRafs();
+    try {
+        window.app?.ticker?.stop();
+    } catch {}
+}
+
 function reconcileState() {
     if (!initialized) return;
+    if (runtimeFrozen) {
+        enterFrozen();
+        return;
+    }
     if (!document.hidden) {
         stopPump();
         exitIdlePause();
+        try {
+            if (window.app?.ticker && !window.app.ticker.started) {
+                window.app.ticker.start();
+            }
+        } catch {}
         for (const [id, entry] of pendingCallbacks.entries()) {
             if (!entry.cancelled && entry.nativeId === null) {
                 scheduleEntryNative(id, entry);
@@ -152,6 +170,11 @@ function reconcileState() {
 
     if (shouldStayAwake()) {
         exitIdlePause();
+        try {
+            if (window.app?.ticker && !window.app.ticker.started) {
+                window.app.ticker.start();
+            }
+        } catch {}
         detachNativeRafs();
         startPump();
     } else {
@@ -160,7 +183,7 @@ function reconcileState() {
 }
 
 function onBackgroundTick() {
-    if (!initialized) return;
+    if (!initialized || runtimeFrozen) return;
     if (!document.hidden) {
         reconcileState();
         return;
@@ -190,7 +213,7 @@ function wrappedRequestAnimationFrame(cb) {
     const id = nextVirtualId++;
     const entry = { cb, nativeId: null, cancelled: false };
     pendingCallbacks.set(id, entry);
-    if (!document.hidden) {
+    if (!document.hidden && !runtimeFrozen) {
         scheduleEntryNative(id, entry);
     }
     return id;
@@ -240,6 +263,18 @@ export function touchBackgroundActivity() {
 
 export function isBackgroundIdlePaused() {
     return idlePaused;
+}
+
+export function setRuntimeFrozen(frozen) {
+    const next = Boolean(frozen);
+    if (next === runtimeFrozen) return;
+    runtimeFrozen = next;
+    if (!initialized) return;
+    if (runtimeFrozen) {
+        enterFrozen();
+    } else {
+        reconcileState();
+    }
 }
 
 export function initBackgroundRuntime() {

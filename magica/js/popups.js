@@ -63,6 +63,8 @@ const TOUCH_SELECTOR = [
     '#popupArea #bgChangePop .decideBtn',
     '#popupArea #favChangePop .popupCloseBtn',
     '#popupArea #configNoticePop .popupCloseBtn',
+    '#popupArea #configConfirmPop .popupCloseBtn',
+    '#popupArea #configConfirmPop .decideBtn',
     '#popupArea #nameChangePopWrap .popupCloseBtn',
     '#popupArea #nameChangePopWrap .decideBtn',
     '#popupArea .uiHidePop .popupCloseBtn',
@@ -870,6 +872,64 @@ export function openConfigNoticePopup(titleText, messageText, buttonLabel = 'OK'
     bindEvents();
 }
 
+export function openConfigConfirmPopup({
+    title = '',
+    message = '',
+    confirmLabel = 'OK',
+    cancelLabel = 'Cancel',
+    onConfirm = null
+} = {}) {
+    if (activePopup) closeActivePopup({ immediate: true });
+    const area = ensurePopupArea();
+
+    const el = document.createElement('div');
+    el.id = 'configConfirmPop';
+    el.className = 'popupContent open typeC';
+
+    const inner = document.createElement('div');
+    inner.className = 'popupInner';
+
+    const closeX = document.createElement('span');
+    closeX.className = 'popupCloseBtn closeDefault se_cancel TE';
+
+    const titleEl = document.createElement('div');
+    titleEl.className = 'popupTitle';
+    titleEl.textContent = title || '';
+
+    const textArea = document.createElement('div');
+    textArea.className = 'popupTextArea';
+    textArea.textContent = message || '';
+
+    const btnTable = document.createElement('table');
+    btnTable.className = 'popupBtnArea';
+    btnTable.innerHTML = `
+        <tr>
+            <td><span class="popupCloseBtn btn b_white TE se_cancel"><span class="b_screen"></span></span></td>
+            <td><span class="decideBtn btn b_pink TE se_decide"><span class="b_screen"></span></span></td>
+        </tr>`;
+    btnTable.querySelector('.popupCloseBtn')?.appendChild(document.createTextNode(cancelLabel));
+    btnTable.querySelector('.decideBtn')?.appendChild(document.createTextNode(confirmLabel));
+
+    inner.appendChild(closeX);
+    inner.appendChild(titleEl);
+    inner.appendChild(textArea);
+    inner.appendChild(btnTable);
+    el.appendChild(inner);
+    area.appendChild(el);
+
+    applyPopupScale(inner);
+
+    const curtain = area.querySelector('#popupCurtain');
+    if (curtain) curtain.classList.add('show');
+    activePopup = {
+        kind: 'configConfirm',
+        el,
+        canClose: true,
+        onConfirm: typeof onConfirm === 'function' ? onConfirm : null
+    };
+    bindEvents();
+}
+
 export function openNameChangePopup({ currentName, maxLength = MAX_PLAYER_NAME_LEN, onSave } = {}) {
     if (activePopup) closeActivePopup({ immediate: true });
     const area = ensurePopupArea();
@@ -1255,6 +1315,17 @@ function onPopupClick(e) {
             e.preventDefault();
             e.stopPropagation();
             submitActiveNameChange();
+            return;
+        }
+    }
+
+    if (activePopup.kind === 'configConfirm') {
+        if (e.target.closest('#configConfirmPop .decideBtn')) {
+            e.preventDefault();
+            e.stopPropagation();
+            const cb = activePopup.onConfirm;
+            closeActivePopup({ immediate: true });
+            if (cb) cb();
             return;
         }
     }

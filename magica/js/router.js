@@ -34,7 +34,7 @@ import {
 } from './scene0-story.js';
 import { enterScene0SideStory, leaveScene0SideStory } from './scene0-side.js';
 import { enterScene0Battle, leaveScene0Battle, handleScene0BattleBack } from './scene0-battle.js';
-import { enterCharaCollection, leaveCharaCollection } from './viewer/chara-collection.js';
+import { enterCharaCollection, leaveCharaCollection } from './chara-collection.js';
 import { enterCharaCollectionDetail, leaveCharaCollectionDetail } from './chara-collection-detail.js';
 
 const OPENED_FROM_ROOT_INDEX = (() => {

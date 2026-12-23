@@ -3,7 +3,7 @@
 import { state, getOutfitsForCharacter, buildModelId } from './viewer/model.js';
 import { repoUrl } from './paths.js';
 import { preloadModelToRam } from './viewer/model-assets.js';
-import { preloadScenarioVoices, scenarioCache } from './viewer/quotes-sequence.js';
+import { preloadScenarioVoices, scenarioCache } from './viewer/scenario-sequence.js';
 import { fetchScenarioJson } from './viewer/model-scenario.js';
 import { changeBg, preloadBg, setBgPortrait, setBgWebcamVideo } from './engine/bg.js';
 import { startBgm } from './engine/audio.js';

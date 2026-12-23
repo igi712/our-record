@@ -365,6 +365,11 @@ export function hasBgmCached(fileName) {
     return bgmDecryptedCache.has(fileName);
 }
 
+export function clearAudioCache() {
+    bgmDecryptedCache.clear();
+    seBufferCache.clear();
+}
+
 export async function prefetchBgm(fileName) {
     if (!fileName || bgmDecryptedCache.has(fileName)) return;
     await getOrFetchDecryptedBgm(fileName);
@@ -562,10 +567,15 @@ export async function waitForBgmUnlock(timeoutMs = 1200) {
 function getSeAudioContext() {
     if (!seAudioCtx || seAudioCtx.state === 'closed') {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
         seAudioCtx = new AudioCtx();
         seGainNode = null;
     }
     return seAudioCtx;
+}
+
+export function getAudioLockContext() {
+    return getSeAudioContext();
 }
 
 function getSeGainNode() {

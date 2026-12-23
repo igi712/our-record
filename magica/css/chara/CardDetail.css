@@ -1049,3 +1049,289 @@
   right: -webkit-calc(50% - 61px);
   bottom: -12px;
 }
+
+
+/* ===== SPA Integration & Local Overrides ===== */
+#cardDetail {
+    font-family: 'Open Sans', sans-serif !important;
+    font-weight: 600 !important;
+    pointer-events: none;
+    width: 100%;
+    height: 100%;
+}
+
+#cardDetail p,
+#cardDetail ul,
+#cardDetail li {
+    margin: 0;
+    padding: 0;
+}
+
+#detailTab,
+#detailTab li,
+#detailTab li *,
+#cardDetail #cardDetailWrap,
+#cardDetail #cardDetailWrap *,
+.voiceDisplaySwitch,
+.voiceCheck,
+.outfitBtn,
+.voiceBtn {
+    pointer-events: auto !important;
+}
+
+/* Hide Kana subtitle & white pill in CharaCollectionDetail */
+#cardDetail #detailCardName .charaKana,
+#charaKanaText {
+    display: none !important;
+}
+
+#cardDetail #detailTab {
+    pointer-events: auto !important;
+    right: 6px !important;
+    height: 54px !important;
+}
+
+#cardDetail #detailCardName {
+    padding-left: 0 !important;
+    right: 0 !important;
+}
+
+#cardDetail #detailCardName .charaName {
+    margin-left: 64px !important;
+}
+
+#cardDetail .collectionBack {
+    background-size: contain !important;
+    cursor: pointer;
+    z-index: 101;
+}
+
+/* Overrides to adapt game CardDetail.css to local scrolling and positioning */
+#cardDetail #cardDetailWrap {
+    position: absolute !important;
+    height: calc(100% - 117px) !important;
+    top: 117px !important;
+    bottom: 0 !important;
+    right: 0 !important;
+    width: 640px !important;
+}
+
+#cardDetail #charaVoice {
+    display: block !important;
+    padding: 10px 0 0 40px !important;
+}
+
+#cardDetail .hiddenWrap {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    height: 100% !important;
+}
+
+/* Hide scrollbars on desktop/PC; keep native behavior on mobile */
+@media (hover: hover) and (pointer: fine) {
+    #cardDetail .hiddenWrap::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+    }
+    #cardDetail .hiddenWrap {
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
+    }
+}
+
+#cardDetail #charaVoice .commonFrame3 {
+    width: 530px;
+    margin: 2px auto 10px 35px;
+    padding-top: 50px;
+}
+
+#cardDetail #charaVoice .voiceBtn {
+    height: 49px;
+    margin-right: 26px;
+    margin-bottom: 10px;
+    margin-left: 26px;
+    padding-left: 54px;
+    position: relative;
+    color: #864d16;
+    font-size: 20px;
+    line-height: 48px;
+    cursor: pointer;
+}
+
+#cardDetail #charaVoice .voiceDisplaySwitch {
+    height: 40px;
+    padding: 0px 0px 0px 32px;
+    vertical-align: middle;
+    margin-bottom: 10px;
+    font-size: 18px;
+    line-height: 41px;
+    color: #ff4f9e;
+}
+
+#cardDetail #charaVoice .voiceDisplaySwitch .voiceCheck {
+    width: 40px;
+    height: 40px;
+    background-image: url("../../resource/image_web/common/icon/icon_checkbox.png");
+    display: inline-block;
+    vertical-align: middle;
+    position: relative;
+    top: -2px;
+    left: 6px;
+    cursor: pointer;
+}
+
+#cardDetail #charaVoice .voiceDisplaySwitch .voiceCheck.on:before {
+    width: 27px;
+    height: 21px;
+    content: "";
+    background-image: url("../../resource/image_web/common/icon/icon_checkbox_check.png");
+    background-repeat: no-repeat;
+    position: absolute;
+    top: 9px;
+    left: 6px;
+}
+
+#cardDetail #charaVoice .voiceDisplaySwitch .gemIcon {
+    width: 37px;
+    height: 37px;
+    background-image: url("../../resource/image_web/page/collection/voice_girl_icon.png");
+    display: inline-block;
+    vertical-align: middle;
+    position: relative;
+    top: -2px;
+    left: 8px;
+}
+
+#cardDetail #charaVoice .common_title_frame {
+    position: absolute;
+    top: 8px;
+    left: -32px;
+}
+
+#cardDetail #charaVoice .outfitBtn {
+    height: 49px;
+    margin-right: 26px;
+    margin-bottom: 10px;
+    margin-left: 26px;
+    padding-left: 54px;
+    position: relative;
+    color: #864d16;
+    font-size: 20px;
+    line-height: 48px;
+    cursor: pointer;
+}
+
+#cardDetail #charaVoice .outfitBtn.current {
+    box-shadow: 0 0 0 2px #ff3b81, 0 0 5px #e1c08d inset !important;
+}
+
+#cardDetail #charaVoice .outfitBtn:before {
+    display: block;
+    position: absolute;
+    content: '';
+    width: 32px;
+    height: 32px;
+    background: url("../../resource/image_web/common/chara/icon_live2d.png") left top no-repeat;
+    background-size: 100% 100%;
+    top: 8px;
+    left: 10px;
+}
+
+#cardDetail .fullScreenEnd {
+    display: none;
+}
+
+#cardDetail .quoteCreditsOverlay {
+    position: absolute;
+    left: 28px;
+    bottom: 20px;
+    max-width: 460px;
+    color: #000;
+    font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: pre-line;
+    overflow-wrap: break-word;
+    -webkit-text-stroke: 3px #fff;
+    paint-order: stroke fill;
+    text-shadow: 0 0 3px rgba(255, 255, 255, 0.4);
+    pointer-events: none;
+    display: none;
+    z-index: 90;
+}
+
+#cardDetail .quoteCreditsOverlay.visible {
+    display: block;
+}
+
+#cardDetail.showLive2dFullscreen .quoteCreditsOverlay {
+    display: none;
+}
+
+#cardDetail.showLive2dFullscreen #detailCardName,
+#cardDetail.showLive2dFullscreen #detailTab,
+#cardDetail.showLive2dFullscreen #cardDetailWrap,
+#cardDetail.showLive2dFullscreen .collectionBack {
+    display: none;
+}
+
+#cardDetail.showLive2dFullscreen .fullScreenBack {
+    display: block;
+    width: 92px;
+    height: 43px;
+    background-image: url("../../resource/image_web/common/global/global_back.png");
+    background-repeat: no-repeat;
+    background-size: contain;
+    position: absolute;
+    top: 9px;
+    left: 7px;
+    z-index: 101;
+    cursor: pointer;
+    pointer-events: auto !important;
+}
+
+#cardDetail.showLive2dFullscreen .fullScreenBack span {
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: auto !important;
+}
+
+#cardDetail.showLive2dFullscreen .drawerBtn {
+    display: block;
+    width: 128px;
+    height: 54px;
+    padding: 0;
+    background: url("../../resource/image_web/common/chara/bg_detail_name.png") left top no-repeat;
+    position: absolute;
+    top: 0;
+    right: 0;
+    line-height: 54px;
+    z-index: 101;
+    cursor: pointer;
+    pointer-events: auto !important;
+}
+
+#cardDetail.showLive2dFullscreen .drawerBtn .soundIcon {
+    width: 38px;
+    height: 38px;
+    background: url("../../resource/image_web/page/collection/voice_sound_icon.png") left top no-repeat;
+    position: absolute;
+    top: 8px;
+    left: 32px;
+    pointer-events: auto !important;
+}
+
+#cardDetail.showLive2dFullscreen .drawerBtn .drawerIcon {
+    width: 40px;
+    height: 40px;
+    background-image: url("../../resource/image_web/page/collection/pan_up.png");
+    background-size: 100% 100%;
+    position: absolute;
+    top: 5px;
+    right: 10px;
+    pointer-events: auto !important;
+}
