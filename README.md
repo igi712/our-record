@@ -12,11 +12,11 @@ Live site: [igi712.github.io/our-record](https://igi712.github.io/our-record/)
 
 ## Pages
 
-- [**Homescreen**](https://igi712.github.io/our-record/magica/index.html#/MyPage): Switch your favorite unit, outfit, and animated background, or open Camera mode and volume settings.
-- [**Quests**](https://igi712.github.io/our-record/magica/index.html#/MainQuest): Browse quest maps and play episodes from [Main Story](https://igi712.github.io/our-record/magica/index.html#/MainQuest) (Arc 1, Arc 2, and Puella Historia), [Another Story](https://igi712.github.io/our-record/magica/index.html#/SubQuest), [Magical Girl Story](https://igi712.github.io/our-record/magica/index.html#/CharaQuest), and [scene0](https://igi712.github.io/our-record/magica/index.html#/Scene0Top).
-- [**Archive**](https://igi712.github.io/our-record/magica/index.html#/CollectionTop): Open [Quotes](https://igi712.github.io/our-record/magica/index.html#/CharaCollection) for playable units, outfits, motions, and translated voice lines, or [Story Viewer](https://igi712.github.io/our-record/magica/index.html#/StoryCollection) for ADV scripts with Live2D, backgrounds, audio, choices, and backlog.
+- [**Homescreen**](https://igi712.github.io/our-record/magica/index.html#/MyPage): Switch your favorite unit, outfit, and animated background, open Camera mode (with optional webcam backgrounds), or adjust settings (player name, audio volumes, local story overrides, and saved progress).
+- [**Quests**](https://igi712.github.io/our-record/magica/index.html#/MainQuest): Browse quest maps and play episodes from [Main Story](https://igi712.github.io/our-record/magica/index.html#/MainQuest) (Arc 1, Arc 2, and Puella Historia), [Another Story](https://igi712.github.io/our-record/magica/index.html#/SubQuest), [Magical Girl Story](https://igi712.github.io/our-record/magica/index.html#/CharaQuest), [Labyrinth Quests](https://igi712.github.io/our-record/magica/index.html#/EventQuest), and [scene0](https://igi712.github.io/our-record/magica/index.html#/Scene0Top).
+- [**Archive**](https://igi712.github.io/our-record/magica/index.html#/CollectionTop): Open [Quotes](https://igi712.github.io/our-record/magica/index.html#/CharaCollection) for playable units, outfits, motions, and translated voice lines, or [Story Viewer](https://igi712.github.io/our-record/magica/index.html#/StoryCollection) for ADV scripts (with Live2D, backgrounds, audio, choices, and backlog) and OP/ED movies.
 - [**Sound Mode**](https://igi712.github.io/our-record/sound.html): Play the game's BGM tracks.
-- [**Live2D Viewer**](https://igi712.github.io/our-record/viewer.html): Standalone model viewer with expression and motion controls, voice playback, mic lipsync, backgrounds, and PNG snapshots.
+- [**Live2D Viewer**](https://igi712.github.io/our-record/viewer.html): Standalone model viewer with expression, motion, and face parameter controls, mic lipsync, backgrounds, and PNG snapshots.
 
 ## URL shortcuts
 
@@ -44,7 +44,8 @@ Then open `http://localhost:8000/`.
 - Heavy assets (Live2D models, BGM, voices, stills, scenarios) live in `assets/ma-re-data/` locally and are not committed to this repo. When they are missing locally, the app fetches English scripts and sprites from [Puella-Care/en-download](https://github.com/Puella-Care/en-download) and Live2D, audio, and untranslated JP assets from [igi712/ma-re-data](https://github.com/igi712/ma-re-data).
 - The browser decodes `.hca` audio and `.usm` movies using Web Audio and WebCodecs, so you don't need to decrypt or convert files manually.
 - Game screens scale dynamically between `16:9` and `4:3` (`1024x576` to `1024x768`) and support mouse, touch, keyboard (`Arrow` keys, `Enter`/`Space`, `Esc`), and gamepads.
-- In `viewer.html`, press `S` to stop playback and `C` to save a PNG snapshot. Mic lipsync and webcam backgrounds require `https` or `localhost`.
+- In `viewer.html`, press `S` to stop the active motion and `C` to save a PNG snapshot.
+- Mic lipsync (`viewer.html`) and webcam backgrounds (Camera mode) require `https` or `localhost`.
 
 ## Credits
 
