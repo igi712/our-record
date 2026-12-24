@@ -172,14 +172,18 @@ function closeActivePopup({ immediate = false } = {}) {
     if (curtain) curtain.classList.remove('show');
 
     const el = closing.el;
-    if (!el) return;
-    if (immediate) {
-        el.remove();
-        return;
+    if (el) {
+        if (immediate) {
+            el.remove();
+        } else {
+            el.classList.remove('open');
+            el.classList.add('close');
+            setTimeout(() => el.remove(), CLOSE_ANIM_MS);
+        }
     }
-    el.classList.remove('open');
-    el.classList.add('close');
-    setTimeout(() => el.remove(), CLOSE_ANIM_MS);
+    if (typeof closing.onClose === 'function') {
+        try { closing.onClose(); } catch (err) { console.error('[popups] onClose failed:', err); }
+    }
 }
 
 export async function openEtcPopup() {
@@ -225,13 +229,21 @@ export function closeStoryPopup() {
     }
 }
 
-export function openStoryNoticePopup({ title = 'Story Confirmation', message = '', buttonLabel = 'OK' } = {}) {
+export function openStoryNoticePopup({
+    title = 'Story Confirmation',
+    message = '',
+    buttonLabel = 'OK',
+    className = '',
+    buttonClass = 'b_white',
+    allowHtml = false,
+    onClose = null
+} = {}) {
     if (activePopup) closeActivePopup({ immediate: true });
     const area = ensurePopupArea();
 
     const el = document.createElement('div');
     el.id = 'storyNoticePop';
-    el.className = 'popupContent open typeC';
+    el.className = `popupContent open typeC${className ? ` ${className}` : ''}`;
 
     const inner = document.createElement('div');
     inner.className = 'popupInner';
@@ -245,14 +257,15 @@ export function openStoryNoticePopup({ title = 'Story Confirmation', message = '
 
     const textArea = document.createElement('div');
     textArea.className = 'popupTextArea';
-    textArea.textContent = message;
+    if (allowHtml) textArea.innerHTML = message;
+    else textArea.textContent = message;
 
     const btnTable = document.createElement('table');
     btnTable.className = 'popupBtnArea';
     const tr = document.createElement('tr');
     const td = document.createElement('td');
     const btn = document.createElement('span');
-    btn.className = 'popupCloseBtn btn b_white TE se_decide';
+    btn.className = `popupCloseBtn btn ${buttonClass} TE se_decide`;
     const screen = document.createElement('span');
     screen.className = 'b_screen';
     btn.appendChild(screen);
@@ -275,7 +288,8 @@ export function openStoryNoticePopup({ title = 'Story Confirmation', message = '
     activePopup = {
         kind: 'storyNotice',
         el,
-        canClose: true
+        canClose: true,
+        onClose: typeof onClose === 'function' ? onClose : null
     };
     bindEvents();
 }
@@ -447,6 +461,35 @@ export function openPuellaHistoriaOverviewPopup({ title = '', text = '', img = '
     bindEvents();
 }
 
+const prefetchedStillUrls = new Set();
+
+function prefetchStillImageUrl(url) {
+    if (!url || prefetchedStillUrls.has(url)) return;
+    prefetchedStillUrls.add(url);
+    const img = new Image();
+    img.onload = img.onerror = () => {
+        img.onload = null;
+        img.onerror = null;
+    };
+    img.src = url;
+}
+
+async function prefetchFullStill(imgRelPath) {
+    if (!imgRelPath) return;
+    const base = await resolveMaReAssetsBase().catch(() => '');
+    if (!base) return;
+    const resourceRoot = String(base).replace(/\/$/, '').replace(/\/image_native\/live2d_v4\/?$/, '');
+    prefetchStillImageUrl(`${resourceRoot}/scenario/img/${imgRelPath}`);
+}
+
+function prefetchGalleryThumbnails(gallery) {
+    const list = Array.isArray(gallery?.stillList) ? gallery.stillList : [];
+    for (const imgPath of list) {
+        if (!imgPath) continue;
+        prefetchStillImageUrl(magicaUrl(`resource/image_web/thumbnail/${imgPath.replace(/\.jpg$/i, '.png')}`));
+    }
+}
+
 async function openStillDetail(imgRelPath) {
     if (!imgRelPath) return;
     closeStillDetail();
@@ -549,7 +592,35 @@ export function openStoryGalleryPopup({ galleries = [], initialChapterId } = {})
     window.addEventListener('pointerup', endDrag);
     window.addEventListener('pointercancel', endDrag);
 
+    let hoverStillTimer = null;
+    let hoveredStillPath = null;
+    const clearHoverStill = () => {
+        if (hoverStillTimer) {
+            clearTimeout(hoverStillTimer);
+            hoverStillTimer = null;
+        }
+        hoveredStillPath = null;
+    };
+    listWrap.addEventListener('pointerover', (e) => {
+        if (dragActive) return;
+        const tile = e.target.closest('.imageWrap[data-index]');
+        if (!tile) return;
+        const idx = Number(tile.dataset.index);
+        const imgPath = galleries[currentIndex]?.stillList?.[idx];
+        if (!imgPath || imgPath === hoveredStillPath) return;
+        clearHoverStill();
+        hoveredStillPath = imgPath;
+        hoverStillTimer = setTimeout(() => {
+            hoverStillTimer = null;
+            if (!dragActive && listWrap.isConnected) {
+                prefetchFullStill(imgPath).catch(() => {});
+            }
+        }, 150);
+    });
+    listWrap.addEventListener('pointerleave', clearHoverStill);
+
     const renderGalleryPage = () => {
+        clearHoverStill();
         const gallery = galleries[currentIndex];
         if (!gallery) return;
         titleEl.textContent = gallery.title || 'Gallery';
@@ -580,6 +651,14 @@ export function openStoryGalleryPopup({ galleries = [], initialChapterId } = {})
             const emptyCell = document.createElement('div');
             emptyCell.className = 'noImage';
             scrollInner.appendChild(emptyCell);
+        }
+
+        // Prefetch adjacent galleries' thumbnails so paging with left/right arrows has no pop-in.
+        if (galleries.length > 1) {
+            prefetchGalleryThumbnails(galleries[(currentIndex + 1) % galleries.length]);
+            if (galleries.length > 2) {
+                prefetchGalleryThumbnails(galleries[(currentIndex - 1 + galleries.length) % galleries.length]);
+            }
         }
     };
 

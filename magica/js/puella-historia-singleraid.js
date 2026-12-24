@@ -15,7 +15,11 @@ import {
     markBattleCleared,
     resolveRewardIconSrc
 } from './main-quest.js';
-import { loadPuellaHistoriaCatalog, PH_TOP_BG } from './puella-historia-top.js';
+import {
+    loadPuellaHistoriaCatalog,
+    isPuellaHistoriaPillarUnlocked,
+    PH_TOP_BG
+} from './puella-historia-top.js';
 
 const WORLD_W = 1024;
 const DEFAULT_VIEW_H = 576;
@@ -318,6 +322,26 @@ export async function enterPuellaHistoriaSingleRaid({ fromRoute = null, releaseO
         }),
     ]);
     if (token !== routeToken) return;
+
+    if (!isPuellaHistoriaPillarUnlocked(catalog)) {
+        document.body.classList.remove('connecting');
+        releaseOutgoing?.();
+        clearStageModels();
+        openStoryNoticePopup({
+            title: 'Error',
+            message: 'Quest requirements are not met.',
+            buttonLabel: 'Return to Top',
+            onClose: () => {
+                if (window.location.hash.startsWith('#/PuellaHistoriaSingleRaid')) {
+                    window.location.hash = '#/PuellaHistoriaTop';
+                }
+            }
+        });
+        if (typeof onRevealChrome === 'function') {
+            await onRevealChrome();
+        }
+        return;
+    }
 
     const lastBattle = catalog.lastBattle;
     const bgmFile = lastBattle?.bgm || 'bgm22_battle07_hca.hca';

@@ -8,7 +8,7 @@ import { repoUrl, magicaUrl } from './paths.js';
 import { resolveSavedHomeBackground, DEFAULT_HOME_BG_FILE, DEFAULT_HOME_BGM_FILE } from './home-bg.js';
 import { getCommittedHomeBg, setCommittedHomeBg } from './background-set.js';
 import { changeBg, preloadBg, setBgPortrait, setBgWebcamVideo } from './engine/bg.js';
-import { startBgm, startSe } from './engine/audio.js';
+import { startBgm, startSe, preloadSe } from './engine/audio.js';
 import { updateUILayer, markDragScroll } from './engine/common-events.js';
 import {
     WORLD_W,
@@ -22,6 +22,7 @@ import {
     loadScenarioForOutfit,
     loadOutfitModels,
     performOutfitSwap,
+    preloadOutfitSwapAssets,
     cancelOutfitChanges,
     bumpOutfitChangeToken,
     getActiveScenario,
@@ -37,6 +38,7 @@ const SORT_MEMORY_BUCKET = 'Camera_chara';
 const DEFAULT_SORT_PRM = ['rank', 'desc', null, null, null, null, null];
 const HOME_TAP_VOICE_IDS = [33, 34, 35, 36, 37, 38, 39, 40];
 const HOME_TAP9_VOICE_ID = 41;
+const CAMERA_SHUTTER_SE = 'surround/7023_camera_hca.hca';
 
 const SORT_ITEMS = [
     { key: 'get', label: 'Date', className: 'sortGet' },
@@ -749,7 +751,7 @@ async function startWebcamOrFallback() {
 }
 
 async function captureCameraPhoto() {
-    await startSe('surround/7023_camera_hca.hca');
+    await startSe(CAMERA_SHUTTER_SE);
     const renderer = window.app?.renderer;
     const extract = renderer?.plugins?.extract;
     const cam = window.cameraContainer;
@@ -1036,7 +1038,9 @@ export async function enterCameraTop({ initialCharaId, onBeforeReveal, hadLive2d
             console.warn('[camera-top] BGM load failed, falling back to default:', err);
             return startBgm(DEFAULT_HOME_BGM_FILE, { autoplay: true }).catch(() => {});
         }),
-        ensureMetadataLoaded().catch(() => {})
+        ensureMetadataLoaded().catch(() => {}),
+        preloadOutfitSwapAssets(),
+        preloadSe(CAMERA_SHUTTER_SE)
     ]);
     if (token !== cameraRequestToken || !cameraTopActive) return;
 

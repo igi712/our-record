@@ -456,6 +456,21 @@ function clearLargeCardImage() {
     void imgWrap.offsetWidth;
 }
 
+const prefetchedLargeCardUrls = new Set();
+
+function prefetchLargeCardImage(card, nativeRoot) {
+    if (!card?.displayCardId || !nativeRoot) return;
+    const src = `${nativeRoot}/card/image/card_${card.displayCardId}_l.png`;
+    if (prefetchedLargeCardUrls.has(src)) return;
+    prefetchedLargeCardUrls.add(src);
+    const img = new Image();
+    img.onload = img.onerror = () => {
+        img.onload = null;
+        img.onerror = null;
+    };
+    img.src = src;
+}
+
 async function loadLargeCardImage(card, nativeRoot, selToken) {
     const imgWrap = document.getElementById('charaImgL');
     const imgEl = document.getElementById('charaLargeImg');
@@ -656,6 +671,33 @@ function setupCharaTopView({ cards, nativeRoot, initialCharaId }) {
             selectChara(id, cardsById, nativeRoot);
         }
     }, { signal });
+
+    let hoverPrefetchTimer = null;
+    let hoveredCharaId = null;
+    const clearHoverPrefetch = () => {
+        if (hoverPrefetchTimer) {
+            clearTimeout(hoverPrefetchTimer);
+            hoverPrefetchTimer = null;
+        }
+        hoveredCharaId = null;
+    };
+    listEl.addEventListener('pointerover', (e) => {
+        if (didDragScroll) return;
+        const li = e.target.closest('li.userCharaIcon');
+        if (!li) return;
+        const id = Number(li.dataset.charaId);
+        if (!id || id === selectedCharaId || id === hoveredCharaId) return;
+        clearHoverPrefetch();
+        hoveredCharaId = id;
+        hoverPrefetchTimer = setTimeout(() => {
+            hoverPrefetchTimer = null;
+            if (didDragScroll || id === selectedCharaId) return;
+            const card = cardsById.get(id);
+            if (card) prefetchLargeCardImage(card, nativeRoot);
+        }, 150);
+    }, { signal });
+    listEl.addEventListener('pointerleave', clearHoverPrefetch, { signal });
+    signal.addEventListener('abort', clearHoverPrefetch);
 
     document.getElementById('leaderChangeBtn')?.addEventListener('click', () => {
         const card = cardsById.get(selectedCharaId);

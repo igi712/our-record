@@ -714,6 +714,16 @@ export function preloadCoreSe() {
     );
 }
 
+export async function preloadSe(seIdOrRelPath) {
+    try {
+        const target = await resolveSeTarget(seIdOrRelPath);
+        if (!target) return;
+        await loadSeBuffer(target.key, target.url);
+    } catch (err) {
+        console.warn('[audio] SE preload failed:', seIdOrRelPath, err);
+    }
+}
+
 export async function resumeAudioContext() {
     try {
         if (bgmPlayer?.audioCtx && bgmPlayer.audioCtx.state !== 'running' && bgmPlayer.audioCtx.state !== 'closed') {

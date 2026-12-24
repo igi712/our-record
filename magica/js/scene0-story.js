@@ -2,7 +2,7 @@
 
 import { magicaUrl } from './paths.js';
 import { changeBg, preloadBg, setBgPortrait, setBgWebcamVideo } from './engine/bg.js';
-import { prepareBgm, startBgm, startSe } from './engine/audio.js';
+import { prepareBgm, startBgm, startSe, preloadSe } from './engine/audio.js';
 import { clearStageModels } from './engine/l2d-stage.js';
 import { isDragScrollActive } from './engine/common-events.js';
 import { playStory, stopStoryPlayer, isStoryPlaying } from './story/story-player.js';
@@ -53,6 +53,9 @@ const PADDING_LEFT_COUNT = 5;
 // Tween durations encoded in frame events (e.g. _F10, _F8, _F3) run on the 30 FPS game clock.
 const F_ACTION = (frames) => Math.round((frames * 1000) / 40);
 const F30 = (frames) => Math.round((frames * 1000) / 30);
+const SCENE0_FILM_SE = 'surround/8092_film_hca.hca';
+const SCENE0_REEL1_SE = 'surround/8090_reel1_hca.hca';
+const SCENE0_REEL2_SE = 'surround/8091_reel2_hca.hca';
 
 function closeRecollectionPopup() {
     if (activeRecollectionEl) {
@@ -96,7 +99,7 @@ function getStageScale() {
 function playFilm1ShatterAnimation(token) {
     return new Promise((resolve) => {
         removeShatterOverlay();
-        startSe('surround/8092_film_hca.hca').catch(() => {});
+        startSe(SCENE0_FILM_SE).catch(() => {});
 
         const anim = document.createElement('div');
         anim.id = 'Scene0FilmAnimation';
@@ -227,6 +230,7 @@ export async function enterScene0StoryBefore({ onReveal } = {}) {
     if (!root) return;
 
     prepareBgm(SCENE0_BGM);
+    preloadSe(SCENE0_FILM_SE);
     const catalog = await loadScene0Catalog();
     if (token !== activeToken) return;
     cachedCatalog = catalog;
@@ -615,7 +619,7 @@ function playFilmSwitchSequence(root, targetReel, tappedBtn, tappedX) {
 
     // f15: rollingFilmAnime (sc=0.6667 => 40fps) + surround_8090_reel1
     schedule(15, () => {
-        startSe('surround/8090_reel1_hca.hca').catch(() => {});
+        startSe(SCENE0_REEL1_SE).catch(() => {});
         if (rolling) {
             rolling.style.left = `${tappedX}px`;
             // Show frame 1 (btn_film_motion_b) synchronously so hiding tappedBtn at f16 leaves no blank frame.
@@ -663,7 +667,7 @@ function playFilmSwitchSequence(root, targetReel, tappedBtn, tappedX) {
 
     // f23: monitorOut_F2 + surround_8091_reel2
     schedule(23, () => {
-        startSe('surround/8091_reel2_hca.hca').catch(() => {});
+        startSe(SCENE0_REEL2_SE).catch(() => {});
         if (monitorPanel) {
             monitorPanel.style.transition = `transform ${F30(2)}ms ease-in`;
             monitorPanel.style.transform = 'translateX(260px)';
@@ -1321,6 +1325,8 @@ export async function enterScene0StoryAfter({ onReveal } = {}) {
         loadScene0Catalog(),
         loadScene0NativeSprites(),
         ensureScene0ImageNativeBase(),
+        preloadSe(SCENE0_REEL1_SE),
+        preloadSe(SCENE0_REEL2_SE),
     ]);
     if (token !== activeToken) return;
     cachedCatalog = catalog;

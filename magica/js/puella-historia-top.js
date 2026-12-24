@@ -6,17 +6,20 @@ import { CocosStudioArmature } from '../../lib/cocos-to-pixi.js';
 import { repoUrl, magicaUrl } from './paths.js';
 import {
     changeBg,
+    preloadBg,
+    prefetchBg,
     getImageNativeBase,
     setBgPortrait,
     setBgWebcamVideo
 } from './engine/bg.js';
-import { prepareBgm, startBgm, startSe, stopBgm, stopSfx } from './engine/audio.js';
+import { prepareBgm, startBgm, startSe, stopBgm, stopSfx, preloadSe } from './engine/audio.js';
 import { clearStageModels } from './engine/l2d-stage.js';
 import { isDragScrollActive } from './engine/common-events.js';
 import { loadStoryArmatureAssets } from './story/story-loader.js';
 import { playStory, stopStoryPlayer, isStoryPlaying } from './story/story-player.js';
 import {
     openPuellaHistoriaOverviewPopup,
+    openStoryNoticePopup,
     closeStoryPopup
 } from './popups.js';
 import { getClearedBattleIds } from './main-quest.js';
@@ -33,7 +36,10 @@ export const PH_COMMON_BG = Object.freeze({
     file: 'web_PuellaHistoria_19093_01.ExportJson',
 });
 export const PH_TOP_BGM = 'bgm21_system02_hca.hca';
+const PH_RIPPLE_SE = 'surround/9004_historia_hca.hca';
 const STORAGE_PROLOGUE_KEY = 'watchPuellaHistoriaPrologue';
+const PILLAR_LOCK_TITLE = 'Pillar of Tomorrow';
+const PILLAR_LOCK_MESSAGE = 'You must clear all of the <br>「Present Day Kamihama」episodes to unlock this.';
 const WORLD_W = 1024;
 const DEFAULT_VIEW_H = 576;
 
@@ -117,6 +123,11 @@ export async function loadPuellaHistoriaCatalog() {
 export function isPuellaHistoriaSectionId(sectionId) {
     const id = Number(sectionId);
     return id >= 103400 && id <= 104099;
+}
+
+export function isPuellaHistoriaPillarUnlocked(catalog, cleared = getClearedBattleIds()) {
+    const battles = Array.isArray(catalog?.commonStory?.battles) ? catalog.commonStory.battles : [];
+    return battles.length > 0 && battles.every((b) => cleared.has(Number(b.id)));
 }
 
 function getSoulVesselAssets(base) {
@@ -263,7 +274,7 @@ function playRippleTransition(onComplete) {
     document.body.appendChild(overlay);
 
     setTimeout(() => {
-        startSe('surround/9004_historia_hca.hca', { trackAsSfx: true });
+        startSe(PH_RIPPLE_SE, { trackAsSfx: true });
     }, 10);
 
     let finished = false;
@@ -289,9 +300,14 @@ function updateBadges(root, catalog) {
         commonBadge.textContent = remaining > 0 ? String(remaining) : '';
         commonBadge.classList.toggle('display', remaining > 0);
     }
+    const pillarUnlocked = isPuellaHistoriaPillarUnlocked(catalog, cleared);
+    const lastBtn = root.querySelector('#toPuellaHistoriaLastBattleButton');
+    lastBtn?.classList.toggle('gray', !pillarUnlocked);
     const lastBadge = root.querySelector('#toPuellaHistoriaLastBattleButtonWrap .badgeCount');
     if (lastBadge) {
-        const remaining = (catalog.lastBattle?.points || []).filter((p) => !cleared.has(Number(1041000 + p.battleNo))).length;
+        const remaining = pillarUnlocked
+            ? (catalog.lastBattle?.points || []).filter((p) => !cleared.has(Number(1041000 + p.battleNo))).length
+            : 0;
         lastBadge.textContent = remaining > 0 ? String(remaining) : '';
         lastBadge.classList.toggle('display', remaining > 0);
     }
@@ -455,9 +471,20 @@ function bindEvents(root, catalog, signal) {
         window.location.hash = `#/QuestBattleSelect/${catalog.commonStory.sectionId}`;
     }, { signal });
 
-    // Pillar of Tomorrow button
+    // Pillar of Tomorrow button (locked until Present Day Kamihama is fully cleared)
     root.querySelector('#toPuellaHistoriaLastBattleButton')?.addEventListener('click', () => {
         if (isDragScrollActive()) return;
+        if (!isPuellaHistoriaPillarUnlocked(catalog)) {
+            openStoryNoticePopup({
+                title: PILLAR_LOCK_TITLE,
+                message: PILLAR_LOCK_MESSAGE,
+                buttonLabel: 'Close',
+                className: 'puellaHistoriaOpenStoryPop',
+                buttonClass: 'b_puellaHistoria',
+                allowHtml: true
+            });
+            return;
+        }
         window.location.hash = '#/PuellaHistoriaSingleRaid';
     }, { signal });
 
@@ -490,7 +517,9 @@ export async function enterPuellaHistoriaTop({ fromRoute = null, releaseOutgoing
 
     const [{ catalog }] = await Promise.all([
         loadPuellaHistoriaCatalog(),
+        preloadBg(PH_TOP_BG).catch((err) => console.warn('[puella-historia-top] BG preload failed:', err)),
         prepareBgm(PH_TOP_BGM).catch(() => {}),
+        preloadSe(PH_RIPPLE_SE),
     ]);
     if (token !== routeToken) return;
 
@@ -541,10 +570,14 @@ export async function enterPuellaHistoriaTop({ fromRoute = null, releaseOutgoing
 
     if (typeof onReadyChrome === 'function') onReadyChrome();
     if (typeof onReveal === 'function') await onReveal();
+    if (token !== routeToken) return;
+
+    prefetchBg([PH_COMMON_BG]).catch(() => {});
 }
 
 export function leavePuellaHistoriaTop() {
     routeToken++;
+    prefetchBg([]);
     closeStoryPopup();
     if (isStoryPlaying()) stopStoryPlayer();
     destroyScene();

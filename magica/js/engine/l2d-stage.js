@@ -5,8 +5,8 @@ import { preloadModelToRam, ramFolderCache } from '../viewer/model-assets.js';
 import { ScenarioSequencePlayer, scenarioCache } from '../viewer/scenario-sequence.js';
 import { fetchScenarioJson, checkScenarioUrlExists, getDualUnitConfig } from '../viewer/model-scenario.js';
 import { repoUrl } from '../paths.js';
-import { getHcaRuntime, getVoiceVolume, onVoiceVolumeChange, startSe, stopSfx } from './audio.js';
-import { playTransformVfx, stopVfx } from './vfx.js';
+import { getHcaRuntime, getVoiceVolume, onVoiceVolumeChange, startSe, stopSfx, preloadSe } from './audio.js';
+import { playTransformVfx, stopVfx, preloadTransformVfx } from './vfx.js';
 import { setBackgroundActivity } from './background-runtime.js';
 
 export const WORLD_W = 1024;
@@ -368,6 +368,13 @@ export function clearStageModels() {
 export function stopTransformationEffects() {
     stopSfx();
     stopVfx();
+}
+
+export function preloadOutfitSwapAssets() {
+    return Promise.all([
+        preloadSe(OUTFIT_SFX_REL),
+        preloadTransformVfx()
+    ]);
 }
 
 export function cancelOutfitChanges() {

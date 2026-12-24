@@ -33,6 +33,14 @@ function loadTransformationEffectAssets() {
     return effectAssetsPromise;
 }
 
+export async function preloadTransformVfx() {
+    try {
+        await loadTransformationEffectAssets();
+    } catch (err) {
+        console.warn('[vfx] Transformation effect preload failed:', err);
+    }
+}
+
 export async function playTransformVfx(x) {
     const token = ++effectLoadToken;
     try {

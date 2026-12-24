@@ -1,7 +1,7 @@
 // magica/js/main-quest.js — Main Story (#/MainQuest) screen controller & shared Main Quest catalog/state.
 
 import { repoUrl, magicaUrl } from './paths.js';
-import { changeBg, preloadBg, removeBg, setBgPortrait, setBgWebcamVideo } from './engine/bg.js';
+import { changeBg, preloadBg, prefetchBg, removeBg, setBgPortrait, setBgWebcamVideo } from './engine/bg.js';
 import { prepareBgm, startBgm } from './engine/audio.js';
 import { clearStageModels } from './engine/l2d-stage.js';
 import { markDragScroll, isDragScrollActive } from './engine/common-events.js';
@@ -15,6 +15,7 @@ const STORAGE_CLEARED_KEY = 'mrMainQuestClearedBattles';
 const STORAGE_SEEN_OUTLINES_KEY = 'mrMainQuestSeenOutlines';
 const STORAGE_UI_STATE_KEY = 'mrMainQuestUiState';
 const ROW_HEIGHT = 114;
+const MAP_BG_PREFETCH_RADIUS = 2;
 
 let catalogCache = null;
 let catalogIndex = null;
@@ -258,6 +259,80 @@ function mapBgTargetFromRow(rowEl) {
     };
 }
 
+const prefetchedChapterTitleUrls = new Set();
+
+function prefetchChapterTitleImage(chapterId) {
+    const id = Number(chapterId);
+    if (!id) return;
+    const url = chapterTitleImageUrl(id);
+    if (prefetchedChapterTitleUrls.has(url)) return;
+    prefetchedChapterTitleUrls.add(url);
+    const img = new Image();
+    img.onload = img.onerror = () => {
+        img.onload = null;
+        img.onerror = null;
+    };
+    img.src = url;
+}
+
+function prefetchNearbyFocusAssets(root, rows, idx, token) {
+    if (token !== routeToken) return;
+
+    // Prefetch all chapter title PNGs for the active Arc (small HTTP-cached images, no VRAM cost).
+    for (const row of rows) {
+        const chapterId = Number(row.dataset.chapterId);
+        if (chapterId) prefetchChapterTitleImage(chapterId);
+    }
+
+    const currentBg = mapBgTargetFromRow(rows[idx]);
+    const seenBgIds = new Set(currentBg ? [currentBg.id] : []);
+
+    // Collect up to MAP_BG_PREFETCH_RADIUS unique map BGs in each direction so expanded
+    // multi-episode chapters sharing one areaMapId don't block prefetching adjacent chapters.
+    const forwardBgs = [];
+    for (let i = idx + 1; i < rows.length && forwardBgs.length < MAP_BG_PREFETCH_RADIUS; i++) {
+        const bgTarget = mapBgTargetFromRow(rows[i]);
+        if (!bgTarget || seenBgIds.has(bgTarget.id)) continue;
+        seenBgIds.add(bgTarget.id);
+        forwardBgs.push(bgTarget);
+    }
+    const backwardBgs = [];
+    for (let i = idx - 1; i >= 0 && backwardBgs.length < MAP_BG_PREFETCH_RADIUS; i--) {
+        const bgTarget = mapBgTargetFromRow(rows[i]);
+        if (!bgTarget || seenBgIds.has(bgTarget.id)) continue;
+        seenBgIds.add(bgTarget.id);
+        backwardBgs.push(bgTarget);
+    }
+
+    const bgEntries = [];
+    const maxLen = Math.max(forwardBgs.length, backwardBgs.length);
+    for (let i = 0; i < maxLen; i++) {
+        if (forwardBgs[i]) bgEntries.push(forwardBgs[i]);
+        if (backwardBgs[i]) bgEntries.push(backwardBgs[i]);
+    }
+
+    // Lowest priority: prefetch the landing row's title + BG for the inactive Arc so Arc switching is instant.
+    const inactivePartNo = activePartNo === 1 ? 2 : 1;
+    const inactiveWrap = root?.querySelector(inactivePartNo === 1 ? '#questListWrap' : '#questListWrapSeason2');
+    const inactiveRows = getVisibleScrollRows(inactiveWrap);
+    if (inactiveRows.length > 0) {
+        const savedScroll = loadUiState()?.scrollTopByPart?.[inactivePartNo] ?? 0;
+        const inactiveIdx = Math.max(0, Math.min(inactiveRows.length - 1, Math.round(savedScroll / ROW_HEIGHT)));
+        const inactiveRow = inactiveRows[inactiveIdx];
+        const inactiveChapId = Number(inactiveRow?.dataset.chapterId);
+        if (inactiveChapId) prefetchChapterTitleImage(inactiveChapId);
+        const inactiveBg = mapBgTargetFromRow(inactiveRow);
+        if (inactiveBg && !seenBgIds.has(inactiveBg.id)) {
+            seenBgIds.add(inactiveBg.id);
+            bgEntries.push(inactiveBg);
+        }
+    }
+
+    if (bgEntries.length > 0) {
+        prefetchBg(bgEntries).catch(() => {});
+    }
+}
+
 function formatChapterBadgeHtml(chapterNoForView) {
     if (String(chapterNoForView).toLowerCase() === 'prologue') {
         return '<span class="prologueText">Prologue</span>';
@@ -472,6 +547,7 @@ function syncFocusFromScroll(root, token, { immediateBg = false } = {}) {
             }
         });
     }
+    prefetchNearbyFocusAssets(root, rows, idx, token);
 }
 
 function bindDragAndSnapScroll(wrap, root, token, signal) {
@@ -849,6 +925,7 @@ export async function enterMainQuest({ fromRoute = null, releaseOutgoing, onRead
 
 export function leaveMainQuest() {
     routeToken++;
+    prefetchBg([]);
     closeStoryPopup({ immediate: true });
     const root = document.getElementById('QuestMap');
     if (root) saveUiState(root);

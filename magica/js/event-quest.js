@@ -4,6 +4,7 @@ import { CocosStudioArmature } from '../../lib/cocos-to-pixi.js';
 import { repoUrl, magicaUrl } from './paths.js';
 import {
     changeBg,
+    preloadBg,
     getImageNativeBase,
     setBgPortrait,
     setBgWebcamVideo
@@ -389,6 +390,9 @@ export async function enterEventQuest({
     }
 
     const catalogPromise = loadEventQuestCatalog();
+    const bgPreloadPromise = preloadBg(EVENT_BG).catch((err) => {
+        console.warn('[event-quest] web_0019.jpg BG preload failed:', err);
+    });
     const bgmPromise = prepareBgm(QUEST_BGM).catch(() => null);
     const weekAssetsReq = loadWeekArmatureAssets().catch((err) => {
         console.warn('[event-quest] Failed to load web_0019 armature:', err);
@@ -430,7 +434,8 @@ export async function enterEventQuest({
     setBgWebcamVideo(null);
     releaseOutgoing?.();
 
-    const [, weekAssets, dropTextures] = await Promise.all([
+    const [, , weekAssets, dropTextures] = await Promise.all([
+        bgPreloadPromise,
         bgmPromise,
         weekAssetsReq,
         dropTexturesReq,

@@ -33,6 +33,7 @@ import {
     loadOutfitModels,
     loadScenarioForOutfit,
     performOutfitSwap,
+    preloadOutfitSwapAssets,
     cancelOutfitChanges,
     bumpOutfitChangeToken,
     getOutfitChangeToken,
@@ -1275,7 +1276,8 @@ export async function enterMyPage({ onBeforeReveal, hasStageToUnload = false, fr
             await Promise.all([
                 preloadModelToRam(modelId, { allowedExpressions, allowedMotions }),
                 preloadScenarioVoices(Array.from(allowedVoices), seqPlayer.voice),
-                preloadOpenSansFont()
+                preloadOpenSansFont(),
+                preloadOutfitSwapAssets()
             ]);
             if (requestToken !== homeRequestToken || !homeActive || generation !== homeGeneration) return;
 

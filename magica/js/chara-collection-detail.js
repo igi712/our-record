@@ -17,6 +17,7 @@ import {
     loadOutfitModels,
     loadScenarioForOutfit,
     performOutfitSwap,
+    preloadOutfitSwapAssets,
     cancelOutfitChanges,
     bumpOutfitChangeToken,
     getOutfitChangeToken,
@@ -208,6 +209,9 @@ function applyScenarioResult(charaId, result) {
     if (result.scenarioJson) {
         const availableKeys = getAvailableVoiceKeys(result.scenarioJson);
         updateVoiceButtonsVisibility(charaId, detailVoicePrefix, availableKeys);
+        preloadScenarioVoices(Array.from(availableKeys), getScenarioPlayer().voice).catch((e) =>
+            console.warn('[detail] voice preload error:', e)
+        );
     }
     showQuoteCreditsForScenario(detailScenarioId, result.scenarioSource);
 }
@@ -299,6 +303,7 @@ function setupTabs() {
                 } else if (type === 'illust') {
                     if (voicesContent) voicesContent.style.display = 'none';
                     if (outfitsContent) outfitsContent.style.display = 'block';
+                    preloadOutfitSwapAssets();
                 }
             };
         }
