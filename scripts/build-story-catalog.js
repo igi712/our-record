@@ -246,11 +246,14 @@ function buildStoryCatalog() {
     const userChapters = readJson(path.join(CONNECT_DIR, 'userChapterList.json'), []);
     const userSections = readJson(path.join(CONNECT_DIR, 'userSectionList.json'), []);
     const userBattles = readJson(path.join(CONNECT_DIR, 'userQuestBattleList.json'), []);
+    // Prefer master/sectionStill.json: connect/sectionStillList.json is missing Arc 2 Ch.11-12 stills.
     const sectionStills = readJson(path.join(PH_SERVER_MASTER_DIR, 'sectionStill.json')) ||
         readJson(path.join(CONNECT_DIR, 'sectionStillList.json'), []);
     const connectArena = readJson(path.join(CONNECT_DIR, 'arenaBattleFreeRankClassList.json'), []);
     const connectLive2d = readJson(path.join(CONNECT_DIR, 'userLive2dList.json'), []);
 
+    // Keep temp/ ahead of master/: master/eventStory.json is sorted ascending with dirty commas,
+    // and master/campaignStory.json omits Campaign 1112 OP (611201-0).
     const puellaSource = readJson(path.join(TEMP_DIR, 'puellaStoryList.json')) ||
         readJson(path.join(PH_SERVER_MASTER_DIR, 'puellaStory.json')) ||
         readJson(path.join(CONNECT_DIR, 'puellaStoryList.json'), []);

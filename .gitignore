@@ -1,10 +1,6 @@
 assets/ma-re-data/
 assets/todestrieb-na/
 assets/puella-historia/
-assets/magireco_viewer/
-assets/totentanz
-
-.agent/
 
 # Common temporary / log files
 *.log
@@ -15,14 +11,7 @@ assets/totentanz
 .idea/
 .vscode/
 
-AGENTS.md
-
+# Local tooling / scratch
 .playwright-mcp/
-temp/
-.task/
-
-.opencode/
-
-.commandcode/
-
 .context/
+temp/
