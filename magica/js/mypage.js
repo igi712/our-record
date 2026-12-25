@@ -795,16 +795,29 @@ function chooseHomeLoginVoice() {
 
     if (firstLogin) return 24;
 
-    const category = Math.floor(Math.random() * 4);
-    if (category === 1) return 29;
-    if (category === 2) return 30;
-    if (category === 3) return 31;
+    // Matches original MyPage.js time windows (upper bounds inclusive of :00)
+    // and gap-hour fallback to Login 6 (Other, 29).
+    const now = new Date();
+    const hour = now.getHours();
+    const minute = now.getMinutes();
 
-    const hour = new Date().getHours();
-    if (hour >= 5 && hour < 12) return 25;
-    if (hour >= 12 && hour < 18) return 26;
-    if (hour >= 18) return 27;
-    return 28;
+    let timeVoice;
+    if (hour >= 6 && hour <= 9 && !(hour === 9 && minute > 0)) {
+        timeVoice = 25; // Login 2 (Morning): 06:00-09:00
+    } else if (hour >= 11 && hour <= 13 && !(hour === 13 && minute > 0)) {
+        timeVoice = 26; // Login 3 (Midday): 11:00-13:00
+    } else if (hour >= 17 && hour <= 19 && !(hour === 19 && minute > 0)) {
+        timeVoice = 27; // Login 4 (Night): 17:00-19:00
+    } else if (hour >= 22 || (hour === 0 && minute === 0)) {
+        timeVoice = 28; // Login 5 (Late-Night): 22:00-00:00
+    } else {
+        timeVoice = 29; // Login 6 (Other): off-window hours
+    }
+
+    // Original MyPage.js appends 30 (Max AP) when ACP >= MAX_ACP and 31 (Max BP)
+    // when BTP >= MAX_BTP; keep both in the pool so they remain reachable without live AP/BP.
+    const pool = [timeVoice, 30, 31];
+    return pool[Math.floor(Math.random() * pool.length)];
 }
 
 function pickHomeTapVoice() {
