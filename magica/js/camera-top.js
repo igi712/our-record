@@ -923,6 +923,11 @@ export async function initCameraTop({ initialCharaId } = {}) {
         e.preventDefault();
         if (e.currentTarget.classList.contains('off') || cameraRunning || shutterBusy) return;
         const q = window.location.hash.split('?')[1];
+        const params = new URLSearchParams(q || '');
+        if (params.get('from') === 'sticker') {
+            window.location.hash = '#/MyPage';
+            return;
+        }
         window.location.hash = q ? `#/MyPage?${q}` : '#/MyPage';
     }, { signal });
 

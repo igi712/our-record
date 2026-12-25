@@ -124,10 +124,14 @@ export function getShopProgressSummary() {
         if (!raw) return { hasData: false, label: 'Default' };
         const parsed = JSON.parse(raw);
         const boughtCount = Object.values(parsed?.purchased || {}).reduce((acc, n) => acc + (Number(n) || 0), 0);
-        if (boughtCount > 0) {
+        const exchangedCount = Object.values(parsed?.exchangedGems || {}).reduce((acc, n) => acc + (Number(n) || 0), 0);
+        const parts = [];
+        if (boughtCount > 0) parts.push(boughtCount === 1 ? '1 purchase' : `${boughtCount} purchases`);
+        if (exchangedCount > 0) parts.push(exchangedCount === 1 ? '1 gem exchange' : `${exchangedCount} gem exchanges`);
+        if (parts.length > 0) {
             return {
                 hasData: true,
-                label: boughtCount === 1 ? '1 purchase saved' : `${boughtCount} purchases saved`
+                label: `${parts.join(', ')} saved`
             };
         }
         return { hasData: true, label: 'State saved' };
@@ -177,7 +181,8 @@ function loadShopState() {
     const base = {
         balances: { ...DEFAULT_STASH },
         purchased: {}, // shopItemId -> count
-        owned: {} // itemKey -> count
+        owned: {}, // itemKey -> count
+        exchangedGems: {} // charaId -> count exchanged in ItemListTop
     };
     try {
         const raw = localStorage.getItem(STORAGE_SHOP_STATE_KEY);
@@ -192,6 +197,9 @@ function loadShopState() {
                 }
                 if (parsed.owned && typeof parsed.owned === 'object') {
                     base.owned = { ...parsed.owned };
+                }
+                if (parsed.exchangedGems && typeof parsed.exchangedGems === 'object') {
+                    base.exchangedGems = { ...parsed.exchangedGems };
                 }
             }
         }
@@ -234,6 +242,40 @@ function setBalance(itemId, isPaid, value) {
     const key = getCurrencyKey(itemId, isPaid);
     st.balances[key] = Math.max(0, Math.floor(Number(value) || 0));
     saveShopState();
+}
+
+export function getShopBalance(itemId, isPaid = false) {
+    return getBalance(itemId, isPaid);
+}
+
+export function getShopOwnedCountByKey(key) {
+    const st = loadShopState();
+    return Number(st.owned[String(key)] || 0);
+}
+
+export function getExchangedGemCount(charaId) {
+    const st = loadShopState();
+    return Number(st.exchangedGems[String(charaId)] || 0);
+}
+
+export function exchangeDestinyGem({ charaId, count, prismGain = 0, crystalGain = 0 }) {
+    const st = loadShopState();
+    const key = String(charaId);
+    const qty = Math.max(1, Math.floor(Number(count) || 1));
+    st.exchangedGems[key] = Math.max(0, Number(st.exchangedGems[key] || 0) + qty);
+
+    const nextPrism = Math.max(0, getBalance('PRISM', false) + Math.max(0, Math.floor(Number(prismGain) || 0)));
+    st.balances.PRISM = nextPrism;
+
+    const nextCrystal = Math.max(0, getBalance('DESTINY_CRYSTAL', false) + Math.max(0, Math.floor(Number(crystalGain) || 0)));
+    st.balances.DESTINY_CRYSTAL = nextCrystal;
+
+    saveShopState();
+    return {
+        afterPrism: nextPrism,
+        afterCrystal: nextCrystal,
+        exchanged: st.exchangedGems[key]
+    };
 }
 
 function getPurchasedCount(shopItemId) {

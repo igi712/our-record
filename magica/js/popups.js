@@ -1590,6 +1590,13 @@ function onPopupClick(e) {
             window.location.hash = '#/CollectionTop';
             return;
         }
+        if (e.target.closest('.etcPopWrap .itemBtn')) {
+            e.preventDefault();
+            e.stopPropagation();
+            closeActivePopup();
+            window.location.hash = '#/ItemListTop';
+            return;
+        }
         if (e.target.closest('.etcPopWrap .configBtn')) {
             e.preventDefault();
             e.stopPropagation();

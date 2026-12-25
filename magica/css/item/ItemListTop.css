@@ -1,0 +1,1238 @@
+@charset "UTF-8";
+/* ItemListTop.css — Items (#/ItemListTop) + Destiny Gem Exchange & Sticker Detail popups
+ * Ported from MagiRecoStatic (EN) + puella-historia ItemListTop.css & common.css.
+ */
+
+#userItemList,
+#userItemList *,
+#popupArea .itemSalePop,
+#popupArea .itemSalePop *,
+#popupArea .saleComplete,
+#popupArea .saleComplete *,
+#popupArea .saleCautionPop,
+#popupArea .saleCautionPop *,
+#popupArea .stickerPop,
+#popupArea .stickerPop * {
+  box-sizing: border-box;
+}
+
+#userItemList {
+  width: 1024px;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: 'Open Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  font-weight: 600;
+  color: #5b5b5b;
+}
+
+#userItemList h2 {
+  font-weight: 600;
+}
+
+#userItemList ul,
+#userItemList li,
+#userItemList dl,
+#userItemList dt,
+#userItemList dd,
+#userItemList p {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 600;
+}
+
+/* ===== Left tab sidebar ===== */
+#userItemList #tabBtn {
+  width: 222px;
+  height: auto;
+  padding: 28px 18px 8px;
+  position: absolute;
+  top: 70px;
+  left: 32px;
+}
+
+#userItemList #tabBtn .common_tab.t_gold.ml_tab {
+  padding: 0;
+}
+
+#userItemList #tabBtn .common_tab.t_gold.ml_tab li.btn {
+  width: 186px;
+  min-width: 176px;
+  height: 74px;
+  margin-bottom: 14px;
+  padding: 0 10px;
+  background: url("../../resource/image_web/common/btn/tab_gold_off_b_c.png") center top no-repeat;
+  background-size: calc(100% - 78px) 100%;
+  position: relative;
+  color: #ffffff;
+  font-size: 18px;
+  line-height: 74px;
+  text-align: center;
+  text-shadow: -1px -1px 2px #b07422, 1px -1px 2px #b07422, -1px 1px 2px #b07422, 1px 1px 2px #b07422, -1px -1px 2px #b07422, 1px -1px 2px #b07422, -1px 1px 2px #b07422, 1px 1px 2px #b07422;
+  isolation: isolate;
+  cursor: pointer;
+}
+
+#userItemList #tabBtn .common_tab.t_gold.ml_tab li.btn:before,
+#userItemList #tabBtn .common_tab.t_gold.ml_tab li.btn:after {
+  width: 42px;
+  height: 100%;
+  display: block;
+  position: absolute;
+  top: 0;
+  content: "";
+  z-index: -1;
+}
+
+#userItemList #tabBtn .common_tab.t_gold.ml_tab li.btn:before {
+  left: 0;
+  background: url("../../resource/image_web/common/btn/tab_gold_off_b_l.png") left top no-repeat;
+  background-size: 100% 100%;
+}
+
+#userItemList #tabBtn .common_tab.t_gold.ml_tab li.btn:after {
+  right: 0;
+  background: url("../../resource/image_web/common/btn/tab_gold_off_b_r.png") left top no-repeat;
+  background-size: 100% 100%;
+}
+
+#userItemList #tabBtn .common_tab.t_gold.ml_tab li.btn span {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0 22px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-flow: wrap;
+  justify-content: center;
+  align-items: center;
+  align-content: center;
+  color: #ffffff;
+  line-height: 20px;
+  pointer-events: none;
+}
+
+#userItemList #tabBtn .common_tab.t_gold.ml_tab li.btn.current {
+  background: url("../../resource/image_web/common/btn/tab_gold_on_b_c.png") center top no-repeat;
+  background-size: calc(100% - 78px) 100%;
+  color: #b07422;
+  text-shadow: none;
+}
+
+#userItemList #tabBtn .common_tab.t_gold.ml_tab li.btn.current:before {
+  background: url("../../resource/image_web/common/btn/tab_gold_on_b_l.png") left top no-repeat;
+  background-size: 100% 100%;
+}
+
+#userItemList #tabBtn .common_tab.t_gold.ml_tab li.btn.current:after {
+  background: url("../../resource/image_web/common/btn/tab_gold_on_b_r.png") left top no-repeat;
+  background-size: 100% 100%;
+}
+
+#userItemList #tabBtn .common_tab.t_gold.ml_tab li.btn.current span {
+  color: #b07422;
+}
+
+#userItemList #tabBtn .btn.destiny_li {
+  font-size: 16px;
+}
+
+#userItemList #tabBtn .btn.sticker {
+  font-size: 16px;
+}
+
+#userItemList #tabBtn .btn.none {
+  display: none;
+}
+
+/* ===== Active tab visibility ===== */
+#userItemList.gem #item,
+#userItemList.gem #sticker {
+  display: none !important;
+}
+
+#userItemList.gem #listWrap {
+  padding: 72px 5px 14px 7px;
+}
+
+#userItemList.item #gem,
+#userItemList.item .gemShortInfo,
+#userItemList.item #sticker {
+  display: none !important;
+}
+
+#userItemList.sticker #item,
+#userItemList.sticker #gem,
+#userItemList.sticker .gemShortInfo {
+  display: none !important;
+}
+
+#userItemList.sticker #listWrap .stickerCount {
+  display: block;
+}
+
+/* ===== Main list panel ===== */
+#userItemList #listWrap {
+  width: 716px;
+  height: calc(100% - 90px);
+  padding: 37px 5px 14px 7px;
+  position: absolute;
+  top: 70px;
+  left: 276px;
+}
+
+#userItemList #listWrap .gemShortInfo {
+  width: 704px;
+  height: 32px;
+  padding: 4px 0 0 32px;
+  background: url("../../resource/image_web/page/item/itemlist_geminfo.png") left top no-repeat;
+  background-color: #ffffff;
+  position: absolute;
+  top: 39px;
+  left: 5px;
+  font-size: 16px;
+  line-height: 24px;
+  z-index: 5;
+}
+
+#userItemList #listWrap .stickerCount {
+  width: 120px;
+  height: 22px;
+  display: none;
+  position: absolute;
+  top: 12px;
+  right: 38px;
+  font-size: 18px;
+  line-height: 22px;
+  text-align: right;
+  z-index: 5;
+}
+
+#userItemList #listWrap .stickerCount .countTitle {
+  margin-right: 0;
+  padding: 0 6px;
+  background-color: #ff4f9e;
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: #ffffff;
+  font-size: 15px;
+  border-radius: 5px 0 0 5px;
+}
+
+#userItemList #listWrap .hiddenWrap {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+#userItemList #listWrap .hiddenWrap::-webkit-scrollbar {
+  display: none;
+}
+
+#userItemList #gem,
+#userItemList #item,
+#userItemList #sticker {
+  width: 693px;
+  height: auto;
+  min-height: 100%;
+  padding: 6px 0 20px 23px;
+  display: flex;
+  flex-flow: wrap;
+  justify-content: flex-start;
+  align-content: flex-start;
+  position: relative;
+}
+
+#userItemList #gem .noItems,
+#userItemList #item .noItems,
+#userItemList #sticker .noItems {
+  width: 100%;
+  height: 30px;
+  padding-left: 10px;
+  position: absolute;
+  top: calc(50% - 15px);
+  left: 0;
+  font-size: 20px;
+  text-align: center;
+}
+
+/* ===== Item / Gem / Sticker cards ===== */
+#userItemList .wrap {
+  width: 208px;
+  height: 176px;
+  margin: 2px 12px 14px 2px;
+  position: relative;
+  box-shadow: 0 0 0 2px #c6a882, 0 0 5px #eee9e0 inset, 0 0 6px rgba(0, 0, 0, 0.8);
+}
+
+#userItemList .wrap.gem {
+  cursor: pointer;
+}
+
+#userItemList .wrap.sticker {
+  height: 208px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+#userItemList .wrap.sticker .itemImg {
+  top: 0 !important;
+  left: 0;
+  width: 208px;
+  height: 208px;
+}
+
+#userItemList .wrap.sticker .itemImg img {
+  width: 208px;
+  height: 208px;
+  display: block;
+}
+
+#userItemList .wrap.gem .itemName {
+  top: 85px;
+  height: 21px;
+  line-height: 21px;
+  font-size: 14px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+#userItemList .wrap.gem .title {
+  top: 107px;
+}
+
+#userItemList .wrap.gem.crystal:before {
+  width: 70px;
+  height: 90px;
+  background: url("../../resource/image_web/page/item/tag_cristal.png") left top no-repeat;
+  display: block;
+  position: absolute;
+  top: -16px;
+  right: -7px;
+  content: "";
+  pointer-events: none;
+  z-index: 2;
+}
+
+#userItemList .wrap.gem .revisionWrap {
+  width: 100%;
+  height: 14px;
+  display: block;
+  position: absolute;
+  bottom: 38px;
+  left: 0;
+  line-height: 14px;
+}
+
+#userItemList .wrap.gem .revisionWrap .revTitle {
+  margin-left: 30px;
+  font-size: 14px;
+}
+
+#userItemList .wrap.gem .revisionWrap .revIcon {
+  width: 46px;
+  height: 14px;
+  display: flex;
+  position: absolute;
+  top: 0;
+  right: 28px;
+  flex-flow: wrap;
+  justify-content: space-between;
+  align-content: flex-start;
+}
+
+#userItemList .wrap.gem .revisionWrap .revIcon li {
+  width: 14px;
+  height: 14px;
+  background: url("../../resource/image_web/common/chara/icon_lb_off.png") left top no-repeat;
+  background-size: 100% 100%;
+}
+
+#userItemList .wrap.gem .revisionWrap .revIcon li.on {
+  background: url("../../resource/image_web/common/chara/icon_lb_on.png") left top no-repeat;
+  background-size: 100% 100%;
+}
+
+#userItemList .wrap .itemImg {
+  position: absolute;
+  top: 13px;
+  left: 64px;
+  width: 78px;
+  height: 78px;
+}
+
+#userItemList .wrap .itemImg img {
+  width: 78px;
+  height: 78px;
+  object-fit: contain;
+  display: block;
+}
+
+#userItemList img.lazyNativeIcon,
+#userItemList img.lazyStickerIcon {
+  opacity: 0;
+  transition: opacity 0.12s ease-out;
+}
+
+#userItemList img.lazyNativeIcon.loaded,
+#userItemList img.lazyStickerIcon.loaded {
+  opacity: 1;
+}
+
+#userItemList.sticker-reveal {
+  animation: itemListFadeIn 0.2s ease-out forwards;
+}
+
+@keyframes itemListFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+#userItemList .wrap .itemName {
+  width: 188px;
+  height: 42px;
+  display: block;
+  position: absolute;
+  top: 93px;
+  left: 10px;
+  font-size: 14px;
+  line-height: 21px;
+  overflow: hidden;
+  text-align: center;
+}
+
+#userItemList .wrap .title {
+  width: 100%;
+  padding: 0 8px;
+  display: block;
+  position: absolute;
+  top: 122px;
+  left: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  line-height: 12px;
+  text-align: center;
+}
+
+/* ===== Stock dl inside item/gem cards ===== */
+#userItemList .wrap .itemQuantity {
+  width: 174px;
+  height: 24px;
+  position: absolute;
+  bottom: 8px;
+  left: 17px;
+  display: flex;
+  align-items: stretch;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+#userItemList .wrap .itemQuantity dt {
+  width: 77px;
+  padding-left: 14px;
+  background: #b28750;
+  color: #ffffff;
+  text-align: left;
+  border-radius: 5px 0 0 5px;
+  flex-shrink: 0;
+}
+
+#userItemList .wrap .itemQuantity .itemQuantityNum {
+  width: 97px;
+  padding: 0 8px 0 4px;
+  background-color: #ffffff;
+  color: #5b5b5b;
+  text-align: right;
+  border: 1px solid #b28750;
+  border-left: none;
+  border-radius: 0 5px 5px 0;
+}
+
+/* ===== Shared popup helpers for ItemListTop popups ===== */
+#popupArea .itemSalePop,
+#popupArea .saleComplete,
+#popupArea .saleCautionPop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 902;
+  pointer-events: none;
+  font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  font-weight: 600;
+  color: #5b5b5b;
+}
+
+#popupArea .itemSalePop .popupInner,
+#popupArea .saleComplete .popupInner,
+#popupArea .saleCautionPop .popupInner {
+  pointer-events: auto;
+  position: relative;
+}
+
+#popupArea .itemSalePop.typeE .popupInner,
+#popupArea .saleComplete.typeE .popupInner {
+  width: 550px;
+  height: 508px;
+  top: auto;
+  left: auto;
+}
+
+#popupArea .itemSalePop.typeE .popupInner .popupTitle,
+#popupArea .saleComplete.typeE .popupInner .popupTitle {
+  width: 400px;
+}
+
+#popupArea .itemSalePop .pointFrame {
+  min-height: 24px;
+  padding: 0 12px;
+  background: url("../../resource/image_web/common/frame/point_frame_bg.png") center top no-repeat;
+  background-size: calc(100% - 20px) 100%;
+  display: inline-block;
+  position: relative;
+  color: #ffffff;
+  font-size: 16px;
+  line-height: 24px;
+  text-align: center;
+  isolation: isolate;
+}
+
+#popupArea .itemSalePop .pointFrame:before,
+#popupArea .itemSalePop .pointFrame:after {
+  width: 12px;
+  height: 24px;
+  display: block;
+  position: absolute;
+  top: 0;
+  content: "";
+  z-index: -1;
+}
+
+#popupArea .itemSalePop .pointFrame:before {
+  left: 0;
+  background: url("../../resource/image_web/common/frame/point_frame_l.png") left top no-repeat;
+}
+
+#popupArea .itemSalePop .pointFrame:after {
+  right: 0;
+  background: url("../../resource/image_web/common/frame/point_frame_r.png") left top no-repeat;
+}
+
+#popupArea .itemSalePop .btn,
+#popupArea .saleComplete .btn,
+#popupArea .saleCautionPop .btn {
+  display: inline-block;
+  position: relative;
+  text-align: center;
+  cursor: pointer;
+  isolation: isolate;
+}
+
+#popupArea .itemSalePop .b_pink,
+#popupArea .saleComplete .b_pink,
+#popupArea .saleCautionPop .b_pink {
+  min-width: 170px;
+  height: 64px;
+  padding: 0 35px;
+  background: url("../../resource/image_web/common/btn/btn_pink_c.png") center top no-repeat;
+  background-size: calc(100% - 64px) 64px;
+  color: #ffffff;
+  font-size: 20px;
+  line-height: 64px;
+  text-shadow: -1px -1px 2px #ff4f92, 1px -1px 2px #ff4f92, -1px 1px 2px #ff4f92, 1px 1px 2px #ff4f92, -1px -1px 2px #ff4f92, 1px -1px 2px #ff4f92, -1px 1px 2px #ff4f92, 1px 1px 2px #ff4f92;
+}
+
+#popupArea .itemSalePop .b_pink:before,
+#popupArea .itemSalePop .b_pink:after,
+#popupArea .saleComplete .b_pink:before,
+#popupArea .saleComplete .b_pink:after,
+#popupArea .saleCautionPop .b_pink:before,
+#popupArea .saleCautionPop .b_pink:after {
+  width: 35px;
+  height: 64px;
+  display: block;
+  position: absolute;
+  top: 0;
+  content: "";
+  z-index: -1;
+}
+
+#popupArea .itemSalePop .b_pink:before,
+#popupArea .saleComplete .b_pink:before,
+#popupArea .saleCautionPop .b_pink:before {
+  left: 0;
+  background: url("../../resource/image_web/common/btn/btn_pink_l.png") left top no-repeat;
+}
+
+#popupArea .itemSalePop .b_pink:after,
+#popupArea .saleComplete .b_pink:after,
+#popupArea .saleCautionPop .b_pink:after {
+  right: 0;
+  background: url("../../resource/image_web/common/btn/btn_pink_r.png") left top no-repeat;
+}
+
+#popupArea .itemSalePop .b_white,
+#popupArea .saleComplete .b_white,
+#popupArea .saleCautionPop .b_white {
+  min-width: 170px;
+  height: 64px;
+  padding: 0 35px;
+  background: url("../../resource/image_web/common/btn/btn_white_c.png") center top no-repeat;
+  background-size: calc(100% - 64px) 64px;
+  color: #5b5b5b;
+  font-size: 20px;
+  line-height: 64px;
+}
+
+#popupArea .itemSalePop .b_white:before,
+#popupArea .itemSalePop .b_white:after,
+#popupArea .saleComplete .b_white:before,
+#popupArea .saleComplete .b_white:after,
+#popupArea .saleCautionPop .b_white:before,
+#popupArea .saleCautionPop .b_white:after {
+  width: 35px;
+  height: 64px;
+  display: block;
+  position: absolute;
+  top: 0;
+  content: "";
+  z-index: -1;
+}
+
+#popupArea .itemSalePop .b_white:before,
+#popupArea .saleComplete .b_white:before,
+#popupArea .saleCautionPop .b_white:before {
+  left: 0;
+  background: url("../../resource/image_web/common/btn/btn_white_l.png") left top no-repeat;
+}
+
+#popupArea .itemSalePop .b_white:after,
+#popupArea .saleComplete .b_white:after,
+#popupArea .saleCautionPop .b_white:after {
+  right: 0;
+  background: url("../../resource/image_web/common/btn/btn_white_r.png") left top no-repeat;
+}
+
+#popupArea .itemSalePop .sb_gold_02 {
+  min-width: 94px;
+  height: 34px;
+  padding: 0 10px;
+  background: url("../../resource/image_web/common/btn/btn_s_gold_02_c.png") center top no-repeat;
+  background-size: calc(100% - 16px) 34px;
+  color: #a47122;
+  font-size: 14px;
+  line-height: 34px;
+  text-shadow: none;
+}
+
+#popupArea .itemSalePop .sb_gold_02:before,
+#popupArea .itemSalePop .sb_gold_02:after {
+  width: 10px;
+  height: 34px;
+  display: block;
+  position: absolute;
+  top: 0;
+  content: "";
+  z-index: -1;
+}
+
+#popupArea .itemSalePop .sb_gold_02:before {
+  left: 0;
+  background: url("../../resource/image_web/common/btn/btn_s_gold_02_l.png") left top no-repeat;
+}
+
+#popupArea .itemSalePop .sb_gold_02:after {
+  right: 0;
+  background: url("../../resource/image_web/common/btn/btn_s_gold_02_r.png") left top no-repeat;
+}
+
+/* ===== Exchange Destiny Gems Popup (.itemSalePop) ===== */
+#popupArea .itemSalePop .popupInner .popupTextArea {
+  width: 100%;
+  height: 425px;
+  display: block;
+  position: relative;
+}
+
+#popupArea .itemSalePop .itemSalePopup {
+  width: 100%;
+  height: 401px;
+  position: absolute;
+  top: 12px;
+  left: 0;
+}
+
+#popupArea .itemSalePop .itemSalePopup .messageWrapExchangeDestinyGems {
+  width: 420px;
+  display: inline-block;
+  position: absolute;
+  top: -4px;
+  left: 45px;
+  font-size: 16px;
+  line-height: 21px;
+  text-align: center;
+}
+
+#popupArea .itemSalePop .itemSalePopup #saleSelectWrap {
+  width: 446px;
+  height: 83px;
+  position: absolute;
+  top: 40px;
+  left: 30px;
+}
+
+#popupArea .itemSalePop .itemSalePopup #saleSelectWrap .gemImage {
+  width: 64px;
+  height: 64px;
+  position: absolute;
+  top: 8px;
+  left: 72px;
+  z-index: 2;
+}
+
+#popupArea .itemSalePop .itemSalePopup #saleSelectWrap .gemImage img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+#popupArea .itemSalePop .itemSalePopup #saleSelectWrap #itemNumSelectWrap {
+  width: 270px;
+  height: 42px;
+  position: absolute;
+  top: 19px;
+  left: 30px;
+}
+
+#popupArea .itemSalePop .itemSalePopup #saleSelectWrap #itemNumSelectWrap .minusBtn,
+#popupArea .itemSalePop .itemSalePopup #saleSelectWrap #itemNumSelectWrap .plusBtn {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  cursor: pointer;
+}
+
+#popupArea .itemSalePop .itemSalePopup #saleSelectWrap #itemNumSelectWrap .minusBtn.grayScale,
+#popupArea .itemSalePop .itemSalePopup #saleSelectWrap #itemNumSelectWrap .plusBtn.grayScale {
+  filter: grayscale(100%);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+#popupArea .itemSalePop .itemSalePopup #saleSelectWrap #itemNumSelectWrap .minusBtn {
+  background: url("../../resource/image_web/page/shop/btn_minus.png") left top no-repeat;
+  left: 0;
+}
+
+#popupArea .itemSalePop .itemSalePopup #saleSelectWrap #itemNumSelectWrap .plusBtn {
+  background: url("../../resource/image_web/page/shop/btn_plus.png") left top no-repeat;
+  right: 0;
+}
+
+#popupArea .itemSalePop .itemSalePopup #saleSelectWrap #itemNumSelectWrap .selectNumberWrap {
+  width: 258px;
+  padding-left: 52px;
+  position: absolute;
+  top: 7px;
+  left: 0;
+  font-size: 20px;
+  text-align: center;
+}
+
+#popupArea .itemSalePop .itemSalePopup #saleSelectWrap .maxBtn {
+  width: 102px;
+  position: absolute;
+  top: 23px;
+  right: 26px;
+}
+
+#popupArea .itemSalePop .itemSalePopup #saleSelectWrap .maxBtn.grayScale {
+  filter: grayscale(100%);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+#popupArea .itemSalePop .itemSalePopup .arrowMark {
+  width: 34px;
+  height: 14px;
+  background: url("../../resource/image_web/page/item/arrow.png") left top no-repeat;
+  position: absolute;
+  top: 127px;
+  left: 238px;
+}
+
+#popupArea .itemSalePop .itemSalePopup .itemPopMiniWrap {
+  width: 220px;
+  height: 174px;
+  position: absolute;
+  top: 141px;
+  left: 143px;
+}
+
+#popupArea .itemSalePop .itemSalePopup .itemPopMiniWrap.isCrystal {
+  width: 446px;
+  left: 30px;
+}
+
+#popupArea .itemSalePop .itemSalePopup .itemPopMiniWrap.isCrystal .partition {
+  width: 16px;
+  height: 158px;
+  background: url("../../resource/image_web/page/item/partition.png") left top no-repeat;
+  position: absolute;
+  top: 6px;
+  left: 213px;
+}
+
+#popupArea .itemSalePop .itemSalePopup .itemPopMiniWrap.isCrystal .crystal.itemImg {
+  right: 70px;
+  left: auto;
+}
+
+#popupArea .itemSalePop .itemSalePopup .itemPopMiniWrap.isCrystal .crystal.hasCount {
+  right: 0;
+  left: auto;
+}
+
+#popupArea .itemSalePop .itemSalePopup .itemPopMiniWrap.isCrystal .crystal.popNameMiniWrap {
+  right: 0;
+  left: auto;
+}
+
+#popupArea .itemSalePop .itemSalePopup .itemPopMiniWrap.isCrystal .crystal.afterPoint {
+  right: 38px;
+  left: auto;
+}
+
+#popupArea .itemSalePop .itemSalePopup .itemPopMiniWrap .itemImg {
+  width: 76px;
+  height: 76px;
+  display: block;
+  position: absolute;
+  top: 14px;
+  left: 70px;
+}
+
+#popupArea .itemSalePop .itemSalePopup .itemPopMiniWrap .itemImg img {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+}
+
+#popupArea .itemSalePop .itemSalePopup .itemPopMiniWrap .popNameMiniWrap {
+  width: 220px;
+  position: absolute;
+  top: 96px;
+  left: 0;
+  font-size: 16px;
+  text-align: center;
+}
+
+#popupArea .itemSalePop .itemSalePopup .itemPopMiniWrap .afterPoint {
+  width: 138px;
+  position: absolute;
+  top: 121px;
+  left: 38px;
+  color: #ffffff;
+  font-size: 16px;
+  text-align: right;
+  z-index: 3;
+}
+
+#popupArea .itemSalePop .itemSalePopup .itemPopMiniWrap .afterPoint .pointFrame {
+  width: 138px;
+  padding-right: 15px;
+  font-size: 18px;
+  line-height: 24px;
+  text-align: right;
+}
+
+#popupArea .itemSalePop .itemSalePopup .itemPopMiniWrap .afterPoint .pointFrame .receiveLabel {
+  position: absolute;
+  top: 0;
+  left: 15px;
+  font-size: 15px;
+  text-align: left;
+  color: #ffffff;
+}
+
+#popupArea .itemSalePop .itemSalePopup .itemPopMiniWrap .hasCount {
+  width: 220px;
+  position: absolute;
+  bottom: 6px;
+  left: 0;
+  font-size: 14px;
+  text-align: center;
+}
+
+#popupArea .itemSalePop .itemSalePopup .saleCancel {
+  position: absolute;
+  bottom: 0;
+  left: 47px;
+}
+
+#popupArea .itemSalePop .itemSalePopup #saleDecide {
+  position: absolute;
+  right: 47px;
+  bottom: 0;
+}
+
+/* ===== Exchange Caution Popup (.saleCautionPop) ===== */
+#popupArea .saleCautionPop.typeA .popupInner {
+  width: 822px;
+  height: 452px;
+  top: auto;
+  left: auto;
+}
+
+#popupArea .saleCautionPop.typeA .popupInner .popupTitle {
+  width: 742px;
+  margin: 12px auto 0;
+}
+
+#popupArea .saleCautionPop.typeA .popupInner .popupTextArea {
+  width: 100%;
+  height: 278px;
+  padding: 26px 36px 0;
+  display: block;
+  font-size: 20px;
+  line-height: 32px;
+  text-align: center;
+}
+
+#popupArea .saleCautionPop .caution {
+  margin-top: 14px;
+  padding: 0 24px;
+  font-size: 16px;
+  line-height: 24px;
+  text-align: left;
+}
+
+#popupArea .saleCautionPop .popupBtnArea {
+  margin-top: 6px;
+}
+
+/* ===== Exchange Complete Popup (.saleComplete) ===== */
+#popupArea .saleComplete .popupInner .popupTextArea {
+  width: 100%;
+  height: 348px !important;
+  padding-top: 28px;
+  display: block;
+  position: relative;
+  font-size: 20px;
+  line-height: 28px;
+  text-align: center;
+}
+
+#popupArea .saleComplete.crystal .popupInner .popupTextArea {
+  padding-top: 8px;
+  line-height: 26px;
+}
+
+#popupArea .saleComplete.crystal .prismWrap {
+  margin: 10px auto 8px;
+}
+
+#popupArea .saleComplete.crystal .crystalWrap {
+  margin: 0 auto 6px;
+}
+
+#popupArea .saleComplete .afterText {
+  display: block;
+  font-size: 16px;
+  margin-top: 6px;
+}
+
+#popupArea .saleComplete .prismWrap,
+#popupArea .saleComplete .crystalWrap {
+  width: 470px;
+  height: 106px;
+  margin: 34px auto 24px;
+  position: relative;
+}
+
+#popupArea .saleComplete .prismWrap .itemImg,
+#popupArea .saleComplete .crystalWrap .itemImg {
+  display: block;
+  position: absolute;
+  top: 11px;
+  left: 11px;
+}
+
+#popupArea .saleComplete .prismWrap .itemImg img,
+#popupArea .saleComplete .crystalWrap .itemImg img {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+}
+
+#popupArea .saleComplete .prismWrap .popNameMiniWrap,
+#popupArea .saleComplete .crystalWrap .popNameMiniWrap {
+  width: 356px;
+  position: absolute;
+  top: 8px;
+  left: 104px;
+  font-size: 19px;
+  line-height: 22px;
+  text-align: left;
+}
+
+#popupArea .saleComplete .prismWrap .popDescription,
+#popupArea .saleComplete .crystalWrap .popDescription {
+  width: 354px;
+  height: 40px;
+  display: block;
+  position: absolute;
+  top: 33px;
+  left: 104px;
+  font-size: 14px;
+  line-height: 18px;
+  text-align: left;
+}
+
+#popupArea .saleComplete .prismWrap .hasCount,
+#popupArea .saleComplete .crystalWrap .hasCount {
+  height: 24px;
+  position: absolute;
+  bottom: 10px;
+  left: 104px;
+  font-size: 17px;
+  line-height: 24px;
+  text-align: left;
+}
+
+#popupArea .saleComplete .prismWrap .hasCount .hasLeft,
+#popupArea .saleComplete .crystalWrap .hasCount .hasLeft {
+  width: 100px;
+  height: 24px;
+  background-color: #b28750;
+  display: inline-block;
+  color: #ffffff;
+  text-align: center;
+  border-radius: 5px 0 0 5px;
+}
+
+#popupArea .saleComplete .prismWrap .hasCount .hasQuantity,
+#popupArea .saleComplete .crystalWrap .hasCount .hasQuantity {
+  height: 24px;
+  margin-left: 10px;
+  display: inline-block;
+}
+
+/* ===== Full-Screen Sticker Detail Overlay (.stickerPop) ===== */
+#popupArea .stickerPop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 950;
+  pointer-events: auto;
+  font-family: 'Open Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  font-weight: 600;
+  color: #5b5b5b;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+#popupArea .stickerPop.open {
+  opacity: 1;
+}
+
+#popupArea .stickerPop.close {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#popupArea .stickerPop .stickerFrame img.stickerLargeImg {
+  opacity: 0;
+  transition: opacity 0.14s ease-out;
+}
+
+#popupArea .stickerPop .stickerFrame img.stickerLargeImg.loaded {
+  opacity: 1;
+}
+
+#popupArea .stickerPop .jp-text {
+  font-family: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  font-weight: 500;
+}
+
+#popupArea .stickerPop .stickerPopInner {
+  width: 1024px;
+  height: 576px;
+  position: relative;
+  pointer-events: auto;
+  flex-shrink: 0;
+}
+
+#popupArea .stickerPop .collectionFrame {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  border-width: 64px;
+  border-style: solid;
+  border-image: url("../../resource/image_web/page/collection/bg_frame.png") 68 stretch;
+  z-index: 1;
+}
+
+#popupArea .stickerPop #collectionClose {
+  width: 90px;
+  height: 44px;
+  background: url("../../resource/image_web/page/collection/btn_doppel_back.png") left top no-repeat;
+  position: absolute;
+  top: 8px;
+  left: 6px;
+  z-index: 100;
+  cursor: pointer;
+}
+
+#popupArea .stickerPop .stickerFrame {
+  width: 426px;
+  height: 516px;
+  background: url("../../resource/image_web/page/collection/stickerDetail/sticker_frame.png") left top no-repeat;
+  position: absolute;
+  top: calc(50% - 258px);
+  left: 52px;
+}
+
+#popupArea .stickerPop .stickerFrame img {
+  width: 414px;
+  height: 414px;
+  margin: 51px 6px;
+  object-fit: contain;
+  display: block;
+}
+
+#popupArea .stickerPop .textFrame {
+  width: 479px;
+  height: 489px;
+  background: url("../../resource/image_web/page/collection/stickerDetail/main_text_frame.png") left top no-repeat;
+  position: absolute;
+  top: calc(50% - 244px);
+  right: 49px;
+}
+
+#popupArea .stickerPop .textFrame .name {
+  width: 374px;
+  position: absolute;
+  bottom: 326px;
+  left: 52px;
+  font-size: 32px;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#popupArea .stickerPop .textFrame .description {
+  width: 368px;
+  max-height: 144px;
+  position: absolute;
+  top: 164px;
+  left: 52px;
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 48px;
+}
+
+#popupArea .stickerPop .textFrame .where {
+  width: 368px;
+  position: absolute;
+  top: 319px;
+  left: 54px;
+  font-size: 20px;
+  line-height: 27px;
+}
+
+#popupArea .stickerPop .textFrame .where .whereTitle {
+  position: relative;
+  display: inline-block;
+  font-size: 17px;
+}
+
+#popupArea .stickerPop .textFrame .where .whereTitle:before,
+#popupArea .stickerPop .textFrame .where .whereTitle:after {
+  width: 19px;
+  height: 19px;
+  background: url("../../resource/image_web/page/collection/stickerDetail/text_headmark.png") left top no-repeat;
+  position: absolute;
+  top: 4px;
+  content: "";
+}
+
+#popupArea .stickerPop .textFrame .where .whereTitle:before {
+  left: -20px;
+}
+
+#popupArea .stickerPop .textFrame .where .whereTitle:after {
+  right: -22px;
+}
+
+#popupArea .stickerPop .textFrame .live2D {
+  width: 300px;
+  height: 20px;
+  position: absolute;
+  top: 399px;
+  left: 54px;
+  font-size: 16px;
+  line-height: 20px;
+}
+
+#popupArea .stickerPop .textFrame .live2D .spaceStar {
+  width: 19px;
+  height: 19px;
+  margin: 0 3px;
+  background: url("../../resource/image_web/page/collection/stickerDetail/text_headmark.png") left bottom no-repeat;
+  display: inline-block;
+  position: relative;
+  top: -2px;
+  vertical-align: middle;
+}
+
+#popupArea .stickerPop .textFrame .number {
+  position: absolute;
+  top: 423px;
+  left: 18px;
+  color: #edd196;
+  font-size: 38px;
+  text-shadow: -1px -1px 1px #ffedbf, 1px -1px 1px #ffedbf, -1px 1px 1px #ffedbf, 1px 1px 1px #ffedbf, -1px -1px #ffedbf, 1px -1px #ffedbf, -1px 1px #ffedbf, 1px 1px #ffedbf;
+}
+
+#popupArea .stickerPop .textFrame .cameraLink {
+  width: 88px;
+  height: 78px;
+  background: url("../../resource/image_web/page/collection/stickerDetail/btn_camera.png") left bottom no-repeat;
+  position: absolute;
+  right: 28px;
+  bottom: 28px;
+  cursor: pointer;
+}
+
+#popupArea .stickerPop.EVENT_DAILYTOWER_1189_STICKER_130200 .textFrame .name {
+  bottom: 330px;
+  font-size: 26px;
+}

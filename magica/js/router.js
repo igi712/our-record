@@ -13,6 +13,7 @@ import { enterBackgroundSet, leaveBackgroundSet } from './background-set.js';
 import { enterCharaTop, leaveCharaTop } from './chara-top.js';
 import { enterCameraTop, leaveCameraTop } from './camera-top.js';
 import { enterConfigTop, leaveConfigTop } from './config-top.js';
+import { enterItemListTop, leaveItemListTop } from './item-list-top.js';
 import { enterShopTop, leaveShopTop } from './shop-top.js';
 import { enterCollectionTop, leaveCollectionTop } from './collection-top.js';
 import { enterStoryCollection, leaveStoryCollection } from './story-collection.js';
@@ -117,6 +118,7 @@ function resolveRouteKey(hash) {
     if (hash.startsWith('#/CharaListTop')) return 'CharaListTop';
     if (hash.startsWith('#/CameraTop')) return 'CameraTop';
     if (hash.startsWith('#/ConfigTop')) return 'ConfigTop';
+    if (hash.startsWith('#/ItemListTop')) return 'ItemListTop';
     if (hash.startsWith('#/ShopTop')) return 'ShopTop';
     if (hash.startsWith('#/CollectionTop')) return 'CollectionTop';
     if (hash.startsWith('#/StoryCollection') || hash.startsWith('#/StoryPlayer')) return 'StoryCollection';
@@ -149,7 +151,8 @@ function isHomeFamilyRoute(routeKey) {
         || routeKey === 'BackgroundSet'
         || routeKey === 'CharaListTop'
         || routeKey === 'CameraTop'
-        || routeKey === 'ConfigTop';
+        || routeKey === 'ConfigTop'
+        || routeKey === 'ItemListTop';
 }
 
 async function loadRouteTemplate(relPath, generation, ...hiddenIds) {
@@ -227,7 +230,7 @@ function setupBackBtn() {
             window.location.hash = '#/MyPage';
         } else if (currentHash.startsWith('#/CollectionTop')) {
             window.location.hash = '#/MyPage';
-        } else if (currentHash.startsWith('#/ConfigTop') || currentHash.startsWith('#/ShopTop')) {
+        } else if (currentHash.startsWith('#/ConfigTop') || currentHash.startsWith('#/ItemListTop') || currentHash.startsWith('#/ShopTop')) {
             window.location.hash = '#/MyPage';
         } else if (currentHash.startsWith('#/BackgroundSet')) {
             const q = currentHash.split('?')[1];
@@ -246,7 +249,7 @@ function setupBackBtn() {
 }
 
 function hideAllViews() {
-    const ids = ['CharaCollection', 'StoryCollection', 'MagiRepo', 'MagiRepoDetail', 'MemoriaCollection', 'DoppelCollection', 'EnemyCollection', 'CollectionTop', 'ConfigTop', 'ShopTop', 'cardDetail', 'MyPage', 'BackgroundSet', 'CharaTop', 'CameraTop', 'QuestMap', 'SubQuest', 'CharaQuest', 'EventQuest', 'PuellaHistoriaTop', 'PuellaHistoriaSingleRaid', 'MainQuestBranch', 'MainQuestSingleRaid', 'QuestBattleSelect', 'Scene0Top', 'Scene0StorySelectBeforeFilm1', 'Scene0StorySelectAfterFilm1', 'Scene0SideStorySelect', 'Scene0BattleSelect'];
+    const ids = ['CharaCollection', 'StoryCollection', 'MagiRepo', 'MagiRepoDetail', 'MemoriaCollection', 'DoppelCollection', 'EnemyCollection', 'CollectionTop', 'ConfigTop', 'userItemList', 'ShopTop', 'cardDetail', 'MyPage', 'BackgroundSet', 'CharaTop', 'CameraTop', 'QuestMap', 'SubQuest', 'CharaQuest', 'EventQuest', 'PuellaHistoriaTop', 'PuellaHistoriaSingleRaid', 'MainQuestBranch', 'MainQuestSingleRaid', 'QuestBattleSelect', 'Scene0Top', 'Scene0StorySelectBeforeFilm1', 'Scene0StorySelectAfterFilm1', 'Scene0SideStorySelect', 'Scene0BattleSelect'];
     for (const id of ids) {
         const el = document.getElementById(id);
         if (el) {
@@ -272,6 +275,9 @@ function leaveRouteByKey(leavingRouteKey, nextRouteKey) {
             break;
         case 'ConfigTop':
             leaveConfigTop();
+            break;
+        case 'ItemListTop':
+            leaveItemListTop();
             break;
         case 'ShopTop':
             leaveShopTop({ keepStage: false });
@@ -569,6 +575,35 @@ export async function handleRoute() {
                     if (homeMenuEl) homeMenuEl.style.display = 'block';
                     initGlobalMenuForPage({ showHelp: false });
                     if (configTopEl) configTopEl.style.display = 'block';
+                    if (globalBackBtn) globalBackBtn.style.display = 'block';
+                    setupBackBtn();
+                    uiLayer.classList.remove('route-transitioning');
+                }
+            });
+        } else if (nextRouteKey === 'ItemListTop') {
+            if (!document.getElementById('globalMenu')) {
+                if (!await loadRouteTemplate('template/base/GlobalMenu.html', generation, 'globalMenu', 'sideMenu')) return;
+            }
+            if (!document.getElementById('userItemList')) {
+                if (!await loadRouteTemplate('template/item/ItemListTop.html', generation, 'userItemList')) return;
+            }
+
+            const tabMatch = hash.match(/^#\/ItemListTop\/(item|gem|sticker)\b/i);
+            const initialTab = tabMatch ? tabMatch[1].toLowerCase() : 'item';
+
+            await enterItemListTop({
+                initialTab,
+                hadLive2d,
+                onBeforeReveal: () => {
+                    if (generation !== routeGeneration) return;
+                    const homeMenuEl = document.getElementById('globalMenu');
+                    const itemListEl = document.getElementById('userItemList');
+                    const globalBackBtn = document.getElementById('globalBackBtn');
+                    if (homeMenuEl) homeMenuEl.style.display = 'block';
+                    initGlobalMenuForPage({ showHelp: false });
+                    if (itemListEl) {
+                        playPageFadeIn(itemListEl, generation);
+                    }
                     if (globalBackBtn) globalBackBtn.style.display = 'block';
                     setupBackBtn();
                     uiLayer.classList.remove('route-transitioning');

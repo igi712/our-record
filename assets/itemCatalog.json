@@ -1,0 +1,4820 @@
+{
+  "prism": {
+    "name": "マギアチップ",
+    "description": "Can be exchanged for Destiny Gems and Magical Girls."
+  },
+  "crystal": {
+    "name": "Destiny Crystal",
+    "description": "Collect 5 to exchange for a ★4 Magical Girl."
+  },
+  "composeItems": [
+    {
+      "itemCode": "COMPOSE_ITEM_FIRE",
+      "name": "Flame Gem",
+      "imagePath": "compose_item_fire"
+    },
+    {
+      "itemCode": "COMPOSE_ITEM_FIRE_P",
+      "name": "Flame Gem +",
+      "imagePath": "compose_item_fire_p"
+    },
+    {
+      "itemCode": "COMPOSE_ITEM_FIRE_PP",
+      "name": "Flame Gem ++",
+      "imagePath": "compose_item_fire_pp"
+    },
+    {
+      "itemCode": "COMPOSE_ITEM_WATER",
+      "name": "Aqua Gem",
+      "imagePath": "compose_item_water"
+    },
+    {
+      "itemCode": "COMPOSE_ITEM_WATER_P",
+      "name": "Aqua Gem +",
+      "imagePath": "compose_item_water_p"
+    },
+    {
+      "itemCode": "COMPOSE_ITEM_WATER_PP",
+      "name": "Aqua Gem ++",
+      "imagePath": "compose_item_water_pp"
+    },
+    {
+      "itemCode": "COMPOSE_ITEM_TIMBER",
+      "name": "Forest Gem",
+      "imagePath": "compose_item_timber"
+    },
+    {
+      "itemCode": "COMPOSE_ITEM_TIMBER_P",
+      "name": "Forest Gem +",
+      "imagePath": "compose_item_timber_p"
+    },
+    {
+      "itemCode": "COMPOSE_ITEM_TIMBER_PP",
+      "name": "Forest Gem ++",
+      "imagePath": "compose_item_timber_pp"
+    },
+    {
+      "itemCode": "COMPOSE_ITEM_LIGHT",
+      "name": "Light Gem",
+      "imagePath": "compose_item_light"
+    },
+    {
+      "itemCode": "COMPOSE_ITEM_LIGHT_P",
+      "name": "Light Gem +",
+      "imagePath": "compose_item_light_p"
+    },
+    {
+      "itemCode": "COMPOSE_ITEM_LIGHT_PP",
+      "name": "Light Gem ++",
+      "imagePath": "compose_item_light_pp"
+    },
+    {
+      "itemCode": "COMPOSE_ITEM_DARK",
+      "name": "Dark Gem",
+      "imagePath": "compose_item_dark"
+    },
+    {
+      "itemCode": "COMPOSE_ITEM_DARK_P",
+      "name": "Dark Gem +",
+      "imagePath": "compose_item_dark_p"
+    },
+    {
+      "itemCode": "COMPOSE_ITEM_DARK_PP",
+      "name": "Dark Gem ++",
+      "imagePath": "compose_item_dark_pp"
+    },
+    {
+      "itemCode": "COMPOSE_ITEM_ALL",
+      "name": "Master Gem",
+      "imagePath": "compose_item_all"
+    },
+    {
+      "itemCode": "COMPOSE_ITEM_ALL_P",
+      "name": "Master Gem +",
+      "imagePath": "compose_item_all_p"
+    },
+    {
+      "itemCode": "COMPOSE_ITEM_ALL_PP",
+      "name": "Master Gem ++",
+      "imagePath": "compose_item_all_pp"
+    },
+    {
+      "itemCode": "COMPOSE_ITEM_LIFE",
+      "name": "Life Gem",
+      "imagePath": "compose_item_life"
+    },
+    {
+      "itemCode": "COMPOSE_ITEM_POWER",
+      "name": "Power Gem",
+      "imagePath": "compose_item_power"
+    },
+    {
+      "itemCode": "COMPOSE_ITEM_PROTECT",
+      "name": "Protection Gem",
+      "imagePath": "compose_item_protect"
+    }
+  ],
+  "gifts": [
+    {
+      "giftId": 111,
+      "name": "Flame Orb",
+      "imagePath": "item_gift_111"
+    },
+    {
+      "giftId": 112,
+      "name": "Flame Orb +",
+      "imagePath": "item_gift_112"
+    },
+    {
+      "giftId": 113,
+      "name": "Flame Orb ++",
+      "imagePath": "item_gift_113"
+    },
+    {
+      "giftId": 121,
+      "name": "Aqua Orb",
+      "imagePath": "item_gift_121"
+    },
+    {
+      "giftId": 122,
+      "name": "Aqua Orb +",
+      "imagePath": "item_gift_122"
+    },
+    {
+      "giftId": 123,
+      "name": "Aqua Orb ++",
+      "imagePath": "item_gift_123"
+    },
+    {
+      "giftId": 131,
+      "name": "Forest Orb",
+      "imagePath": "item_gift_131"
+    },
+    {
+      "giftId": 132,
+      "name": "Forest Orb +",
+      "imagePath": "item_gift_132"
+    },
+    {
+      "giftId": 133,
+      "name": "Forest Orb ++",
+      "imagePath": "item_gift_133"
+    },
+    {
+      "giftId": 141,
+      "name": "Light Orb",
+      "imagePath": "item_gift_141"
+    },
+    {
+      "giftId": 142,
+      "name": "Light Orb +",
+      "imagePath": "item_gift_142"
+    },
+    {
+      "giftId": 143,
+      "name": "Light Orb ++",
+      "imagePath": "item_gift_143"
+    },
+    {
+      "giftId": 151,
+      "name": "Dark Orb",
+      "imagePath": "item_gift_151"
+    },
+    {
+      "giftId": 152,
+      "name": "Dark Orb +",
+      "imagePath": "item_gift_152"
+    },
+    {
+      "giftId": 153,
+      "name": "Dark Orb ++",
+      "imagePath": "item_gift_153"
+    },
+    {
+      "giftId": 211,
+      "name": "Flame Book",
+      "imagePath": "item_gift_211"
+    },
+    {
+      "giftId": 212,
+      "name": "Flame Book +",
+      "imagePath": "item_gift_212"
+    },
+    {
+      "giftId": 213,
+      "name": "Flame Book ++",
+      "imagePath": "item_gift_213"
+    },
+    {
+      "giftId": 221,
+      "name": "Aqua Book",
+      "imagePath": "item_gift_221"
+    },
+    {
+      "giftId": 222,
+      "name": "Aqua Book +",
+      "imagePath": "item_gift_222"
+    },
+    {
+      "giftId": 223,
+      "name": "Aqua Book ++",
+      "imagePath": "item_gift_223"
+    },
+    {
+      "giftId": 231,
+      "name": "Forest Book",
+      "imagePath": "item_gift_231"
+    },
+    {
+      "giftId": 232,
+      "name": "Forest Book +",
+      "imagePath": "item_gift_232"
+    },
+    {
+      "giftId": 233,
+      "name": "Forest Book ++",
+      "imagePath": "item_gift_233"
+    },
+    {
+      "giftId": 241,
+      "name": "Light Book",
+      "imagePath": "item_gift_241"
+    },
+    {
+      "giftId": 242,
+      "name": "Light Book +",
+      "imagePath": "item_gift_242"
+    },
+    {
+      "giftId": 243,
+      "name": "Light Book ++",
+      "imagePath": "item_gift_243"
+    },
+    {
+      "giftId": 251,
+      "name": "Dark Book",
+      "imagePath": "item_gift_251"
+    },
+    {
+      "giftId": 252,
+      "name": "Dark Book +",
+      "imagePath": "item_gift_252"
+    },
+    {
+      "giftId": 253,
+      "name": "Dark Book ++",
+      "imagePath": "item_gift_253"
+    },
+    {
+      "giftId": 301,
+      "name": "Swallowtail Feather",
+      "imagePath": "item_gift_301"
+    },
+    {
+      "giftId": 302,
+      "name": "Mirrors Invitation",
+      "imagePath": "item_gift_302"
+    },
+    {
+      "giftId": 303,
+      "name": "Bunny Ear Wrapping Paper",
+      "imagePath": "item_gift_303"
+    },
+    {
+      "giftId": 304,
+      "name": "Sheep Warhorn",
+      "imagePath": "item_gift_304"
+    },
+    {
+      "giftId": 305,
+      "name": "Rooftop Key",
+      "imagePath": "item_gift_305"
+    },
+    {
+      "giftId": 306,
+      "name": "Pendulum Screw",
+      "imagePath": "item_gift_306"
+    },
+    {
+      "giftId": 307,
+      "name": "Babysitter's Pedestal",
+      "imagePath": "item_gift_307"
+    },
+    {
+      "giftId": 308,
+      "name": "Saintly Fuzzball",
+      "imagePath": "item_gift_308"
+    },
+    {
+      "giftId": 309,
+      "name": "Rubber Swim Tube",
+      "imagePath": "item_gift_309"
+    },
+    {
+      "giftId": 310,
+      "name": "Vagrant's Stake",
+      "imagePath": "item_gift_310"
+    },
+    {
+      "giftId": 401,
+      "name": "Sandbox Shell",
+      "imagePath": "item_gift_401"
+    },
+    {
+      "giftId": 402,
+      "name": "Padlock Chain",
+      "imagePath": "item_gift_402"
+    },
+    {
+      "giftId": 403,
+      "name": "Plaque Cord",
+      "imagePath": "item_gift_403"
+    },
+    {
+      "giftId": 404,
+      "name": "Owl Bucket",
+      "imagePath": "item_gift_404"
+    },
+    {
+      "giftId": 405,
+      "name": "Mail Goats' Glider",
+      "imagePath": "item_gift_405"
+    },
+    {
+      "giftId": 406,
+      "name": "Staff's Key Switch",
+      "imagePath": "item_gift_406"
+    },
+    {
+      "giftId": 407,
+      "name": "Mascot's Mane",
+      "imagePath": "item_gift_407"
+    },
+    {
+      "giftId": 408,
+      "name": "Bear's Scarf",
+      "imagePath": "item_gift_408"
+    },
+    {
+      "giftId": 501,
+      "name": "Sandbox Shovel",
+      "imagePath": "item_gift_501"
+    },
+    {
+      "giftId": 502,
+      "name": "Staircase Monument",
+      "imagePath": "item_gift_502"
+    },
+    {
+      "giftId": 503,
+      "name": "Commoner's Horse Wheel",
+      "imagePath": "item_gift_503"
+    },
+    {
+      "giftId": 504,
+      "name": "Rhyton's Ribbon",
+      "imagePath": "item_gift_504"
+    },
+    {
+      "giftId": 505,
+      "name": "AI Code",
+      "imagePath": "item_gift_505"
+    },
+    {
+      "giftId": 506,
+      "name": "Curator's Hood",
+      "imagePath": "item_gift_506"
+    },
+    {
+      "giftId": 507,
+      "name": "Ferris Wheel Turbine",
+      "imagePath": "item_gift_507"
+    },
+    {
+      "giftId": 508,
+      "name": "Speaker Bell",
+      "imagePath": "item_gift_508"
+    },
+    {
+      "giftId": 509,
+      "name": "Bear's Bolt",
+      "imagePath": "item_gift_509"
+    },
+    {
+      "giftId": 551,
+      "name": "Rainbow Orb",
+      "imagePath": "item_gift_551"
+    },
+    {
+      "giftId": 552,
+      "name": "Bunny Ear Cotton",
+      "imagePath": "item_gift_552"
+    },
+    {
+      "giftId": 553,
+      "name": "Sheep Horn",
+      "imagePath": "item_gift_553"
+    },
+    {
+      "giftId": 554,
+      "name": "Rooftop Balloon",
+      "imagePath": "item_gift_554"
+    },
+    {
+      "giftId": 555,
+      "name": "Pendulum Bob",
+      "imagePath": "item_gift_555"
+    },
+    {
+      "giftId": 556,
+      "name": "Babysitter's Handle",
+      "imagePath": "item_gift_556"
+    },
+    {
+      "giftId": 557,
+      "name": "Saintly Water Jar",
+      "imagePath": "item_gift_557"
+    },
+    {
+      "giftId": 558,
+      "name": "Rubber Flag",
+      "imagePath": "item_gift_558"
+    },
+    {
+      "giftId": 559,
+      "name": "Wanderer's Straw",
+      "imagePath": "item_gift_559"
+    },
+    {
+      "giftId": 601,
+      "name": "Tricolor Marble",
+      "imagePath": "item_gift_601"
+    },
+    {
+      "giftId": 602,
+      "name": "Umika's Book of Awakening",
+      "imagePath": "item_gift_602"
+    },
+    {
+      "giftId": 603,
+      "name": "Umika's Book of Magia",
+      "imagePath": "item_gift_603"
+    },
+    {
+      "giftId": 604,
+      "name": "Melissa's Hair Clip",
+      "imagePath": "item_gift_604"
+    },
+    {
+      "giftId": 605,
+      "name": "Melissa's Elixir",
+      "imagePath": "item_gift_605"
+    },
+    {
+      "giftId": 606,
+      "name": "Water Charm",
+      "imagePath": "item_gift_606"
+    },
+    {
+      "giftId": 607,
+      "name": "Arisa's Ribbon",
+      "imagePath": "item_gift_607"
+    },
+    {
+      "giftId": 608,
+      "name": "Arisa's Candy",
+      "imagePath": "item_gift_608"
+    },
+    {
+      "giftId": 609,
+      "name": "Expansion Unit",
+      "imagePath": "item_gift_609"
+    },
+    {
+      "giftId": 610,
+      "name": "Tome Page",
+      "imagePath": "item_gift_610"
+    },
+    {
+      "giftId": 611,
+      "name": "Monster Horn",
+      "imagePath": "item_gift_611"
+    },
+    {
+      "giftId": 612,
+      "name": "Rion-Hued Friend",
+      "imagePath": "item_gift_612"
+    },
+    {
+      "giftId": 613,
+      "name": "Rion-Hued House",
+      "imagePath": "item_gift_613"
+    },
+    {
+      "giftId": 811,
+      "name": "Fragment of Disgust",
+      "imagePath": "item_gift_811"
+    },
+    {
+      "giftId": 812,
+      "name": "Fragment of Disgust +",
+      "imagePath": "item_gift_812"
+    },
+    {
+      "giftId": 813,
+      "name": "Fragment of Disgust ++",
+      "imagePath": "item_gift_813"
+    },
+    {
+      "giftId": 821,
+      "name": "Fragment of Grief",
+      "imagePath": "item_gift_821"
+    },
+    {
+      "giftId": 822,
+      "name": "Fragment of Grief +",
+      "imagePath": "item_gift_822"
+    },
+    {
+      "giftId": 823,
+      "name": "Fragment of Grief ++",
+      "imagePath": "item_gift_823"
+    },
+    {
+      "giftId": 831,
+      "name": "Fragment of Rage",
+      "imagePath": "item_gift_831"
+    },
+    {
+      "giftId": 832,
+      "name": "Fragment of Rage +",
+      "imagePath": "item_gift_832"
+    },
+    {
+      "giftId": 833,
+      "name": "Fragment of Rage ++",
+      "imagePath": "item_gift_833"
+    },
+    {
+      "giftId": 841,
+      "name": "Fragment of Fear",
+      "imagePath": "item_gift_841"
+    },
+    {
+      "giftId": 842,
+      "name": "Fragment of Fear +",
+      "imagePath": "item_gift_842"
+    },
+    {
+      "giftId": 843,
+      "name": "Fragment of Fear ++",
+      "imagePath": "item_gift_843"
+    },
+    {
+      "giftId": 851,
+      "name": "Fragment of Wonder",
+      "imagePath": "item_gift_851"
+    },
+    {
+      "giftId": 852,
+      "name": "Fragment of Wonder +",
+      "imagePath": "item_gift_852"
+    },
+    {
+      "giftId": 853,
+      "name": "Fragment of Wonder ++",
+      "imagePath": "item_gift_853"
+    },
+    {
+      "giftId": 861,
+      "name": "Fragment of Expectation",
+      "imagePath": "item_gift_861"
+    },
+    {
+      "giftId": 862,
+      "name": "Fragment of Expectation +",
+      "imagePath": "item_gift_862"
+    },
+    {
+      "giftId": 863,
+      "name": "Fragment of Expectation ++",
+      "imagePath": "item_gift_863"
+    },
+    {
+      "giftId": 871,
+      "name": "Fragment of Ecstasy",
+      "imagePath": "item_gift_871"
+    },
+    {
+      "giftId": 872,
+      "name": "Fragment of Ecstasy +",
+      "imagePath": "item_gift_872"
+    },
+    {
+      "giftId": 873,
+      "name": "Fragment of Ecstasy ++",
+      "imagePath": "item_gift_873"
+    },
+    {
+      "giftId": 881,
+      "name": "Fragment of Respect",
+      "imagePath": "item_gift_881"
+    },
+    {
+      "giftId": 882,
+      "name": "Fragment of Respect +",
+      "imagePath": "item_gift_882"
+    },
+    {
+      "giftId": 883,
+      "name": "Fragment of Respect ++",
+      "imagePath": "item_gift_883"
+    },
+    {
+      "giftId": 901,
+      "name": "Fragment of Compassion",
+      "imagePath": "item_gift_901"
+    },
+    {
+      "giftId": 902,
+      "name": "Fragment of Obsession",
+      "imagePath": "item_gift_902"
+    }
+  ],
+  "gems": [
+    {
+      "charaId": 1001,
+      "name": "Iroha Tamaki",
+      "defaultRank": "RANK_1",
+      "revision": 3
+    },
+    {
+      "charaId": 1002,
+      "name": "Yachiyo Nanami",
+      "defaultRank": "RANK_2",
+      "revision": 3
+    },
+    {
+      "charaId": 1003,
+      "name": "Tsuruno Yui",
+      "defaultRank": "RANK_2",
+      "revision": 3
+    },
+    {
+      "charaId": 1004,
+      "name": "Sana Futaba",
+      "defaultRank": "RANK_2",
+      "revision": 3
+    },
+    {
+      "charaId": 1005,
+      "name": "Felicia Mitsuki",
+      "defaultRank": "RANK_2",
+      "revision": 3
+    },
+    {
+      "charaId": 1006,
+      "name": "Mifuyu Azusa",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1007,
+      "name": "Touka Satomi",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1008,
+      "name": "Alina Gray",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1009,
+      "name": "Rena Minami",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1010,
+      "name": "Momoko Togame",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1011,
+      "name": "Kaede Akino",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 1012,
+      "name": "Karin Misono",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1013,
+      "name": "Asuka Tatsuki",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 1014,
+      "name": "Nemu Hiiragi",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1015,
+      "name": "Ui Tamaki",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1016,
+      "name": "Kanagi Izumi",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1017,
+      "name": "Mitama Yakumo",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1018,
+      "name": "Tsukuyo Amane",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1019,
+      "name": "Tsukasa Amane",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 1020,
+      "name": "Kagome Satori",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1021,
+      "name": "Yuna Kureha",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1022,
+      "name": "Hikaru Kirari",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1023,
+      "name": "Ao Kasane",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1024,
+      "name": "Juri Oba",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1025,
+      "name": "Shizuka Tokime",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1026,
+      "name": "Chiharu Hiroe",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1027,
+      "name": "Sunao Toki",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1028,
+      "name": "Himena Aika",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1029,
+      "name": "Shigure Miyabi",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1030,
+      "name": "Hagumu Azumi",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1031,
+      "name": "San Kagura",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1032,
+      "name": "Miyuri Yukari",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1033,
+      "name": "Rabi Himuro",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1034,
+      "name": "Asahi Miura",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1035,
+      "name": "Alexandra Kurusu",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1036,
+      "name": "Urara Yume",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1037,
+      "name": "Nayuta Satomi",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1038,
+      "name": "Mikage Yakumo",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1039,
+      "name": "Sudachi Sawa",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1040,
+      "name": "Yozuru Sasame",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1041,
+      "name": "Livia Medeiros",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1042,
+      "name": "Lil Kyubey",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1043,
+      "name": "Kuroe",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1044,
+      "name": "Mikoto Sena",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1045,
+      "name": "Tsuyu Mizuna",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1046,
+      "name": "Chizuru",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1047,
+      "name": "Kuro",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 1048,
+      "name": "Ebony",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1049,
+      "name": "Olga",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1050,
+      "name": "Gunhild",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1051,
+      "name": "Heruka",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1052,
+      "name": "Toyo",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1053,
+      "name": "Amaryllis",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1101,
+      "name": "Iroha Tamaki",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Swimsuit"
+    },
+    {
+      "charaId": 1102,
+      "name": "Yachiyo & Mifuyu",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Starting Out"
+    },
+    {
+      "charaId": 1103,
+      "name": "Uwasa Tsuruno",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 1104,
+      "name": "Uwasa Sana",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1105,
+      "name": "Felicia-chan",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 1106,
+      "name": "Mifuyu Azusa",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Fairy Tale"
+    },
+    {
+      "charaId": 1107,
+      "name": "Touka & Nemu",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Holy Night"
+    },
+    {
+      "charaId": 1108,
+      "name": "Holy Alina",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1109,
+      "name": "Rena-chan",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Idol"
+    },
+    {
+      "charaId": 1110,
+      "name": "Momoko Togame",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Sister"
+    },
+    {
+      "charaId": 1112,
+      "name": "Karin & Alina",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Halloween"
+    },
+    {
+      "charaId": 1113,
+      "name": "Asuka Tatsuki",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Dragon God"
+    },
+    {
+      "charaId": 1116,
+      "name": "Kanagi Izumi",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Vampire"
+    },
+    {
+      "charaId": 1117,
+      "name": "Mitama Yakumo",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Kimono"
+    },
+    {
+      "charaId": 1118,
+      "name": "Amane Sisters",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Swimsuit"
+    },
+    {
+      "charaId": 1120,
+      "name": "Kagome Satori",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Demon Parade"
+    },
+    {
+      "charaId": 1121,
+      "name": "Yuna & Juri",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Vampire"
+    },
+    {
+      "charaId": 1125,
+      "name": "Shizuka Tokime",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "First Sunrise"
+    },
+    {
+      "charaId": 1133,
+      "name": "Rabi Himuro",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Kimochi"
+    },
+    {
+      "charaId": 1137,
+      "name": "Nayuta & Mikage",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Christmas"
+    },
+    {
+      "charaId": 1139,
+      "name": "Sudachi Sawa",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Valentine"
+    },
+    {
+      "charaId": 1143,
+      "name": "Kuroe",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Swimsuit"
+    },
+    {
+      "charaId": 1144,
+      "name": "Uwasa Mikoto",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1201,
+      "name": "Iroha-chan",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1202,
+      "name": "Yachiyo Nanami",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Tanabata"
+    },
+    {
+      "charaId": 1203,
+      "name": "Tsuruno & Felicia",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Special Delivery"
+    },
+    {
+      "charaId": 1209,
+      "name": "Rena & Kaede",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Swimsuit"
+    },
+    {
+      "charaId": 1210,
+      "name": "Momoko & Mitama",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Mermaid"
+    },
+    {
+      "charaId": 1216,
+      "name": "Kanagi Izumi",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Eternal Darkness"
+    },
+    {
+      "charaId": 1217,
+      "name": "Mitama Yakumo",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Eternal Darkness"
+    },
+    {
+      "charaId": 1301,
+      "name": "Iroha & Yachiyo",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Final Battle"
+    },
+    {
+      "charaId": 1302,
+      "name": "Yachiyo Nanami",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Anime"
+    },
+    {
+      "charaId": 1303,
+      "name": "Uwasa Tsuruno",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Anime"
+    },
+    {
+      "charaId": 1309,
+      "name": "Rena Minami",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Anime"
+    },
+    {
+      "charaId": 1401,
+      "name": "Iroha & Ui",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Shrine Maiden"
+    },
+    {
+      "charaId": 1402,
+      "name": "Yachiyo Nanami",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Fairy Tale"
+    },
+    {
+      "charaId": 1501,
+      "name": "Iroha Tamaki",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Anime"
+    },
+    {
+      "charaId": 1502,
+      "name": "Yachiyo Nanami",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Historia"
+    },
+    {
+      "charaId": 1601,
+      "name": "∞Iroha",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1701,
+      "name": "Infinite Iroha-chan",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 1801,
+      "name": "Iroha & Kuroe",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 2001,
+      "name": "Madoka Kaname",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 2002,
+      "name": "Homura Akemi",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 2003,
+      "name": "Homura Akemi",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Glasses"
+    },
+    {
+      "charaId": 2004,
+      "name": "Sayaka Miki",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 2005,
+      "name": "Mami Tomoe",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 2006,
+      "name": "Kyoko Sakura",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 2007,
+      "name": "Nagisa Momoe",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 2009,
+      "name": "Mabayu Aki",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 2100,
+      "name": "Madoka Kaname",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Kimono"
+    },
+    {
+      "charaId": 2101,
+      "name": "Ultimate Madoka",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 2102,
+      "name": "Madoka-senpai",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 2103,
+      "name": "Ultimate Madoka-senpai",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 2104,
+      "name": "Madoka & Iroha",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 2105,
+      "name": "Madoka Kaname",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "scene0"
+    },
+    {
+      "charaId": 2106,
+      "name": "Madoka Kaname",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Swimsuit"
+    },
+    {
+      "charaId": 2107,
+      "name": "Madoka-senpai & Iroha-chan",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 2201,
+      "name": "Devil Homura-chan",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 2202,
+      "name": "Devil Homura",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 2203,
+      "name": "Homura Akemi",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Kimono"
+    },
+    {
+      "charaId": 2300,
+      "name": "Homura Akemi",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Swimsuit"
+    },
+    {
+      "charaId": 2301,
+      "name": "Homura Akemi",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "scene0"
+    },
+    {
+      "charaId": 2400,
+      "name": "Sayaka Miki",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Kimono"
+    },
+    {
+      "charaId": 2401,
+      "name": "Sayaka Miki",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Surfing"
+    },
+    {
+      "charaId": 2402,
+      "name": "Sayaka Miki",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "scene0"
+    },
+    {
+      "charaId": 2500,
+      "name": "Holy Mami",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 2501,
+      "name": "Mami Tomoe",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Swimsuit"
+    },
+    {
+      "charaId": 2502,
+      "name": "Holy Mami",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Anime"
+    },
+    {
+      "charaId": 2503,
+      "name": "Mami Tomoe",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "scene0"
+    },
+    {
+      "charaId": 2600,
+      "name": "Kyoko Sakura",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Swimsuit"
+    },
+    {
+      "charaId": 2601,
+      "name": "Kyoko Sakura",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "scene0"
+    },
+    {
+      "charaId": 2602,
+      "name": "Kyoko Sakura",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Doppel"
+    },
+    {
+      "charaId": 2700,
+      "name": "Nagisa Momoe",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Valentine"
+    },
+    {
+      "charaId": 2701,
+      "name": "Nagisa Momoe",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Swimsuit"
+    },
+    {
+      "charaId": 3001,
+      "name": "Kanoko Yayoi",
+      "defaultRank": "RANK_2",
+      "revision": 3
+    },
+    {
+      "charaId": 3002,
+      "name": "Natsuki Utsuho",
+      "defaultRank": "RANK_2",
+      "revision": 3
+    },
+    {
+      "charaId": 3003,
+      "name": "Hinano Miyako",
+      "defaultRank": "RANK_2",
+      "revision": 3
+    },
+    {
+      "charaId": 3004,
+      "name": "Sasara Minagi",
+      "defaultRank": "RANK_2",
+      "revision": 3
+    },
+    {
+      "charaId": 3005,
+      "name": "Nanaka Tokiwa",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 3006,
+      "name": "Emiri Kisaki",
+      "defaultRank": "RANK_2",
+      "revision": 3
+    },
+    {
+      "charaId": 3007,
+      "name": "Shizuku Hozumi",
+      "defaultRank": "RANK_2",
+      "revision": 3
+    },
+    {
+      "charaId": 3008,
+      "name": "Akira Shinobu",
+      "defaultRank": "RANK_2",
+      "revision": 3
+    },
+    {
+      "charaId": 3009,
+      "name": "Manaka Kurumi",
+      "defaultRank": "RANK_2",
+      "revision": 3
+    },
+    {
+      "charaId": 3010,
+      "name": "Ria Ami",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 3011,
+      "name": "Kako Natsume",
+      "defaultRank": "RANK_2",
+      "revision": 3
+    },
+    {
+      "charaId": 3012,
+      "name": "Meiyui Chun",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 3013,
+      "name": "Leila Ibuki",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 3014,
+      "name": "Seika Kumi",
+      "defaultRank": "RANK_2",
+      "revision": 3
+    },
+    {
+      "charaId": 3015,
+      "name": "Mito Aino",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 3016,
+      "name": "Kokoro Awane",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 3017,
+      "name": "Yukika Nanase",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 3018,
+      "name": "Hanna Sarasa",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 3019,
+      "name": "Ayaka Mariko",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 3020,
+      "name": "Himika Mao",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 3021,
+      "name": "Sakuya Suzuka",
+      "defaultRank": "RANK_2",
+      "revision": 3
+    },
+    {
+      "charaId": 3022,
+      "name": "Mitsuru Inami",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 3023,
+      "name": "Aimi Eri",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 3024,
+      "name": "Tsumugi Wakana",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 3025,
+      "name": "Ren Isuzu",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 3026,
+      "name": "Konoha Shizumi",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 3027,
+      "name": "Hazuki Yusa",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 3028,
+      "name": "Ayame Mikuri",
+      "defaultRank": "RANK_2",
+      "revision": 3
+    },
+    {
+      "charaId": 3029,
+      "name": "Masara Kagami",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 3030,
+      "name": "Konomi Haruna",
+      "defaultRank": "RANK_2",
+      "revision": 3
+    },
+    {
+      "charaId": 3031,
+      "name": "Rika Ayano",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 3032,
+      "name": "Mayu Kozue",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 3033,
+      "name": "Sayuki Fumino",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 3034,
+      "name": "Moka Megumi",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 3035,
+      "name": "Riko Chiaki",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 3036,
+      "name": "Maria Yuki",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 3037,
+      "name": "Mel Anna",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 3038,
+      "name": "Mikura Komachi",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 3039,
+      "name": "Seira Mihono",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 3040,
+      "name": "Temari Kira",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 3041,
+      "name": "Hotori Yuzuki",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 3042,
+      "name": "Meguru Hibiki",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 3043,
+      "name": "Eternal Sakura",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 3044,
+      "name": "Ranka Chizu",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 3045,
+      "name": "Rion Yuzuki",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 3046,
+      "name": "Ryo Midori",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 3047,
+      "name": "Chika Aoba",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 3048,
+      "name": "Hotaru Yura",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 3049,
+      "name": "Kanae Yukino",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 3050,
+      "name": "Yuuna Kaharu",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 3051,
+      "name": "Jun Kazari",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 3052,
+      "name": "Ashley Taylor",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 3053,
+      "name": "Ikumi Makino",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 3054,
+      "name": "Mitsune Miwa",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 3055,
+      "name": "Sae Kirino",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 3056,
+      "name": "Rui Mizuki",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 3057,
+      "name": "Akari Mai",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 3058,
+      "name": "Ryoko Natsu",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 3059,
+      "name": "Kushu Irina",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 3501,
+      "name": "Rika & Ren",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Christmas"
+    },
+    {
+      "charaId": 3502,
+      "name": "Eternal Sakura",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Swimsuit"
+    },
+    {
+      "charaId": 3503,
+      "name": "Konoha & Hazuki",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 3504,
+      "name": "Masara & Kokoro",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Bride"
+    },
+    {
+      "charaId": 3505,
+      "name": "Leila & Seika",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 3900,
+      "name": "Kuro",
+      "defaultRank": "RANK_1",
+      "revision": 3
+    },
+    {
+      "charaId": 3901,
+      "name": "Yu",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 3902,
+      "name": "Shi",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 4001,
+      "name": "Oriko Mikuni",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 4002,
+      "name": "Kirika Kure",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 4003,
+      "name": "Yuma Chitose",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 4004,
+      "name": "Oriko Mikuni",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Final"
+    },
+    {
+      "charaId": 4011,
+      "name": "Kazumi",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 4012,
+      "name": "Umika Misaki",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 4013,
+      "name": "Kaoru Maki",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 4014,
+      "name": "Kazumi Subaru",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 4021,
+      "name": "Tart",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 4022,
+      "name": "Riz",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 4023,
+      "name": "Melissa",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 4024,
+      "name": "Minou",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 4025,
+      "name": "Corbeau",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 4026,
+      "name": "Elisa",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 4027,
+      "name": "Lapin",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 4028,
+      "name": "Tart",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Final"
+    },
+    {
+      "charaId": 4029,
+      "name": "Pernelle",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 4031,
+      "name": "Suzune Amano",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 4032,
+      "name": "Matsuri Hinata",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 4033,
+      "name": "Arisa Narumi",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 4034,
+      "name": "Chisato Shion",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 4035,
+      "name": "Haruka Kanade",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 4036,
+      "name": "Tsubaki Mikoto",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 4041,
+      "name": "Hitagi Senjougahara",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 4042,
+      "name": "Mayoi Hachikuji",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 4043,
+      "name": "Suruga Kanbaru",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 4044,
+      "name": "Nadeko Sengoku",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 4045,
+      "name": "Tsubasa Hanekawa",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 4046,
+      "name": "Shinobu Oshino",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 4051,
+      "name": "Nanoha Takamachi",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 4052,
+      "name": "Fate",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 4053,
+      "name": "Hayate Yagami",
+      "defaultRank": "RANK_3",
+      "revision": 3
+    },
+    {
+      "charaId": 4061,
+      "name": "Chisato Nishikigi",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 4062,
+      "name": "Takina Inoue",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    },
+    {
+      "charaId": 4121,
+      "name": "Isabeau",
+      "defaultRank": "RANK_4",
+      "revision": 3,
+      "title": "Witch"
+    },
+    {
+      "charaId": 4122,
+      "name": "Isabeau",
+      "defaultRank": "RANK_4",
+      "revision": 3
+    }
+  ],
+  "stickers": [
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_200100",
+      "imagePath": "event_dailytower_1056_sticker_200100",
+      "name": "まどか先輩",
+      "description": "マギアレコードの解説にやってきた先輩魔法少女。リリース延期に伴ってやることがなくなり徐々に本性を現す。",
+      "shortDescription": "見滝原市",
+      "number": "001",
+      "live2d": "鹿目まどか",
+      "hasLarge": true,
+      "charaId": 2001,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_200101",
+      "imagePath": "event_dailytower_1056_sticker_200101",
+      "name": "まどか先輩",
+      "description": "最初はどうどうと「鹿目まどか」を名乗っていたが連載が続くにつれ別個体と判明して読者を安心させた。",
+      "shortDescription": "見滝原市",
+      "number": "002",
+      "live2d": "鹿目まどか",
+      "hasLarge": true,
+      "charaId": 2001,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_100100",
+      "imagePath": "event_dailytower_1056_sticker_100100",
+      "name": "いろはちゃん",
+      "description": "マギアレコードの主人公。まどか先輩と共にゲームを解説するがリリース後はガチャにのめり込み次第に本性を現す。",
+      "shortDescription": "神浜市新西区",
+      "number": "003",
+      "live2d": "環いろは",
+      "hasLarge": true,
+      "charaId": 1001,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_100101",
+      "imagePath": "event_dailytower_1056_sticker_100101",
+      "name": "いろはちゃん",
+      "description": "やさしく控えめな性格のためキツいツッコミはできないが口に出さないぶんが顔に出がち。",
+      "shortDescription": "神浜市新西区",
+      "number": "004",
+      "live2d": "環いろは",
+      "hasLarge": true,
+      "charaId": 1001,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_100200",
+      "imagePath": "event_dailytower_1056_sticker_100200",
+      "name": "七海やちよ",
+      "description": "みかづき荘のオーナーとして居候3名を囲うベテラン魔法少女。運転免許証を持っているが本編ではどうだかわからない。",
+      "shortDescription": "神浜市新西区",
+      "number": "005",
+      "live2d": "七海やちよ",
+      "hasLarge": true,
+      "charaId": 1002,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_100400",
+      "imagePath": "event_dailytower_1056_sticker_100400",
+      "name": "二葉さな",
+      "description": "盾越しでないと話せない極度の人見知り。出番を求めて美樹さやかとコンビを組むが抜け駆けするなどこざかしい一面も。",
+      "shortDescription": "神浜市新西区",
+      "number": "006",
+      "live2d": "二葉さな",
+      "hasLarge": true,
+      "charaId": 1004,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_100300",
+      "imagePath": "event_dailytower_1056_sticker_100300",
+      "name": "由比鶴乃",
+      "description": "50点の中華料理屋を盛り立てる看板魔法少女。学業は優秀だがそれを微塵も感じさせない謙虚な言動が目立つ。",
+      "shortDescription": "神浜市参京区",
+      "number": "007",
+      "live2d": "由比鶴乃",
+      "hasLarge": true,
+      "charaId": 1003,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_110300",
+      "imagePath": "event_dailytower_1056_sticker_110300",
+      "name": "ウワサの鶴乃",
+      "description": "万々歳を見限って鍋料理屋を始めた鶴乃。心の安穏を手に入れたが出店予定のテーマパークが開園前に潰れた。",
+      "shortDescription": "キレーションランド",
+      "number": "008",
+      "live2d": "ウワサの鶴乃",
+      "hasLarge": true,
+      "charaId": 1103,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_100500",
+      "imagePath": "event_dailytower_1056_sticker_100500",
+      "name": "深月フェリシア",
+      "description": "みかづき荘の狂犬。鼻歌交じりに魔女を蹴散らす武闘派だったが回が進むにつれIQと作画カロリーが低下している。",
+      "shortDescription": "神浜市新西区",
+      "number": "009",
+      "live2d": "深月フェリシア",
+      "hasLarge": true,
+      "charaId": 1005,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_100501",
+      "imagePath": "event_dailytower_1056_sticker_100501",
+      "name": "天音月練",
+      "description": "天音姉妹の三女としてマギウスに潜入したフェリシア。情報は得られなかったが撹乱に成功し一定の満足を得た。",
+      "shortDescription": "マギウスのアジト",
+      "number": "010",
+      "live2d": "深月フェリシア",
+      "hasLarge": true,
+      "charaId": 1005,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_200300",
+      "imagePath": "event_dailytower_1056_sticker_200300",
+      "name": "暁美ほむら(眼鏡)",
+      "description": "まどか先輩がいろはちゃんにご執心なのが気が気でない赤い眼鏡の過激派ほむら。手製爆弾の管理がずさん。",
+      "shortDescription": "見滝原市",
+      "number": "011",
+      "live2d": "暁美ほむら(眼鏡ver.)",
+      "hasLarge": true,
+      "charaId": 2003,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_200200",
+      "imagePath": "event_dailytower_1056_sticker_200200",
+      "name": "暁美ほむら",
+      "description": "トライアンドエラーの果てに眼鏡の攻略法を発見したほむらだがラスボスの倒し方はいっこうにわからない。",
+      "shortDescription": "見滝原市",
+      "number": "012",
+      "live2d": "暁美ほむら",
+      "hasLarge": true,
+      "charaId": 2002,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_200500",
+      "imagePath": "event_dailytower_1056_sticker_200500",
+      "name": "巴マミ",
+      "description": "見滝原に住む魔法少女達のリーダー的存在。最年長の肩書きが取れた神浜市で新境地を開拓するマミちゃん。",
+      "shortDescription": "見滝原市",
+      "number": "013",
+      "live2d": "巴マミ",
+      "hasLarge": true,
+      "charaId": 2005,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_250000",
+      "imagePath": "event_dailytower_1056_sticker_250000",
+      "name": "ホーリーマミ",
+      "description": "謎の聖女として解放にすがる少女達の支えとなり、謎の巴マミとしてプレイヤーにマギアレコードの可能性を示した。",
+      "shortDescription": "神浜市全域",
+      "number": "014",
+      "live2d": "ホーリーマミ",
+      "hasLarge": true,
+      "charaId": 2500,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_200400",
+      "imagePath": "event_dailytower_1056_sticker_200400",
+      "name": "美樹さやか",
+      "description": "満を持して登場した魔法少女美樹さやか。その人気は天井知らずだが実装と同時にゲームには天井が設置された。",
+      "shortDescription": "見滝原市",
+      "number": "015",
+      "live2d": "美樹さやか",
+      "hasLarge": true,
+      "charaId": 2004,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_200401",
+      "imagePath": "event_dailytower_1056_sticker_200401",
+      "name": "紙袋の魔法少女",
+      "description": "美樹さやか実装待ちの期間中神浜市に出現した正体不明の怪覆面。顔の簡単さとネタ性能の高さから降板が惜しまれる。",
+      "shortDescription": "神浜市全域",
+      "number": "016",
+      "live2d": "美樹さやか",
+      "hasLarge": true,
+      "charaId": 2004,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_200600",
+      "imagePath": "event_dailytower_1056_sticker_200600",
+      "name": "佐倉杏子",
+      "description": "巴マミのスマホでガチャを回しまくる生粋のガチャジャンキー。引き運は良いらしい。運営からのお知らせは読まないスタイル。",
+      "shortDescription": "風見野市",
+      "number": "017",
+      "live2d": "佐倉杏子",
+      "hasLarge": true,
+      "charaId": 2006,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_200601",
+      "imagePath": "event_dailytower_1056_sticker_200601",
+      "name": "佐倉杏子(神浜のすがた)",
+      "description": "まどか先輩が想像したありのままの杏子。食後は熱い茶をすすりせんべいをかじりながら次の飯のことを考える。",
+      "shortDescription": "神浜市北養区",
+      "number": "018",
+      "live2d": "佐倉杏子",
+      "hasLarge": true,
+      "charaId": 2006,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_200700",
+      "imagePath": "event_dailytower_1056_sticker_200700",
+      "name": "百江なぎさ",
+      "description": "見滝原組最後のピースにして実装と同時に新聞沙汰になった問題魔法少女。",
+      "shortDescription": "見滝原市",
+      "number": "019",
+      "live2d": "百江なぎさ",
+      "hasLarge": true,
+      "charaId": 2007,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_200701",
+      "imagePath": "event_dailytower_1056_sticker_200701",
+      "name": "お菓子の魔女",
+      "description": "元は見滝原市の魔女だが神浜市に大量出現して街を深刻なチーズ不足に陥れた。",
+      "shortDescription": "神浜市全域",
+      "number": "020",
+      "live2d": "百江なぎさ",
+      "hasLarge": true,
+      "charaId": 2007,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_101000",
+      "imagePath": "event_dailytower_1056_sticker_101000",
+      "name": "十咎ももこ",
+      "description": "レナ、かえでとチームを組む頼れる姉御肌。チャージディスク3枚持ちだが後にそれを理由に新興勢力へ移籍。",
+      "shortDescription": "神浜市新西区",
+      "number": "021",
+      "live2d": "十咎ももこ",
+      "hasLarge": true,
+      "charaId": 1010,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_100900",
+      "imagePath": "event_dailytower_1056_sticker_100900",
+      "name": "水波レナ",
+      "description": "アクセルでも3枚持ちに加え、神浜でも指折りの胸元パンパンだがそれをも上書きする気性の荒さで度々出走停止を食らう。",
+      "shortDescription": "神浜市新西区",
+      "number": "022",
+      "live2d": "水波レナ",
+      "hasLarge": true,
+      "charaId": 1009,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_101100",
+      "imagePath": "event_dailytower_1056_sticker_101100",
+      "name": "秋野かえで",
+      "description": "チームでただひとり同一ディスク3枚持ちではない未熟さ故か自慢の家庭菜園を頻繁にレナに荒らされる。",
+      "shortDescription": "神浜市新西区",
+      "number": "023",
+      "live2d": "秋野かえで",
+      "hasLarge": true,
+      "charaId": 1011,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_101200",
+      "imagePath": "event_dailytower_1056_sticker_101200",
+      "name": "御園かりん",
+      "description": "漫画家志望の義賊魔法少女。どちらの活動も芽が出ないでいるうちにメイドプロデュース業で頭角を現した。",
+      "shortDescription": "神浜市栄区",
+      "number": "024",
+      "live2d": "御園かりん",
+      "hasLarge": true,
+      "charaId": 1012,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_302600",
+      "imagePath": "event_dailytower_1056_sticker_302600",
+      "name": "静海このは",
+      "description": "料理以外は万能と評判だがコミュニケーション能力も相当に残念。マギレコの青色はだいたい欠点がチャームポイント。",
+      "shortDescription": "神浜市参京区",
+      "number": "025",
+      "live2d": "静海このは",
+      "hasLarge": true,
+      "charaId": 3026,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_302700",
+      "imagePath": "event_dailytower_1056_sticker_302700",
+      "name": "遊佐葉月",
+      "description": "つつじの家出身組の対外折衝担当にしてチームの舵取りも行い胸元までパンパン実質リーダーなのでは。",
+      "shortDescription": "神浜市参京区",
+      "number": "026",
+      "live2d": "遊佐葉月",
+      "hasLarge": true,
+      "charaId": 3027,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_302800",
+      "imagePath": "event_dailytower_1056_sticker_302800",
+      "name": "三栗あやめ",
+      "description": "つつじの家出身組の外遊担当にしてこのはの心のオアシス。筋肉への造詣が深い。",
+      "shortDescription": "神浜市参京区",
+      "number": "027",
+      "live2d": "三栗あやめ",
+      "hasLarge": true,
+      "charaId": 3028,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_301500",
+      "imagePath": "event_dailytower_1056_sticker_301500",
+      "name": "相野みと",
+      "description": "団地組の中心人物。小動物的な愛くるしさでガードを下げさせておいて核心を突く一撃をお見舞いする。",
+      "shortDescription": "神浜市大東区",
+      "number": "028",
+      "live2d": "相野みと",
+      "hasLarge": true,
+      "charaId": 3015,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_301300",
+      "imagePath": "event_dailytower_1056_sticker_301300",
+      "name": "伊吹れいら",
+      "description": "団地組のパティシエ。波乱万丈の人生ながら胡桃まなかに師事して料理コンテストで優勝するなどキャリアを積んでいる。",
+      "shortDescription": "神浜市大東区",
+      "number": "029",
+      "live2d": "伊吹れいら",
+      "hasLarge": true,
+      "charaId": 3013,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_301400",
+      "imagePath": "event_dailytower_1056_sticker_301400",
+      "name": "桑水せいか",
+      "description": "団地組の芸人。毬子あやかと組んで精力的に活動するもこれといった実績には結びついていない。",
+      "shortDescription": "神浜市大東区",
+      "number": "030",
+      "live2d": "桑水せいか",
+      "hasLarge": true,
+      "charaId": 3014,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_300500",
+      "imagePath": "event_dailytower_1056_sticker_300500",
+      "name": "常盤ななか",
+      "description": "華道名門の生まれでありながらドリンクバーや万々歳の料理といったジャンクフードにも理解を示す。",
+      "shortDescription": "神浜市参京区",
+      "number": "031",
+      "live2d": "常盤ななか",
+      "hasLarge": true,
+      "charaId": 3005,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_301100",
+      "imagePath": "event_dailytower_1056_sticker_301100",
+      "name": "夏目かこ",
+      "description": "神浜ラーメンレポートを自作するほどの麺好きだが万々歳のラーメンには言及しないなど人を思いやる心を持つ少女。",
+      "shortDescription": "神浜市新西区",
+      "number": "032",
+      "live2d": "夏目かこ",
+      "hasLarge": true,
+      "charaId": 3011,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_301200",
+      "imagePath": "event_dailytower_1056_sticker_301200",
+      "name": "純美雨",
+      "description": "本場中華の民として万々歳の50点中華を断罪するが50点ぶりを認めてからは仲間を連れて来店するなど歩み寄る姿勢を見せる。",
+      "shortDescription": "神浜市南凪区",
+      "number": "033",
+      "live2d": "純美雨",
+      "hasLarge": true,
+      "charaId": 3012,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_300800",
+      "imagePath": "event_dailytower_1056_sticker_300800",
+      "name": "志伸あきら",
+      "description": "空手の有段者だが万々歳の料理の本質を見抜くには至らず過不足なく足りないその味に翻弄される。",
+      "shortDescription": "神浜市参京区",
+      "number": "034",
+      "live2d": "志伸あきら",
+      "hasLarge": true,
+      "charaId": 3008,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_302500",
+      "imagePath": "event_dailytower_1056_sticker_302500",
+      "name": "五十鈴れん",
+      "description": "マギカの部屋に出演した際にはまどか先輩といろはちゃんをまとめてKOするなど有利属性を存分に発揮した。",
+      "shortDescription": "神浜市新西区",
+      "number": "035",
+      "live2d": "五十鈴れん",
+      "hasLarge": true,
+      "charaId": 3025,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_303100",
+      "imagePath": "event_dailytower_1056_sticker_303100",
+      "name": "綾野梨花",
+      "description": "基本神浜市から外に出ないマギレポにあって五十鈴れんと共に初秋の京都を満喫した行動派。",
+      "shortDescription": "神浜市中央区",
+      "number": "036",
+      "live2d": "綾野梨花",
+      "hasLarge": true,
+      "charaId": 3031,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_301600",
+      "imagePath": "event_dailytower_1056_sticker_301600",
+      "name": "粟根こころ",
+      "description": "優しく落ち着きのあるお姉さんタイプだが海、山、万々歳などの非日常体験を好む冒険家の一面も。",
+      "shortDescription": "神浜市中央区",
+      "number": "037",
+      "live2d": "粟根こころ",
+      "hasLarge": true,
+      "charaId": 3016,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_302900",
+      "imagePath": "event_dailytower_1056_sticker_302900",
+      "name": "加賀見まさら",
+      "description": "打っても響かないことにかけては神浜随一だがその実自分ルールに従いマイペースに人生を楽しんでいる。",
+      "shortDescription": "神浜市中央区",
+      "number": "038",
+      "live2d": "加賀見まさら",
+      "hasLarge": true,
+      "charaId": 3029,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_300200",
+      "imagePath": "event_dailytower_1056_sticker_300200",
+      "name": "空穂夏希",
+      "description": "あらゆる事象にエールを送るその応援力は竜城明日香の自害を教唆するネタがボツになったこともあるほど。",
+      "shortDescription": "神浜市参京区",
+      "number": "039",
+      "live2d": "空穂夏希",
+      "hasLarge": true,
+      "charaId": 3002,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_302300",
+      "imagePath": "event_dailytower_1056_sticker_302300",
+      "name": "江利あいみ",
+      "description": "神浜市の魔法少女には珍しく意中の男性がいるが妄想癖が激しいため全てが思い込みだったという一番ヤバいやつの可能性も孕む。",
+      "shortDescription": "神浜市中央区",
+      "number": "040",
+      "live2d": "江利あいみ",
+      "hasLarge": true,
+      "charaId": 3023,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_301000",
+      "imagePath": "event_dailytower_1056_sticker_301000",
+      "name": "阿見莉愛",
+      "description": "ボケ倒す芸風のようでいてツッコミ能力も高い芸達者な読モ。釣り人のベストを着こなし神浜市のおしゃれを牽引する。",
+      "shortDescription": "神浜市水名区",
+      "number": "041",
+      "live2d": "阿見莉愛",
+      "hasLarge": true,
+      "charaId": 3010,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_303200",
+      "imagePath": "event_dailytower_1056_sticker_303200",
+      "name": "梢麻友",
+      "description": "悪意無き所から罪を生み出す魔法少女。美術館に展示していた高級茶器を竜城明日香に破壊される。",
+      "shortDescription": "神浜市水名区",
+      "number": "042",
+      "live2d": "梢麻友",
+      "hasLarge": true,
+      "charaId": 3032,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_300300",
+      "imagePath": "event_dailytower_1056_sticker_300300",
+      "name": "都ひなの",
+      "description": "優れた化学知識とリア充への憎しみを応用し暁美ほむらから依頼されたドッペル解放薬を作りあげる。",
+      "shortDescription": "神浜市中央区",
+      "number": "043",
+      "live2d": "都ひなの",
+      "hasLarge": true,
+      "charaId": 3003,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_300600",
+      "imagePath": "event_dailytower_1056_sticker_300600",
+      "name": "木崎衣美里",
+      "description": "都ひなのの小動物的魅力にいち早く気づき研究助手の座に滑り込む。日課は観察と餌付け。",
+      "shortDescription": "神浜市栄区",
+      "number": "044",
+      "live2d": "木崎衣美里",
+      "hasLarge": true,
+      "charaId": 3006,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_101300",
+      "imagePath": "event_dailytower_1056_sticker_101300",
+      "name": "竜城明日香",
+      "description": "得意の過失で美術館の茶器を破壊し高額の借金を背負う。返済のためにメイドカフェでバイトを続けている。",
+      "shortDescription": "神浜市水名区",
+      "number": "045",
+      "live2d": "竜城明日香",
+      "hasLarge": true,
+      "charaId": 1013,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_300400",
+      "imagePath": "event_dailytower_1056_sticker_300400",
+      "name": "美凪ささら",
+      "description": "レスキュー志望の魔法少女。竜城明日香を自害から救うのが主な仕事。新春ドッペルチャレンジに参加していた。",
+      "shortDescription": "神浜市新西区",
+      "number": "046",
+      "live2d": "美凪ささら",
+      "hasLarge": true,
+      "charaId": 3004,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_302000",
+      "imagePath": "event_dailytower_1056_sticker_302000",
+      "name": "眞尾ひみか",
+      "description": "大東区でも有数の赤貧家族で育まれたサバイバル能力を駆使しセレブを相手に秘境を案内するガイドを営む。",
+      "shortDescription": "神浜市大東区",
+      "number": "047",
+      "live2d": "眞尾ひみか",
+      "hasLarge": true,
+      "charaId": 3020,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_300100",
+      "imagePath": "event_dailytower_1056_sticker_300100",
+      "name": "矢宵かのこ",
+      "description": "優れた板金加工技術を身につけたキノコ系ファッションデザイナー。世が世なら歴史に名を残す甲冑職人になったかもしれない。",
+      "shortDescription": "神浜市工匠区",
+      "number": "048",
+      "live2d": "矢宵かのこ",
+      "hasLarge": true,
+      "charaId": 3001,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_301900",
+      "imagePath": "event_dailytower_1056_sticker_301900",
+      "name": "毬子あやか",
+      "description": "一発ギャグや謎かけなどの芸を繰り出すが辣腕放送作家にことごとくダメを出される様はまるでコンビ芸人のよう。",
+      "shortDescription": "神浜市中央区",
+      "number": "049",
+      "live2d": "毬子あやか",
+      "hasLarge": true,
+      "charaId": 3019,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_300700",
+      "imagePath": "event_dailytower_1056_sticker_300700",
+      "name": "保澄雫",
+      "description": "毬子あやか付きの放送作家。芸に対する造詣は深いが他人を褒め慣れていないため粗探しになりがち。",
+      "shortDescription": "神浜市参京区",
+      "number": "050",
+      "live2d": "保澄雫",
+      "hasLarge": true,
+      "charaId": 3007,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_303500",
+      "imagePath": "event_dailytower_1056_sticker_303500",
+      "name": "千秋理子",
+      "description": "小学生でありながらアリナ・グレイをたじろがせる胆力を持つ弁当屋の娘。チャージディスク救済教団の教祖に祭り上げられる。",
+      "shortDescription": "神浜市工匠区",
+      "number": "051",
+      "live2d": "千秋理子",
+      "hasLarge": true,
+      "charaId": 3035,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_300900",
+      "imagePath": "event_dailytower_1056_sticker_300900",
+      "name": "胡桃まなか",
+      "description": "洋食屋ウォールナッツの次代を担うシェフ。常連客のマギウス幹部に対しても客と料理人の関係を崩さず対応する。",
+      "shortDescription": "神浜市北養区",
+      "number": "052",
+      "live2d": "胡桃まなか",
+      "hasLarge": true,
+      "charaId": 3009,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_303300",
+      "imagePath": "event_dailytower_1056_sticker_303300",
+      "name": "史乃沙優希",
+      "description": "マイクと刀の二刀流刀剣アイドル。書いている時点でまだ実装されていません。活躍が待たれる。",
+      "shortDescription": "神浜市水名区",
+      "number": "053",
+      "live2d": "Nowhere",
+      "hasLarge": true,
+      "charaId": 3033,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_303000",
+      "imagePath": "event_dailytower_1056_sticker_303000",
+      "name": "春名このみ",
+      "description": "FM神浜初代アシスタントを負傷交代。数少ない出番を着実に怪我に結びつける縁の下のポイントゲッター。",
+      "shortDescription": "神浜市新西区",
+      "number": "054",
+      "live2d": "春名このみ",
+      "hasLarge": true,
+      "charaId": 3030,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_304900",
+      "imagePath": "event_dailytower_1056_sticker_304900",
+      "name": "雪野かなえ",
+      "description": "音楽＆占いユニット「故人葬合」のギター＆ボーカル。主な活動拠点は七海やちよの体内。",
+      "shortDescription": "七海やちよ",
+      "number": "055",
+      "live2d": "雪野かなえ",
+      "hasLarge": true,
+      "charaId": 3049,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_303700",
+      "imagePath": "event_dailytower_1056_sticker_303700",
+      "name": "安名メル",
+      "description": "故人葬合の占い担当得意な占いはタロットカード。好きなカードは電子マネーのたくさん入ったやつ。",
+      "shortDescription": "七海やちよ",
+      "number": "056",
+      "live2d": "安名メル",
+      "hasLarge": true,
+      "charaId": 3037,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_101600",
+      "imagePath": "event_dailytower_1056_sticker_101600",
+      "name": "和泉十七夜",
+      "description": "神浜市を二分する東のリーダーにして西の時給制メイド。プライドがないのではない。価値観が違うのだ。",
+      "shortDescription": "神浜市大東区",
+      "number": "057",
+      "live2d": "和泉十七夜",
+      "hasLarge": true,
+      "charaId": 1016,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_101700",
+      "imagePath": "event_dailytower_1056_sticker_101700",
+      "name": "八雲みたま",
+      "description": "調整屋。黙っていればミステリアスな美人だが客商売であるため近寄りがたい雰囲気は自ら払拭してくる。",
+      "shortDescription": "調整屋",
+      "number": "058",
+      "live2d": "八雲みたま",
+      "hasLarge": true,
+      "charaId": 1017,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_111700",
+      "imagePath": "event_dailytower_1056_sticker_111700",
+      "name": "晴着みたま",
+      "description": "晴着に身を包んだみたま。神浜市の調整市場を独占しているため年末年始は優雅に休暇を取れるのだ。",
+      "shortDescription": "神浜市新西区",
+      "number": "059",
+      "live2d": "八雲みたま(晴着ver.)",
+      "hasLarge": true,
+      "charaId": 1117,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_810100",
+      "imagePath": "event_dailytower_1056_sticker_810100",
+      "name": "小さなキュゥべえ",
+      "description": "稀にいろはに2つの選択肢を示すことがあるが往々にしていろはの胸の内は事前に決まっている。",
+      "shortDescription": "神浜市新西区",
+      "number": "060",
+      "live2d": "Nowhere",
+      "hasLarge": true,
+      "charaId": 8101,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_100700",
+      "imagePath": "event_dailytower_1056_sticker_100700",
+      "name": "里見灯花",
+      "description": "3人のマギウスのひとり。アリナ・グレイに対して防犯ブザーを鳴らすなど身内に不審者がいる自覚はある様子。",
+      "shortDescription": "神浜市北養区",
+      "number": "061",
+      "live2d": "里見灯花",
+      "hasLarge": true,
+      "charaId": 1007,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_101400",
+      "imagePath": "event_dailytower_1056_sticker_101400",
+      "name": "柊ねむ",
+      "description": "3人のマギウスのひとり。しょっちゅう寝ているため出番が少ないがアリナ・グレイの不審さは看破して見せた。",
+      "shortDescription": "神浜市北養区",
+      "number": "062",
+      "live2d": "柊ねむ",
+      "hasLarge": true,
+      "charaId": 1014,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_100800",
+      "imagePath": "event_dailytower_1056_sticker_100800",
+      "name": "アリナ・グレイ",
+      "description": "マギウスでは最も活動的で部下を率いて神浜の絶望を集めてまわる。キョキョキョは構成員共通の笑い声。",
+      "shortDescription": "神浜市栄区",
+      "number": "063",
+      "live2d": "アリナ・グレイ",
+      "hasLarge": true,
+      "charaId": 1008,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_100600",
+      "imagePath": "event_dailytower_1056_sticker_100600",
+      "name": "梓みふゆ",
+      "description": "マギウスの中間管理職だが奔放なふるまいが目立つ。本拠地に高級バスルームがあることを高く評価している。",
+      "shortDescription": "神浜市水名区",
+      "number": "064",
+      "live2d": "梓みふゆ",
+      "hasLarge": true,
+      "charaId": 1006,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_110800",
+      "imagePath": "event_dailytower_1056_sticker_110800",
+      "name": "ホーリーアリナ",
+      "description": "常人とかけ離れた感性を持つ芸術家にまっとうなクリスマスが務まるものか一抹の不安を残す聖夜のアリナ。",
+      "shortDescription": "神浜市全域",
+      "number": "065",
+      "live2d": "ホーリーアリナ",
+      "hasLarge": true,
+      "charaId": 1108,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_810000",
+      "imagePath": "event_dailytower_1056_sticker_810000",
+      "name": "キュゥべえ",
+      "description": "マギアレコードのリリース延期を繰り返し絶望を回収しようとしていた。その手でパソコンを操作できるのかは不明。",
+      "shortDescription": "見滝原市",
+      "number": "066",
+      "live2d": "Nowhere",
+      "hasLarge": true,
+      "charaId": 8100,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_101800",
+      "imagePath": "event_dailytower_1056_sticker_101800",
+      "name": "天音月夜",
+      "description": "ピーヒョロ姉妹の姉。アリナ・グレイと共に絶望回収活動に勤しむがたまに家庭の事情で欠席する。",
+      "shortDescription": "神浜市水名区",
+      "number": "067",
+      "live2d": "天音月夜",
+      "hasLarge": true,
+      "charaId": 1018,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_101900",
+      "imagePath": "event_dailytower_1056_sticker_101900",
+      "name": "天音月咲",
+      "description": "ピーヒョロ妹。家庭での扱いに不満を持っておりマギウスの活動がストレス解消になっている節がある。",
+      "shortDescription": "神浜市工匠区",
+      "number": "068",
+      "live2d": "天音月咲",
+      "hasLarge": true,
+      "charaId": 1019,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_305300",
+      "imagePath": "event_dailytower_1056_sticker_305300",
+      "name": "牧野郁美",
+      "description": "マギウスの翼を構成する黒羽根にしてその正体はアイドル志望のぶりぶりメイドだが普通逆では。",
+      "shortDescription": "神浜市工匠区",
+      "number": "069",
+      "live2d": "牧野郁美",
+      "hasLarge": true,
+      "charaId": 3053,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_304600",
+      "imagePath": "event_dailytower_1056_sticker_304600",
+      "name": "観鳥令",
+      "description": "マギウスの白羽根にしてカメラマン兼ライター。同僚達の若さゆえの過ちを資産運用感覚でカメラに収める。",
+      "shortDescription": "神浜市大東区",
+      "number": "070",
+      "live2d": "観鳥令",
+      "hasLarge": true,
+      "charaId": 3046,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_304601",
+      "imagePath": "event_dailytower_1056_sticker_304601",
+      "name": "白羽根",
+      "description": "マギウスの翼達の隊長格。天音姉妹や観鳥令が相当しておりもう一声カリスマが欲しい。",
+      "shortDescription": "神浜市全域",
+      "number": "071",
+      "live2d": "観鳥令",
+      "hasLarge": true,
+      "charaId": 3046,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_390000",
+      "imagePath": "event_dailytower_1056_sticker_390000",
+      "name": "黒羽根",
+      "description": "翼の下っ端。入信者はここからキャリアをスタートするが白羽根への選考基準は謎。年功序列ではないらしい。",
+      "shortDescription": "神浜市全域",
+      "number": "072",
+      "live2d": "黒",
+      "hasLarge": true,
+      "charaId": 3900,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_400100",
+      "imagePath": "event_dailytower_1056_sticker_400100",
+      "name": "美国織莉子",
+      "description": "因縁ある鹿目まどかをつけ狙う憂いを帯びた淑女に見えて過激派。星5覚醒時には溜め込んだデスティニージェムを武器とした。",
+      "shortDescription": "見滝原市",
+      "number": "073",
+      "live2d": "美国織莉子",
+      "hasLarge": true,
+      "charaId": 4001,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_400200",
+      "imagePath": "event_dailytower_1056_sticker_400200",
+      "name": "呉キリカ",
+      "description": "美国織莉子の懐刀。織莉子の帽子の中から突如現れる奇襲戦法で光属性に大ダメージを与える。",
+      "shortDescription": "見滝原市",
+      "number": "074",
+      "live2d": "呉キリカ",
+      "hasLarge": true,
+      "charaId": 4002,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_400300",
+      "imagePath": "event_dailytower_1056_sticker_400300",
+      "name": "千歳ゆま",
+      "description": "最年少魔法少女のひとり。新春ドッペルチャレンジに参加するもラーメンを食べきれずに敗れた。",
+      "shortDescription": "見滝原市",
+      "number": "075",
+      "live2d": "千歳ゆま",
+      "hasLarge": true,
+      "charaId": 4003,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_401100",
+      "imagePath": "event_dailytower_1056_sticker_401100",
+      "name": "かずみ",
+      "description": "期間限定ガチャの業を背負って登場した外伝主人公。天井実装前のマギレコプレイヤーを絶望の闇に沈めた。",
+      "shortDescription": "あすなろ市",
+      "number": "076",
+      "live2d": "かずみ",
+      "hasLarge": true,
+      "charaId": 4011,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_401200",
+      "imagePath": "event_dailytower_1056_sticker_401200",
+      "name": "御崎海香",
+      "description": "かずみ組の頭脳担当の文筆業。神浜市でファンにサインをねだられる。",
+      "shortDescription": "あすなろ市",
+      "number": "077",
+      "live2d": "御崎海香",
+      "hasLarge": true,
+      "charaId": 4012,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_401300",
+      "imagePath": "event_dailytower_1056_sticker_401300",
+      "name": "牧カオル",
+      "description": "かずみ組の肉体担当。応援されることでより能力を発揮するアスリート体質。",
+      "shortDescription": "あすなろ市",
+      "number": "078",
+      "live2d": "牧カオル",
+      "hasLarge": true,
+      "charaId": 4013,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_402100",
+      "imagePath": "event_dailytower_1056_sticker_402100",
+      "name": "タルト",
+      "description": "救国の乙女にしてディスク構成はアウトローの証であるブラスト3枚。謎のアロマテラピーを介していろはと出会う。",
+      "shortDescription": "中世フランス",
+      "number": "079",
+      "live2d": "タルト",
+      "hasLarge": true,
+      "charaId": 4021,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_402200",
+      "imagePath": "event_dailytower_1056_sticker_402200",
+      "name": "リズ",
+      "description": "フランス組で最も胸元がパンパン。期間限定の名に恥じぬ凶悪なコネクトを誇り衣装はキルマークで真っ黒。",
+      "shortDescription": "中世フランス",
+      "number": "080",
+      "live2d": "リズ",
+      "hasLarge": true,
+      "charaId": 4022,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_402300",
+      "imagePath": "event_dailytower_1056_sticker_402300",
+      "name": "メリッサ",
+      "description": "かいがいしくタルトの世話を焼く様はまるで本物のメイドさん。神浜市のメイドも見習ってほしい。",
+      "shortDescription": "中世フランス",
+      "number": "081",
+      "live2d": "メリッサ",
+      "hasLarge": true,
+      "charaId": 4023,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_403100",
+      "imagePath": "event_dailytower_1056_sticker_403100",
+      "name": "天乃鈴音",
+      "description": "期間限定で神浜市に現れた辻斬り魔法少女。期間限定で本当によかったと言わざるをえない。",
+      "shortDescription": "ホオズキ市",
+      "number": "082",
+      "live2d": "天乃鈴音",
+      "hasLarge": true,
+      "charaId": 4031,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_403400",
+      "imagePath": "event_dailytower_1056_sticker_403400",
+      "name": "詩音千里",
+      "description": "絵本を探して神浜市にやってきたポリス魔法少女。ポリスっぽい衣装なだけでポリスではない。",
+      "shortDescription": "ホオズキ市",
+      "number": "083",
+      "live2d": "詩音千里",
+      "hasLarge": true,
+      "charaId": 4034,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_403300",
+      "imagePath": "event_dailytower_1056_sticker_403300",
+      "name": "成見亜里紗",
+      "description": "同じく神浜市を訪れたホオズキ市の元ヤン。ポリスと共に絵本を追うがメモリアになるほど寄り道が多い。",
+      "shortDescription": "ホオズキ市",
+      "number": "084",
+      "live2d": "成見亜里紗",
+      "hasLarge": true,
+      "charaId": 4033,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_210000",
+      "imagePath": "event_dailytower_1056_sticker_210000",
+      "name": "晴着まどか",
+      "description": "季節感あふれる衣装でマギレコ最初のお正月を飾った。主人公のいろはは水着で年末年始を乗り切ったというのに。",
+      "shortDescription": "見滝原市",
+      "number": "085",
+      "live2d": "鹿目まどか(晴着ver.)",
+      "hasLarge": true,
+      "charaId": 2100,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_200191",
+      "imagePath": "event_dailytower_1056_sticker_200191",
+      "name": "蒼目まどか",
+      "description": "？？？",
+      "shortDescription": "？？？",
+      "number": "086",
+      "live2d": "鹿目まどか",
+      "hasLarge": true,
+      "charaId": 2001,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_110100",
+      "imagePath": "event_dailytower_1056_sticker_110100",
+      "name": "水着いろは",
+      "description": "通常いろはを尻目に星4魔法少女として神浜の渚に現れた真夏の幻影。かなづちを露呈した。",
+      "shortDescription": "水場",
+      "number": "087",
+      "live2d": "環いろは(水着ver.)",
+      "hasLarge": true,
+      "charaId": 1101,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_230000",
+      "imagePath": "event_dailytower_1056_sticker_230000",
+      "name": "水着ほむら",
+      "description": "水着に着替えて鹿目まどか一本釣りを狙った夏の日のほむら。釣果は変なドッペルだった。",
+      "shortDescription": "水場",
+      "number": "088",
+      "live2d": "暁美ほむら(水着ver.)",
+      "hasLarge": true,
+      "charaId": 2300,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_101500",
+      "imagePath": "event_dailytower_1056_sticker_101500",
+      "name": "環うい",
+      "description": "市外の魔法少女達に神浜の素晴らしさを説く。プレイヤーにはガチャの予告でお馴染みだが肩透かしを食らうことも。",
+      "shortDescription": "？？？",
+      "number": "089",
+      "live2d": "環うい",
+      "hasLarge": true,
+      "charaId": 1015,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_304300",
+      "imagePath": "event_dailytower_1056_sticker_304300",
+      "name": "万年桜のウワサ",
+      "description": "アラもう聞いた？誰から聞いた？万年桜のそのウワサ4月はけっこう冷えがちヘークション！",
+      "shortDescription": "神浜市北養区",
+      "number": "090",
+      "live2d": "万年桜のウワサ",
+      "hasLarge": true,
+      "charaId": 3043,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1056_STICKER_210100",
+      "imagePath": "event_dailytower_1056_sticker_210100",
+      "name": "アルティメットまどか",
+      "description": "？？？",
+      "shortDescription": "？？？",
+      "number": "091",
+      "live2d": "アルティメットまどか",
+      "hasLarge": true,
+      "charaId": 2101,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_130100",
+      "imagePath": "event_dailytower_1130_sticker_130100",
+      "name": "いろは・やちよ",
+      "description": "ワルプスギスの夜を乗り越え互いの距離を縮め合った結果ひとつのマスに入れるようになったいろはとやちよ",
+      "shortDescription": "神浜市新西区",
+      "number": "092",
+      "live2d": "いろは・やちよ(決戦ver.)",
+      "hasLarge": true,
+      "charaId": 1301,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_260000",
+      "imagePath": "event_dailytower_1130_sticker_260000",
+      "name": "水着杏子",
+      "description": "天敵である水属性を克服すべく水着に着替えた杏子だがその成果はビーチバレーで猛威を振るうにとどまった",
+      "shortDescription": "砂浜",
+      "number": "093",
+      "live2d": "佐倉杏子(水着ver.)",
+      "hasLarge": true,
+      "charaId": 2600,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_111800",
+      "imagePath": "event_dailytower_1130_sticker_111800",
+      "name": "水着天音姉妹",
+      "description": "双子ならではの呼吸で手狭なスペースを有効活用する天音姉妹。2人でひとつのその力は人呼んで一人前",
+      "shortDescription": "水場",
+      "number": "094",
+      "live2d": "天音姉妹(水着ver.)",
+      "hasLarge": true,
+      "charaId": 1118,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_350100",
+      "imagePath": "event_dailytower_1130_sticker_350100",
+      "name": "梨花・れん",
+      "description": "みかづき荘、双子といったカムフラージュを廃し、臆することなく猫の額を堪能するその様は神浜の未来の象徴",
+      "shortDescription": "神浜市新西区、中央区",
+      "number": "095",
+      "live2d": "梨花・れん(クリスマスver.)",
+      "hasLarge": true,
+      "charaId": 3501,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_301800",
+      "imagePath": "event_dailytower_1130_sticker_301800",
+      "name": "更紗帆奈",
+      "description": "正義を成した相手の心に僅かなささくれも残さない一流のヴィラン。色々あったのはプレイヤーが知っていればいいのだ",
+      "shortDescription": "？？？",
+      "number": "096",
+      "live2d": "更紗帆奈",
+      "hasLarge": true,
+      "charaId": 3018,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_301700",
+      "imagePath": "event_dailytower_1130_sticker_301700",
+      "name": "七瀬ゆきか",
+      "description": "命を賭けた魔女退治でもゲーセンのメダルゲームでも変わらぬエンドルフィンを分泌できる生粋のギャンブルジャンキー",
+      "shortDescription": "神浜市水名区",
+      "number": "097",
+      "live2d": "七瀬ゆきか",
+      "hasLarge": true,
+      "charaId": 3017,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_304100",
+      "imagePath": "event_dailytower_1130_sticker_304100",
+      "name": "柚希ほとり",
+      "description": "双子の姉なのに気弱なのにヒーロー、という2段階ギャップのキャラクター性を持つ聖リリアンナ学園からの刺客",
+      "shortDescription": "神浜市北養区",
+      "number": "098",
+      "live2d": "柚希ほとり",
+      "hasLarge": true,
+      "charaId": 3041,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_304500",
+      "imagePath": "event_dailytower_1130_sticker_304500",
+      "name": "柚希りおん",
+      "description": "聖リリアンナ学園第二の刺客にして次世代の狂犬。姉への愛情過積載により近く取り締まり対象になると思われる。",
+      "shortDescription": "神浜市北養区",
+      "number": "099",
+      "live2d": "柚希りおん",
+      "hasLarge": true,
+      "charaId": 3045,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_402600",
+      "imagePath": "event_dailytower_1130_sticker_402600",
+      "name": "エリザ",
+      "description": "現代文明との接触というリアクションの見せ所においてスマホを予言書と解釈しドラゴン騎士団の面目を保った",
+      "shortDescription": "中世フランス",
+      "number": "100",
+      "live2d": "エリザ",
+      "hasLarge": true,
+      "charaId": 4026,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_402500",
+      "imagePath": "event_dailytower_1130_sticker_402500",
+      "name": "コルボー",
+      "description": "タルトシナリオにおけるボス役を一身に背負い続けていたが姉妹の登場により過酷な労働環境が改善された",
+      "shortDescription": "中世フランス",
+      "number": "101",
+      "live2d": "コルボー",
+      "hasLarge": true,
+      "charaId": 4025,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_403500",
+      "imagePath": "event_dailytower_1130_sticker_403500",
+      "name": "奏遥香",
+      "description": "タイトスカートが大人の魅力を漂わせる生徒会長だが中三。巴マミが胸なら奏遥香は脚である",
+      "shortDescription": "ホオズキ市",
+      "number": "102",
+      "live2d": "奏遥香",
+      "hasLarge": true,
+      "charaId": 4035,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_403200",
+      "imagePath": "event_dailytower_1130_sticker_403200",
+      "name": "日向茉莉",
+      "description": "つっぱりの強そうな良識派魔法少女。朗らかな笑顔と体格を補って余りあるつっぱり強そうさが印象的",
+      "shortDescription": "ホオズキ市",
+      "number": "103",
+      "live2d": "日向茉莉",
+      "hasLarge": true,
+      "charaId": 4032,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_102500",
+      "imagePath": "event_dailytower_1130_sticker_102500",
+      "name": "時女静香",
+      "description": "時女の里で培われた純朴さを遺憾無く発揮し、風雲急を告げる神浜市に現れて颯爽と自動改札にはさまった",
+      "shortDescription": "霧峰村、神浜市",
+      "number": "104",
+      "live2d": "時女静香",
+      "hasLarge": true,
+      "charaId": 1025,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_102600",
+      "imagePath": "event_dailytower_1130_sticker_102600",
+      "name": "広江ちはる",
+      "description": "時女一族を離れて街暮らしをしていたが、魔法少女になると共に都会の水が合わない時女体質にも覚醒した",
+      "shortDescription": "霧峰村、神浜市",
+      "number": "105",
+      "live2d": "広江ちはる",
+      "hasLarge": true,
+      "charaId": 1026,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_102700",
+      "imagePath": "event_dailytower_1130_sticker_102700",
+      "name": "土岐すなお",
+      "description": "時女一族のアサシン。権力者に指示されるまま多くの同胞を手にかけたがそのほとんどはちはる",
+      "shortDescription": "霧峰村、神浜市",
+      "number": "106",
+      "live2d": "土岐すなお",
+      "hasLarge": true,
+      "charaId": 1027,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_102100",
+      "imagePath": "event_dailytower_1130_sticker_102100",
+      "name": "紅晴結菜",
+      "description": "神浜への怒りで怒髪天を突くにとどまらず角まで生えた。文字通り鬼と化す有言実行ぶりに仲間の信頼も厚い",
+      "shortDescription": "二木市、神浜市",
+      "number": "107",
+      "live2d": "紅晴結菜",
+      "hasLarge": true,
+      "charaId": 1021,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_102400",
+      "imagePath": "event_dailytower_1130_sticker_102400",
+      "name": "大庭樹里",
+      "description": "プロミストブラッドきっての武闘派だが長女のバーサクが解けないため凶暴性を発揮する機会も奪われがち",
+      "shortDescription": "二木市、神浜市",
+      "number": "108",
+      "live2d": "大庭樹里",
+      "hasLarge": true,
+      "charaId": 1024,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_102300",
+      "imagePath": "event_dailytower_1130_sticker_102300",
+      "name": "笠音アオ",
+      "description": "謀略を駆使するゲームメーカーだが長女のバーサクが解けないため戦略の幅も狭まりがち",
+      "shortDescription": "二木市、神浜市",
+      "number": "109",
+      "live2d": "笠音アオ",
+      "hasLarge": true,
+      "charaId": 1023,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_102200",
+      "imagePath": "event_dailytower_1130_sticker_102200",
+      "name": "煌里ひかる",
+      "description": "ひかる軍団の孤独な軍団長。己を三姉妹の従者と律し、一歩引いて尽くすあたりオタク素養がありそう",
+      "shortDescription": "二木市、神浜市",
+      "number": "110",
+      "live2d": "煌里ひかる",
+      "hasLarge": true,
+      "charaId": 1022,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_304400",
+      "imagePath": "event_dailytower_1130_sticker_304400",
+      "name": "智珠らんか",
+      "description": "二木抗争時代に笠音アオと粘性の高い関係を構築し組織内のポジション以上の存在感を発揮した",
+      "shortDescription": "二木市、神浜市",
+      "number": "111",
+      "live2d": "智珠らんか",
+      "hasLarge": true,
+      "charaId": 3044,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_302100",
+      "imagePath": "event_dailytower_1130_sticker_302100",
+      "name": "鈴鹿さくや",
+      "description": "業の深い相関関係に定評のあるプロミストブラッドにおいて最も他人に迷惑をかけそうにない陸上部",
+      "shortDescription": "二木市、神浜市",
+      "number": "112",
+      "live2d": "鈴鹿さくや",
+      "hasLarge": true,
+      "charaId": 3021,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_103000",
+      "imagePath": "event_dailytower_1130_sticker_103000",
+      "name": "安積はぐむ",
+      "description": "おやぶん達の撤収後も遠方の前線に取り残されたマギウス三等兵。気苦労で前髪を失うがおでこのテカりは健康的",
+      "shortDescription": "神浜市",
+      "number": "113",
+      "live2d": "安積はぐむ",
+      "hasLarge": true,
+      "charaId": 1030,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_102900",
+      "imagePath": "event_dailytower_1130_sticker_102900",
+      "name": "宮尾時雨",
+      "description": "魔法少女至上主義革命の足がかりとして街角でパフォーマンス活動を行う。資金源はSNSの広告収入とおひねり",
+      "shortDescription": "神浜市",
+      "number": "114",
+      "live2d": "宮尾時雨",
+      "hasLarge": true,
+      "charaId": 1029,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_303800",
+      "imagePath": "event_dailytower_1130_sticker_303800",
+      "name": "古町みくら",
+      "description": "工匠学舎歴史研究部で歴史を研究していることが特徴になるくらい他の部員が活動していない",
+      "shortDescription": "神浜市工匠区",
+      "number": "115",
+      "live2d": "古町みくら",
+      "hasLarge": true,
+      "charaId": 3038,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_304000",
+      "imagePath": "event_dailytower_1130_sticker_304000",
+      "name": "吉良てまり",
+      "description": "歴史研究部で文筆に勤しむ。武器の筆には絵の具が付いているがイラストを添えたポエム色紙なぞかくのだろうか",
+      "shortDescription": "神浜市工匠区",
+      "number": "116",
+      "live2d": "吉良てまり",
+      "hasLarge": true,
+      "charaId": 3040,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_303900",
+      "imagePath": "event_dailytower_1130_sticker_303900",
+      "name": "三穂野せいら",
+      "description": "歴史研究部きっての映画監督にして、その人となりや固有魔法はむしろプロデューサー向き",
+      "shortDescription": "神浜市工匠区",
+      "number": "117",
+      "live2d": "三穂野せいら",
+      "hasLarge": true,
+      "charaId": 3039,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_240000",
+      "imagePath": "event_dailytower_1130_sticker_240000",
+      "name": "晴着さやか",
+      "description": "夏の水着を敢えて回避し、おしとやかな振袖姿で新年を飾ってみたが覚醒絵ではやはりと言うか着物を汚した",
+      "shortDescription": "見滝原市",
+      "number": "118",
+      "live2d": "美樹さやか(晴着ver.)",
+      "hasLarge": true,
+      "charaId": 2400,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_270000",
+      "imagePath": "event_dailytower_1130_sticker_270000",
+      "name": "バレンタインなぎさ",
+      "description": "チーズというアイデンティティを放棄し甘くとろけるチョコレートに浮気した移り気魔法少女。ジャジャジャンドゥーヤ！",
+      "shortDescription": "見滝原市",
+      "number": "119",
+      "live2d": "百江なぎさ(バレンタインver.)",
+      "hasLarge": true,
+      "charaId": 2700,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_120900",
+      "imagePath": "event_dailytower_1130_sticker_120900",
+      "name": "水着レナ・かえで",
+      "description": "絶交階段の危機をも乗り越えた真夏の友情ペア。その絆たるや前年比200%で1回ケンカしてまたくっつく計算",
+      "shortDescription": "水場",
+      "number": "120",
+      "live2d": "レナ・かえで(水着ver.)",
+      "hasLarge": true,
+      "charaId": 1209,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_350200",
+      "imagePath": "event_dailytower_1130_sticker_350200",
+      "name": "水着万年桜のウワサ",
+      "description": "齢0歳にして死の定義にイベント2つ使って向き合った末にイルカさんかわいいという結論に至った水棲桜",
+      "shortDescription": "竜宮城",
+      "number": "121",
+      "live2d": "万年桜のウワサ(水着ver.)",
+      "hasLarge": true,
+      "charaId": 3502,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_250100",
+      "imagePath": "event_dailytower_1130_sticker_250100",
+      "name": "水着マミ",
+      "description": "泳ぎづらそうな水着でプールサイドを席巻。神浜市で多くの年上魔法少女と知り合うも溢れ出る年長感は健在",
+      "shortDescription": "プールサイド",
+      "number": "122",
+      "live2d": "巴マミ(水着ver.)",
+      "hasLarge": true,
+      "charaId": 2501,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_110200",
+      "imagePath": "event_dailytower_1130_sticker_110200",
+      "name": "やちよ・みふゆ",
+      "description": "年長組にも存在したつぼみのようだったあの頃。イベント全編を通じて当人の回想シーンなことには留意したい",
+      "shortDescription": "思い出",
+      "number": "123",
+      "live2d": "やちよ・みふゆ(始まりver.)",
+      "hasLarge": true,
+      "charaId": 1102,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_111000",
+      "imagePath": "event_dailytower_1130_sticker_111000",
+      "name": "シスターももこ",
+      "description": "信じる者は救われるの精神で己の力を信じて苦難を乗り越えた。チームの仲間が夏の砂浜を満喫している間にチャンス逃がしてたまるか！",
+      "shortDescription": "神浜市新西区",
+      "number": "124",
+      "live2d": "十咎ももこ(シスターver.)",
+      "hasLarge": true,
+      "charaId": 1110,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_111600",
+      "imagePath": "event_dailytower_1130_sticker_111600",
+      "name": "ヴァンパイア十七夜",
+      "description": "ハロウィンの楽しいコスプレかと思ったら割と重めの心中を吐露してきた。心が読めて操るうえに回避まで達者",
+      "shortDescription": "神浜市大東区",
+      "number": "125",
+      "live2d": "和泉十七夜(ヴァンパイアver.)",
+      "hasLarge": true,
+      "charaId": 1116,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_120300",
+      "imagePath": "event_dailytower_1130_sticker_120300",
+      "name": "鶴乃・フェリシア",
+      "description": "折からの不況を受けてクリスマス商戦に参加した万々歳の姿かと思いきや中華料理すら配達していなかった",
+      "shortDescription": "リトル・バケーション",
+      "number": "126",
+      "live2d": "鶴乃・フェリシア(宅配ver.)",
+      "hasLarge": true,
+      "charaId": 1203,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_110700",
+      "imagePath": "event_dailytower_1130_sticker_110700",
+      "name": "灯花・ねむ",
+      "description": "神浜市をうっかり滅ぼしかけた問題児達があろうことかブレーキ役をパージしてクリスマス戦線にしゃしゃり出た",
+      "shortDescription": "神浜市北養区",
+      "number": "127",
+      "live2d": "灯花・ねむ(聖夜ver.)",
+      "hasLarge": true,
+      "charaId": 1107,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_305800",
+      "imagePath": "event_dailytower_1130_sticker_305800",
+      "name": "南津涼子",
+      "description": "スタンで身動きのできない相手を警策で打つ理不尽系熱血魔法少女。その手で衆生を等しく救うが当人は脚が好き",
+      "shortDescription": "神浜市参京区",
+      "number": "128",
+      "live2d": "南津涼子",
+      "hasLarge": true,
+      "charaId": 3058,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_304700",
+      "imagePath": "event_dailytower_1130_sticker_304700",
+      "name": "青葉ちか",
+      "description": "自然を愛しドラム缶風呂を嗜むネイチャー系魔法少女。社会派妖怪として山奥の工事現場を荒らしていないか心配",
+      "shortDescription": "神浜市北養区",
+      "number": "129",
+      "live2d": "青葉ちか",
+      "hasLarge": true,
+      "charaId": 3047,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_104100",
+      "imagePath": "event_dailytower_1130_sticker_104100",
+      "name": "リヴィア・メディロス",
+      "description": "謎多き人物だが極めて強力な身分証明である運転免許証を持っており、年長魔法少女の中でも社会的信用度はトップクラス",
+      "shortDescription": "神浜市中央区",
+      "number": "130",
+      "live2d": "リヴィア・メディロス",
+      "hasLarge": true,
+      "charaId": 1041,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_104000",
+      "imagePath": "event_dailytower_1130_sticker_104000",
+      "name": "篠目ヨヅル",
+      "description": "過酷な経験から優しさの概念を失った結果ブラストディスクの使い方が記された母子手帳を片手に容赦無い蹂躙を行う",
+      "shortDescription": "神浜市中央区",
+      "number": "131",
+      "live2d": "篠目ヨヅル",
+      "hasLarge": true,
+      "charaId": 1040,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_103900",
+      "imagePath": "event_dailytower_1130_sticker_103900",
+      "name": "佐和月出里",
+      "description": "過酷な経験から自分の殻に閉じ籠った結果外からのあらゆる衝撃を遮断しミラーズ界隈に混乱を巻き起こした",
+      "shortDescription": "神浜市中央区",
+      "number": "132",
+      "live2d": "佐和月出里",
+      "hasLarge": true,
+      "charaId": 1039,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_103800",
+      "imagePath": "event_dailytower_1130_sticker_103800",
+      "name": "八雲みかげ",
+      "description": "大人の女性に憧れるお子ちゃま魔法少女。姉の作る料理は嫌いだが姉は大好き。罪を憎んで人を憎まず",
+      "shortDescription": "神浜市大東区",
+      "number": "133",
+      "live2d": "八雲みかげ",
+      "hasLarge": true,
+      "charaId": 1038,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_305600",
+      "imagePath": "event_dailytower_1130_sticker_305600",
+      "name": "水樹塁",
+      "description": "今宵も天門眼が疼くものもらい系魔法少女。伝説の覇王フォートレス・ザ・ウィザードとして脳内妄想に浸りつつ魔法少女である現実に対応する分別を持つ",
+      "shortDescription": "神浜市工匠区",
+      "number": "134",
+      "live2d": "水樹塁",
+      "hasLarge": true,
+      "charaId": 3056,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_302400",
+      "imagePath": "event_dailytower_1130_sticker_302400",
+      "name": "若菜つむぎ",
+      "description": "グルメとグルマンを兼ね備えた食の申し子。固有魔法で魔力まで食べるという敵キャラじみた力も身につけた",
+      "shortDescription": "神浜市水名区",
+      "number": "135",
+      "live2d": "若菜つむぎ",
+      "hasLarge": true,
+      "charaId": 3024,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_305100",
+      "imagePath": "event_dailytower_1130_sticker_305100",
+      "name": "飾利潤",
+      "description": "駄菓子を愛する魔法少女。その気持ちに嘘は無いが食べている最中の不健康な言動は駄菓子の評判を下げかねない",
+      "shortDescription": "神浜市中央区",
+      "number": "136",
+      "live2d": "飾利潤",
+      "hasLarge": true,
+      "charaId": 3051,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_305400",
+      "imagePath": "event_dailytower_1130_sticker_305400",
+      "name": "三輪みつね",
+      "description": "人見知りで引きこもり生活を続けた結果若くして表情筋が全滅した挙動不審ポーカーフェイス魔法少女",
+      "shortDescription": "神浜市中央区",
+      "number": "137",
+      "live2d": "三輪みつね",
+      "hasLarge": true,
+      "charaId": 3054,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_303600",
+      "imagePath": "event_dailytower_1130_sticker_303600",
+      "name": "由貴真里愛",
+      "description": "その慈悲深さゆえ敵を殴打する時は手にはめたパペットの仕業であるという土着の奇祭のような体裁をとる",
+      "shortDescription": "神浜市南凪区",
+      "number": "138",
+      "live2d": "由貴真里愛",
+      "hasLarge": true,
+      "charaId": 3036,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_303400",
+      "imagePath": "event_dailytower_1130_sticker_303400",
+      "name": "恵萌花",
+      "description": "直属のお世話役「モカちゃん係」を方々で増殖させておりその速度は神浜市の勢力図を塗り替えかねない",
+      "shortDescription": "神浜市栄区",
+      "number": "139",
+      "live2d": "恵萌花",
+      "hasLarge": true,
+      "charaId": 3034,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_305000",
+      "imagePath": "event_dailytower_1130_sticker_305000",
+      "name": "香春ゆうな",
+      "description": "超セレブ魔法少女。原始の闘争すら金で解決するという矜持のもと敵を札束ではたき宝石を投げつける",
+      "shortDescription": "神浜市北養区",
+      "number": "140",
+      "live2d": "香春ゆうな",
+      "hasLarge": true,
+      "charaId": 3050,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_304200",
+      "imagePath": "event_dailytower_1130_sticker_304200",
+      "name": "枇々木めぐる",
+      "description": "第6回ミラーズランキングで実況に抜擢されたMC志望魔法少女。7回以降は呼ばれていないが何かやらかしたのか",
+      "shortDescription": "神浜市南凪区",
+      "number": "141",
+      "live2d": "枇々木めぐる",
+      "hasLarge": true,
+      "charaId": 3042,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_402800",
+      "imagePath": "event_dailytower_1130_sticker_402800",
+      "name": "タルトFinal",
+      "description": "最終進化を遂げた周回の守護聖人タルト・ザ・エクシード。多くの人の思いを背負い過ぎて若干はみ出している",
+      "shortDescription": "中世フランス",
+      "number": "142",
+      "live2d": "タルトver.Final",
+      "hasLarge": true,
+      "charaId": 4028,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_402700",
+      "imagePath": "event_dailytower_1130_sticker_402700",
+      "name": "ラピヌ",
+      "description": "勤続疲労が目立つコルボーに代わりタルトシナリオの中ボスとしてプレイヤーの持ち時間に継続ダメージを与えた",
+      "shortDescription": "中世フランス",
+      "number": "143",
+      "live2d": "ラピヌ",
+      "hasLarge": true,
+      "charaId": 4027,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_305200",
+      "imagePath": "event_dailytower_1130_sticker_305200",
+      "name": "アシュリー・テイラー",
+      "description": "アメリカからやって来たグローバル魔法少女。実は苦労人という噂もありぜひ日本で幸せを掴んでほしい",
+      "shortDescription": "カリフォルニア、神浜市工匠区",
+      "number": "144",
+      "live2d": "アシュリー・テイラー",
+      "hasLarge": true,
+      "charaId": 3052,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_110900",
+      "imagePath": "event_dailytower_1130_sticker_110900",
+      "name": "アイドルレナ",
+      "description": "大勢の大人の隙を突いてリリースされたデビュー楽曲「叶えちゃお」は今でも音楽配信サービスからダウンロード可能",
+      "shortDescription": "神浜市新西区",
+      "number": "145",
+      "live2d": "レナちゃん(アイドルver.)",
+      "hasLarge": true,
+      "charaId": 1109,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_104200",
+      "imagePath": "event_dailytower_1130_sticker_104200",
+      "name": "小さなキュゥべえ",
+      "description": "一覧にプレイヤー名で表示される度に作品世界に己が干渉する妄想を禁忌とする。こじらせオタクの心臓を軋ませる、にくいやつ",
+      "shortDescription": "神浜市新西区",
+      "number": "146",
+      "live2d": "小さなキュゥべえ",
+      "hasLarge": true,
+      "charaId": 1042,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_140100",
+      "imagePath": "event_dailytower_1130_sticker_140100",
+      "name": "巫女いろは・うい",
+      "description": "巫女装束に身を包み新年を祝う環姉妹。息のあったマギアで初笑いをお届けするも、加熱の一途をたどる演出は事故に繋がりかねない危険をはらむ。",
+      "shortDescription": "神浜市水名区",
+      "number": "147",
+      "live2d": "いろは・うい(巫女ver.)",
+      "hasLarge": true,
+      "charaId": 1401,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_403600",
+      "imagePath": "event_dailytower_1130_sticker_403600",
+      "name": "美琴椿",
+      "description": "母性、包容力といった抽象的な表現とは一線を画す「扶養家族あり」の経歴を持って登場し、保護者系魔法少女界隈を震撼させた大型新人。",
+      "shortDescription": "ホオズキ市",
+      "number": "148",
+      "live2d": "美琴椿",
+      "hasLarge": true,
+      "charaId": 4036,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1130_STICKER_110400",
+      "imagePath": "event_dailytower_1130_sticker_110400",
+      "name": "ウワサのさな",
+      "description": "二葉さなと名無し人工知能のウワサか一体化した姿。「絆があれば何でもできる」神浜市の象徴として末長く語り継がれるともっぱらのウワサ。",
+      "shortDescription": "？？？",
+      "number": "149",
+      "live2d": "ウワサのさな",
+      "hasLarge": true,
+      "charaId": 1104,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1161_STICKER_120200",
+      "imagePath": "event_dailytower_1161_sticker_120200",
+      "name": "七夕やちよ",
+      "description": "自覚している演技力の無さと無自覚な察しの悪さを両軸に据えた七海やちよの<s>負け戦</s>新境地。結果として既存ファンの支持を高めることに成功した。",
+      "shortDescription": "神浜市水名区",
+      "number": "150",
+      "live2d": "七海やちよ(七夕ver.)",
+      "hasLarge": true,
+      "charaId": 1202,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1161_STICKER_240100",
+      "imagePath": "event_dailytower_1161_sticker_240100",
+      "name": "波乗りさやか",
+      "description": "ピュエラケアの調整を受けて波に乗るさやかちゃんですよ。サーファースタイルを装いつつモーターボート並みの推進力で目的地へ一直線。",
+      "shortDescription": "海",
+      "number": "151",
+      "live2d": "美樹さやか(波乗りver.)",
+      "hasLarge": true,
+      "charaId": 2401,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1161_STICKER_121000",
+      "imagePath": "event_dailytower_1161_sticker_121000",
+      "name": "人魚ももこ・みたま",
+      "description": "みたまの調整により、水着姿から二段階変身を遂げた人魚ペア。王子様とのロマンスは特になく、人助けと琴瑟相和に終始した。",
+      "shortDescription": "海",
+      "number": "152",
+      "live2d": "ももこ・みたま(人魚ver.)",
+      "hasLarge": true,
+      "charaId": 1210,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1161_STICKER_210400",
+      "imagePath": "event_dailytower_1161_sticker_210400",
+      "name": "いろは・まどか",
+      "description": "マギア☆レポートにおいては夫婦漫才のような2人だが、本編ではたまの共演で爆発的なケミストリーを生み出す伝説の漫才師のような活躍を見せる。",
+      "shortDescription": "神浜市北養区",
+      "number": "153",
+      "live2d": "まどか・いろは",
+      "hasLarge": true,
+      "charaId": 2104,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1161_STICKER_111200",
+      "imagePath": "event_dailytower_1161_sticker_111200",
+      "name": "ハロウィンかりん・アリナ",
+      "description": "アリナ先輩の素晴らしさをあまねく衆生にわからせたい辣腕プロデューサー御園かりん待望のハロウィンスタイル。",
+      "shortDescription": "神浜市栄区",
+      "number": "154",
+      "live2d": "かりん・アリナ(ハロウィンver.)",
+      "hasLarge": true,
+      "charaId": 1112,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1161_STICKER_113700",
+      "imagePath": "event_dailytower_1161_sticker_113700",
+      "name": "X’mas那由他・みかげ",
+      "description": "本編ストーリーが緊迫する2021年の暮れに癒しをお届けしたベファーナの魔法少女ユニット。本編で緊迫している張本人でもある。",
+      "shortDescription": "神浜市",
+      "number": "155",
+      "live2d": "那由他・みかげ(クリスマスver.)",
+      "hasLarge": true,
+      "charaId": 1137,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1161_STICKER_103700",
+      "imagePath": "event_dailytower_1161_sticker_103700",
+      "name": "里見那由他",
+      "description": "行方不明の父親を探して旅する魔法少女。孤独かと思いきや使用人に世話を焼かれながら近所の子供の世話を焼く騒がしい日々を送っている。",
+      "shortDescription": "宝崎市、神浜市、湯国市",
+      "number": "156",
+      "live2d": "里見那由他",
+      "hasLarge": true,
+      "charaId": 1037,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1161_STICKER_103500",
+      "imagePath": "event_dailytower_1161_sticker_103500",
+      "name": "栗栖アレクサンドラ",
+      "description": "神浜市では珍しい異性に恋する文化圏からやって来た湯国市の魔法少女。潜入活動に不向きな容姿で任務をこなす。",
+      "shortDescription": "湯国市",
+      "number": "157",
+      "live2d": "栗栖アレクサンドラ",
+      "hasLarge": true,
+      "charaId": 1035,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1161_STICKER_103100",
+      "imagePath": "event_dailytower_1161_sticker_103100",
+      "name": "神楽燦",
+      "description": "冷静沈着なネオマギウスの戦闘教官だが、お祭り好きな性格が反映されたためか戦闘スタイルはトリガーハッピーが際立つ。",
+      "shortDescription": "宝崎市",
+      "number": "158",
+      "live2d": "神楽燦",
+      "hasLarge": true,
+      "charaId": 1031,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1161_STICKER_103200",
+      "imagePath": "event_dailytower_1161_sticker_103200",
+      "name": "遊狩ミユリ",
+      "description": "緊張すると意識が飛ぶ極度の足フェチという、一文に収まりきらないとっちらかった特性を持つ神楽燦の秘密兵器兼監視対象。",
+      "shortDescription": "宝崎市",
+      "number": "159",
+      "live2d": "遊狩ミユリ",
+      "hasLarge": true,
+      "charaId": 1032,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1161_STICKER_350300",
+      "imagePath": "event_dailytower_1161_sticker_350300",
+      "name": "このは・葉月",
+      "description": "絆の力で神浜市条例を乗り越え、過積載変則トリオユニットを結成したアザレア三姉妹の新フォーメーション。",
+      "shortDescription": "神浜市参京区",
+      "number": "160",
+      "live2d": "このは・葉月",
+      "hasLarge": true,
+      "charaId": 3503,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1161_STICKER_305500",
+      "imagePath": "event_dailytower_1161_sticker_305500",
+      "name": "桐野紗枝",
+      "description": "家族のため偽りの仮面を被る苦労人魔法少女。チャージディスク3枚持ちでもお金が貯まらないのがつらいところ。",
+      "shortDescription": "神浜市南凪区",
+      "number": "161",
+      "live2d": "桐野紗枝",
+      "hasLarge": true,
+      "charaId": 3055,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1161_STICKER_305900",
+      "imagePath": "event_dailytower_1161_sticker_305900",
+      "name": "入名クシュ",
+      "description": "いつも眠たそうな昼夜逆転魔法少女。最後の異端審問官を名乗るが敵意のほとんどはキュゥべえに向けられている。",
+      "shortDescription": "神浜市北養区",
+      "number": "162",
+      "live2d": "入名クシュ",
+      "hasLarge": true,
+      "charaId": 3059,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1161_STICKER_304800",
+      "imagePath": "event_dailytower_1161_sticker_304800",
+      "name": "由良蛍",
+      "description": "いつも寝ている睡眠系魔法少女。昼夜逆転しているわけではなく常に眠たい。目が冴えるのは夢の中だけである。",
+      "shortDescription": "神浜市栄区",
+      "number": "163",
+      "live2d": "由良蛍",
+      "hasLarge": true,
+      "charaId": 3048,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1161_STICKER_412100",
+      "imagePath": "event_dailytower_1161_sticker_412100",
+      "name": "イザボー(魔女)",
+      "description": "たると☆マギカのボスキャラ。強大な魔力に加え仮面の三姉妹の分も顔芸を引き受けるなどバランス感覚にも優れる。",
+      "shortDescription": "中世フランス",
+      "number": "164",
+      "live2d": "イザボー(魔女ver.)",
+      "hasLarge": true,
+      "charaId": 4121,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1161_STICKER_402400",
+      "imagePath": "event_dailytower_1161_sticker_402400",
+      "name": "ミヌゥ",
+      "description": "仮面の魔法少女三姉妹の末妹。戦闘シーンは妹達に譲りつつもヴィランの見せ場をしっかり押さえてくる知能派。",
+      "shortDescription": "中世フランス",
+      "number": "165",
+      "live2d": "ミヌゥ",
+      "hasLarge": true,
+      "charaId": 4024,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1161_STICKER_401400",
+      "imagePath": "event_dailytower_1161_sticker_401400",
+      "name": "昴かずみ",
+      "description": "キュゥべえをして「この魔法少女はアタリだ」と言わしめたガチャの申し子。レアリティに恥じない魔力を持つ。",
+      "shortDescription": "あすなろ市",
+      "number": "166",
+      "live2d": "昴かずみ",
+      "hasLarge": true,
+      "charaId": 4014,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1161_STICKER_250200",
+      "imagePath": "event_dailytower_1161_sticker_250200",
+      "name": "ホーリーマミ アニメver.",
+      "description": "TVアニメに進出したホーリーマミの凱旋姿。メディアを跨ぐことで演出という名の魔力が強化され、マスケット銃の数がすごいことになった。",
+      "shortDescription": "神浜市北養区",
+      "number": "167",
+      "live2d": "ホーリーマミ(アニメver.)",
+      "hasLarge": true,
+      "charaId": 2502,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1161_STICKER_104300",
+      "imagePath": "event_dailytower_1161_sticker_104300",
+      "name": "黒江",
+      "description": "TVアニメオリジナルの魔法少女。救いを求めて神浜市を訪れたが、迷い込んだマギレポの世界では既にマギウスが解散していた。",
+      "shortDescription": "神浜市",
+      "number": "168",
+      "live2d": "黒江",
+      "hasLarge": true,
+      "charaId": 1043,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1161_STICKER_210300",
+      "imagePath": "event_dailytower_1161_sticker_210300",
+      "name": "究極まどか先輩",
+      "description": "魔法で動く科学の鎧アルティメットドレスを着込んだまどか先輩。最高の頭脳が結集しあり合わせの材料と突貫工事によって作られた。",
+      "shortDescription": "神浜市",
+      "number": "169",
+      "live2d": "究極まどか先輩",
+      "hasLarge": true,
+      "charaId": 2103,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1161_STICKER_120100",
+      "imagePath": "event_dailytower_1161_sticker_120100",
+      "name": "出涸嵐マナ",
+      "description": "神浜市で活動するVTuber。正体は魔法少女であり、ソウルジェムから肉体を操りパソコンを介してネット世界で受肉しためんどうくさい状態。",
+      "shortDescription": "Magi Tube",
+      "number": "170",
+      "live2d": "いろはちゃん",
+      "hasLarge": true,
+      "charaId": 1201,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1161_STICKER_112500",
+      "imagePath": "event_dailytower_1161_sticker_112500",
+      "name": "初日の出静香",
+      "description": "黒雲を切り裂き新年の曙光を呼び込む時女静香。変わる自分を恐れることなく今日も都会の荒波に揉まれる。",
+      "shortDescription": "霧峰村",
+      "number": "171",
+      "live2d": "時女静香(初日の出ver.)",
+      "hasLarge": true,
+      "charaId": 1125,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1161_STICKER_260200",
+      "imagePath": "event_dailytower_1161_sticker_260200",
+      "name": "ドッペル杏子",
+      "description": "精神的成長によりドッペルをも制御下に置いた佐倉杏子。上げ底靴と盛り髪で物理的にも大幅に成長している。",
+      "shortDescription": "神浜市",
+      "number": "172",
+      "live2d": "佐倉 杏子(ドッペルver.)",
+      "hasLarge": true,
+      "charaId": 2602,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1161_STICKER_103400",
+      "imagePath": "event_dailytower_1161_sticker_103400",
+      "name": "三浦旭",
+      "description": "口調と狙撃能力から軍人を彷彿とさせるも正解は狩人だった湯国市の魔法少女。フィクションにおける狙撃手の宿命として肝心の一発は外しがち。",
+      "shortDescription": "湯国市",
+      "number": "173",
+      "live2d": "三浦旭",
+      "hasLarge": true,
+      "charaId": 1034,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1161_STICKER_412200",
+      "imagePath": "event_dailytower_1161_sticker_412200",
+      "name": "イザボー(魔法少女)",
+      "description": "紅い月に照らされてシャッター音と共に現れる若かりし日のイザボー。野望と記憶の入り乱れる騒乱の結末やいかに。",
+      "shortDescription": "中世フランス？",
+      "number": "174",
+      "live2d": "イザボー",
+      "hasLarge": true,
+      "charaId": 4122,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1161_STICKER_402900",
+      "imagePath": "event_dailytower_1161_sticker_402900",
+      "name": "ペレネル",
+      "description": "結婚して子供をもうけ、なお現役の魔法少女。その存在は若き魔法少女にとって希望か絶望か。",
+      "shortDescription": "中世フランス",
+      "number": "175",
+      "live2d": "ペレネル",
+      "hasLarge": true,
+      "charaId": 4029,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1161_STICKER_130200",
+      "imagePath": "event_dailytower_1161_sticker_130200",
+      "name": "七海やちよアニメver.",
+      "description": "TVアニメの激しいアクションに対応すべく動きやすい髪飾りをチョイスしたファッションリーダー七海やちよ（モデル私物）。",
+      "shortDescription": "神浜市新西区",
+      "number": "176",
+      "live2d": "七海やちよ(アニメver.)",
+      "hasLarge": true,
+      "charaId": 1302,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1161_STICKER_220100",
+      "imagePath": "event_dailytower_1161_sticker_220100",
+      "name": "悪魔ほむらちゃん",
+      "description": "召喚した悪魔に取り憑かれてしまったほむらちゃん。この時を待ってたとばかりに異次元の悪魔的能力を駆使してピザの大量発注を行う。",
+      "shortDescription": "？？？",
+      "number": "177",
+      "live2d": "悪魔ほむらちゃん",
+      "hasLarge": true,
+      "charaId": 2201,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1189_STICKER_114300",
+      "imagePath": "event_dailytower_1189_sticker_114300",
+      "name": "水着黒江",
+      "description": "「私も環さんのようになれたらいいな」夏の浜辺で憧れの相手の醜態を立て続けに目撃し、ひとまわり大人びた。",
+      "shortDescription": "水場",
+      "number": "178",
+      "live2d": "黒江(水着ver.)",
+      "hasLarge": true,
+      "charaId": 1143,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1189_STICKER_210600",
+      "imagePath": "event_dailytower_1189_sticker_210600",
+      "name": "水着まどか",
+      "description": "水着を着たら属性が水に変わった素直さはさすが。イベントではプレゼントを全員配布の参加賞にする貫禄の因果力も見せつけた。",
+      "shortDescription": "水場",
+      "number": "179",
+      "live2d": "鹿目 まどか(水着ver.)",
+      "hasLarge": true,
+      "charaId": 2106,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1189_STICKER_110600",
+      "imagePath": "event_dailytower_1189_sticker_110600",
+      "name": "おとぎ話みふゆ",
+      "description": "迫る受験のプレッシャーに耐えきれず精神がこむら返りを起こした炎の魔王。子供の頃の夢を叶えてリフレッシュ成功。",
+      "shortDescription": "神浜市水名区",
+      "number": "180",
+      "live2d": "梓 みふゆ(おとぎ話ver.)",
+      "hasLarge": true,
+      "charaId": 1106,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1189_STICKER_140200",
+      "imagePath": "event_dailytower_1189_sticker_140200",
+      "name": "おとぎ話やちよ",
+      "description": "己を厳しく律するあまり精神が腸捻転を起こした氷の女王。後輩からの甘やかしにはまんざらでもない様子。",
+      "shortDescription": "神浜市新西区",
+      "number": "181",
+      "live2d": "七海 やちよ(おとぎ話ver.)",
+      "hasLarge": true,
+      "charaId": 1402,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1189_STICKER_102000",
+      "imagePath": "event_dailytower_1189_sticker_102000",
+      "name": "佐鳥かごめ",
+      "description": "多くの魔法少女を取材してまわる事情通。手に入れた情報の扱い方次第で今後の魔法少女ネットワークを揺るがしかねないと噂される。",
+      "shortDescription": "神浜市新西区",
+      "number": "182",
+      "live2d": "佐鳥 かごめ",
+      "hasLarge": true,
+      "charaId": 1020,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1189_STICKER_102800",
+      "imagePath": "event_dailytower_1189_sticker_102800",
+      "name": "藍家ひめな",
+      "description": "ネオマギウスの理想のためなら非道な作戦にも手を染める。抗争が終結した今、頭の中のヒコ君の実証が量刑を左右すると思われる。",
+      "shortDescription": "神浜市中央区",
+      "number": "183",
+      "live2d": "藍家 ひめな",
+      "hasLarge": true,
+      "charaId": 1028,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1189_STICKER_103300",
+      "imagePath": "event_dailytower_1189_sticker_103300",
+      "name": "氷室ラビ",
+      "description": "午前0時のフォークロアのリーダーとして、メンバーを各勢力に潜入させつつ里見那由他をいじって刹那的な充足感を得る日々。",
+      "shortDescription": "神浜市、湯国市",
+      "number": "184",
+      "live2d": "氷室 ラビ",
+      "hasLarge": true,
+      "charaId": 1033,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1189_STICKER_103600",
+      "imagePath": "event_dailytower_1189_sticker_103600",
+      "name": "有愛うらら",
+      "description": "湯国市に残された魔法少女の中で最も幼くキャリアも浅いが、なぜか一番凶暴な勢力に潜入することになり実際死にかけたんよ。",
+      "shortDescription": "湯国市",
+      "number": "185",
+      "live2d": "有愛 うらら",
+      "hasLarge": true,
+      "charaId": 1036,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1189_STICKER_305700",
+      "imagePath": "event_dailytower_1189_sticker_305700",
+      "name": "真井あかり",
+      "description": "変身前後で容貌が別人レベルに激変する。彼女の魔法少女姿を「変身」と言うなら他は全員「変装」である。変装アニメ。",
+      "shortDescription": "神浜市栄区",
+      "number": "186",
+      "live2d": "真井 あかり",
+      "hasLarge": true,
+      "charaId": 3057,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1189_STICKER_121600",
+      "imagePath": "event_dailytower_1189_sticker_121600",
+      "name": "常闇仮面",
+      "description": "神浜市に渦巻く怨嗟を一身に背負う悲しみの魔法少女。その正体は和泉十七夜ですら検討がつかないとしらを切る。",
+      "shortDescription": "神浜市大東区",
+      "number": "187",
+      "live2d": "和泉 十七夜(常闇ver.)",
+      "hasLarge": true,
+      "charaId": 1216,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1189_STICKER_121700",
+      "imagePath": "event_dailytower_1189_sticker_121700",
+      "name": "常闇淑女",
+      "description": "闇より現れ全ての憎しみを抱きとめる魔法少女。その正体は八雲みたまですら知らぬ存ぜぬを通すが気づかれたさは隠しきれない。",
+      "shortDescription": "神浜市大東区",
+      "number": "188",
+      "live2d": "八雲 みたま(常闇ver.)",
+      "hasLarge": true,
+      "charaId": 1217,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1189_STICKER_113300",
+      "imagePath": "event_dailytower_1189_sticker_113300",
+      "name": "キモチ ラビ",
+      "description": "諦念に飲まれメンタルヘルスを著しく害した氷室ラビ。滅びを最後の救いと縋り、斜めブラストの方向を間違える。",
+      "shortDescription": "神浜市",
+      "number": "189",
+      "live2d": "氷室 ラビ(キモチver.)",
+      "hasLarge": true,
+      "charaId": 1133,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1189_STICKER_104400",
+      "imagePath": "event_dailytower_1189_sticker_104400",
+      "name": "瀬奈みこと",
+      "description": "集結の百禍編、最後のキーパーソン。戦闘では鏡を武器としデバフ反射などでこちらの神経を逆撫でしてくる。鏡だけに。",
+      "shortDescription": "神浜市大東区",
+      "number": "190",
+      "live2d": "瀬奈 みこと",
+      "hasLarge": true,
+      "charaId": 1044,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1189_STICKER_160100",
+      "imagePath": "event_dailytower_1189_sticker_160100",
+      "name": "∞いろは",
+      "description": "姉と妹と宇宙人による三位一体の姿。人を救う魔法少女の救い手となり、今日もマギアレコードでガチャガチャやっているらしい。",
+      "shortDescription": "マギアレコード",
+      "number": "191",
+      "live2d": "∞いろは",
+      "hasLarge": true,
+      "charaId": 1601,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1189_STICKER_150100",
+      "imagePath": "event_dailytower_1189_sticker_150100",
+      "name": "環いろは アニメver.",
+      "description": "宝崎市での生活や新たな出会いが描かれた結果、更なる因果を溜め込んだ主人公。アニメらしく視覚に訴えるコネクトを覚えた。",
+      "shortDescription": "神浜市新西区",
+      "number": "192",
+      "live2d": "環 いろは(アニメver.)",
+      "hasLarge": true,
+      "charaId": 1501,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1189_STICKER_130200",
+      "imagePath": "event_dailytower_1189_sticker_130200",
+      "name": "七海やちよ アニメver.(武器あり)",
+      "description": "TVアニメの激しいアクションに備えて動きやすい髪飾りをチョイスしたファッションリーダー七海やちよ（モデル私物）。",
+      "shortDescription": "神浜市新西区",
+      "number": "193",
+      "live2d": "七海 やちよ(アニメver.)",
+      "hasLarge": true,
+      "charaId": 1302,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1189_STICKER_130900",
+      "imagePath": "event_dailytower_1189_sticker_130900",
+      "name": "水波レナ アニメver.",
+      "description": "TVアニメの戦闘シーンにおいて超難度の殺陣を披露したことが評価されアニメver.が実装された。",
+      "shortDescription": "神浜市新西区",
+      "number": "194",
+      "live2d": "水波 レナ(アニメver.)",
+      "hasLarge": true,
+      "charaId": 1309,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1189_STICKER_130300",
+      "imagePath": "event_dailytower_1189_sticker_130300",
+      "name": "ウワサの鶴乃 アニメver.",
+      "description": "誰もがのんびりリラックスできる遊園地作りに体を張り過ぎた結果、自らが阿鼻叫喚のホラーアトラクションと化した。",
+      "shortDescription": "キレーションランド",
+      "number": "195",
+      "live2d": "ウワサの鶴乃(アニメver.)",
+      "hasLarge": true,
+      "charaId": 1303,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1189_STICKER_400400",
+      "imagePath": "event_dailytower_1189_sticker_400400",
+      "name": "Final 織莉子",
+      "description": "エクシードタイプに進化した美国織莉子。予知能力を使った回避性能に磨きがかかり髪の毛の巻きにも気合いが入っている。",
+      "shortDescription": "見滝原市",
+      "number": "196",
+      "live2d": "美国 織莉子(ver.Final)",
+      "hasLarge": true,
+      "charaId": 4004,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1189_STICKER_220300",
+      "imagePath": "event_dailytower_1189_sticker_220300",
+      "name": "暁美ほむら 晴着ver.",
+      "description": "新年の幕開けを彩る晴れ着姿の暁美ほむら。眼鏡のほむらちゃんとは一味違う鋭い眼光は鷹を思わせ、色味はどこかなすびっぽい。",
+      "shortDescription": "見滝原市？",
+      "number": "197",
+      "live2d": "暁美 ほむら(晴着ver.)",
+      "hasLarge": true,
+      "charaId": 2203,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1189_STICKER_113900",
+      "imagePath": "event_dailytower_1189_sticker_113900",
+      "name": "佐和月出里 バレンタインver.",
+      "description": "SNS全盛の時代を逆手に取るビラ配りで話題を集めたピュエラケアの敏腕広報部長。背中がつっかえて電車に乗れない。",
+      "shortDescription": "宝崎市",
+      "number": "198",
+      "live2d": "佐和 月出里(バレンタインver.)",
+      "hasLarge": true,
+      "charaId": 1139,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1189_STICKER_104500",
+      "imagePath": "event_dailytower_1189_sticker_104500",
+      "name": "水名露",
+      "description": "日本の戦国時代を生きた魔法少女。現代のファッション和装魔法少女とは腰の物の重みが違うがスカート丈は攻めている。",
+      "shortDescription": "戦国時代 日本",
+      "number": "199",
+      "live2d": "水名 露",
+      "hasLarge": true,
+      "charaId": 1045,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1189_STICKER_104600",
+      "imagePath": "event_dailytower_1189_sticker_104600",
+      "name": "千鶴",
+      "description": "戦神子（いくさみこ）と呼ばれる戦国時代の魔法少女。義賊の娘で身のこなしが軽く、言葉遣いとソウルジェムの位置が勇ましい。",
+      "shortDescription": "戦国時代 日本",
+      "number": "200",
+      "live2d": "千鶴",
+      "hasLarge": true,
+      "charaId": 1046,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1189_STICKER_104800",
+      "imagePath": "event_dailytower_1189_sticker_104800",
+      "name": "エボニー",
+      "description": "古代エジプトでクレオパトラの鼻を高くした一族の魔法少女。鎖でつないだ香炉を振り回すことで魅了の魔法を拡散しつつ荒々しい打撃を繰り出す。",
+      "shortDescription": "古代エジプト",
+      "number": "201",
+      "live2d": "エボニー",
+      "hasLarge": true,
+      "charaId": 1048,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1189_STICKER_104700",
+      "imagePath": "event_dailytower_1189_sticker_104700",
+      "name": "くろ",
+      "description": "TVアニメ版マギアレコード出身の魔法少女。ゲームで掘り下げどころか大幅な成長を遂げ、周囲に劣らない癖の強さを獲得した。",
+      "shortDescription": "宝崎市",
+      "number": "202",
+      "live2d": "くろ",
+      "hasLarge": true,
+      "charaId": 1047,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1189_STICKER_170100",
+      "imagePath": "event_dailytower_1189_sticker_170100",
+      "name": "無限大いろはちゃん",
+      "description": "インフィニットな可能性が災いして誕生してしまったマギレポ世界の無限大いろはちゃん。平行世界のいろは達が協力した合体魔法少女。",
+      "shortDescription": "マギア☆レポート",
+      "number": "203",
+      "live2d": "無限大いろはちゃん",
+      "hasLarge": true,
+      "charaId": 1701,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1212_STICKER_104900",
+      "imagePath": "event_dailytower_1212_sticker_104900",
+      "name": "オルガ",
+      "description": "北欧で数奇な運命を辿った魔法少女姉妹。陽気な性格で「夢見がちのオルガ」と呼ばれるが行動力には乏しく周囲から尻を叩かれがちのオルガ。",
+      "shortDescription": "11世紀北欧",
+      "number": "204",
+      "live2d": "オルガ",
+      "hasLarge": true,
+      "charaId": 1049,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1212_STICKER_105000",
+      "imagePath": "event_dailytower_1212_sticker_105000",
+      "name": "ガンヒルト",
+      "description": "中世の北欧に生きた魔法少女姉妹の妹。姉の聞かせてくれるお話が養分。姉の夢を叶えるべく黒子に徹するがメンタル先行型な所は姉妹で似ている。",
+      "shortDescription": "11世紀北欧",
+      "number": "205",
+      "live2d": "ガンヒルト",
+      "hasLarge": true,
+      "charaId": 1050,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1212_STICKER_105100",
+      "imagePath": "event_dailytower_1212_sticker_105100",
+      "name": "ヘルカ",
+      "description": "チベットの尼僧院で暮らす魔法少女。モンゴル帝国の侵略から人々を護るべく、知恵と魔法とはったりと神頼みを駆使する。",
+      "shortDescription": "13世紀チベット",
+      "number": "206",
+      "live2d": "ヘルカ",
+      "hasLarge": true,
+      "charaId": 1051,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1212_STICKER_350400",
+      "imagePath": "event_dailytower_1212_sticker_350400",
+      "name": "まさら・こころ 花嫁ver.",
+      "description": "絶望の果てで魔女になるのなら、希望の先ではどうなるの？そう、夫婦になるんです。「神浜市に来れば魔法少女は救われる」かつて流れた噂は真実になった。",
+      "shortDescription": "神浜市中央区",
+      "number": "207",
+      "live2d": "まさら・こころ 花嫁ver.",
+      "hasLarge": true,
+      "charaId": 3504,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1212_STICKER_105200",
+      "imagePath": "event_dailytower_1212_sticker_105200",
+      "name": "トヨ",
+      "description": "邪馬台国女王、卑弥呼の後継者。人心を導く鬼道と奇跡を起こす魔法の噛み合わせがあまりに良好な時代が産んだタケノコハンター。",
+      "shortDescription": "3世紀日本 邪馬台国",
+      "number": "208",
+      "live2d": "トヨ",
+      "hasLarge": true,
+      "charaId": 1052,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1212_STICKER_270100",
+      "imagePath": "event_dailytower_1212_sticker_270100",
+      "name": "百江なぎさ 水着ver.",
+      "description": "おかしなオカシコーラを頭からかぶったら、みんな勇気が湧いてきてピンクのキュゥべえが見えました。 浮かれた夏のプールサイドレジスタンス。",
+      "shortDescription": "ウォーターパーク",
+      "number": "209",
+      "live2d": "百江なぎさ 水着ver.",
+      "hasLarge": true,
+      "charaId": 2701,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1212_STICKER_105300",
+      "imagePath": "event_dailytower_1212_sticker_105300",
+      "name": "アマリュリス",
+      "description": "時間を遡って現れた謎多き魔法少女。愛する人々の未来とポンペイの最後を見届けたのち、キープしていたローマとくっついた。",
+      "shortDescription": "1世紀ローマ ポンペイ",
+      "number": "210",
+      "live2d": "アマリュリス",
+      "hasLarge": true,
+      "charaId": 1053,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1212_STICKER_112000",
+      "imagePath": "event_dailytower_1212_sticker_112000",
+      "name": "佐鳥かごめ 百鬼夜行ver.",
+      "description": "魔法少女達の戦いが終わり取材の機会が減ったため、自ら幽霊魔法少女となって界隈を賑わせるマッチポンプジャーナリスト。",
+      "shortDescription": "青火野",
+      "number": "211",
+      "live2d": "佐鳥かごめ(百鬼夜行ver.)",
+      "hasLarge": true,
+      "charaId": 1120,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1212_STICKER_150200",
+      "imagePath": "event_dailytower_1212_sticker_150200",
+      "name": "七海やちよ ヒストリアver.",
+      "description": "固有魔法を拡大解釈することでヒストリアの魔法少女達の希望をも受け継いだ七海やちよ。過積載を告げる警告灯で全身が光輝いている。",
+      "shortDescription": "世界各地",
+      "number": "212",
+      "live2d": "七海やちよ(ヒストリアver.)",
+      "hasLarge": true,
+      "charaId": 1502,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1212_STICKER_220200",
+      "imagePath": "event_dailytower_1212_sticker_220200",
+      "name": "悪魔ほむら",
+      "description": "多くのマギレコユーザーがこの時を待ってた悪魔のほむら。期待に違わず精神強化ルームに自分とまどか専用の個室を作るなど悪魔的やりたい放題。",
+      "shortDescription": "？？？",
+      "number": "213",
+      "live2d": "悪魔ほむら",
+      "hasLarge": true,
+      "charaId": 2202,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1212_STICKER_302200",
+      "imagePath": "event_dailytower_1212_sticker_302200",
+      "name": "伊並満",
+      "description": "「普通」を望みながらキュゥべえと契約してしまい魔法少女のアベレージからさえも大きく逸脱する存在となった設定暴れん坊ハウスキーパー。",
+      "shortDescription": "二木市",
+      "number": "214",
+      "live2d": "伊並満",
+      "hasLarge": true,
+      "charaId": 3022,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1212_STICKER_200900",
+      "imagePath": "event_dailytower_1212_sticker_200900",
+      "name": "愛生まばゆ",
+      "description": "時間操作の魔法に巻き込まれた魔法少女。暁美ほむらがその高い目的意識から目もくれなかった「もしも時間が止まったら」の俗物的軽犯罪に速攻で手を染める。",
+      "shortDescription": "見滝原市",
+      "number": "215",
+      "live2d": "愛生まばゆ",
+      "hasLarge": true,
+      "charaId": 2009,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1212_STICKER_210500",
+      "imagePath": "event_dailytower_1212_sticker_210500",
+      "name": "鹿目まどか scene0 ver.",
+      "description": "やさしさの一試合完全燃焼。時間遡行を繰り返すscene0においてその献身性は人類未到達のレベルに至る。",
+      "shortDescription": "見滝原市",
+      "number": "216",
+      "live2d": "鹿目まどか(scene0 ver.)",
+      "hasLarge": true,
+      "charaId": 2105,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1212_STICKER_112100",
+      "imagePath": "event_dailytower_1212_sticker_112100",
+      "name": "結菜・樹里 ヴァンパイアver.",
+      "description": "かつて二木市を震撼させた血の惨劇の贖罪に吸血鬼の格好でやって来ましたリーダー達が。鈴鹿さくやはもう少し怒ってもいい。",
+      "shortDescription": "二木市",
+      "number": "217",
+      "live2d": "結菜・樹里(ヴァンパイアver.)",
+      "hasLarge": true,
+      "charaId": 1121,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1212_STICKER_230100",
+      "imagePath": "event_dailytower_1212_sticker_230100",
+      "name": "暁美ほむら scene0 ver.",
+      "description": "愛生まばゆを伴ってまどか救済を目指す。繰り返す時間の中で消耗していく心を守るべく「まばゆいじりタイム」を導入した。ファイト。",
+      "shortDescription": "見滝原市",
+      "number": "218",
+      "live2d": "暁美ほむら(scene0 ver.)",
+      "hasLarge": true,
+      "charaId": 2301,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1212_STICKER_260100",
+      "imagePath": "event_dailytower_1212_sticker_260100",
+      "name": "佐倉杏子 scene0 ver.",
+      "description": "優れたダメージコントロールとブレないキャラで魔女化チャレンジを回避し続け、ほむらやまばゆの精神安定に一役買ったりもする。",
+      "shortDescription": "見滝原市",
+      "number": "219",
+      "live2d": "佐倉杏子(scene0 ver.)",
+      "hasLarge": true,
+      "charaId": 2601,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1212_STICKER_240200",
+      "imagePath": "event_dailytower_1212_sticker_240200",
+      "name": "美樹さやか scene0 ver.",
+      "description": "時間の流れを繰り返す愛生まばゆと友情を育むが…。カタカナのセンパイ呼びからは尊敬と違う何かが滲み出ている。",
+      "shortDescription": "見滝原市",
+      "number": "220",
+      "live2d": "美樹さやか(scene0 ver.)",
+      "hasLarge": true,
+      "charaId": 2402,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1212_STICKER_114400",
+      "imagePath": "event_dailytower_1212_sticker_114400",
+      "name": "ウワサのみこと",
+      "description": "人の体を失い、人の道を外れ、それでも赦されかけた崖っぷちで、あの絶対王者環いろはからバッドエンドを勝ち取る大金星をあげた。",
+      "shortDescription": "なし",
+      "number": "221",
+      "live2d": "ウワサのみこと",
+      "hasLarge": true,
+      "charaId": 1144,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1212_STICKER_111300",
+      "imagePath": "event_dailytower_1212_sticker_111300",
+      "name": "竜城明日香 新春龍神ver",
+      "description": "辰年の門出を祝うにふさわしい活力と苗字を持つ魔法少女。正義とは何かという正解なき問いに己の答えを見つけ、大量の餅を獲得した。",
+      "shortDescription": "神浜市水名区",
+      "number": "222",
+      "live2d": "竜城明日香(新春龍神ver.)",
+      "hasLarge": true,
+      "charaId": 1113,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1212_STICKER_250300",
+      "imagePath": "event_dailytower_1212_sticker_250300",
+      "name": "巴マミ scene0 ver.",
+      "description": "クラスメートという待望の関係性を活かし、愛生まばゆが時間遡行に巻き込まれる以前からの付き合いを匂わせるスキャンダルの火種。",
+      "shortDescription": "見滝原市",
+      "number": "223",
+      "live2d": "巴マミ(scene0 ver.)",
+      "hasLarge": true,
+      "charaId": 2503,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1212_STICKER_350500",
+      "imagePath": "event_dailytower_1212_sticker_350500",
+      "name": "れいら・せいか",
+      "description": "大東団地の取り壊しを阻止するために集結したユニットだが大事なくともだいたい一緒にいる。その結束は1人分のスペースに収まるほど強固。",
+      "shortDescription": "神浜市大東区",
+      "number": "224",
+      "live2d": "れいら・せいか",
+      "hasLarge": true,
+      "charaId": 3505,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1212_STICKER_210700",
+      "imagePath": "event_dailytower_1212_sticker_210700",
+      "name": "まどか先輩・いろはちゃん",
+      "description": "マギアレコードの宣伝をする近所のものども。使命を忘れた奔放な振る舞いでマギレコの手を焼かせてきたが、ペアユニット実装で手打ちとなった。",
+      "shortDescription": "マギア☆レポート",
+      "number": "225",
+      "live2d": "まどか先輩・いろはちゃん",
+      "hasLarge": true,
+      "charaId": 2107,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1212_STICKER_390100",
+      "imagePath": "event_dailytower_1212_sticker_390100",
+      "name": "ユゥ",
+      "description": "正気じゃないから絶望しない、という独自の自動浄化システムを確立した異形の魔法少女。真正の純真無垢を百江なぎさに見せつける。",
+      "shortDescription": "宝崎市",
+      "number": "226",
+      "live2d": "ユゥ",
+      "hasLarge": true,
+      "charaId": 3901,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1212_STICKER_390200",
+      "imagePath": "event_dailytower_1212_sticker_390200",
+      "name": "シィ",
+      "description": "他者の苦痛が解り過ぎる魔法少女。悪夢に苦しみ悶える夜を過ごすうちに、もがき苦しむための腕が増えてしまった。",
+      "shortDescription": "宝崎市",
+      "number": "227",
+      "live2d": "シィ",
+      "hasLarge": true,
+      "charaId": 3902,
+      "en": true
+    },
+    {
+      "itemCode": "EVENT_DAILYTOWER_1212_STICKER_180100",
+      "imagePath": "event_dailytower_1212_sticker_180100",
+      "name": "いろは・黒江",
+      "description": "花に嵐のたとえもあるぞ。後悔だけはせぬように、なれる時にペアユニットになっておくのもいいじゃない。可能性は無限大！",
+      "shortDescription": "宝崎市、神浜市",
+      "number": "228",
+      "live2d": "いろは・黒江",
+      "hasLarge": true,
+      "charaId": 1801,
+      "en": true
+    }
+  ]
+}
