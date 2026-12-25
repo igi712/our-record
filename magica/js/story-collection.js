@@ -737,7 +737,9 @@ function setupStoryCollectionView(catalog, { restoreUiState = false } = {}) {
     // matching original fresh reset to Main Story at scroll 0 when entering from CollectionTop/MyPage.
     const validTabs = new Set([...tabBtns].map((b) => b.dataset.wrap).filter(Boolean));
     const hashTabMatch = /^#\/StoryCollection\/([A-Za-z0-9_]+)/.exec(window.location.hash || '');
-    const queryTab = new URLSearchParams((window.location.hash || '').split('?')[1] || '').get('tab');
+    const hashParams = new URLSearchParams((window.location.hash || '').split('?')[1] || '');
+    const queryTab = hashParams.get('tab');
+    const queryOpen = hashParams.get('open');
     const requestedTab = (hashTabMatch && validTabs.has(hashTabMatch[1]))
         ? hashTabMatch[1]
         : (queryTab && validTabs.has(queryTab) ? queryTab : null);
@@ -760,6 +762,26 @@ function setupStoryCollectionView(catalog, { restoreUiState = false } = {}) {
     if (listTitle) listTitle.textContent = activeTabLabel;
 
     renderTabContent(activeTab, catalog);
+
+    let deepLinkChapterKey = null;
+    if (queryOpen) {
+        if ((activeTab === 'event' || activeTab === 'puellaHistoria') && !queryOpen.startsWith('Event')) {
+            deepLinkChapterKey = `Event${queryOpen}`;
+        } else if (activeTab === 'special' && !queryOpen.startsWith('Special')) {
+            deepLinkChapterKey = `Special${queryOpen}`;
+        } else {
+            deepLinkChapterKey = queryOpen;
+        }
+        const tabContainer = root.querySelector(`#${activeTab}`);
+        if (tabContainer) {
+            const sectionList = tabContainer.getElementsByClassName(`chapterId${deepLinkChapterKey}`)[0];
+            const arrow = tabContainer.getElementsByClassName(`chapterIdPan${deepLinkChapterKey}`)[0];
+            const galleryBtn = tabContainer.getElementsByClassName(`chapterGallery${deepLinkChapterKey}`)[0];
+            if (sectionList) sectionList.classList.add('on');
+            if (arrow) arrow.classList.add('on');
+            if (galleryBtn) galleryBtn.classList.add('on');
+        }
+    }
 
     const savedOpenKeys = savedState?.openChaptersByTab?.[activeTab];
     if (Array.isArray(savedOpenKeys) && savedOpenKeys.length > 0) {
@@ -985,7 +1007,29 @@ export async function enterStoryCollection({ onBeforeReveal, hadLive2d = false, 
         onBeforeReveal();
     }
     // Apply scroll positions after #StoryCollection is revealed (browsers clamp scrollTop to 0 while display:none).
-    if (restoredState) {
+    const openParam = new URLSearchParams((window.location.hash || '').split('?')[1] || '').get('open');
+    if (openParam && root) {
+        const openKey = ((activeTab === 'event' || activeTab === 'puellaHistoria') && !openParam.startsWith('Event'))
+            ? `Event${openParam}`
+            : (activeTab === 'special' && !openParam.startsWith('Special') ? `Special${openParam}` : openParam);
+        const scrollToOpen = () => {
+            const wrap = root.querySelector(`#${activeTab}HiddenWrap`);
+            const hdr = root.querySelector(`#${activeTab} .chapterTitleWrap[data-chapter="${openKey}"]`);
+            if (wrap && hdr && wrap.clientHeight > 0) {
+                const wrapRect = wrap.getBoundingClientRect();
+                const hdrRect = hdr.getBoundingClientRect();
+                const scale = wrapRect.height / wrap.clientHeight || 1;
+                wrap.scrollTop = Math.max(0, wrap.scrollTop + (hdrRect.top - wrapRect.top) / scale - 8);
+            }
+            const tabBtn = root.querySelector(`#tabBtn .btn[data-wrap="${activeTab}"]`);
+            const tabScroll = root.querySelector('#storyTabScroll');
+            if (tabScroll && tabBtn) {
+                tabScroll.scrollTop = Math.max(0, tabBtn.offsetTop - 24);
+            }
+        };
+        scrollToOpen();
+        requestAnimationFrame(scrollToOpen);
+    } else if (restoredState) {
         restoreStoryCollectionScroll(restoredState);
     } else if (root) {
         const tabScroll = root.querySelector('#storyTabScroll');

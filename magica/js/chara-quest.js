@@ -725,10 +725,18 @@ export async function enterCharaQuest({ fromRoute = null, releaseOutgoing, onRea
     const { catalog, index } = await loadCharaQuestCatalog();
     if (token !== routeToken) return;
 
+    // Deep-link support: #/CharaQuest?chara=<charaId>
+    const hashQueryIdx = window.location.hash.indexOf('?');
+    const hashParams = hashQueryIdx >= 0 ? new URLSearchParams(window.location.hash.slice(hashQueryIdx + 1)) : null;
+    const reqCharaId = Number(hashParams?.get('chara'));
+    const deepLinkChara = reqCharaId ? index.charaById.get(reqCharaId) : null;
+
     const savedUi = loadUiState();
     sortPrm = readSortPrm();
 
-    if (fromBattleSelect && shouldQuickRestore && selectedChara) {
+    if (deepLinkChara) {
+        currentViewType = 'CHARA';
+    } else if (fromBattleSelect && shouldQuickRestore && selectedChara) {
         currentViewType = selectedChara.type;
     } else if (savedUi?.viewType === 'COSTUME' || savedUi?.viewType === 'CHARA') {
         currentViewType = savedUi.viewType;
@@ -803,12 +811,15 @@ export async function enterCharaQuest({ fromRoute = null, releaseOutgoing, onRea
     if (token !== routeToken) return;
 
     // 2. Connecting... disappears, then MGS UI fades in
-    const restoreQuickChara = fromBattleSelect && shouldQuickRestore && selectedChara
-        ? index.charaById.get(selectedChara.charaId)
-        : null;
+    const restoreQuickChara = deepLinkChara
+        ? deepLinkChara
+        : (fromBattleSelect && shouldQuickRestore && selectedChara
+            ? index.charaById.get(selectedChara.charaId)
+            : null);
     if (restoreQuickChara) {
+        const targetType = deepLinkChara ? 'CHARA' : selectedChara.type;
         shouldQuickRestore = false;
-        await openCharaSection(root, restoreQuickChara, selectedChara.type, { skipIntro: true, token });
+        await openCharaSection(root, restoreQuickChara, targetType, { skipIntro: true, token });
         if (token !== routeToken) return;
     } else {
         shouldQuickRestore = false;

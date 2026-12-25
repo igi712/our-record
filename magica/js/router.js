@@ -70,6 +70,7 @@ const OPENED_FROM_ROOT_INDEX = (() => {
 
 let routeGeneration = 0;
 let activeRouteKey = null;
+let activeRouteHash = '';
 let pendingTeardown = null;
 let collectionEntrySource = OPENED_FROM_ROOT_INDEX ? 'index' : 'archive';
 let storyEntrySource = 'archive';
@@ -395,6 +396,7 @@ export async function handleRoute() {
     if (!uiLayer) return;
 
     const prevRouteKey = activeRouteKey;
+    const prevRouteHash = activeRouteHash;
     const nextRouteKey = resolveRouteKey(hash);
     if (nextRouteKey === 'CharaCollection') {
         if (prevRouteKey === 'CollectionTop') {
@@ -409,7 +411,9 @@ export async function handleRoute() {
         if (prevRouteKey === 'CollectionTop') {
             storyEntrySource = 'archive';
         } else if (prevRouteKey === 'QuestBattleSelect') {
-            storyEntrySource = '#/PuellaHistoriaTop';
+            storyEntrySource = prevRouteHash && prevRouteHash.startsWith('#/QuestBattleSelect')
+                ? prevRouteHash
+                : '#/PuellaHistoriaTop';
         } else if (prevRouteKey !== 'MagiRepo') {
             storyEntrySource = 'archive';
         }
@@ -466,6 +470,7 @@ export async function handleRoute() {
     }
     hideAllViews();
     activeRouteKey = nextRouteKey;
+    activeRouteHash = hash;
     if (prevRouteKey !== null) {
         collapseSideMenuForTransition();
     }

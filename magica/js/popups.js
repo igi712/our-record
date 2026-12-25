@@ -71,7 +71,6 @@ const TOUCH_SELECTOR = [
     '#popupArea .uiHidePop .decideBtn',
     '#popupArea #cameraSavedPop .popupCloseBtn',
     '#popupArea #cameraHelpPop .popupCloseBtn',
-    '#popupArea #cameraHelpPop .colLow',
     '#popupArea #sortFilterPop .filterAtt',
     '#popupArea #sortFilterPop .filterRank',
     '#popupArea #sortFilterPop .filterEnhance',
@@ -84,7 +83,10 @@ const TOUCH_SELECTOR = [
     '#popupArea #stillListPopup .imageWrap[data-index]',
     '#popupArea #storyNoticePop .popupCloseBtn',
     '#popupArea .puellaHistoriaOverviewPopup .decideBtn',
-    '#popupArea .puellaHistoriaOverviewPopup .popupCloseBtn'
+    '#popupArea .puellaHistoriaOverviewPopup .popupCloseBtn',
+    '#popupArea .storyGuidePop .popupCloseBtn',
+    '#popupArea .storyGuidePop .storyGuideTabBtn',
+    '#popupArea .storyGuidePop .storyGuideOpenBtn'
 ].join(', ');
 
 let popupArea = null;
@@ -412,6 +414,289 @@ export function openStoryOutlinePopup({ title = '', outline = '', defaultCardId 
     if (imgEl && defaultCardId) {
         loadOutlineCardArt(imgEl, defaultCardId);
     }
+}
+
+const STORY_GUIDE_DEFAULT_OPEN_TIERS = new Set(['required', 'recommended', 'optional']);
+const STORY_GUIDE_TIER_GLYPHS = {
+    required: '!',
+    recommended: '★',
+    optional: '✦',
+    skippable: '·',
+    unnecessary: '–',
+    mgs: 'M'
+};
+
+export function openStoryGuidePopup({
+    chapterLabel = '',
+    isFinale = false,
+    beforeItems = [],
+    afterItems = [],
+    tiers = [],
+    onNavigate = null
+} = {}) {
+    if (activePopup) closeActivePopup({ immediate: true });
+    const area = ensurePopupArea();
+
+    const el = document.createElement('div');
+    el.className = 'popupContent open typeB storyGuidePop';
+
+    const inner = document.createElement('div');
+    inner.className = 'popupInner';
+
+    const closeX = document.createElement('span');
+    closeX.className = 'closeDefault se_cancel popupCloseBtn TE';
+    inner.appendChild(closeX);
+
+    const titleEl = document.createElement('p');
+    titleEl.className = 'popupTitle';
+    titleEl.textContent = chapterLabel ? `Story Guide: ${chapterLabel}` : 'Story Guide';
+    inner.appendChild(titleEl);
+
+    const textArea = document.createElement('div');
+    textArea.className = 'popupTextArea';
+
+    const toolbar = document.createElement('div');
+    toolbar.className = 'storyGuideToolbar';
+
+    const tabsWrap = document.createElement('ul');
+    tabsWrap.className = 'storyGuideTabs common_tab t_pink';
+
+    const beforeBtn = document.createElement('li');
+    beforeBtn.className = 'storyGuideTabBtn TE se_tabs';
+    beforeBtn.textContent = 'Before This Chapter';
+
+    const afterBtn = document.createElement('li');
+    afterBtn.className = 'storyGuideTabBtn TE se_tabs';
+    afterBtn.textContent = isFinale ? 'After Finale' : 'After This Chapter';
+
+    tabsWrap.appendChild(beforeBtn);
+    tabsWrap.appendChild(afterBtn);
+    toolbar.appendChild(tabsWrap);
+
+    textArea.appendChild(toolbar);
+
+    const scrollEl = document.createElement('div');
+    scrollEl.className = 'storyGuideScroll';
+    textArea.appendChild(scrollEl);
+
+    inner.appendChild(textArea);
+    el.appendChild(inner);
+    area.appendChild(el);
+
+    applyPopupScale(inner);
+
+    // Drag-to-scroll on .storyGuideScroll
+    let dragging = false;
+    let dragged = false;
+    let dragStartY = 0;
+    let dragStartTop = 0;
+    scrollEl.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        dragging = true;
+        dragged = false;
+        dragStartY = e.clientY;
+        dragStartTop = scrollEl.scrollTop;
+    });
+    const onDragMove = (e) => {
+        if (!dragging) return;
+        const scale = window.cameraContainer?.scale?.x || 1;
+        const dy = (e.clientY - dragStartY) / scale;
+        if (Math.abs(dy) > 6) dragged = true;
+        if (dragged) scrollEl.scrollTop = dragStartTop - dy;
+    };
+    const onDragEnd = () => { dragging = false; };
+    window.addEventListener('pointermove', onDragMove);
+    window.addEventListener('pointerup', onDragEnd);
+    window.addEventListener('pointercancel', onDragEnd);
+
+    const tierMetaList = tiers.length > 0 ? tiers : [
+        { id: 'required', label: 'Required' },
+        { id: 'recommended', label: 'Recommended' },
+        { id: 'optional', label: 'Optional' },
+        { id: 'skippable', label: 'Skippable' },
+        { id: 'unnecessary', label: 'Unnecessary' },
+        { id: 'mgs', label: 'Other Magical Girl Stories' }
+    ];
+
+    let activeSide = (beforeItems.length === 0 && afterItems.length > 0) ? 'after' : 'before';
+
+    const render = () => {
+        const items = activeSide === 'before' ? beforeItems : afterItems;
+
+        beforeBtn.classList.toggle('current', activeSide === 'before');
+        afterBtn.classList.toggle('current', activeSide === 'after');
+
+        scrollEl.innerHTML = '';
+        scrollEl.scrollTop = 0;
+
+        if (items.length === 0) {
+            const empty = document.createElement('p');
+            empty.className = 'storyGuideEmpty';
+            empty.textContent = 'No related side stories listed for this window.';
+            scrollEl.appendChild(empty);
+            return;
+        }
+
+        for (const tierMeta of tierMetaList) {
+            const groupItems = items.filter((it) => it.tier === tierMeta.id);
+            if (groupItems.length === 0) continue;
+
+            const isOpenByDefault = STORY_GUIDE_DEFAULT_OPEN_TIERS.has(tierMeta.id);
+
+            const groupEl = document.createElement('div');
+            groupEl.className = 'storyGuideTierGroup';
+
+            const hdr = document.createElement('div');
+            hdr.className = 'storyGuideTierBar commonFrame4 se_tabs';
+
+            const badge = document.createElement('span');
+            badge.className = `storyGuideTierBadge tier-${tierMeta.id}`;
+            badge.textContent = STORY_GUIDE_TIER_GLYPHS[tierMeta.id] || '•';
+            hdr.appendChild(badge);
+
+            const hdrTitle = document.createElement('span');
+            hdrTitle.textContent = tierMeta.label;
+            hdr.appendChild(hdrTitle);
+
+            const arrow = document.createElement('span');
+            arrow.className = `panArrow${isOpenByDefault ? ' on' : ''}`;
+            hdr.appendChild(arrow);
+
+            const bodyWrap = document.createElement('div');
+            bodyWrap.className = `storyGuideTierBody${isOpenByDefault ? ' on' : ''}`;
+
+            hdr.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (dragged) return;
+                const open = !bodyWrap.classList.contains('on');
+                bodyWrap.classList.toggle('on', open);
+                arrow.classList.toggle('on', open);
+            });
+
+            groupEl.appendChild(hdr);
+
+            for (const item of groupItems) {
+                const row = document.createElement('div');
+                row.className = 'storyGuideRow commonFrame3';
+
+                const body = document.createElement('div');
+                body.className = 'storyGuideRowBody';
+
+                const itemTitle = document.createElement('p');
+                itemTitle.className = 'storyGuideItemTitle';
+                itemTitle.textContent = item.title;
+                body.appendChild(itemTitle);
+
+                if (item.note) {
+                    const noteEl = document.createElement('p');
+                    noteEl.className = 'storyGuideItemNote';
+                    noteEl.textContent = item.note;
+                    body.appendChild(noteEl);
+                }
+
+                const navigateTarget = (target) => {
+                    if (!target) return;
+                    closeActivePopup({ immediate: true });
+                    if (typeof onNavigate === 'function') {
+                        onNavigate(target);
+                    } else if (target.route) {
+                        window.location.hash = target.route;
+                    } else if (target.tab && target.key) {
+                        window.location.hash = `#/StoryCollection?tab=${encodeURIComponent(target.tab)}&open=${encodeURIComponent(target.key)}`;
+                    }
+                };
+
+                if (Array.isArray(item.prereqs) && item.prereqs.length > 0) {
+                    const prEl = document.createElement('p');
+                    prEl.className = 'storyGuideItemPrereq';
+                    prEl.appendChild(document.createTextNode('Requires: '));
+                    item.prereqs.forEach((pr, idx) => {
+                        if (idx > 0) prEl.appendChild(document.createTextNode(', '));
+                        if (pr.target && (pr.target.route || (pr.target.tab && pr.target.key))) {
+                            const link = document.createElement('a');
+                            link.className = 'storyGuidePrereqLink se_decide';
+                            link.href = 'javascript:void(0)';
+                            link.textContent = pr.label;
+                            link.addEventListener('click', (e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                if (dragged) return;
+                                navigateTarget(pr.target);
+                            });
+                            prEl.appendChild(link);
+                        } else {
+                            prEl.appendChild(document.createTextNode(pr.label));
+                        }
+                    });
+                    body.appendChild(prEl);
+                } else if (item.prereq) {
+                    const prEl = document.createElement('p');
+                    prEl.className = 'storyGuideItemPrereq';
+                    prEl.textContent = `Requires: ${item.prereq}`;
+                    body.appendChild(prEl);
+                }
+
+                row.appendChild(body);
+
+                if (item.target && (item.target.route || (item.target.tab && item.target.key))) {
+                    const openBtn = document.createElement('span');
+                    openBtn.className = 'storyGuideOpenBtn sb_gold_01 TE se_decide';
+                    openBtn.textContent = 'Open';
+                    openBtn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (dragged) return;
+                        navigateTarget(item.target);
+                    });
+                    row.appendChild(openBtn);
+                } else {
+                    const na = document.createElement('span');
+                    na.className = 'storyGuideNoLink';
+                    na.textContent = 'Not in Archive';
+                    row.appendChild(na);
+                }
+
+                bodyWrap.appendChild(row);
+            }
+
+            groupEl.appendChild(bodyWrap);
+            scrollEl.appendChild(groupEl);
+        }
+    };
+
+    beforeBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (activeSide !== 'before') {
+            activeSide = 'before';
+            render();
+        }
+    });
+    afterBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (activeSide !== 'after') {
+            activeSide = 'after';
+            render();
+        }
+    });
+
+    render();
+
+    const curtain = area.querySelector('#popupCurtain');
+    if (curtain) curtain.classList.add('show');
+    activePopup = {
+        kind: 'storyGuide',
+        el,
+        canClose: true,
+        onClose: () => {
+            window.removeEventListener('pointermove', onDragMove);
+            window.removeEventListener('pointerup', onDragEnd);
+            window.removeEventListener('pointercancel', onDragEnd);
+        }
+    };
+    bindEvents();
 }
 
 export function openPuellaHistoriaOverviewPopup({ title = '', text = '', img = '', decideText = 'Enter Era', onDecide = null } = {}) {

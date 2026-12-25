@@ -802,9 +802,18 @@ export async function enterSubQuest({ fromRoute = null, releaseOutgoing, onReady
     const { catalog } = await loadSubQuestCatalog();
     if (token !== routeToken) return;
 
-    activePartNo = readSavedPartNo();
+    // Deep-link support: #/SubQuest?part=<1|2>&chapter=<chapterId>
+    const hashQueryIdx = window.location.hash.indexOf('?');
+    const hashParams = hashQueryIdx >= 0 ? new URLSearchParams(window.location.hash.slice(hashQueryIdx + 1)) : null;
+    const reqPart = Number(hashParams?.get('part'));
+    const reqChapterId = Number(hashParams?.get('chapter'));
+
+    activePartNo = (reqPart === 1 || reqPart === 2) ? reqPart : readSavedPartNo();
     if (activePartNo === 2 && !(catalog.part2 && catalog.part2.length > 0)) {
         activePartNo = 1;
+    }
+    if (reqPart === 1 || reqPart === 2) {
+        savePartNo(activePartNo);
     }
     const savedUi = loadUiState();
     const clearedSet = getClearedBattleIds();
@@ -825,12 +834,25 @@ export async function enterSubQuest({ fromRoute = null, releaseOutgoing, onReady
 
     const openP1 = new Set(savedUi?.openChaptersByPart?.[1] || []);
     const openP2 = new Set(savedUi?.openChaptersByPart?.[2] || []);
+    if (reqChapterId) {
+        if (activePartNo === 2) openP2.add(reqChapterId);
+        else openP1.add(reqChapterId);
+    }
 
     renderSubChapterList(part1List, catalog.part1 || [], openP1, clearedSet);
     renderSubChapterList(part2List, catalog.part2 || [], openP2, clearedSet);
     applyPartClasses();
 
-    const savedScroll = savedUi?.scrollTopByPart?.[activePartNo] ?? 0;
+    let savedScroll = savedUi?.scrollTopByPart?.[activePartNo] ?? 0;
+    if (reqChapterId) {
+        const activeList = activePartNo === 2 ? part2List : part1List;
+        const elms = activeList ? Array.from(activeList.querySelectorAll('.scrollElm')) : [];
+        const targetIdx = elms.findIndex((el) => {
+            const ch = el.closest('.chapter[data-chapter-id]');
+            return ch && Number(ch.dataset.chapterId) === reqChapterId;
+        });
+        if (targetIdx >= 0) savedScroll = targetIdx * ROW_HEIGHT;
+    }
     const initialInfo = getFocusedRowInfo(root, savedScroll);
     const initialIdx = initialInfo?.idx ?? 0;
 

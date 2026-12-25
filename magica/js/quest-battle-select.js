@@ -1,6 +1,6 @@
 // magica/js/quest-battle-select.js — Episode / Battle Select (#/QuestBattleSelect/<sectionId>) controller.
 
-import { magicaUrl } from './paths.js';
+import { magicaUrl, repoUrl } from './paths.js';
 import { changeBg, preloadBg, removeBg, setBgPortrait, setBgWebcamVideo } from './engine/bg.js';
 import { startBgm } from './engine/audio.js';
 import {
@@ -22,6 +22,7 @@ import {
     getPlayerName,
     openStoryOutlinePopup,
     openStoryNoticePopup,
+    openStoryGuidePopup,
     closeStoryPopup
 } from './popups.js';
 import {
@@ -52,6 +53,16 @@ const STORAGE_REPLAY_CUTSCENES_KEY = 'mrQuestReplayCutscenes';
 
 let activeController = null;
 let routeToken = 0;
+let storyGuideCatalogPromise = null;
+
+function loadStoryGuideCatalog() {
+    if (!storyGuideCatalogPromise) {
+        storyGuideCatalogPromise = fetch(repoUrl('assets/storyGuideCatalog.json'))
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null);
+    }
+    return storyGuideCatalogPromise;
+}
 
 function getReplayCutscenesEnabled() {
     try {
@@ -542,6 +553,38 @@ export async function enterQuestBattleSelect({ sectionId, fromRoute = null, rele
     };
     syncReplayBtn();
 
+    // Story Guide button (Main Story & Puella Historia chapters)
+    const storyGuideBtn = root.querySelector('#storyGuideBtn');
+    const phStoryGuideBtn = root.querySelector('#phStoryGuideBtn');
+    storyGuideBtn?.classList.add('hide');
+    phStoryGuideBtn?.classList.add('hide');
+    const guideChapterKey = isPhSection
+        ? `ph:${section.sectionId}`
+        : (!isSubSection && !isCharaSection && !isCostumeSection && chapter?.chapterId
+            ? String(chapter.chapterId)
+            : null);
+    let activeGuideData = null;
+    if (guideChapterKey) {
+        loadStoryGuideCatalog().then((guideCatalog) => {
+            if (token !== routeToken || !guideCatalog?.chapters) return;
+            const chInfo = guideCatalog.chapters[guideChapterKey];
+            if (!chInfo) return;
+            activeGuideData = {
+                chapterLabel: chInfo.label,
+                releaseDate: chInfo.releaseDate || '',
+                isFinale: Boolean(chInfo.isFinale),
+                beforeItems: guideCatalog.slots?.[chInfo.before] || [],
+                afterItems: guideCatalog.slots?.[chInfo.after] || [],
+                tiers: guideCatalog.tiers || []
+            };
+            if (isPhSection) {
+                phStoryGuideBtn?.classList.remove('hide');
+            } else {
+                storyGuideBtn?.classList.remove('hide');
+            }
+        });
+    }
+
     // Render battle / story list
     const listEl = root.querySelector('#questLinkList');
     const scrollWrap = root.querySelector('#questLinkListWrap .hiddenWrap');
@@ -677,6 +720,14 @@ export async function enterQuestBattleSelect({ sectionId, fromRoute = null, rele
         setReplayCutscenesEnabled(!getReplayCutscenesEnabled());
         syncReplayBtn();
     }, { signal });
+
+    // Story Guide popup
+    const onOpenStoryGuide = () => {
+        if (isDragScrollActive() || !activeGuideData) return;
+        openStoryGuidePopup(activeGuideData);
+    };
+    storyGuideBtn?.addEventListener('click', onOpenStoryGuide, { signal });
+    phStoryGuideBtn?.addEventListener('click', onOpenStoryGuide, { signal });
 
     // Launch story sequence when tapping a battle / story row
     listEl?.addEventListener('click', async (e) => {

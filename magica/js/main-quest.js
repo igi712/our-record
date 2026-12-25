@@ -684,7 +684,19 @@ export async function enterMainQuest({ fromRoute = null, releaseOutgoing, onRead
     const { catalog } = await loadMainQuestCatalog();
     if (token !== routeToken) return;
 
-    activePartNo = readSavedPartNo();
+    // Deep-link support: #/MainQuest?part=<1|2>&chapter=<chapterId>
+    const hashQueryIdx = window.location.hash.indexOf('?');
+    const hashParams = hashQueryIdx >= 0 ? new URLSearchParams(window.location.hash.slice(hashQueryIdx + 1)) : null;
+    const reqPart = Number(hashParams?.get('part'));
+    const reqChapterId = Number(hashParams?.get('chapter'));
+
+    activePartNo = (reqPart === 1 || reqPart === 2) ? reqPart : readSavedPartNo();
+    if (activePartNo === 2 && !(catalog.part2 && catalog.part2.length > 0)) {
+        activePartNo = 1;
+    }
+    if (reqPart === 1 || reqPart === 2) {
+        savePartNo(activePartNo);
+    }
     const savedUi = loadUiState();
     const clearedSet = getClearedBattleIds();
 
@@ -706,6 +718,10 @@ export async function enterMainQuest({ fromRoute = null, releaseOutgoing, onRead
 
     const openP1 = new Set(savedUi?.openChaptersByPart?.[1] || []);
     const openP2 = new Set(savedUi?.openChaptersByPart?.[2] || []);
+    if (reqChapterId) {
+        if (activePartNo === 2) openP2.add(reqChapterId);
+        else openP1.add(reqChapterId);
+    }
 
     renderChapterList(part1List, catalog.part1 || [], openP1, clearedSet);
     renderChapterList(part2List, catalog.part2 || [], openP2, clearedSet);
@@ -718,9 +734,13 @@ export async function enterMainQuest({ fromRoute = null, releaseOutgoing, onRead
     const activeWrap = getActiveScrollWrap(root);
     const savedScroll = savedUi?.scrollTopByPart?.[activePartNo] ?? 0;
     const rows = getVisibleScrollRows(activeWrap);
-    const initialIdx = rows.length > 0
+    let initialIdx = rows.length > 0
         ? Math.max(0, Math.min(rows.length - 1, Math.round(savedScroll / ROW_HEIGHT)))
         : 0;
+    if (reqChapterId && rows.length > 0) {
+        const targetIdx = rows.findIndex((r) => Number(r.dataset.chapterId) === reqChapterId);
+        if (targetIdx >= 0) initialIdx = targetIdx;
+    }
     const initialRow = rows[initialIdx];
     const initialBgTarget = mapBgTargetFromRow(initialRow);
 
