@@ -1,6 +1,39 @@
 // magica/js/gacha/gacha-store.js — Fate Weave catalog, local simulator state, and draw engine
 
 import { repoUrl } from '../paths.js';
+import { resolveActiveShopkeeper } from '../shop-top.js';
+
+// Verified gacha intro lines keyed by vo_game_0003_XX messageId (1..72).
+// Entries without verified dialogue text omit `message` so the overlay hides the text bar
+// instead of displaying mismatched or invented subtitles while playing the authentic voice.
+const VERIFIED_GACHA_MESSAGES = Object.freeze({
+    // Default Mitama (101700): 01..06
+    1:  { live2dDetail: '20001000', message: 'Let me take a peek into your Soul Gem.' },
+    2:  { live2dDetail: '10001000', message: "Maybe I'll put a little extra effort into this one~" },
+    3:  { live2dDetail: '30001000', message: "Now relax... I'm going to trace your fate deeply..." },
+    4:  { live2dDetail: '00101100', message: 'Deep, wide, endless... show me everything about you.' },
+    5:  { live2dDetail: '30001000', message: 'How curious... it seems a change has occurred in your fate.' },
+    6:  { live2dDetail: '00101100', message: 'An anomaly in your fate... Let me look even deeper.' },
+    // New Year Mitama (111700): 07..08 (verified in gachaAnimationMeta.json)
+    7:  { live2dDetail: '10001110', message: "I'll do my best as the Coordinator this year too~" },
+    8:  { live2dDetail: '30005100', message: 'Did you have a good dream? I can see so many images.' },
+    // Ao Kasane (102300): 25..30
+    25: { live2dDetail: '10001000', message: 'You always have to look before you leap.' },
+    26: { live2dDetail: '20001000', message: "If making friends were that easy, I wouldn't have any trouble~" },
+    27: { live2dDetail: '10001000', message: "I think it's okay to believe in fate a little bit." },
+    28: { live2dDetail: '20001000', message: 'Choices like this are exciting in any game~' },
+    29: { live2dDetail: '30001000', message: 'Somehow, I feel like I sensed a bit of a bond.' },
+    30: { live2dDetail: '30001000', message: 'My heart is pounding... is this what it feels like to be bound by fate?' },
+});
+
+const DEFAULT_SLOT_DETAILS = Object.freeze([
+    '20001000',
+    '10001000',
+    '30001000',
+    '00101100',
+    '30001000',
+    '00101100',
+]);
 
 const CATALOG_URL = repoUrl('assets/gachaCatalog.json');
 const STORAGE_KEY = 'mrGachaState';
@@ -482,19 +515,28 @@ export function performGachaDraw(catalog, schedule, kind) {
         direction3 = 1;
     }
 
-    const metaPool = (catalog.animationMeta || []).filter((m) => m.tier === tier);
-    const chosenMeta = pickRandom(metaPool.length ? metaPool : catalog.animationMeta) || {
-        messageId: 1,
-        live2dId: 101700,
-        live2dDetail: '20001000',
-        message: 'Let me take a peek into your Soul Gem.',
-    };
+    // Select shopkeeper Live2D + 6-slot gacha intro voice (vo_game_0003_01..72)
+    // Slot 0/1 = Normal 1x/10x, Slot 2/3 = Rare 1x/10x, Slot 4/5 = Pickup/Selectable or ★4 MG 1x/10x
+    const keeper = resolveActiveShopkeeper();
+    const isTen = drawCount >= 10;
+    let voiceSlot;
+    if (isNormal) {
+        voiceSlot = isTen ? 1 : 0;
+    } else if (isSelectable || schedule.gachaType.includes('PICKUP') || bestStar4Card) {
+        voiceSlot = isTen ? 5 : 4;
+    } else {
+        voiceSlot = isTen ? 3 : 2;
+    }
+
+    const messageId = (keeper?.gachaVoiceBase || 1) + voiceSlot;
+    const verified = VERIFIED_GACHA_MESSAGES[messageId];
+    const catalogFallback = (catalog.animationMeta || []).find((m) => m.messageId === messageId);
 
     const gachaAnimation = {
-        live2dId: chosenMeta.live2dId || 101700,
-        live2dDetail: chosenMeta.live2dDetail || '20001000',
-        messageId: chosenMeta.messageId || 1,
-        message: chosenMeta.message || '',
+        live2dId: keeper?.gachaLive2dId || 101700,
+        live2dDetail: verified?.live2dDetail || catalogFallback?.live2dDetail || DEFAULT_SLOT_DETAILS[voiceSlot] || '10001000',
+        messageId,
+        message: verified?.message ?? catalogFallback?.message ?? '',
         direction1,
         direction2,
         direction2AttributeId,

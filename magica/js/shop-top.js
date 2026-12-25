@@ -32,18 +32,18 @@ const STORAGE_SHOPKEEPER_KEY = 'mrShopkeeperMode';
 const POPUP_CLOSE_MS = 200;
 
 const SHOPKEEPER_PRESETS = Object.freeze({
-    default:          { charaId: 1017, live2dId: '99', voicePrefix: 'vo_game_0002_' },
-    mitama_newyear:   { charaId: 1117, live2dId: '00', voicePrefix: 'vo_game_0102_' },
-    mitama_valentine: { charaId: 1017, live2dId: '01', voicePrefix: 'vo_game_0202_' },
-    mitama_tanabata:  { charaId: 1017, live2dId: '00', voicePrefix: 'vo_game_0902_' },
-    mitama_summer:    { charaId: 1017, live2dId: '50', voicePrefix: 'vo_game_1002_' },
-    mitama_otsukimi:  { charaId: 1017, live2dId: '00', voicePrefix: 'vo_game_1102_' },
-    mitama_halloween: { charaId: 1017, live2dId: '00', voicePrefix: 'vo_game_0702_' },
-    mitama_christmas: { charaId: 1017, live2dId: '51', voicePrefix: 'vo_game_0802_' },
-    pb_yuna:          { charaId: 1021, live2dId: '00', voicePrefix: 'vo_game_0602_' },
-    pb_juri:          { charaId: 1022, live2dId: '00', voicePrefix: 'vo_game_0302_' },
-    pb_ao:            { charaId: 1023, live2dId: '00', voicePrefix: 'vo_game_0402_' },
-    pb_hikaru:        { charaId: 1024, live2dId: '00', voicePrefix: 'vo_game_0502_' }
+    default:          { key: 'default',          charaId: 1017, live2dId: '99', gachaLive2dId: 101700, voicePrefix: 'vo_game_0002_', gachaVoiceBase: 1  },
+    mitama_newyear:   { key: 'mitama_newyear',   charaId: 1117, live2dId: '00', gachaLive2dId: 111700, voicePrefix: 'vo_game_0102_', gachaVoiceBase: 7  },
+    mitama_valentine: { key: 'mitama_valentine', charaId: 1017, live2dId: '01', gachaLive2dId: 101701, voicePrefix: 'vo_game_0202_', gachaVoiceBase: 13 },
+    pb_juri:          { key: 'pb_juri',          charaId: 1022, live2dId: '00', gachaLive2dId: 102200, voicePrefix: 'vo_game_0302_', gachaVoiceBase: 19 },
+    pb_ao:            { key: 'pb_ao',            charaId: 1023, live2dId: '00', gachaLive2dId: 102300, voicePrefix: 'vo_game_0402_', gachaVoiceBase: 25 },
+    pb_hikaru:        { key: 'pb_hikaru',        charaId: 1024, live2dId: '00', gachaLive2dId: 102400, voicePrefix: 'vo_game_0502_', gachaVoiceBase: 31 },
+    pb_yuna:          { key: 'pb_yuna',          charaId: 1021, live2dId: '00', gachaLive2dId: 102100, voicePrefix: 'vo_game_0602_', gachaVoiceBase: 37 },
+    mitama_halloween: { key: 'mitama_halloween', charaId: 1017, live2dId: '00', gachaLive2dId: 101700, voicePrefix: 'vo_game_0702_', gachaVoiceBase: 43 },
+    mitama_christmas: { key: 'mitama_christmas', charaId: 1017, live2dId: '51', gachaLive2dId: 101751, voicePrefix: 'vo_game_0802_', gachaVoiceBase: 49 },
+    mitama_tanabata:  { key: 'mitama_tanabata',  charaId: 1017, live2dId: '00', gachaLive2dId: 101700, voicePrefix: 'vo_game_0902_', gachaVoiceBase: 55 },
+    mitama_summer:    { key: 'mitama_summer',    charaId: 1017, live2dId: '50', gachaLive2dId: 101750, voicePrefix: 'vo_game_1002_', gachaVoiceBase: 61 },
+    mitama_otsukimi:  { key: 'mitama_otsukimi',  charaId: 1017, live2dId: '00', gachaLive2dId: 101700, voicePrefix: 'vo_game_1102_', gachaVoiceBase: 67 }
 });
 
 const PROMISED_BLOOD_KEYS = Object.freeze(['pb_yuna', 'pb_juri', 'pb_ao', 'pb_hikaru']);
@@ -102,7 +102,7 @@ function resolveSeasonalShopkeeperKey(now = new Date()) {
     return 'default';
 }
 
-function resolveActiveShopkeeper() {
+export function resolveActiveShopkeeper() {
     const mode = getShopkeeperMode();
     if (mode === 'auto') {
         return SHOPKEEPER_PRESETS[resolveSeasonalShopkeeperKey()];
