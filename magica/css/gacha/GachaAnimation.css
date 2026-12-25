@@ -1,0 +1,78 @@
+/* magica/css/gacha/GachaAnimation.css — Native-style Fate Weave animation overlay */
+
+#gachaAnimOverlay {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 1024px;
+    height: 576px;
+    transform-origin: 0 0;
+    z-index: 950;
+    overflow: hidden;
+    pointer-events: auto;
+    user-select: none;
+    -webkit-user-select: none;
+    font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    font-weight: 600;
+}
+
+#gachaAnimOverlay .gachaSkipBtn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    border: none;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    z-index: 100;
+}
+
+#gachaAnimOverlay .gachaSkipBtn img {
+    display: block;
+    height: 44px;
+    width: auto;
+    pointer-events: none;
+}
+
+/* Mitama intro dialogue box: native GachaWaitingForStartState::initialize (0x009cfc20)
+   Scale9Sprite Txt_Back.png (192x192, inset 64px all sides), Size(850, labelHeight + 30),
+   Label TTF 25px white no shadow, centered at (screenW/2, bottom: 120px) */
+#gachaAnimOverlay .gachaDialogBox {
+    box-sizing: border-box;
+    position: absolute;
+    left: 50%;
+    bottom: 120px;
+    transform: translate(-50%, 50%);
+    width: 850px;
+    padding: 15px 0;
+    border-style: solid;
+    border-width: 0 64px;
+    border-image-slice: 64 fill;
+    border-image-repeat: stretch;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #ffffff;
+    font-size: 25px;
+    line-height: 30px;
+    text-shadow: none;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    z-index: 40;
+}
+
+#gachaAnimOverlay .gachaDialogBox.is-visible {
+    opacity: 1;
+}
+
+/* White flash curtain for whiteout / whitein (e.g. MovieDirection 0.33s) */
+#gachaAnimOverlay .gachaWhiteCurtain {
+    position: absolute;
+    inset: 0;
+    background: #ffffff;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 80;
+}

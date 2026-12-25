@@ -622,9 +622,6 @@
     color: #ffffff;
     text-shadow: none;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 280px;
 }
 
 #storyPlayerOverlay .storySpeechBox.no-name .storySpeakerName,
@@ -1697,7 +1694,6 @@
     height: 25px;
     line-height: 25px;
     font-size: 16px;
-    max-width: 220px;
 }
 
 #storyPlayerOverlay.story-jp-font .storySpeechBox.pos-left .storySpeakerName {

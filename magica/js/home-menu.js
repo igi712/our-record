@@ -17,6 +17,7 @@
 
 import { resetMyPage, mypageMenuShow, mypageMenuHide, onMyPageMenuChoreography } from './mypage.js';
 import { magicaUrl } from './paths.js';
+import { loadGachaState } from './gacha/gacha-store.js';
 
 // Static demo values for the top-left player status bar.
 export const HOME_STATUS_DEMO = {
@@ -58,7 +59,11 @@ function fillStatusDemo() {
     if (gaugeInner) gaugeInner.style.width = `${HOME_STATUS_DEMO.expPercent}%`;
 
     const moneyEl = document.querySelector('#money .pointWrap');
-    if (moneyEl) moneyEl.textContent = String(HOME_STATUS_DEMO.money);
+    if (moneyEl) {
+        const gachaSt = loadGachaState();
+        const totalMoney = (Number(gachaSt.money) || 0) + (Number(gachaSt.purchasedMoney) || 0);
+        moneyEl.textContent = String(totalMoney);
+    }
 
     const acpEl = document.querySelector('#ap .ACP');
     const maxAcpEl = document.querySelector('#ap .MAX_ACP');
@@ -174,7 +179,7 @@ function onClick(e) {
     e.stopPropagation();
 
     const href = link.dataset.href;
-    if (href === '#/CharaListTop' || href === '#/MyPage' || href === '#/MainQuest' || href === '#/Scene0Top' || href === '#/ShopTop') {
+    if (href === '#/CharaListTop' || href === '#/MyPage' || href === '#/MainQuest' || href === '#/Scene0Top' || href === '#/ShopTop' || href === '#/GachaTop') {
         if (pendingNavTimer) return;
         const curHash = window.location.hash || '#/MyPage';
         if (curHash === href) return;
@@ -195,6 +200,15 @@ function onClick(e) {
     // #/PatrolTop) are no-ops.
 }
 
+function onGachaStateChange(e) {
+    const st = e?.detail || loadGachaState();
+    const moneyEl = document.querySelector('#money .pointWrap');
+    if (moneyEl && st) {
+        const totalMoney = (Number(st.money) || 0) + (Number(st.purchasedMoney) || 0);
+        moneyEl.textContent = String(totalMoney);
+    }
+}
+
 function bindEvents() {
     if (bound) return;
     bound = true;
@@ -202,6 +216,7 @@ function bindEvents() {
     document.addEventListener('pointerup', onPointerUp, true);
     document.addEventListener('pointercancel', onPointerUp, true);
     document.addEventListener('click', onClick);
+    window.addEventListener('mrv2:gachaStateChange', onGachaStateChange);
 }
 
 export function initHomeMenu() {
@@ -209,6 +224,8 @@ export function initHomeMenu() {
     if (!sideMenu) return;
 
     document.querySelector('#globalMenu #status')?.classList.remove('noneDisp');
+    const menuBtn = document.querySelector(MENU_TOGGLE);
+    if (menuBtn) menuBtn.style.display = '';
     const helpBtn = document.querySelector('#globalMenu .helpBtn');
     if (helpBtn) {
         helpBtn.classList.remove('on');
@@ -224,11 +241,13 @@ export function initHomeMenu() {
     hideMenuUI();
 }
 
-export function initGlobalMenuForPage({ showHelp = true } = {}) {
+export function initGlobalMenuForPage({ showHelp = true, showMenu = true } = {}) {
     const sideMenu = document.getElementById('sideMenu');
     if (!sideMenu) return;
 
     document.querySelector('#globalMenu #status')?.classList.remove('noneDisp');
+    const menuBtn = document.querySelector(MENU_TOGGLE);
+    if (menuBtn) menuBtn.style.display = showMenu ? '' : 'none';
     const helpBtn = document.querySelector('#globalMenu .helpBtn');
     if (helpBtn) {
         helpBtn.classList.toggle('on', Boolean(showHelp));

@@ -843,7 +843,7 @@ function parseEmitter(bytes, view, start, end) {
             });
             emit.geUIs.push(g);
         } else if (tag === 'GeTI') {
-            const gt = { enable: true, tgtI: 0, stFr: 0, edFr: 60, bLpP: false, gnIv: 1, gnDI: 0, vlSc: 1, gCnt: makeConstParam(1) };
+            const gt = { enable: true, tgtI: 0, stFr: 0, edFr: 60, bLpP: false, gnIv: 0, gnDI: 0, vlSc: 1, gCnt: makeConstParam(1) };
             iterChunks(bytes, view, s, e, (tk, ts, te, tsz) => {
                 if (tk === 'GCnt') gt.gCnt = parseValueParameter(bytes, view, ts, te, 1);
                 else if (tsz >= 4) {
@@ -852,7 +852,7 @@ function parseEmitter(bytes, view, start, end) {
                     else if (tk === 'StFr') gt.stFr = readI32(view, ts);
                     else if (tk === 'EdFr') gt.edFr = readI32(view, ts);
                     else if (tk === 'bLpP') gt.bLpP = readU32(view, ts) !== 0;
-                    else if (tk === 'GnIv') gt.gnIv = Math.max(1, readU32(view, ts));
+                    else if (tk === 'GnIv') gt.gnIv = readU32(view, ts);
                     else if (tk === 'GnDI') gt.gnDI = readU32(view, ts);
                     else if (tk === 'VlSc') gt.vlSc = readF32(view, ts);
                 }

@@ -1,0 +1,1401 @@
+/* GachaTop.css — Faithful port of official NA EN GachaTop.css + GachaProbability / GachaHistory popups */
+
+#GachaTop {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  pointer-events: auto;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  font-weight: 600;
+}
+
+#GachaTop,
+#GachaTop *,
+#popupArea .gachaPop,
+#popupArea .gachaPop *,
+#popupArea .gachaProbabilityPop,
+#popupArea .gachaProbabilityPop *,
+#popupArea .selectableCharaListPop,
+#popupArea .selectableCharaListPop *,
+#popupArea .gachaHistoryPop,
+#popupArea .gachaHistoryPop * {
+  box-sizing: border-box;
+}
+
+#GachaTop .TE,
+#popupArea .gachaPop .TE,
+#popupArea .gachaProbabilityPop .TE,
+#popupArea .selectableCharaListPop .TE,
+#popupArea .gachaHistoryPop .TE {
+  cursor: pointer;
+}
+
+#GachaTop .TE:active,
+#popupArea .gachaPop .TE:active,
+#popupArea .gachaProbabilityPop .TE:active,
+#popupArea .selectableCharaListPop .TE:active,
+#popupArea .gachaHistoryPop .TE:active {
+  transform: scale(0.95);
+}
+
+#GachaTop .c_gold,
+#popupArea .gachaPop .c_gold,
+#popupArea .gachaProbabilityPop .c_gold,
+#popupArea .gachaHistoryPop .c_gold {
+  color: #a47122;
+}
+
+#GachaTop .c_purple,
+#popupArea .gachaPop .c_purple,
+#popupArea .gachaProbabilityPop .c_purple,
+#popupArea .selectableCharaListPop .c_purple,
+#popupArea .gachaHistoryPop .c_purple {
+  color: #5b5b5b;
+}
+
+#GachaTop .c_white {
+  color: #ffffff;
+}
+
+/* ===== Shared MR UI primitives scoped to Gacha ===== */
+
+#GachaTop .sb_gold_02,
+#popupArea .gachaPop .sb_gold_02 {
+  min-width: 94px;
+  height: 34px;
+  padding: 0 10px;
+  background: url("../../resource/image_web/common/btn/btn_s_gold_02_c.png") center top no-repeat;
+  background-size: calc(100% - 14px) 34px;
+  display: inline-block;
+  position: relative;
+  isolation: isolate;
+  color: #a47122;
+  font-size: 14px;
+  line-height: 34px;
+  text-align: center;
+}
+
+#GachaTop .sb_gold_02:before,
+#GachaTop .sb_gold_02:after,
+#popupArea .gachaPop .sb_gold_02:before,
+#popupArea .gachaPop .sb_gold_02:after {
+  width: 10px;
+  height: 34px;
+  display: block;
+  position: absolute;
+  top: 0;
+  z-index: -1;
+  content: "";
+}
+
+#GachaTop .sb_gold_02:before,
+#popupArea .gachaPop .sb_gold_02:before {
+  background: url("../../resource/image_web/common/btn/btn_s_gold_02_l.png") left top no-repeat;
+  left: 0;
+}
+
+#GachaTop .sb_gold_02:after,
+#popupArea .gachaPop .sb_gold_02:after {
+  background: url("../../resource/image_web/common/btn/btn_s_gold_02_r.png") left top no-repeat;
+  right: 0;
+}
+
+#GachaTop .pointFrame,
+#popupArea .gachaPop .pointFrame {
+  min-height: 24px;
+  padding: 0 12px;
+  background: url("../../resource/image_web/common/frame/point_frame_bg.png") center top no-repeat;
+  background-size: calc(100% - 18px) 100%;
+  display: inline-block;
+  position: relative;
+  isolation: isolate;
+  color: #ffffff;
+  text-align: center;
+}
+
+#GachaTop .pointFrame > *,
+#popupArea .gachaPop .pointFrame > * {
+  color: #ffffff;
+}
+
+#GachaTop .pointFrame:before,
+#GachaTop .pointFrame:after,
+#popupArea .gachaPop .pointFrame:before,
+#popupArea .gachaPop .pointFrame:after {
+  width: 12px;
+  height: 24px;
+  display: block;
+  position: absolute;
+  top: 0;
+  z-index: -1;
+  content: "";
+}
+
+#GachaTop .pointFrame:before,
+#popupArea .gachaPop .pointFrame:before {
+  background: url("../../resource/image_web/common/frame/point_frame_l.png") left top no-repeat;
+  left: 0;
+}
+
+#GachaTop .pointFrame:after,
+#popupArea .gachaPop .pointFrame:after {
+  background: url("../../resource/image_web/common/frame/point_frame_r.png") left top no-repeat;
+  right: 0;
+}
+
+/* Attribute icons (from common.css) */
+#GachaTop #attribute span {
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  display: block;
+}
+
+#GachaTop #attribute .FIRE.type_f {
+  background-image: url("../../resource/image_web/common/chara/att_fire_f.png");
+}
+
+#GachaTop #attribute .WATER.type_f {
+  background-image: url("../../resource/image_web/common/chara/att_water_f.png");
+}
+
+#GachaTop #attribute .TIMBER.type_f {
+  background-image: url("../../resource/image_web/common/chara/att_timber_f.png");
+}
+
+#GachaTop #attribute .LIGHT.type_f {
+  background-image: url("../../resource/image_web/common/chara/att_light_f.png");
+}
+
+#GachaTop #attribute .DARK.type_f {
+  background-image: url("../../resource/image_web/common/chara/att_dark_f.png");
+}
+
+#GachaTop #attribute .VOID.type_f {
+  background-image: url("../../resource/image_web/common/chara/att_void_f.png");
+}
+
+/* Rarity stars (from common.css) */
+#GachaTop #rare,
+#popupArea .selectableCharaListPop .rare {
+  display: flex;
+  justify-content: center;
+}
+
+#GachaTop #rare span,
+#popupArea .selectableCharaListPop .rare span {
+  width: 30px;
+  height: 30px;
+  margin: 0 -1px;
+  background: url("../../resource/image_web/common/chara/star_off.png") left top no-repeat;
+  background-size: contain;
+  display: block;
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.4));
+}
+
+#GachaTop #rare.RANK_1 span:nth-child(1),
+#GachaTop #rare.RANK_2 span:nth-child(-n+2),
+#GachaTop #rare.RANK_3 span:nth-child(-n+3),
+#GachaTop #rare.RANK_4 span:nth-child(-n+4),
+#GachaTop #rare.RANK_5 span:nth-child(-n+5),
+#popupArea .selectableCharaListPop .rare.RANK_1 span:nth-child(1),
+#popupArea .selectableCharaListPop .rare.RANK_2 span:nth-child(-n+2),
+#popupArea .selectableCharaListPop .rare.RANK_3 span:nth-child(-n+3),
+#popupArea .selectableCharaListPop .rare.RANK_4 span:nth-child(-n+4),
+#popupArea .selectableCharaListPop .rare.RANK_5 span:nth-child(-n+5) {
+  background: url("../../resource/image_web/common/chara/star_on.png") left top no-repeat;
+  background-size: 100% 100%;
+  z-index: 10;
+}
+
+/* ===== Main GachaTop Layout (verbatim NA EN GachaTop.css) ===== */
+
+#GachaTop #leftArrow,
+#GachaTop #rightArrow {
+  width: 70px;
+  height: 84px;
+  display: block;
+  position: absolute;
+  top: calc(50% - 53px);
+  z-index: 10000;
+}
+
+#GachaTop #leftArrow {
+  background: url("../../resource/image_web/page/gacha/gacha_arrow_left_a.png") left top no-repeat;
+  left: 10px;
+}
+
+#GachaTop #rightArrow {
+  background: url("../../resource/image_web/page/gacha/gacha_arrow_right_a.png") left top no-repeat;
+  right: 10px;
+}
+
+#GachaTop #gachaWrap {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+#GachaTop #gachaWrap #gachaFooterWrap {
+  width: 1024px;
+  height: 64px;
+  background: url("../../resource/image_web/page/gacha/gacha_footer.png") left top no-repeat;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 1000;
+}
+
+#GachaTop #gachaWrap #gachaFooterWrap #gachaHistoryBtn,
+#GachaTop #gachaWrap #gachaFooterWrap #probabilityBtn {
+  width: 140px;
+  position: absolute;
+  top: calc(50% - 17px);
+}
+
+#GachaTop #gachaWrap #gachaFooterWrap #gachaHistoryBtn {
+  left: 49px;
+}
+
+#GachaTop #gachaWrap #gachaFooterWrap #probabilityBtn {
+  left: 203px;
+}
+
+#GachaTop #gachaWrap #gachaFooterWrap #gachaGroupCountWrap {
+  width: 282px;
+  height: 44px;
+  background: url("../../resource/image_web/page/gacha/bg_gacha_fixed.png") left top no-repeat;
+  position: absolute;
+  right: 358px;
+  bottom: 17px;
+}
+
+#GachaTop #gachaWrap #gachaFooterWrap #gachaGroupCountWrap p {
+  position: absolute;
+  right: 18px;
+  bottom: 0;
+  margin: 0;
+  color: #5b5b5b;
+  font-size: 20px;
+  line-height: 34px;
+}
+
+#GachaTop #gachaWrap #gachaFooterWrap #hasItemNumWrap {
+  position: absolute;
+  bottom: 17px;
+}
+
+#GachaTop #gachaWrap #gachaFooterWrap #hasItemNumWrap .title {
+  position: absolute;
+  top: 0;
+  margin: 0;
+  font-size: 19px;
+  line-height: 35px;
+}
+
+#GachaTop #gachaWrap #gachaFooterWrap #hasItemNumWrap .hasNum {
+  position: absolute;
+  top: 0;
+  color: #5b5b5b;
+  line-height: 35px;
+}
+
+#GachaTop #gachaWrap #gachaFooterWrap #hasItemNumWrap.MONEY {
+  width: 283px;
+  height: 34px;
+  background: url("../../resource/image_web/page/gacha/gacha_stone_wrap.png") left top no-repeat;
+  right: 70px;
+}
+
+#GachaTop #gachaWrap #gachaFooterWrap #hasItemNumWrap.MONEY .title {
+  left: 50px;
+}
+
+#GachaTop #gachaWrap #gachaFooterWrap #hasItemNumWrap.MONEY .hasNum {
+  right: 43px;
+  font-size: 22px;
+}
+
+#GachaTop #gachaWrap #gachaFooterWrap #hasItemNumWrap.YELL {
+  width: 368px;
+  height: 34px;
+  background: url("../../resource/image_web/page/gacha/support_point_wrap.png") left top no-repeat;
+  right: -27px;
+}
+
+#GachaTop #gachaWrap #gachaFooterWrap #hasItemNumWrap.YELL .title {
+  left: 44px;
+}
+
+#GachaTop #gachaWrap #gachaFooterWrap #hasItemNumWrap.YELL .hasNum {
+  right: 39px;
+  font-size: 20px;
+}
+
+#GachaTop #gachaWrap #gachaFooterWrap #purchaseMoneyBtn {
+  width: 72px;
+  height: 75px;
+  background: url("../../resource/image_web/page/gacha/gacha_purchase_btn.png") left top no-repeat;
+  background-size: 72px 75px;
+  position: absolute;
+  right: -34px;
+  bottom: -9px;
+}
+
+#GachaTop #gachaWrap #gachaTitleWrap p {
+  display: none;
+  margin: 0;
+}
+
+#GachaTop #gachaWrap #gachaTitleWrap p.onDisp {
+  display: block;
+  padding-left: 50px;
+  margin-top: 58px;
+  margin-left: 0;
+  width: 338px;
+  height: 24px;
+  font-size: 15px;
+  line-height: 24px;
+  background-image: url("../../resource/image_web/page/gacha/gacha_date_bg.png");
+  color: #ffffff;
+  text-shadow: -1px -1px 1px #e93367, 1px -1px 1px #e93367, -1px 1px 1px #e93367, 1px 1px 1px #e93367, -1px -1px 2px #e93367, 1px -1px 2px #e93367, -1px 1px 2px #e93367, 1px 1px 2px #e93367;
+}
+
+#GachaTop #gachaWrap .displayCard {
+  width: 1024px;
+  height: 768px;
+  position: absolute;
+  top: calc(50% - 309px);
+  right: -138px;
+  z-index: 10;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 20%, black 45%, black 100%);
+  mask-image: linear-gradient(to right, transparent 0%, transparent 20%, black 45%, black 100%);
+  display: none;
+  pointer-events: none;
+}
+
+#GachaTop #gachaWrap .displayCard.onDisp {
+  display: block;
+  animation: gachaCommonFadeInOut 7.5s ease 0.5s 1 alternate forwards;
+  opacity: 0;
+}
+
+#GachaTop #gachaWrap .displayCard.singleCard.onDisp {
+  display: block;
+  animation: gachaCommonFadeIn 1.875s ease 0.5s 1 alternate forwards;
+  opacity: 0;
+}
+
+#GachaTop #gachaWrap #charaData {
+  width: 202px;
+  height: 102px;
+  background-image: url("../../resource/image_web/page/gacha/gacha_status_wrap_a.png");
+  background-repeat: no-repeat;
+  position: absolute;
+  bottom: 64px;
+  left: 110px;
+  z-index: 50;
+}
+
+#GachaTop #gachaWrap #charaData.hide {
+  display: none;
+}
+
+#GachaTop #gachaWrap #charaData #attribute {
+  width: 30px;
+  height: 30px;
+  position: absolute;
+  top: 14px;
+  left: 86px;
+}
+
+#GachaTop #gachaWrap #charaData #rare {
+  width: 80px;
+  position: absolute;
+  top: 46px;
+  left: 61px;
+}
+
+#GachaTop #gachaWrap #charaData #rare span {
+  width: 18px;
+  height: 18px;
+  display: none;
+}
+
+#GachaTop #gachaWrap #charaData #rare.RANK_1 .gachaRarity1,
+#GachaTop #gachaWrap #charaData #rare.RANK_2 .gachaRarity1,
+#GachaTop #gachaWrap #charaData #rare.RANK_2 .gachaRarity2,
+#GachaTop #gachaWrap #charaData #rare.RANK_3 .gachaRarity1,
+#GachaTop #gachaWrap #charaData #rare.RANK_3 .gachaRarity2,
+#GachaTop #gachaWrap #charaData #rare.RANK_3 .gachaRarity3,
+#GachaTop #gachaWrap #charaData #rare.RANK_4 .gachaRarity1,
+#GachaTop #gachaWrap #charaData #rare.RANK_4 .gachaRarity2,
+#GachaTop #gachaWrap #charaData #rare.RANK_4 .gachaRarity3,
+#GachaTop #gachaWrap #charaData #rare.RANK_4 .gachaRarity4,
+#GachaTop #gachaWrap #charaData #rare.RANK_5 .gachaRarity1,
+#GachaTop #gachaWrap #charaData #rare.RANK_5 .gachaRarity2,
+#GachaTop #gachaWrap #charaData #rare.RANK_5 .gachaRarity3,
+#GachaTop #gachaWrap #charaData #rare.RANK_5 .gachaRarity4,
+#GachaTop #gachaWrap #charaData #rare.RANK_5 .gachaRarity5 {
+  display: block;
+}
+
+#GachaTop #gachaWrap #charaData #charaName {
+  width: 192px;
+  position: absolute;
+  bottom: 12px;
+  left: 5px;
+  font-size: 15px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#GachaTop #gachaWrap #charaData #charaTitle {
+  width: 192px;
+  position: absolute;
+  bottom: 0;
+  left: 5px;
+  font-size: 12px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#GachaTop #gachaWrap #displayCardBg {
+  width: 514px;
+  height: 514px;
+  background: url("../../resource/image_web/page/gacha/selectable/circle.png") left top no-repeat;
+  background-size: 514px 514px;
+  display: block;
+  position: absolute;
+  top: calc(50% - 283px);
+  right: 97px;
+  opacity: 0.8;
+  z-index: 1;
+  pointer-events: none;
+}
+
+#GachaTop #gachaWrap #gachaTitleWrap {
+  width: 574px;
+  height: 318px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  pointer-events: none;
+}
+
+#GachaTop #gachaWrap #gachaTitleWrap img {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+
+#GachaTop #gachaWrap #gachaPickUpWrap {
+  position: absolute;
+  right: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+#GachaTop #gachaWrap #gachaBtnWrap {
+  width: 662px;
+  height: 134px;
+  display: flex;
+  position: absolute;
+  right: 26px;
+  bottom: 80px;
+  z-index: 100;
+  justify-content: center;
+}
+
+#GachaTop #gachaWrap #gachaBtnWrap .gachaBtn {
+  width: 234px;
+  height: 134px;
+  margin: 0 -4px;
+  display: flex;
+  position: relative;
+  align-items: center;
+  background: url("../../resource/image_web/page/gacha/btn/gacha_btn_pink.png") left top no-repeat;
+}
+
+#GachaTop #gachaWrap #gachaBtnWrap .gachaBtn.off {
+  background: url("../../resource/image_web/page/gacha/btn/gacha_btn_gray.png") left top no-repeat !important;
+  pointer-events: none;
+}
+
+#GachaTop #gachaWrap #gachaBtnWrap .gachaBtn.off .btnText {
+  color: #cacaca !important;
+  text-shadow: none !important;
+}
+
+#GachaTop #gachaWrap #gachaBtnWrap .gachaBtn .btnBadge {
+  width: 162px;
+  height: 50px;
+  position: absolute;
+  top: -4px;
+  right: 0;
+  pointer-events: none;
+}
+
+#GachaTop #gachaWrap #gachaBtnWrap .gachaBtn .btnText {
+  width: 100%;
+  color: #ffffff;
+  font-size: 23px;
+  line-height: 28px;
+  text-align: center;
+}
+
+#GachaTop #gachaWrap #gachaBtnWrap .gachaBtn .pointFrame {
+  width: 184px;
+  height: 24px;
+  line-height: 24px;
+  display: flex;
+  position: absolute;
+  bottom: 13px;
+  left: calc(50% - 92px);
+  justify-content: flex-end;
+  align-items: center;
+  font-size: 16px;
+}
+
+#GachaTop #gachaWrap #gachaBtnWrap .gachaBtn .pointFrame .useItem {
+  width: 46px;
+  height: 46px;
+  position: absolute;
+  top: calc(50% - 23px);
+  left: 0;
+}
+
+#GachaTop #gachaWrap #gachaBtnWrap .gachaBtn .pointFrame .hasNum {
+  position: relative;
+  top: 1px;
+  font-size: 14px;
+  line-height: 24px;
+}
+
+#GachaTop #gachaWrap #gachaBtnWrap .gachaBtn.freeBtn:not(.off) {
+  background: url("../../resource/image_web/page/gacha/btn/gacha_btn_gold.png") left top no-repeat !important;
+}
+
+#GachaTop #gachaWrap #gachaBtnWrap .gachaBtn.freeBtn:not(.off) .btnText {
+  text-shadow: 2px 0 2px #c16317, -2px 0 2px #c16317, 0 2px 2px #c16317, 0 -2px 2px #c16317, 2px 2px 2px #c16317, -2px 2px 2px #c16317, 2px -2px 2px #c16317, -2px -2px 2px #c16317 !important;
+}
+
+/* NORMAL */
+#GachaTop #gachaWrap.NORMAL #gachaPickUpWrap {
+  width: 320px;
+  height: 768px;
+  top: calc(50% - 384px);
+  right: 637px;
+}
+
+#GachaTop #gachaWrap.NORMAL #gachaBtnWrap .gachaBtn {
+  background: url("../../resource/image_web/page/gacha/btn/gacha_btn_blue.png") left top no-repeat;
+}
+
+#GachaTop #gachaWrap.NORMAL #gachaBtnWrap .gachaBtn .btnText {
+  text-shadow: 2px 0 2px #0e91ce, -2px 0 2px #0e91ce, 0 2px 2px #0e91ce, 0 -2px 2px #0e91ce, 2px 2px 2px #0e91ce, -2px 2px 2px #0e91ce, 2px -2px 2px #0e91ce, -2px -2px 2px #0e91ce;
+}
+
+#GachaTop #gachaWrap.NORMAL #gachaFooterWrap #gachaHistoryBtn {
+  left: 126px;
+}
+
+/* RARE */
+#GachaTop #gachaWrap.RARE #gachaPickUpWrap {
+  width: 512px;
+  height: 512px;
+  top: calc(50% - 256px);
+  right: 100px;
+}
+
+#GachaTop #gachaWrap.RARE #gachaBtnWrap .gachaBtn {
+  background: url("../../resource/image_web/page/gacha/btn/gacha_btn_purple.png") left top no-repeat;
+}
+
+#GachaTop #gachaWrap.RARE #gachaBtnWrap .gachaBtn .btnText {
+  text-shadow: 2px 0 2px #915bda, -2px 0 2px #915bda, 0 2px 2px #915bda, 0 -2px 2px #915bda, 2px 2px 2px #915bda, -2px 2px 2px #915bda, 2px -2px 2px #915bda, -2px -2px 2px #915bda;
+}
+
+/* SELECTABLE_PICKUP */
+#GachaTop #gachaWrap.SELECTABLE_PICKUP #gachaLargeTitleWrap {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+#GachaTop #gachaWrap.SELECTABLE_PICKUP #charaSelectBtn {
+  width: 306px;
+  height: 90px;
+  background: url("../../resource/image_web/page/gacha/selectable/btn_chara_select.png") left top no-repeat;
+  position: absolute;
+  bottom: 26px;
+  left: calc(50% - 153px);
+  z-index: 10000;
+}
+
+#GachaTop #gachaWrap.SELECTABLE_PICKUP #selectablePopWrap {
+  width: 214px;
+  height: 34px;
+  background: linear-gradient(to left, rgba(64, 43, 93, 0.7) 0%, rgba(64, 43, 93, 0.7) 65%, rgba(64, 43, 93, 0) 100%);
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 10000;
+}
+
+#GachaTop #gachaWrap.SELECTABLE_PICKUP #selectablePopWrap #selectablePopBtn {
+  width: 132px;
+  height: 34px;
+  position: absolute;
+  right: 26px;
+  bottom: 17px;
+}
+
+#GachaTop #gachaWrap.SELECTABLE_PICKUP #gachaPickUpWrap {
+  width: 1024px;
+  height: 768px;
+  top: calc(50% - 384px);
+}
+
+#GachaTop #gachaWrap.SELECTABLE_PICKUP #gachaBtnWrap .gachaBtn {
+  background: url("../../resource/image_web/page/gacha/btn/gacha_btn_pink.png") left top no-repeat;
+}
+
+#GachaTop #gachaWrap.SELECTABLE_PICKUP #gachaBtnWrap .gachaBtn .btnText {
+  text-shadow: 2px 0 2px #ff5e7c, -2px 0 2px #ff5e7c, 0 2px 2px #ff5e7c, 0 -2px 2px #ff5e7c, 2px 2px 2px #ff5e7c, -2px 2px 2px #ff5e7c, 2px -2px 2px #ff5e7c, -2px -2px 2px #ff5e7c;
+}
+
+#GachaTop #gachaWrap.SELECTABLE_PICKUP:not(.notSelectedChara) #gachaPickUpWrap {
+  display: none;
+}
+
+#GachaTop #gachaWrap.SELECTABLE_PICKUP:not(.notSelectedChara) #selectableLinkBtn {
+  width: 106px;
+  height: 110px;
+  background: url("../../resource/image_web/page/gacha/selectable/btn_chara_change.png") left top no-repeat;
+  display: block;
+  position: absolute;
+  top: calc(50% - 241px);
+  right: 115px;
+  z-index: 1000;
+}
+
+#GachaTop #gachaWrap.SELECTABLE_PICKUP.notSelectedChara #gachaBtnWrap,
+#GachaTop #gachaWrap.SELECTABLE_PICKUP.notSelectedChara #gachaTitleWrap,
+#GachaTop #gachaWrap.SELECTABLE_PICKUP.notSelectedChara #gachaFooterWrap {
+  display: none;
+}
+
+@keyframes gachaCommonFadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes gachaCommonFadeInOut {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ===== Authentic #popupArea Popups (GachaPop / Probability / Selectable / History) ===== */
+
+#popupArea .gachaPop .btn,
+#popupArea .gachaProbabilityPop .btn,
+#popupArea .gachaHistoryPop .btn {
+  min-width: 190px;
+  height: 64px;
+  padding: 0 35px;
+  display: inline-block;
+  position: relative;
+  isolation: isolate;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 64px;
+  text-align: center;
+  cursor: pointer;
+}
+
+#popupArea .gachaPop .btn:before,
+#popupArea .gachaPop .btn:after {
+  width: 35px;
+  height: 64px;
+  display: block;
+  position: absolute;
+  top: 0;
+  z-index: -1;
+  content: "";
+}
+
+#popupArea .gachaPop .btn:before { left: 0; }
+#popupArea .gachaPop .btn:after { right: 0; }
+
+#popupArea .gachaPop .b_pink {
+  background: url("../../resource/image_web/common/btn/btn_pink_c.png") center top no-repeat;
+  background-size: calc(100% - 64px) 64px;
+  color: #ffffff;
+  text-shadow: -1px -1px 2px #ff5e7c, 1px -1px 2px #ff5e7c, -1px 1px 2px #ff5e7c, 1px 1px 2px #ff5e7c;
+}
+
+#popupArea .gachaPop .b_pink:before {
+  background: url("../../resource/image_web/common/btn/btn_pink_l.png") left top no-repeat;
+}
+
+#popupArea .gachaPop .b_pink:after {
+  background: url("../../resource/image_web/common/btn/btn_pink_r.png") left top no-repeat;
+}
+
+#popupArea .gachaPop .b_white {
+  background: url("../../resource/image_web/common/btn/btn_white_c.png") center top no-repeat;
+  background-size: calc(100% - 64px) 64px;
+  color: #a47122;
+}
+
+#popupArea .gachaPop .b_white:before {
+  background: url("../../resource/image_web/common/btn/btn_white_l.png") left top no-repeat;
+}
+
+#popupArea .gachaPop .b_white:after {
+  background: url("../../resource/image_web/common/btn/btn_white_r.png") left top no-repeat;
+}
+
+/* GachaStartPop / GachaConfPop (verbatim NA EN, typeA 868x460) */
+#popupArea .gachaPop.popupContent .popupInner .popupTextArea {
+  width: 828px;
+  height: 231px;
+  font-size: 24px;
+  line-height: 42px;
+  color: #5b5b5b;
+  padding: 0 36px;
+}
+
+#popupArea .gachaPop.popupContent .popupInner .popupBtnArea {
+  margin-top: 58px;
+}
+
+#popupArea .gachaPop .useItemIcon {
+  width: 54px;
+  height: 54px;
+  position: absolute;
+  bottom: 89px;
+  z-index: 10;
+}
+
+#popupArea .gachaPop .useItemIcon.item {
+  left: 276px;
+}
+
+#popupArea .gachaPop .useItemIcon.stone {
+  left: 192px;
+}
+
+#popupArea .gachaPop .itemNumWrap {
+  height: 24px;
+  position: absolute;
+  bottom: 104px;
+  line-height: 24px;
+  text-align: left;
+  z-index: 5;
+}
+
+#popupArea .gachaPop .itemNumWrap .num {
+  position: absolute;
+}
+
+#popupArea .gachaPop .itemNumWrap.stoneA,
+#popupArea .gachaPop .itemNumWrap.stoneB,
+#popupArea .gachaPop .itemNumWrap.stoneC {
+  position: absolute;
+  font-size: 16px;
+}
+
+#popupArea .gachaPop .itemNumWrap.stoneA {
+  width: 155px;
+  padding-left: 24px;
+  left: 221px;
+  z-index: 5;
+}
+
+#popupArea .gachaPop .itemNumWrap.stoneA .num {
+  right: 14px;
+}
+
+#popupArea .gachaPop .itemNumWrap.stoneB {
+  width: 132px;
+  padding-left: 16px;
+  color: #a47122;
+  background: #e4dbce;
+  z-index: 3;
+  left: 368px;
+}
+
+#popupArea .gachaPop .itemNumWrap.stoneB .num {
+  right: 10px;
+}
+
+#popupArea .gachaPop .itemNumWrap.stoneC {
+  width: 120px;
+  padding-left: 10px;
+  color: #a47122;
+  background: #e4dbce;
+  z-index: 3;
+  left: 502px;
+}
+
+#popupArea .gachaPop .itemNumWrap.stoneC:before {
+  content: "";
+  width: 12px;
+  height: 24px;
+  background: url("../../resource/image_web/common/frame/point_frame_lb_r.png") left top no-repeat;
+  display: block;
+  position: absolute;
+  top: 0;
+  right: -12px;
+}
+
+#popupArea .gachaPop .itemNumWrap.stoneC .num {
+  right: 4px;
+}
+
+#popupArea .gachaPop .itemNumWrap.item {
+  width: 248px;
+  padding-left: 40px;
+  left: calc(50% - 124px);
+  font-size: 16px;
+}
+
+#popupArea .gachaPop .itemNumWrap.item .num {
+  right: 18px;
+}
+
+/* Selectable Chara List Popup (verbatim NA EN selectableCharaListPop) */
+#popupArea .selectableCharaListPop .popupInner .popupTextArea {
+  display: block;
+  width: 100%;
+  height: 410px;
+}
+
+#popupArea .selectableCharaListPop #scrollOuter {
+  width: 759px;
+  height: 371px;
+  position: absolute;
+  top: 53px;
+  left: calc(50% - 379px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+
+#popupArea .selectableCharaListPop #scrollOuter::-webkit-scrollbar {
+  display: none;
+}
+
+#popupArea .selectableCharaListPop #scrollOuter .scrollInner {
+  width: 100%;
+  height: auto;
+  min-height: 100%;
+  padding-bottom: 30px;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+#popupArea .selectableCharaListPop #scrollOuter .scrollInner .charaWrap {
+  width: 244px;
+  height: 80px;
+  margin-right: 6px;
+  margin-bottom: 6px;
+  background: #ffffff;
+  position: relative;
+  border: 1px solid #d7ba94;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+#popupArea .selectableCharaListPop #scrollOuter .scrollInner .charaWrap.selected {
+  border: 2px solid #ff4f9e;
+  background: #fff5f8;
+}
+
+#popupArea .selectableCharaListPop #scrollOuter .scrollInner .charaWrap .rare {
+  position: absolute;
+  top: 10px;
+  left: 79px;
+  justify-content: flex-start;
+}
+
+#popupArea .selectableCharaListPop #scrollOuter .scrollInner .charaWrap .rare span {
+  width: 18px;
+  height: 18px;
+  margin: 0 -1px 0 0;
+  filter: none;
+}
+
+#popupArea .selectableCharaListPop #scrollOuter .scrollInner .charaWrap .name {
+  position: absolute;
+  top: 33px;
+  left: 79px;
+  right: 8px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#popupArea .selectableCharaListPop #scrollOuter .scrollInner .charaWrap .title {
+  position: absolute;
+  top: 54px;
+  left: 79px;
+  right: 8px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#popupArea .selectableCharaListPop #scrollOuter .scrollInner .charaWrap .userCharaIcon {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+}
+
+/* Shared userCharaIcon (60x60) */
+#popupArea .userCharaIcon {
+  position: relative;
+  width: 60px;
+  height: 60px;
+}
+
+#popupArea .userCharaIcon .att,
+#popupArea .userCharaIcon .star,
+#popupArea .userCharaIcon .rank,
+#popupArea .userCharaIcon .bg {
+  position: absolute;
+  inset: 0;
+  width: 60px;
+  height: 60px;
+  background-size: 60px 60px;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+#popupArea .userCharaIcon .bg { z-index: 1; }
+#popupArea .userCharaIcon img {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 56px;
+  height: 56px;
+  z-index: 2;
+}
+#popupArea .userCharaIcon .rank { z-index: 3; }
+#popupArea .userCharaIcon .att { z-index: 4; }
+#popupArea .userCharaIcon .star { z-index: 5; }
+
+/* GachaProbabilityPop (verbatim NA EN) */
+#popupArea .gachaProbabilityPop .popupInner .popupTextArea {
+  display: block;
+  width: 100%;
+  height: 410px !important;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability {
+  width: 100%;
+  height: 450px;
+  position: absolute;
+  top: 50px;
+  left: 0;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #btnWrap {
+  width: 100%;
+  height: 60px;
+  position: absolute;
+  top: 4px;
+  left: 0;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #menuPanel {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #menuPanel li {
+  width: 230px;
+  height: 54px;
+  margin: 0 5px;
+  font-size: 16px;
+  line-height: 54px;
+  position: relative;
+  isolation: isolate;
+  text-align: center;
+  cursor: pointer;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #menuPanel li:before,
+#popupArea .gachaProbabilityPop #GachaProbability #menuPanel li:after {
+  width: 32px;
+  height: 100%;
+  display: block;
+  position: absolute;
+  top: 0;
+  z-index: -1;
+  content: "";
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #menuPanel li:before { left: 0; }
+#popupArea .gachaProbabilityPop #GachaProbability #menuPanel li:after { right: 0; }
+
+#popupArea .gachaProbabilityPop #GachaProbability #menuPanel.t_pink li {
+  background: url("../../resource/image_web/common/btn/tab_pink_off_c.png") center top no-repeat;
+  background-size: calc(100% - 58px) 100%;
+  color: #ffffff;
+  text-shadow: -1px -1px 2px #ff5e7c, 1px -1px 2px #ff5e7c, -1px 1px 2px #ff5e7c, 1px 1px 2px #ff5e7c;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #menuPanel.t_pink li:before {
+  background: url("../../resource/image_web/common/btn/tab_pink_off_l.png") left top no-repeat;
+  background-size: 100% 100%;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #menuPanel.t_pink li:after {
+  background: url("../../resource/image_web/common/btn/tab_pink_off_r.png") left top no-repeat;
+  background-size: 100% 100%;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #menuPanel.t_pink li span {
+  position: static;
+  color: #ffffff;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #menuPanel.t_pink li.current {
+  background: url("../../resource/image_web/common/btn/tab_pink_on_c.png") center top no-repeat;
+  background-size: calc(100% - 58px) 100%;
+  color: #ff5e7c;
+  text-shadow: none;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #menuPanel.t_pink li.current:before {
+  background: url("../../resource/image_web/common/btn/tab_pink_on_l.png") left top no-repeat;
+  background-size: 100% 100%;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #menuPanel.t_pink li.current:after {
+  background: url("../../resource/image_web/common/btn/tab_pink_on_r.png") left top no-repeat;
+  background-size: 100% 100%;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #menuPanel.t_pink li.current span {
+  color: #ff5e7c;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability.probability .pickUpWrap,
+#popupArea .gachaProbabilityPop #GachaProbability.probability .dischargeListWrap {
+  display: none;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability.magicGirl .probabilityWrap,
+#popupArea .gachaProbabilityPop #GachaProbability.magicGirl .PIECE {
+  display: none;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability.memoria .probabilityWrap,
+#popupArea .gachaProbabilityPop #GachaProbability.memoria .CARD {
+  display: none;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner {
+  width: 100%;
+  height: 315px;
+  position: absolute;
+  top: 66px;
+  left: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  text-align: left;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner::-webkit-scrollbar {
+  display: none;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .scrollInnerWrap {
+  width: 100%;
+  padding: 0 36px 30px 36px;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .probabilityWrap,
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .pickUpWrap,
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .dischargeListWrap {
+  width: 100%;
+  padding-top: 38px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  position: relative;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .commonFrame3 h2 {
+  padding: 0 20px;
+  height: 32px;
+  font-size: 17px;
+  line-height: 32px;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .probabilityWrap table {
+  margin: 8px auto 10px 28px;
+  border-collapse: collapse;
+  border-right: 1px solid #666666;
+  border-bottom: 1px solid #666666;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .probabilityWrap table th,
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .probabilityWrap table td {
+  height: 28px;
+  font-size: 16px;
+  line-height: 26px;
+  border-top: 1px solid #666666;
+  border-left: 1px solid #666666;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .probabilityWrap table th {
+  background-color: #b28750;
+  color: #ffffff;
+  text-align: center;
+  padding: 0 10px;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .probabilityWrap table td {
+  padding-right: 10px;
+  text-align: right;
+  color: #5b5b5b;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .probabilityWrap table td.blankCol {
+  border: 0;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .probabilityWrap table td.starCol {
+  width: 113px;
+  padding: 0;
+  text-align: center;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .probabilityWrap table td.starCol span {
+  width: 18px;
+  height: 18px;
+  margin-top: 4px;
+  display: inline-block;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .probabilityWrap table td.starCol.card span {
+  background: url("../../resource/image_web/common/chara/star_on.png") left top no-repeat;
+  background-size: 100% 100%;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .probabilityWrap table td.starCol.memoria span {
+  background: url("../../resource/image_web/common/icon/memoria_rarity.png") left top no-repeat;
+  background-size: 100% 100%;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .probabilityWrap .tenTimeText {
+  padding: 5px 25px 8px 25px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #5b5b5b;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .dischargeListWrap table,
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .pickUpWrap table {
+  width: calc(100% - 34px);
+  margin: 0 auto 12px 17px;
+  border-collapse: collapse;
+  border-bottom: 1px solid #666666;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .dischargeListWrap table th,
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .dischargeListWrap table td,
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .pickUpWrap table th,
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .pickUpWrap table td {
+  border-top: 1px solid #666666;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .dischargeListWrap table tr.probabilityTitles th,
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .pickUpWrap table tr.probabilityTitles th {
+  border: 0;
+  padding: 0;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .dischargeListWrap table tr.probabilityTitles td.blankCol,
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .pickUpWrap table tr.probabilityTitles td.blankCol {
+  border: 0;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .dischargeListWrap table tr.probabilityTitles th div,
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .pickUpWrap table tr.probabilityTitles th div {
+  min-width: 100px;
+  height: 30px;
+  margin: 0 0 0 3px;
+  background: #b28750;
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 30px;
+  text-align: center;
+  border-radius: 10px 10px 0 0;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .dischargeListWrap table .firstCol,
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .pickUpWrap table .firstCol {
+  width: 78px;
+  height: 70px;
+  border-left: 1px solid #666666;
+  position: relative;
+  padding: 4px;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .dischargeListWrap table .lastCol,
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .pickUpWrap table .lastCol {
+  border-right: 1px solid #666666;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .dischargeListWrap table tr.limited th,
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .dischargeListWrap table tr.limited td,
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .pickUpWrap table tr.limited th,
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .pickUpWrap table tr.limited td {
+  background-color: #ffe9f0;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .dischargeListWrap table tr.limited th.firstCol:before,
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .pickUpWrap table tr.limited th.firstCol:before {
+  width: 50px;
+  height: 50px;
+  background-image: url("../../resource/image_web/page/gacha/icon_limited.png");
+  display: block;
+  position: absolute;
+  top: 10px;
+  left: -17px;
+  z-index: 10;
+  content: "";
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .dischargeListWrap table td.starWrap,
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .pickUpWrap table td.starWrap {
+  height: 24px;
+  padding: 4px 0 0 10px;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .dischargeListWrap table td.starWrap span,
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .pickUpWrap table td.starWrap span {
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  background: url("../../resource/image_web/common/chara/star_on.png") left top no-repeat;
+  background-size: 100% 100%;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .dischargeListWrap table td.starWrap span.memoriaStar,
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .pickUpWrap table td.starWrap span.memoriaStar {
+  background: url("../../resource/image_web/common/icon/memoria_rarity.png") left top no-repeat;
+  background-size: 100% 100%;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .dischargeListWrap table td.dischargeNameWrap,
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .pickUpWrap table td.dischargeNameWrap {
+  padding: 0 0 4px 10px;
+  font-size: 15px;
+  border-top: 0;
+  color: #5b5b5b;
+}
+
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .dischargeListWrap table td.proNum,
+#popupArea .gachaProbabilityPop #GachaProbability #scrollInner .pickUpWrap table td.proNum {
+  padding-right: 10px;
+  font-size: 15px;
+  text-align: right;
+  color: #5b5b5b;
+  white-space: nowrap;
+}
+
+/* History Popup (uses GachaHistory.css list row styling inside #popupArea) */
+#popupArea .gachaHistoryPop .popupInner .popupTextArea {
+  display: block;
+  width: 100%;
+  height: 410px;
+}
+
+#popupArea .gachaHistoryPop .historyScroll {
+  width: 760px;
+  height: 376px;
+  position: absolute;
+  top: 52px;
+  left: calc(50% - 380px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  text-align: left;
+  padding: 4px 4px 20px;
+}
+
+#popupArea .gachaHistoryPop .historyScroll::-webkit-scrollbar {
+  display: none;
+}
+
+#popupArea .gachaHistoryPop .historyRow {
+  padding: 10px 14px;
+  margin-bottom: 8px;
+}
+
+#popupArea .gachaHistoryPop .historyRowHead {
+  display: flex;
+  justify-content: space-between;
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+#popupArea .gachaHistoryPop .historyItems {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#popupArea .gachaHistoryPop .historyThumb {
+  width: 48px;
+  height: 48px;
+  position: relative;
+}
+
+#popupArea .gachaHistoryPop .historyThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+#popupArea .gachaHistoryPop .gachaNoItem {
+  text-align: center;
+  font-size: 18px;
+  color: #5b5b5b;
+  margin-top: 150px;
+}

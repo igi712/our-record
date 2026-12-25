@@ -1,0 +1,441 @@
+/* SelectableGachaCharaSelect.css — Faithful port of official SelectableGachaCharaSelect.css + #charaListWrap */
+
+#SelectableGachaCharaSelect {
+  width: 1024px;
+  height: 100%;
+  position: relative;
+  pointer-events: auto;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  font-weight: 600;
+}
+
+#SelectableGachaCharaSelect,
+#SelectableGachaCharaSelect * {
+  box-sizing: border-box;
+}
+
+#SelectableGachaCharaSelect .TE {
+  cursor: pointer;
+}
+
+#SelectableGachaCharaSelect .TE:active {
+  transform: scale(0.95);
+}
+
+#SelectableGachaCharaSelect .flexBox {
+  display: flex;
+  align-items: center;
+}
+
+#SelectableGachaCharaSelect .c_purple {
+  color: #615183;
+}
+
+#SelectableGachaCharaSelect .ts_pink {
+  text-shadow: -1px -1px 2px #f66a99, 1px -1px 2px #f66a99, -1px 1px 2px #f66a99, 1px 1px 2px #f66a99, 0 0 4px #f66a99;
+}
+
+#SelectableGachaCharaSelect .ts_white {
+  color: #5b5b5b;
+  text-shadow: -1px -1px 2px #ffffff, 1px -1px 2px #ffffff, -1px 1px 2px #ffffff, 1px 1px 2px #ffffff;
+}
+
+#SelectableGachaCharaSelect #mainBtn {
+  width: 112px;
+  height: 118px;
+  background: url("../../resource/image_web/page/memoria/equip/btn_ok.png") left top no-repeat;
+  position: absolute;
+  right: 26px;
+  bottom: 6px;
+  z-index: 1005;
+}
+
+#SelectableGachaCharaSelect #mainBtn.off {
+  background: url("../../resource/image_web/page/memoria/equip/btn_ok_gray.png") left top no-repeat;
+  pointer-events: none;
+}
+
+#SelectableGachaCharaSelect .detailChangeBtn {
+  width: 72px;
+  height: 72px;
+  background: url("../../resource/image_web/page/gacha/selectable/btn_detail.png") left top no-repeat;
+  position: absolute;
+  top: 290px;
+  left: 20px;
+  z-index: 500;
+}
+
+#SelectableGachaCharaSelect .voiceBtn {
+  width: 72px;
+  height: 72px;
+  background: url("../../resource/image_web/page/gacha/selectable/btn_voice.png") left top no-repeat;
+  position: absolute;
+  top: 376px;
+  left: 20px;
+  z-index: 500;
+}
+
+#SelectableGachaCharaSelect #charaDetailWrap {
+  width: 760px;
+  height: 544px;
+  background: url("../../resource/image_web/page/gacha/selectable/bg_circle_r_a.png") left top no-repeat;
+  position: absolute;
+  top: 0;
+  right: -160px;
+  z-index: 100;
+}
+
+#SelectableGachaCharaSelect #rare {
+  width: 110px;
+  height: 26px;
+  position: absolute;
+  top: 59px;
+  left: 160px;
+  display: flex;
+}
+
+#SelectableGachaCharaSelect #rare span {
+  width: 25px;
+  height: 26px;
+  margin: 0;
+  display: inline-block;
+  background: url("../../resource/image_web/common/chara/star_on.png") center center no-repeat;
+  background-size: 24px 24px;
+}
+
+#SelectableGachaCharaSelect #cv {
+  height: 18px;
+  position: absolute;
+  top: 65px;
+  right: 171px;
+  font-size: 16px;
+  color: #5b5b5b;
+  line-height: 1;
+}
+
+#SelectableGachaCharaSelect .attribute {
+  width: 58px;
+  height: 58px;
+  position: absolute;
+  top: 87px;
+  left: 88px;
+  z-index: 101;
+}
+
+#SelectableGachaCharaSelect .attribute .type_f {
+  width: 58px;
+  height: 58px;
+  display: block;
+  background-size: 58px 58px;
+  background-repeat: no-repeat;
+}
+
+#SelectableGachaCharaSelect .attribute .type_f.FIRE { background-image: url("../../resource/image_web/common/chara/att_fire_f.png"); }
+#SelectableGachaCharaSelect .attribute .type_f.WATER { background-image: url("../../resource/image_web/common/chara/att_water_f.png"); }
+#SelectableGachaCharaSelect .attribute .type_f.TIMBER { background-image: url("../../resource/image_web/common/chara/att_timber_f.png"); }
+#SelectableGachaCharaSelect .attribute .type_f.LIGHT { background-image: url("../../resource/image_web/common/chara/att_light_f.png"); }
+#SelectableGachaCharaSelect .attribute .type_f.DARK { background-image: url("../../resource/image_web/common/chara/att_dark_f.png"); }
+#SelectableGachaCharaSelect .attribute .type_f.VOID { background-image: url("../../resource/image_web/common/chara/att_void_f.png"); }
+
+#SelectableGachaCharaSelect #name {
+  width: 754px;
+  height: 72px;
+  padding-top: 2px;
+  padding-left: 114px;
+  background: url("../../resource/image_web/page/gacha/selectable/bg_name_a.png") left top no-repeat;
+  position: absolute;
+  top: 80px;
+  right: -40px;
+  color: #ffffff;
+  font-size: 28px;
+  line-height: 72px;
+  z-index: 100;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#SelectableGachaCharaSelect #title {
+  height: 20px;
+  position: absolute;
+  top: 112px;
+  left: 408px;
+  color: #ffffff;
+  font-size: 18px;
+  line-height: 1;
+  z-index: 102;
+}
+
+#SelectableGachaCharaSelect #charaDetail,
+#SelectableGachaCharaSelect #charaParameter {
+  width: 100%;
+  height: 100%;
+  display: none;
+}
+
+#SelectableGachaCharaSelect #charaDetail.show,
+#SelectableGachaCharaSelect #charaParameter.show {
+  display: block;
+}
+
+#SelectableGachaCharaSelect #charaDetail #serif {
+  height: 22px;
+  position: absolute;
+  top: 175px;
+  left: 131px;
+  color: #f66a99;
+  font-size: 20px;
+  line-height: 1.2;
+  max-width: 440px;
+}
+
+#SelectableGachaCharaSelect #charaDetail #text {
+  width: 410px;
+  position: absolute;
+  top: 215px;
+  right: 192px;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+#SelectableGachaCharaSelect #charaParameter .dtElm {
+  width: 68px;
+  height: 24px;
+  background: #b28750;
+  color: #ffffff;
+  font-size: 15px;
+  line-height: 24px;
+  text-align: center;
+  border-radius: 4px 0 0 4px;
+}
+
+#SelectableGachaCharaSelect #charaParameter .dtElm.long {
+  width: 90px;
+}
+
+#SelectableGachaCharaSelect #charaParameter .hp { position: absolute; top: 165px; left: 147px; }
+#SelectableGachaCharaSelect #charaParameter .atk { position: absolute; top: 165px; left: 294px; }
+#SelectableGachaCharaSelect #charaParameter .def { position: absolute; top: 165px; left: 441px; }
+#SelectableGachaCharaSelect #charaParameter .type { position: absolute; top: 196px; left: 147px; }
+#SelectableGachaCharaSelect #charaParameter .connect { position: absolute; top: 255px; left: 181px; }
+#SelectableGachaCharaSelect #charaParameter .magia { position: absolute; top: 348px; left: 181px; }
+
+#SelectableGachaCharaSelect #charaParameter .value {
+  margin: 0;
+  padding-left: 8px;
+  font-size: 18px;
+  line-height: 24px;
+  color: #5b5b5b;
+}
+
+#SelectableGachaCharaSelect #charaParameter .connect .title,
+#SelectableGachaCharaSelect #charaParameter .magia .title {
+  margin: 0;
+  padding-left: 8px;
+  font-size: 18px;
+  line-height: 22px;
+}
+
+#SelectableGachaCharaSelect #charaParameter .connect .detail,
+#SelectableGachaCharaSelect #charaParameter .magia .detail {
+  margin: 0;
+  padding-top: 5px;
+  padding-left: 18px;
+  width: 398px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+#SelectableGachaCharaSelect #charaParameter .commandList {
+  position: absolute;
+  top: 195px;
+  right: 170px;
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+#SelectableGachaCharaSelect #charaParameter .commandList li {
+  width: 50px;
+  height: 50px;
+  background-size: 50px 50px;
+  background-repeat: no-repeat;
+}
+
+#SelectableGachaCharaSelect #charaParameter .commandList li.CHARGE {
+  background-image: url("../../resource/image_web/common/chara/command_charge.png");
+}
+#SelectableGachaCharaSelect #charaParameter .commandList li.MPUP {
+  background-image: url("../../resource/image_web/common/chara/command_accele.png");
+}
+#SelectableGachaCharaSelect #charaParameter .commandList li.RANGE_V {
+  background-image: url("../../resource/image_web/common/chara/command_blast_v.png");
+}
+#SelectableGachaCharaSelect #charaParameter .commandList li.RANGE_H {
+  background-image: url("../../resource/image_web/common/chara/command_blast_h.png");
+}
+#SelectableGachaCharaSelect #charaParameter .commandList li.RANGE_S {
+  background-image: url("../../resource/image_web/common/chara/command_range_s.png");
+}
+#SelectableGachaCharaSelect #charaParameter .commandList li.RANGE_B {
+  background-image: url("../../resource/image_web/common/chara/command_range_b.png");
+}
+
+#SelectableGachaCharaSelect #charaImg {
+  position: absolute;
+  top: calc(50% - 314px);
+  left: -235px;
+  z-index: 50;
+  display: none;
+  pointer-events: none;
+}
+
+#SelectableGachaCharaSelect #charaImg.show {
+  display: block;
+}
+
+#SelectableGachaCharaSelect #charaImg img {
+  display: block;
+  width: 1024px;
+  height: 768px;
+  object-fit: contain;
+}
+
+#SelectableGachaCharaSelect #charaBg {
+  width: 566px;
+  height: 566px;
+  background: url("../../resource/image_web/page/gacha/selectable/bg_circle_l.png") left top no-repeat;
+  position: absolute;
+  top: calc(50% - 288px);
+  left: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ===== Bottom Character Strip (#charaListWrap — matches CharaTop) ===== */
+#SelectableGachaCharaSelect #charaListWrap {
+  width: 1024px;
+  height: 108px;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  pointer-events: auto;
+}
+
+#SelectableGachaCharaSelect #charaListWrap #charaList {
+  width: 1034px;
+  height: 115px;
+  background: url("../../resource/image_web/common/chara/bg_chara_list_a.png") left top no-repeat;
+  position: absolute;
+  top: 0;
+  left: -10px;
+  overflow: hidden;
+}
+
+#SelectableGachaCharaSelect #charaListWrap #charaList #charaListScrollWrap {
+  width: 860px;
+  height: 108px;
+  padding: 18px 0 0;
+  position: relative;
+  left: 28px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  cursor: grab;
+}
+
+#SelectableGachaCharaSelect #charaListWrap #charaList #charaListScrollWrap::-webkit-scrollbar {
+  display: none;
+}
+
+#SelectableGachaCharaSelect #charaListWrap #charaList #charaListScrollWrap.dragging {
+  cursor: grabbing;
+}
+
+#SelectableGachaCharaSelect #charaListWrap #charaList .list {
+  width: max-content;
+  min-width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  list-style: none;
+  margin: 0;
+  padding: 0 16px 0 0;
+}
+
+#SelectableGachaCharaSelect #charaListWrap #charaList .list li {
+  width: 78px;
+  height: 78px;
+  margin: 0 5px 0 0;
+  display: block;
+  position: relative;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+
+#SelectableGachaCharaSelect #charaListWrap #charaList .list li.select:after {
+  width: 53px;
+  height: 40px;
+  background: url("../../resource/image_web/common/chara/icon_select.png") left top no-repeat;
+  display: block;
+  position: absolute;
+  top: calc(50% - 20px);
+  left: calc(50% - 26px);
+  content: "";
+  z-index: 12;
+  pointer-events: none;
+}
+
+#SelectableGachaCharaSelect #charaListWrap #charaList .list li.select:before {
+  width: 74px;
+  height: 74px;
+  background: radial-gradient(circle, rgba(255, 49, 74, 0.3), rgba(255, 49, 74, 0.6));
+  display: block;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  content: "";
+  border-radius: 39px;
+  z-index: 8;
+  pointer-events: none;
+}
+
+#SelectableGachaCharaSelect .userCharaIcon {
+  width: 78px;
+  height: 78px;
+  position: relative;
+}
+
+#SelectableGachaCharaSelect .userCharaIcon img {
+  width: 74px;
+  height: 74px;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  border-radius: 39px;
+  z-index: 5;
+  pointer-events: none;
+}
+
+#SelectableGachaCharaSelect .userCharaIcon .att,
+#SelectableGachaCharaSelect .userCharaIcon .rank,
+#SelectableGachaCharaSelect .userCharaIcon .star,
+#SelectableGachaCharaSelect .userCharaIcon .bg {
+  width: 78px;
+  height: 78px;
+  background-size: 78px 78px;
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+#SelectableGachaCharaSelect .userCharaIcon .bg { z-index: 1; }
+#SelectableGachaCharaSelect .userCharaIcon .rank { z-index: 8; }
+#SelectableGachaCharaSelect .userCharaIcon .star { z-index: 9; }
+#SelectableGachaCharaSelect .userCharaIcon .att { z-index: 10; }

@@ -11,15 +11,24 @@ const MINI_CHARA_X = 400;
 const MINI_CHARA_Y_OFFSET = 95; // 288 + 95 = 383 at 576h, 336 + 95 = 431 at 672h, 384 + 95 = 479 at 768h
 const MINI_CACHE_LIMIT = 16;
 
-function getMiniCharaY() {
-    return (window.VIEWPORT?.viewH || 576) / 2 + MINI_CHARA_Y_OFFSET;
+let activeMiniX = MINI_CHARA_X;
+let activeMiniYOffset = MINI_CHARA_Y_OFFSET;
+
+function getMiniCharaY(offset = activeMiniYOffset) {
+    return (window.VIEWPORT?.viewH || 576) / 2 + offset;
 }
 
 try {
     window.addEventListener('mrv2:viewportChange', () => {
         const y = getMiniCharaY();
-        if (unitMarkerArmature && !unitMarkerArmature.destroyed) unitMarkerArmature.y = y;
-        if (miniCharaArmature && !miniCharaArmature.destroyed) miniCharaArmature.y = y;
+        if (unitMarkerArmature && !unitMarkerArmature.destroyed) {
+            unitMarkerArmature.x = activeMiniX;
+            unitMarkerArmature.y = y;
+        }
+        if (miniCharaArmature && !miniCharaArmature.destroyed) {
+            miniCharaArmature.x = activeMiniX;
+            miniCharaArmature.y = y;
+        }
     });
 } catch {}
 
@@ -289,8 +298,10 @@ function ensureMiniCharaLayer() {
     return miniCharaLayer;
 }
 
-async function ensureUnitMarker(layer, token) {
+async function ensureUnitMarker(layer, token, fade = true) {
     if (unitMarkerArmature && !unitMarkerArmature.destroyed) {
+        unitMarkerArmature.x = activeMiniX;
+        unitMarkerArmature.y = getMiniCharaY();
         if (unitMarkerArmature.parent !== layer) layer.addChildAt(unitMarkerArmature, 0);
         return;
     }
@@ -305,10 +316,11 @@ async function ensureUnitMarker(layer, token) {
         if (token !== miniLoadToken || !miniStageActive || !layer || layer.destroyed) return;
 
         const marker = new MiniCharArmature(assets.json, assets.textures, assets.particles);
-        marker.x = MINI_CHARA_X;
+        marker.x = activeMiniX;
         marker.y = getMiniCharaY();
         // Matches JP web_DisplayMiniChar.asm (0x00d336d0..0x00d336f4): scaleX=viewScale(1.0), scaleY=viewScale*0.25.
         marker.scale.set(1.0, 0.25);
+        marker.alpha = fade ? 0 : 1;
         marker.play('player_marker_01', true);
         layer.addChildAt(marker, 0);
         unitMarkerArmature = marker;
@@ -321,8 +333,12 @@ async function ensureUnitMarker(layer, token) {
                 }
                 return;
             }
+            const dt = delta / 60;
+            if (marker.alpha < 1) {
+                marker.alpha = Math.min(1, marker.alpha + dt / 0.25);
+            }
             if (marker.playing) {
-                try { marker.update(delta / 60); } catch {}
+                try { marker.update(dt); } catch {}
             }
         };
         unitMarkerTick = tick;
@@ -438,14 +454,32 @@ export async function showMiniChara(miniCharaNo, options = {}) {
     const key = String(miniCharaNo);
     const standPose = options.standPose === 'stance' ? 'stance' : 'wait';
     const animations = options.animation || [standPose];
+    activeMiniX = typeof options.x === 'number' ? options.x : MINI_CHARA_X;
+    activeMiniYOffset = typeof options.yOffset === 'number' ? options.yOffset : MINI_CHARA_Y_OFFSET;
+    const showMarker = options.showUnitMarker !== false;
 
     const layer = ensureMiniCharaLayer();
     if (!layer) return;
 
     const token = ++miniLoadToken;
-    ensureUnitMarker(layer, token);
+    const shouldFade = options.fade !== false;
+    if (showMarker) {
+        ensureUnitMarker(layer, token, shouldFade);
+    } else if (unitMarkerArmature) {
+        if (unitMarkerTick) {
+            window.app?.ticker?.remove(unitMarkerTick);
+            unitMarkerTick = null;
+        }
+        try {
+            if (unitMarkerArmature.parent) unitMarkerArmature.parent.removeChild(unitMarkerArmature);
+            unitMarkerArmature.destroy({ children: true });
+        } catch {}
+        unitMarkerArmature = null;
+    }
 
     if (activeMiniCharaNo === key && miniCharaArmature && !miniCharaArmature.destroyed) {
+        miniCharaArmature.x = activeMiniX;
+        miniCharaArmature.y = getMiniCharaY();
         miniCharaArmature.alpha = 1;
         playMiniSequence(miniCharaArmature, animations, standPose);
         return;
@@ -463,9 +497,9 @@ export async function showMiniChara(miniCharaNo, options = {}) {
         if (assets.vfxj) {
             armature.attachVfxConfig(assets.vfxj, assets.vfxDir);
         }
-        armature.x = MINI_CHARA_X;
+        armature.x = activeMiniX;
         armature.y = getMiniCharaY();
-        armature.scale.set(1.0);
+        armature.scale.set(typeof options.scale === 'number' ? options.scale : 1.0);
         armature.alpha = options.fade === false ? 1 : 0;
         layer.addChild(armature);
         miniCharaArmature = armature;

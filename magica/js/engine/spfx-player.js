@@ -936,7 +936,7 @@ class MassParticleSim {
 
             it.age += df;
             if (it.age >= it.life) {
-                if (!killEmission && (mp.bIfL || mp.crIv > 0)) {
+                if (!killEmission && mp.bIfL) {
                     this.initItem(it, worldMat);
                 } else {
                     it.state = 3;
@@ -1397,11 +1397,26 @@ class ParticleRenderBatch {
                     this.colArr[k * 4] = cr; this.colArr[k * 4 + 1] = cg;
                     this.colArr[k * 4 + 2] = cb; this.colArr[k * 4 + 3] = ca;
                 }
-                this.uvArr[0] = 0; this.uvArr[1] = 0;
-                this.uvArr[2] = 1; this.uvArr[3] = 0;
-                this.uvArr[4] = 0; this.uvArr[5] = 1;
-                this.uvArr[6] = 1; this.uvArr[7] = 1;
-                activeIndices = 6;
+                // DFac face culling for non-billboard 3D-rotated quads (0=show front, 1=show back, 2=both)
+                // Cross product of (v1 - v0) x (v2 - v0) in PIXI Y-down space: >0 = front face, <0 = back face
+                let culled = false;
+                if (ptcl.bill !== 1 && (ptcl.dFac === 0 || ptcl.dFac === 1)) {
+                    const e1x = this.posArr[2] - this.posArr[0];
+                    const e1y = this.posArr[3] - this.posArr[1];
+                    const e2x = this.posArr[4] - this.posArr[0];
+                    const e2y = this.posArr[5] - this.posArr[1];
+                    const cross = e1x * e2y - e1y * e2x;
+                    if ((ptcl.dFac === 0 && cross <= 0) || (ptcl.dFac === 1 && cross >= 0)) {
+                        culled = true;
+                    }
+                }
+                if (!culled) {
+                    this.uvArr[0] = 0; this.uvArr[1] = 0;
+                    this.uvArr[2] = 1; this.uvArr[3] = 0;
+                    this.uvArr[4] = 0; this.uvArr[5] = 1;
+                    this.uvArr[6] = 1; this.uvArr[7] = 1;
+                    activeIndices = 6;
+                }
             }
         } else if (ptcl.type === 11 && ptcl.simple) {
             const sp = ptcl.simple;
@@ -1772,7 +1787,7 @@ class UnitInstance {
             }
             for (const gt of em.geTIs) {
                 if (!gt.enable) continue;
-                this.geTIMem.push({ em, gt, nextFrame: gt.stFr, cntRand: initParamRand(gt.gCnt) });
+                this.geTIMem.push({ em, gt, nextFrame: gt.stFr, done: false, cntRand: initParamRand(gt.gCnt) });
             }
         }
 
@@ -1894,11 +1909,16 @@ class UnitInstance {
                     this.emitFromGeUI(ps.em, ps.g, ps.g.geIC || 1, normTime);
                 }
             }
-            // Emitters: Continuous GeTI spawns
+            // Emitters: GeTI spawns (GnIv === 0 fires once at stFr; GnIv > 0 repeats every gnIv frames)
             for (const tm of this.geTIMem) {
                 const gt = tm.gt;
                 const g = tm.em.geUIs[gt.tgtI];
                 if (!g || !g.enable || g.tgUI < 0) continue;
+                if (looped) {
+                    tm.done = false;
+                    tm.nextFrame = gt.stFr;
+                }
+                if (tm.done) continue;
                 const inRange = this.frame >= gt.stFr && (gt.edFr < 0 || gt.bLpP || this.frame <= gt.edFr);
                 if (inRange) {
                     const effFrame = gt.bLpP && gt.edFr > gt.stFr
@@ -1909,7 +1929,11 @@ class UnitInstance {
                         if (g.geIP >= 100 || rand01() * 100 < g.geIP) {
                             this.emitFromGeUI(tm.em, g, cnt, normTime);
                         }
-                        tm.nextFrame = this.frame + gt.gnIv;
+                        if (gt.gnIv > 0) {
+                            tm.nextFrame = this.frame + gt.gnIv;
+                        } else {
+                            tm.done = true;
+                        }
                     }
                 }
             }
