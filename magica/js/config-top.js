@@ -33,6 +33,14 @@ import {
 import { playStory, isStoryPlaying, getStoryBookmark, clearStoryBookmark } from './story/story-player.js';
 import { clearStoryAssetCache } from './story/story-loader.js';
 import { loadScene0Progress, hasWatchedScene0Op, resetScene0Progress } from './scene0-state.js';
+import {
+    SHOPKEEPER_OPTIONS,
+    getShopkeeperMode,
+    setShopkeeperMode,
+    getShopkeeperModeLabel,
+    getShopProgressSummary,
+    resetShopState
+} from './shop-top.js';
 import { ramFolderCache } from './viewer/model-assets.js';
 import { scenarioCache, voiceCache } from './viewer/scenario-sequence.js';
 
@@ -169,18 +177,130 @@ async function clearRuntimeCaches() {
 }
 
 let activeController = null;
+let shopkeeperPopupController = null;
+let shopkeeperPopupEl = null;
 let configTopActive = false;
 let configRequestToken = 0;
+
+function closeShopkeeperPopup({ immediate = false } = {}) {
+    if (shopkeeperPopupController) {
+        shopkeeperPopupController.abort();
+        shopkeeperPopupController = null;
+    }
+    const el = shopkeeperPopupEl;
+    shopkeeperPopupEl = null;
+    const curtain = document.getElementById('popupCurtain');
+    if (curtain) curtain.classList.remove('show');
+    if (!el) return;
+    if (immediate) {
+        el.remove();
+        return;
+    }
+    el.classList.remove('open');
+    el.classList.add('close');
+    setTimeout(() => el.remove(), 200);
+}
+
+function ensureConfigPopupArea() {
+    let area = document.getElementById('popupArea');
+    if (!area) {
+        area = document.createElement('div');
+        area.id = 'popupArea';
+        const curtain = document.createElement('div');
+        curtain.id = 'popupCurtain';
+        area.appendChild(curtain);
+        document.body.appendChild(area);
+    }
+    return area;
+}
+
+function applyConfigPopupScale(inner) {
+    if (!inner) return;
+    const scale = window.cameraContainer?.scale?.x || 1;
+    inner.style.transformOrigin = 'center center';
+    inner.style.transform = `scale(${scale})`;
+}
+
+function openShopkeeperPickerPopup({ onSelect } = {}) {
+    closeShopkeeperPopup({ immediate: true });
+    const popupArea = ensureConfigPopupArea();
+    if (!popupArea) return;
+
+    let selectedMode = getShopkeeperMode();
+    const curtain = document.getElementById('popupCurtain');
+    if (curtain) curtain.classList.add('show');
+
+    const el = document.createElement('div');
+    el.className = 'popupContent typeA shopkeeperPop open';
+    el.innerHTML = `
+        <div class="popupInner">
+            <span class="closeDefault popupCloseBtn se_cancel TE"></span>
+            <p class="popupTitle">Shopkeeper</p>
+            <div class="popupTextArea">
+                <div class="shopkeeperList">
+                    ${SHOPKEEPER_OPTIONS.map((opt) => `
+                        <div class="commonFrame4 wrap se_decide TE shopkeeperOpt${opt.id === selectedMode ? ' current' : ''}" data-mode="${opt.id}">
+                            <span class="optName">${opt.label}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+            <div class="shopkeeperBtnWrap">
+                <span class="btn b_pink se_decide TE" id="shopkeeperDecide"><span class="b_screen"></span>Set</span>
+            </div>
+        </div>
+    `;
+    popupArea.appendChild(el);
+    shopkeeperPopupEl = el;
+
+    const innerEl = el.querySelector('.popupInner');
+    applyConfigPopupScale(innerEl);
+
+    shopkeeperPopupController = new AbortController();
+    const { signal } = shopkeeperPopupController;
+
+    const onResize = () => applyConfigPopupScale(innerEl);
+    window.addEventListener('resize', onResize, { signal });
+    window.addEventListener('mrv2:viewportChange', onResize, { signal });
+
+    const handleClose = (e) => {
+        if (e) e.preventDefault();
+        closeShopkeeperPopup();
+    };
+    el.querySelectorAll('.popupCloseBtn').forEach((btn) => {
+        btn.addEventListener('click', handleClose, { signal });
+    });
+    curtain?.addEventListener('click', handleClose, { signal });
+
+    const listEl = el.querySelector('.shopkeeperList');
+    listEl?.addEventListener('click', (e) => {
+        const row = e.target.closest('.shopkeeperOpt');
+        if (!row) return;
+        e.preventDefault();
+        selectedMode = row.dataset.mode;
+        listEl.querySelectorAll('.shopkeeperOpt.current').forEach((n) => n.classList.remove('current'));
+        row.classList.add('current');
+    }, { signal });
+
+    el.querySelector('#shopkeeperDecide')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        const nextMode = setShopkeeperMode(selectedMode);
+        if (typeof onSelect === 'function') onSelect(nextMode);
+        closeShopkeeperPopup();
+    }, { signal });
+}
 
 function syncConfigControls() {
     const nameEl = document.getElementById('configUserName');
     const idEl = document.getElementById('configPlayerId');
+    const shopkeeperEl = document.getElementById('configShopkeeper');
     const bgmSlider = document.getElementById('bgmSlider');
     const soundSlider = document.getElementById('soundSlider');
     const voiceSlider = document.getElementById('voiceSlider');
 
     if (nameEl) nameEl.textContent = getPlayerName();
     if (idEl) idEl.textContent = getPlayerId();
+    if (shopkeeperEl) shopkeeperEl.textContent = getShopkeeperModeLabel();
 
     const steps = getVolumeSteps();
     if (bgmSlider) bgmSlider.value = String(steps.bgm);
@@ -237,6 +357,16 @@ function setupConfigTopView() {
         });
     }, { signal });
 
+    document.getElementById('shopkeeperChange')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        openShopkeeperPickerPopup({
+            onSelect: (mode) => {
+                const el = document.getElementById('configShopkeeper');
+                if (el) el.textContent = getShopkeeperModeLabel(mode);
+            }
+        });
+    }, { signal });
+
     const configWrap = root.querySelector('#configWrap');
     const listTitle = root.querySelector('#listTitle');
     const tabItems = root.querySelectorAll('#menuPanel .common_tab li.se_tabs');
@@ -253,7 +383,8 @@ function setupConfigTopView() {
         const summaries = {
             story: getStoryProgressSummary(),
             quest: getQuestProgressSummary(),
-            scene0: getScene0ProgressSummary()
+            scene0: getScene0ProgressSummary(),
+            shop: getShopProgressSummary()
         };
         for (const [key, info] of Object.entries(summaries)) {
             const statusEl = resetProgressWrap.querySelector(`[data-status="${key}"]`);
@@ -275,6 +406,10 @@ function setupConfigTopView() {
         if (listTitle) {
             listTitle.textContent = CONFIG_TAB_TITLES[tabType];
         }
+        const userWrapEl = root.querySelector('#userWrap');
+        const dataWrapEl = root.querySelector('#dataWrap');
+        if (userWrapEl) userWrapEl.scrollTop = 0;
+        if (dataWrapEl) dataWrapEl.scrollTop = 0;
         if (tabType === 'datas') {
             renderOverridePacks();
             renderProgressRows();
@@ -479,6 +614,17 @@ function setupConfigTopView() {
                     openConfigNoticePopup('Manage Data', 'Scene 0 progress has been reset.', 'OK');
                 }
             });
+        } else if (kind === 'shop') {
+            openConfigConfirmPopup({
+                title: 'Reset Shop Data',
+                message: 'Reset all simulated shop currency balances and purchased item stock?',
+                confirmLabel: 'Reset',
+                onConfirm: () => {
+                    resetShopState();
+                    renderProgressRows();
+                    openConfigNoticePopup('Manage Data', 'Shop balances and purchases have been reset.', 'OK');
+                }
+            });
         }
     }, { signal });
 
@@ -508,6 +654,7 @@ function setupConfigTopView() {
 }
 
 export function resetConfigTop() {
+    closeShopkeeperPopup({ immediate: true });
     if (activeController) {
         activeController.abort();
         activeController = null;

@@ -167,7 +167,18 @@
   top: 37px;
 }
 
-#ConfigTop #configWrap.user #userWrap,
+#ConfigTop #configWrap.user #userWrap {
+  display: block;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  padding-bottom: 16px;
+}
+
+#ConfigTop #configWrap.user #userWrap::-webkit-scrollbar {
+  display: none;
+}
+
 #ConfigTop #configWrap.datas #dataWrap {
   display: block;
 }
@@ -688,4 +699,153 @@
   min-height: 22px;
   font-size: 16px;
   color: #e6002d;
+}
+
+/* Shopkeeper picker popup (#popupArea .shopkeeperPop, matching #wearWrap / #BackgroundSet .commonFrame4 list) */
+#popupArea .shopkeeperPop,
+#popupArea .shopkeeperPop * {
+  box-sizing: border-box;
+}
+
+#popupArea .shopkeeperPop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 902;
+  pointer-events: none;
+  font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  font-weight: 600;
+  color: #5b5b5b;
+}
+
+#popupArea .shopkeeperPop .popupInner {
+  width: 500px;
+  height: 500px;
+  top: auto;
+  left: auto;
+  pointer-events: auto;
+  position: relative;
+}
+
+#popupArea .shopkeeperPop .popupTitle {
+  width: 360px;
+  margin-top: 8px;
+  font-size: 20px;
+}
+
+#popupArea .shopkeeperPop .popupTextArea {
+  width: 100%;
+  height: 326px;
+  display: block;
+  margin-top: 12px;
+}
+
+#popupArea .shopkeeperPop .shopkeeperList {
+  width: 420px;
+  height: 322px;
+  margin: 0 auto;
+  padding: 6px 16px 12px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+
+#popupArea .shopkeeperPop .shopkeeperList::-webkit-scrollbar {
+  display: none;
+}
+
+#popupArea .shopkeeperPop .shopkeeperList .wrap {
+  width: 384px;
+  height: 52px;
+  margin: 0 auto 14px;
+  padding: 0 14px 0 56px;
+  color: #864d16;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 48px;
+  text-align: left;
+  position: relative;
+  cursor: pointer;
+}
+
+#popupArea .shopkeeperPop .shopkeeperList .wrap .optName {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#popupArea .shopkeeperPop .shopkeeperList .wrap:before {
+  width: 34px;
+  height: 34px;
+  background: url("../resource/image_web/common/icon/icon_checkbox.png") center center / 34px 34px no-repeat;
+  display: block;
+  position: absolute;
+  top: 7px;
+  left: 12px;
+  content: "";
+}
+
+#popupArea .shopkeeperPop .shopkeeperList .wrap.current:after {
+  width: 23px;
+  height: 18px;
+  background: url("../resource/image_web/common/icon/icon_checkbox_check.png") center center / contain no-repeat;
+  display: block;
+  position: absolute;
+  top: 15px;
+  left: 17px;
+  content: "";
+}
+
+#popupArea .shopkeeperPop .shopkeeperList .wrap.current {
+  box-shadow: 0 0 0 4px #ff3b81, 0 0 5px #e1c08d inset !important;
+}
+
+#popupArea .shopkeeperPop .shopkeeperBtnWrap {
+  margin-top: 10px;
+  text-align: center;
+}
+
+#popupArea .shopkeeperPop .b_pink {
+  min-width: 190px;
+  height: 64px;
+  padding: 0 35px;
+  display: inline-block;
+  position: relative;
+  background: url("../resource/image_web/common/btn/btn_pink_c.png") center top no-repeat;
+  background-size: calc(100% - 62px) 64px;
+  color: #ffffff;
+  font-size: 20px;
+  line-height: 64px;
+  text-align: center;
+  text-shadow: -1px -1px 2px #ff5e7c, 1px -1px 2px #ff5e7c, -1px 1px 2px #ff5e7c, 1px 1px 2px #ff5e7c, -1px -1px 2px #ff5e7c, 1px -1px 2px #ff5e7c, -1px 1px 2px #ff5e7c, 1px 1px 2px #ff5e7c;
+  cursor: pointer;
+  isolation: isolate;
+}
+
+#popupArea .shopkeeperPop .b_pink:before,
+#popupArea .shopkeeperPop .b_pink:after {
+  width: 35px;
+  height: 64px;
+  display: block;
+  position: absolute;
+  top: 0;
+  content: "";
+  z-index: -1;
+}
+
+#popupArea .shopkeeperPop .b_pink:before {
+  left: 0;
+  background: url("../resource/image_web/common/btn/btn_pink_l.png") left top no-repeat;
+}
+
+#popupArea .shopkeeperPop .b_pink:after {
+  right: 0;
+  background: url("../resource/image_web/common/btn/btn_pink_r.png") left top no-repeat;
+}
+
+#popupArea .shopkeeperPop .b_pink:active {
+  transform: scale(0.96);
 }

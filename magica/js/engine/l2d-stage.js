@@ -16,6 +16,7 @@ export const DEFAULT_CHARA_ID = 1001;
 export const HOME_X_OFFSET = -132;
 export const BG_SET_X_OFFSET = -162;
 export const COLLECTION_TOP_X_OFFSET = -192;
+export const SHOP_TOP_X_OFFSET = -362;
 
 const OUTFIT_SFX_REL = 'jingle/7205_magic_girl_hca.hca';
 
@@ -202,6 +203,9 @@ export function resolveActivePlacement(isDual) {
     if (stageCtx.mode === 'collectionTop') {
         return isDual ? { dualX: [180, 416] } : { singleX: 320 };
     }
+    if (stageCtx.mode === 'shop') {
+        return isDual ? { dualX: [64, 236] } : { singleX: 150 };
+    }
     if (stageCtx.mode === 'home') {
         if (stageCtx.portrait) {
             return { portrait: true, singleX: 512, dualX: [512, 512] };
@@ -220,6 +224,15 @@ export function resolveActivePlacement(isDual) {
 export function applySubtitlePlacement({ isDual = state.dualMode, presetIndex } = {}) {
     const sub = document.getElementById('subtitle');
     if (!sub) return;
+    if (stageCtx.mode === 'shop') {
+        sub.style.fontSize = '19px';
+        sub.style.width = '268px';
+        sub.style.left = '142px';
+        sub.style.top = '';
+        sub.style.transform = '';
+        return;
+    }
+    sub.style.width = '';
     if (stageCtx.mode === 'camera') {
         const list = isDual ? CAMERA_DUAL_PRESETS : CAMERA_SINGLE_PRESETS;
         const idx = (presetIndex ?? stageCtx.cameraPresetIndex) % list.length;

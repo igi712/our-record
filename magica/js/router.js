@@ -13,6 +13,7 @@ import { enterBackgroundSet, leaveBackgroundSet } from './background-set.js';
 import { enterCharaTop, leaveCharaTop } from './chara-top.js';
 import { enterCameraTop, leaveCameraTop } from './camera-top.js';
 import { enterConfigTop, leaveConfigTop } from './config-top.js';
+import { enterShopTop, leaveShopTop } from './shop-top.js';
 import { enterCollectionTop, leaveCollectionTop } from './collection-top.js';
 import { enterStoryCollection, leaveStoryCollection } from './story-collection.js';
 import { enterDoppelCollection, leaveDoppelCollection } from './doppel-collection.js';
@@ -116,6 +117,7 @@ function resolveRouteKey(hash) {
     if (hash.startsWith('#/CharaListTop')) return 'CharaListTop';
     if (hash.startsWith('#/CameraTop')) return 'CameraTop';
     if (hash.startsWith('#/ConfigTop')) return 'ConfigTop';
+    if (hash.startsWith('#/ShopTop')) return 'ShopTop';
     if (hash.startsWith('#/CollectionTop')) return 'CollectionTop';
     if (hash.startsWith('#/StoryCollection') || hash.startsWith('#/StoryPlayer')) return 'StoryCollection';
     if (hash.startsWith('#/MagiRepoDetail')) return 'MagiRepoDetail';
@@ -225,7 +227,7 @@ function setupBackBtn() {
             window.location.hash = '#/MyPage';
         } else if (currentHash.startsWith('#/CollectionTop')) {
             window.location.hash = '#/MyPage';
-        } else if (currentHash.startsWith('#/ConfigTop')) {
+        } else if (currentHash.startsWith('#/ConfigTop') || currentHash.startsWith('#/ShopTop')) {
             window.location.hash = '#/MyPage';
         } else if (currentHash.startsWith('#/BackgroundSet')) {
             const q = currentHash.split('?')[1];
@@ -244,7 +246,7 @@ function setupBackBtn() {
 }
 
 function hideAllViews() {
-    const ids = ['CharaCollection', 'StoryCollection', 'MagiRepo', 'MagiRepoDetail', 'MemoriaCollection', 'DoppelCollection', 'EnemyCollection', 'CollectionTop', 'ConfigTop', 'cardDetail', 'MyPage', 'BackgroundSet', 'CharaTop', 'CameraTop', 'QuestMap', 'SubQuest', 'CharaQuest', 'EventQuest', 'PuellaHistoriaTop', 'PuellaHistoriaSingleRaid', 'MainQuestBranch', 'MainQuestSingleRaid', 'QuestBattleSelect', 'Scene0Top', 'Scene0StorySelectBeforeFilm1', 'Scene0StorySelectAfterFilm1', 'Scene0SideStorySelect', 'Scene0BattleSelect'];
+    const ids = ['CharaCollection', 'StoryCollection', 'MagiRepo', 'MagiRepoDetail', 'MemoriaCollection', 'DoppelCollection', 'EnemyCollection', 'CollectionTop', 'ConfigTop', 'ShopTop', 'cardDetail', 'MyPage', 'BackgroundSet', 'CharaTop', 'CameraTop', 'QuestMap', 'SubQuest', 'CharaQuest', 'EventQuest', 'PuellaHistoriaTop', 'PuellaHistoriaSingleRaid', 'MainQuestBranch', 'MainQuestSingleRaid', 'QuestBattleSelect', 'Scene0Top', 'Scene0StorySelectBeforeFilm1', 'Scene0StorySelectAfterFilm1', 'Scene0SideStorySelect', 'Scene0BattleSelect'];
     for (const id of ids) {
         const el = document.getElementById(id);
         if (el) {
@@ -270,6 +272,9 @@ function leaveRouteByKey(leavingRouteKey, nextRouteKey) {
             break;
         case 'ConfigTop':
             leaveConfigTop();
+            break;
+        case 'ShopTop':
+            leaveShopTop({ keepStage: false });
             break;
         case 'CollectionTop':
             leaveCollectionTop({ keepStage: true });
@@ -567,6 +572,39 @@ export async function handleRoute() {
                     if (globalBackBtn) globalBackBtn.style.display = 'block';
                     setupBackBtn();
                     uiLayer.classList.remove('route-transitioning');
+                }
+            });
+        } else if (nextRouteKey === 'ShopTop') {
+            if (!document.getElementById('globalMenu')) {
+                if (!await loadRouteTemplate('template/base/GlobalMenu.html', generation, 'globalMenu', 'sideMenu')) return;
+            }
+            if (!document.getElementById('ShopTop')) {
+                if (!await loadRouteTemplate('template/shop/ShopTop.html', generation, 'ShopTop')) return;
+            }
+
+            const shopMatch = hash.match(/^#\/ShopTop\/(\d+)/);
+            const initialShopId = shopMatch ? Number(shopMatch[1]) : null;
+
+            await enterShopTop({
+                initialShopId,
+                onReadyChrome: () => {
+                    if (generation !== routeGeneration) return;
+                    const homeMenuEl = document.getElementById('globalMenu');
+                    const globalBackBtn = document.getElementById('globalBackBtn');
+                    if (homeMenuEl) homeMenuEl.style.display = 'block';
+                    initGlobalMenuForPage({ showHelp: false });
+                    if (globalBackBtn) globalBackBtn.style.display = 'block';
+                    setGlobalBackDisabled(true);
+                    setupBackBtn();
+                },
+                onBeforeReveal: () => {
+                    if (generation !== routeGeneration) return;
+                    const shopTopEl = document.getElementById('ShopTop');
+                    if (shopTopEl) {
+                        playPageFadeIn(shopTopEl, generation);
+                    }
+                    uiLayer.classList.remove('route-transitioning');
+                    setGlobalBackDisabled(false);
                 }
             });
         } else if (nextRouteKey === 'CollectionTop') {

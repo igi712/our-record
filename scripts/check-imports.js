@@ -28,6 +28,7 @@ const FILES = [
   'magica/js/chara-top.js',
   'magica/js/camera-top.js',
   'magica/js/config-top.js',
+  'magica/js/shop-top.js',
   'magica/js/collection-top.js',
   'magica/js/story-collection.js',
   'magica/js/doppel-collection.js',
