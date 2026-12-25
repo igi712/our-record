@@ -209,6 +209,7 @@
 #CharaCollection * {
     font-family: 'Open Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif !important;
     font-weight: 600 !important;
+    box-sizing: border-box !important;
 }
 
 /* Attribute Ribbon Positioning & Rings */
@@ -258,7 +259,7 @@
     top: -8px !important;
     left: -8px !important;
     content: "" !important;
-    border: 5px solid #ff3b81 !important;
+    border: 6px solid #ff3b81 !important;
     border-radius: 50% !important;
     box-sizing: border-box !important;
     background: transparent !important;
@@ -339,19 +340,15 @@
     overflow-y: auto !important;
     overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch !important;
-    height: 100% !important;
+    height: calc(100% - 15px) !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
 }
 
-@media (hover: hover) and (pointer: fine) {
-    #CharaCollection #charaHiddenWrap::-webkit-scrollbar {
-        display: none !important;
-        width: 0 !important;
-        height: 0 !important;
-    }
-    #CharaCollection #charaHiddenWrap {
-        scrollbar-width: none !important;
-        -ms-overflow-style: none !important;
-    }
+#CharaCollection #charaHiddenWrap::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
 }
 
 #CharaCollection #charaWrap .chara {
@@ -359,6 +356,7 @@
     height: 84px !important;
     margin-bottom: 10px !important;
     padding: 0 !important;
+    cursor: pointer !important;
 }
 
 #CharaCollection #charaWrap .chara.search-hidden {
@@ -385,6 +383,10 @@
     position: absolute !important;
     top: 18px !important;
     left: 64px !important;
+    max-width: 232px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
     font-family: 'Open Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif !important;
     font-weight: 600 !important;
     font-size: 17px !important;
@@ -392,6 +394,14 @@
     margin: 0 !important;
     line-height: 1.2 !important;
     z-index: 3 !important;
+}
+
+#CharaCollection #charaWrap .chara .nameWrap .title {
+    position: static !important;
+    min-width: 0 !important;
+    right: auto !important;
+    margin-left: 5px !important;
+    font-size: 12px !important;
 }
 
 /* Hide Kana subtitle in CharaCollection */

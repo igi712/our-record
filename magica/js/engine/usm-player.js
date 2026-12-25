@@ -19,6 +19,7 @@ const DEFAULT_CRI_KEY2 = 0x00000001;
 const MAGIC_CRID = 0x43524944; // 'CRID' (big-endian)
 const MAGIC_SFV = 0x40534656;  // '@SFV'
 const MAGIC_SFA = 0x40534641;  // '@SFA'
+const MAGIC_CUE = 0x40435545;  // '@CUE'
 const MAGIC_UTF = 0x40555446;  // '@UTF'
 const MAGIC_DKIF = 0x444B4946; // 'DKIF'
 
@@ -464,10 +465,12 @@ export class UsmStreamDemuxer {
         this.audioInfo = null;
         this.videoEnded = false;
         this.audioEnded = false;
+        this.hasCue = false;
         this.onVideoHeader = null;
         this.onAudioHeader = null;
         this.onVideoData = null;
         this.onAudioData = null;
+        this.onCueDetected = null;
     }
 
     push(chunk) {
@@ -521,6 +524,11 @@ export class UsmStreamDemuxer {
                 } else if (dtype === 2 && payload.byteLength >= 13 && payload[1] === 0x43) {
                     // '#CONTENTS END'
                     this.audioEnded = true;
+                }
+            } else if (magic === MAGIC_CUE) {
+                if (!this.hasCue) {
+                    this.hasCue = true;
+                    this.onCueDetected?.();
                 }
             } else if (magic === MAGIC_CRID) {
                 // Directory header; stream headers follow in @SFV / @SFA dtype=1 chunks.
@@ -906,9 +914,19 @@ function createOverlayDom({ showSkipBtn = false } = {}) {
         skipBtn.setAttribute('aria-label', 'Skip movie');
         overlay.appendChild(skipBtn);
     }
+    const touchPrompt = document.createElement('div');
+    touchPrompt.className = 'movie-touch-screen';
+    touchPrompt.setAttribute('aria-hidden', 'true');
+    const touchBase = document.createElement('div');
+    touchBase.className = 'movie-touch-base';
+    const touchTxt = document.createElement('div');
+    touchTxt.className = 'movie-touch-txt';
+    touchPrompt.appendChild(touchBase);
+    touchPrompt.appendChild(touchTxt);
+    overlay.appendChild(touchPrompt);
     syncOverlayBounds(overlay);
     document.body.appendChild(overlay);
-    return { overlay, canvas, skipBtn };
+    return { overlay, canvas, skipBtn, touchPrompt };
 }
 
 async function resolveVp9CodecConfig(profile, width, height) {
@@ -965,13 +983,25 @@ export async function stopUsmMovie({ fadeMs = 0 } = {}) {
 }
 
 /**
- * Play a CRI USM movie fullscreen inside the active game viewport.
+ * Play one or more CRI USM movies fullscreen inside the active game viewport.
+ * Matches native CriMovieLayer semantics:
+ * - Accepts either a single path/URL or an ordered array of paths (e.g. chara transformation + `_1` loop).
+ * - Segments containing a `@CUE` chunk loop seamlessly and show the `TOUCH SCREEN` prompt (`ui_touchscreen`).
+ * - Tapping during playback advances to the next queued segment (holding the last rendered frame during handoff),
+ *   or closes playback on the final segment; taps are ignored while a segment is still preparing (`m_state == 1`).
  * Resolves to `{ skipped: boolean }` when playback ends or is skipped.
- * Rejects if WebCodecs is unsupported or if the movie fails to load/decode.
+ * Rejects if WebCodecs is unsupported or if the initial movie fails to load/decode.
  */
 export function playUsmMovie(moviePathOrUrl, options = {}) {
     if (activeSession) {
         return Promise.resolve({ skipped: true });
+    }
+
+    const playlist = (Array.isArray(moviePathOrUrl) ? moviePathOrUrl : [moviePathOrUrl])
+        .map((p) => String(p || '').trim())
+        .filter(Boolean);
+    if (playlist.length === 0) {
+        return Promise.reject(new Error('No movie path specified.'));
     }
 
     if (typeof VideoDecoder === 'undefined' || typeof EncodedVideoChunk === 'undefined') {
@@ -988,7 +1018,7 @@ export function playUsmMovie(moviePathOrUrl, options = {}) {
     const abortController = new AbortController();
     const { signal } = abortController;
     const skipMode = options.skipMode === 'button' ? 'button' : 'tap';
-    const { overlay, canvas, skipBtn } = createOverlayDom({ showSkipBtn: skipMode === 'button' });
+    const { overlay, canvas, skipBtn, touchPrompt } = createOverlayDom({ showSkipBtn: skipMode === 'button' });
     const ctx2d = canvas.getContext('2d', { alpha: false });
 
     const gainNode = audioCtx ? audioCtx.createGain() : null;
@@ -1004,33 +1034,21 @@ export function playUsmMovie(moviePathOrUrl, options = {}) {
         rejectPlay = reject;
     });
 
-    const frameQueue = [];
-    const prebufferAudio = [];
-    const activeAudioSources = new Set();
-
-    let videoDecoder = null;
-    let videoConfigured = false;
-    let videoConfigPromise = null;
-    let pendingVideoPackets = [];
-    let seenKeyframe = false;
-    let decoderFlushed = false;
-    let streamEnded = false;
-    let fatalError = null;
-
-    let hasAudio = false;
-    let playbackStarted = false;
     let paused = false;
-    let audioStartTime = 0;
-    let nextAudioTime = 0;
-    let videoStartPerfMs = 0;
-    let pauseStartPerfMs = 0;
-    let totalPausedPerfMs = 0;
-    let rafId = 0;
     let stopped = false;
     let pointerDownPos = null;
     let skipBtnHideTimer = 0;
+    let currentSegment = null;
     const fadeInMs = typeof options.fadeInMs === 'number' ? Math.max(0, options.fadeInMs) : FADE_IN_MS;
     const defaultFadeOutMs = typeof options.fadeOutMs === 'number' ? Math.max(0, options.fadeOutMs) : FADE_OUT_MS;
+
+    const showTouchPrompt = () => {
+        if (touchPrompt && !stopped) touchPrompt.classList.add('visible');
+    };
+
+    const hideTouchPrompt = () => {
+        if (touchPrompt) touchPrompt.classList.remove('visible');
+    };
 
     const showSkipButtonTemporarily = () => {
         if (!skipBtn || stopped) return;
@@ -1051,56 +1069,18 @@ export function playUsmMovie(moviePathOrUrl, options = {}) {
 
     const syncBoundsHandler = () => syncOverlayBounds(overlay);
 
-    const scheduleAudioBuffer = (audioBuffer) => {
-        if (!audioCtx || !gainNode || stopped) return;
-        const src = audioCtx.createBufferSource();
-        src.buffer = audioBuffer;
-        src.connect(gainNode);
-        const minStart = audioCtx.currentTime + 0.015;
-        let startAt = nextAudioTime;
-        if (minStart > nextAudioTime) {
-            // Shift master audio origin by stall gap so video stays locked to audio after network hiccups.
-            audioStartTime += (minStart - nextAudioTime);
-            startAt = minStart;
-        }
-        nextAudioTime = startAt + audioBuffer.duration;
-        activeAudioSources.add(src);
-        src.onended = () => {
-            activeAudioSources.delete(src);
-            try { src.disconnect(); } catch {}
-        };
-        src.start(startAt);
-    };
-
-    const flushPrebufferedAudio = () => {
-        if (!audioCtx || prebufferAudio.length === 0) return;
-        audioStartTime = audioCtx.currentTime + 0.05;
-        nextAudioTime = audioStartTime;
-        while (prebufferAudio.length > 0) {
-            scheduleAudioBuffer(prebufferAudio.shift());
-        }
-    };
-
-    const getPlaybackClockUs = () => {
-        if (!playbackStarted) return 0;
-        if (hasAudio && audioCtx) {
-            return Math.max(0, (audioCtx.currentTime - audioStartTime) * 1e6);
-        }
-        const now = paused ? pauseStartPerfMs : performance.now();
-        return Math.max(0, (now - videoStartPerfMs - totalPausedPerfMs) * 1000);
-    };
-
     const togglePause = () => {
-        if (!playbackStarted || stopped) return;
+        if (!currentSegment?.playbackStarted || stopped) return;
         paused = !paused;
+        overlay.classList.toggle('paused', paused);
         if (paused) {
-            pauseStartPerfMs = performance.now();
+            currentSegment.onPause();
             if (audioCtx && audioCtx.state === 'running') {
                 audioCtx.suspend().catch(() => {});
             }
             setBackgroundActivity('usm-movie', false);
         } else {
-            totalPausedPerfMs += performance.now() - pauseStartPerfMs;
+            currentSegment.onResume();
             if (audioCtx && audioCtx.state === 'suspended') {
                 audioCtx.resume().catch(() => {});
             }
@@ -1114,14 +1094,11 @@ export function playUsmMovie(moviePathOrUrl, options = {}) {
         setBackgroundActivity('usm-movie', false);
         abortController.abort();
 
-        if (rafId) {
-            cancelAnimationFrame(rafId);
-            rafId = 0;
-        }
         if (skipBtnHideTimer) {
             clearTimeout(skipBtnHideTimer);
             skipBtnHideTimer = 0;
         }
+        hideTouchPrompt();
 
         window.removeEventListener('mrv2:viewportChange', syncBoundsHandler);
         window.removeEventListener('resize', syncBoundsHandler);
@@ -1130,27 +1107,14 @@ export function playUsmMovie(moviePathOrUrl, options = {}) {
         overlay.removeEventListener('pointerup', onPointerUp);
         if (skipBtn) skipBtn.removeEventListener('click', onSkipBtnClick);
 
-        for (const src of activeAudioSources) {
-            try { src.onended = null; } catch {}
-            try { src.stop(); } catch {}
-            try { src.disconnect(); } catch {}
+        if (currentSegment) {
+            currentSegment.finish({ action: 'aborted', skipped });
+            currentSegment = null;
         }
-        activeAudioSources.clear();
-        prebufferAudio.length = 0;
 
         if (audioCtx && audioCtx.state !== 'closed') {
             try { await audioCtx.close(); } catch {}
         }
-
-        while (frameQueue.length > 0) {
-            try { frameQueue.shift().close(); } catch {}
-        }
-        pendingVideoPackets.length = 0;
-
-        if (videoDecoder && videoDecoder.state !== 'closed') {
-            try { videoDecoder.close(); } catch {}
-        }
-        videoDecoder = null;
 
         if (fadeMs > 0) {
             overlay.style.transitionDuration = `${fadeMs}ms`;
@@ -1201,8 +1165,26 @@ export function playUsmMovie(moviePathOrUrl, options = {}) {
             e.stopPropagation();
             if (skipMode === 'button') {
                 showSkipButtonTemporarily();
+                return;
+            }
+            // Native CriMovieLayer lockout: ignore taps while preparing a segment (m_state == 1)
+            // or while a transition is already in progress (m_isTouchSkip).
+            if (!currentSegment || !currentSegment.playbackStarted || currentSegment.advancing) {
+                return;
+            }
+            currentSegment.advancing = true;
+            if (currentSegment.index + 1 < playlist.length) {
+                if (paused) {
+                    paused = false;
+                    overlay.classList.remove('paused');
+                    if (audioCtx && audioCtx.state === 'suspended') {
+                        audioCtx.resume().catch(() => {});
+                    }
+                    setBackgroundActivity('usm-movie', true);
+                }
+                currentSegment.finish({ action: 'next', skipped: true });
             } else {
-                stop({ skipped: true });
+                stop({ skipped: !currentSegment.isLooping });
             }
         }
     };
@@ -1228,263 +1210,579 @@ export function playUsmMovie(moviePathOrUrl, options = {}) {
         overlay.classList.add('visible');
     }
 
-    const startPlaybackIfReady = () => {
-        if (playbackStarted || stopped) return;
-        const enoughVideo = frameQueue.length >= 4 || (streamEnded && frameQueue.length > 0);
-        const enoughAudio = !hasAudio || prebufferAudio.length >= 2 || streamEnded;
-        if (!enoughVideo || !enoughAudio) return;
+    const runSegment = (segIndex, waitFadePromise) => new Promise((resolveSeg, rejectSeg) => {
+        const segAbort = new AbortController();
+        const segSignal = segAbort.signal;
 
-        playbackStarted = true;
-        if (hasAudio && audioCtx) {
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume().catch(() => {});
+        const frameQueue = [];
+        const prebufferAudio = [];
+        const activeAudioSources = new Set();
+
+        let videoDecoder = null;
+        let videoConfigured = false;
+        let videoConfigPromise = null;
+        let pendingVideoPackets = [];
+        let mpeg1Worker = null;
+        let mpeg1ChunksSent = 0;
+        let mpeg1FramesReceived = 0;
+        let mpeg1FlushResolve = null;
+        let seenKeyframe = false;
+        let decoderFlushed = false;
+        let streamEnded = false;
+        let fatalError = null;
+
+        let hasAudio = false;
+        let isLooping = false;
+        let loopVideoPackets = [];
+        let loopAudioBuffers = [];
+        let firstVideoPtsUs = null;
+        let lastVideoEndUs = 0;
+        let totalAudioDurationSec = 0;
+        let loopReady = false;
+        let loopCycleDurationUs = 0;
+        let loopIteration = 1;
+        let nextLoopVideoIdx = 0;
+
+        let playbackStarted = false;
+        let audioStartTime = 0;
+        let nextAudioTime = 0;
+        let videoStartPerfMs = 0;
+        let pauseStartPerfMs = 0;
+        let totalPausedPerfMs = 0;
+        let rafId = 0;
+        let segStopped = false;
+
+        const finish = (result, err = null) => {
+            if (segStopped) return;
+            segStopped = true;
+            segAbort.abort();
+            if (rafId) {
+                cancelAnimationFrame(rafId);
+                rafId = 0;
             }
-            flushPrebufferedAudio();
-        } else {
-            videoStartPerfMs = performance.now();
-        }
-        rafId = requestAnimationFrame(renderLoop);
-    };
+            hideTouchPrompt();
 
-    const renderLoop = () => {
-        if (stopped) return;
+            for (const src of activeAudioSources) {
+                try { src.onended = null; } catch {}
+                try { src.stop(); } catch {}
+                try { src.disconnect(); } catch {}
+            }
+            activeAudioSources.clear();
+            prebufferAudio.length = 0;
+            loopAudioBuffers.length = 0;
+            loopVideoPackets.length = 0;
+            pendingVideoPackets.length = 0;
 
-        if (!paused) {
-            const clockUs = getPlaybackClockUs();
-
-            // Drop frames we've fallen behind on, keeping the latest frame <= clockUs.
-            while (frameQueue.length > 1 && frameQueue[1].timestamp <= clockUs) {
-                const dropped = frameQueue.shift();
-                try { dropped.close(); } catch {}
+            while (frameQueue.length > 0) {
+                try { frameQueue.shift().close(); } catch {}
             }
 
-            if (frameQueue.length > 0 && frameQueue[0].timestamp <= clockUs) {
-                const frame = frameQueue.shift();
-                const dw = frame.displayWidth || frame.codedWidth || 1280;
-                const dh = frame.displayHeight || frame.codedHeight || 720;
-                if (canvas.width !== dw || canvas.height !== dh) {
-                    canvas.width = dw;
-                    canvas.height = dh;
+            if (videoDecoder && videoDecoder.state !== 'closed') {
+                try { videoDecoder.close(); } catch {}
+            }
+            videoDecoder = null;
+
+            if (mpeg1Worker) {
+                try { mpeg1Worker.terminate(); } catch {}
+                mpeg1Worker = null;
+            }
+            if (mpeg1FlushResolve) {
+                const r = mpeg1FlushResolve;
+                mpeg1FlushResolve = null;
+                r();
+            }
+
+            if (currentSegment?.finish === finish) {
+                currentSegment = null;
+            }
+
+            if (err) rejectSeg(err);
+            else resolveSeg(result || { action: 'done', skipped: false });
+        };
+
+        const segHandle = {
+            index: segIndex,
+            get isLooping() { return isLooping; },
+            get playbackStarted() { return playbackStarted; },
+            advancing: false,
+            finish,
+            onPause() {
+                pauseStartPerfMs = performance.now();
+            },
+            onResume() {
+                if (pauseStartPerfMs > 0) {
+                    totalPausedPerfMs += performance.now() - pauseStartPerfMs;
+                    pauseStartPerfMs = 0;
                 }
-                if (ctx2d) {
-                    ctx2d.drawImage(frame, 0, 0, canvas.width, canvas.height);
+            }
+        };
+        currentSegment = segHandle;
+
+        const scheduleAudioBuffer = (audioBuffer) => {
+            if (!audioCtx || !gainNode || segStopped || stopped) return;
+            const src = audioCtx.createBufferSource();
+            src.buffer = audioBuffer;
+            src.connect(gainNode);
+            const minStart = audioCtx.currentTime + 0.015;
+            let startAt = nextAudioTime;
+            if (minStart > nextAudioTime) {
+                // Shift master audio origin by stall gap so video stays locked to audio after network hiccups.
+                audioStartTime += (minStart - nextAudioTime);
+                startAt = minStart;
+            }
+            nextAudioTime = startAt + audioBuffer.duration;
+            activeAudioSources.add(src);
+            src.onended = () => {
+                activeAudioSources.delete(src);
+                try { src.disconnect(); } catch {}
+            };
+            src.start(startAt);
+        };
+
+        const flushPrebufferedAudio = () => {
+            if (!audioCtx || prebufferAudio.length === 0) return;
+            audioStartTime = audioCtx.currentTime + 0.05;
+            nextAudioTime = audioStartTime;
+            while (prebufferAudio.length > 0) {
+                scheduleAudioBuffer(prebufferAudio.shift());
+            }
+        };
+
+        const getPlaybackClockUs = () => {
+            if (!playbackStarted) return 0;
+            if (hasAudio && audioCtx) {
+                return Math.max(0, (audioCtx.currentTime - audioStartTime) * 1e6);
+            }
+            const now = paused ? pauseStartPerfMs : performance.now();
+            return Math.max(0, (now - videoStartPerfMs - totalPausedPerfMs) * 1000);
+        };
+
+        const feedLoopIterationBuffers = () => {
+            if (!isLooping || !loopReady || segStopped || stopped) return;
+
+            if (playbackStarted && hasAudio && audioCtx && loopAudioBuffers.length > 0) {
+                while (nextAudioTime < audioCtx.currentTime + 1.5) {
+                    for (let i = 0; i < loopAudioBuffers.length; i++) {
+                        scheduleAudioBuffer(loopAudioBuffers[i]);
+                    }
                 }
-                try { frame.close(); } catch {}
             }
 
-            const audioDone = !hasAudio || !audioCtx || audioCtx.currentTime >= nextAudioTime - 0.025;
-            if (streamEnded && decoderFlushed && frameQueue.length === 0 && audioDone) {
-                stop({ skipped: false });
+            if (videoConfigured && videoDecoder && videoDecoder.state === 'configured' && loopVideoPackets.length > 0) {
+                while ((frameQueue.length + (videoDecoder.decodeQueueSize || 0)) < 36) {
+                    const pkt = loopVideoPackets[nextLoopVideoIdx];
+                    const relTs = Math.max(0, pkt.timestampUs - (firstVideoPtsUs ?? 0));
+                    const clampedTs = Math.min(relTs, Math.max(0, loopCycleDurationUs - 1));
+                    const loopTs = loopIteration * loopCycleDurationUs + clampedTs;
+                    try {
+                        videoDecoder.decode(new EncodedVideoChunk({
+                            type: pkt.isKey ? 'key' : 'delta',
+                            timestamp: loopTs,
+                            duration: pkt.durationUs,
+                            data: pkt.data
+                        }));
+                    } catch (err) {
+                        fatalError = err;
+                        finish({ action: 'aborted', skipped: false }, err);
+                        return;
+                    }
+                    nextLoopVideoIdx++;
+                    if (nextLoopVideoIdx >= loopVideoPackets.length) {
+                        nextLoopVideoIdx = 0;
+                        loopIteration++;
+                    }
+                }
+            }
+        };
+
+        const startPlaybackIfReady = () => {
+            if (playbackStarted || segStopped || stopped) return;
+            const enoughVideo = frameQueue.length >= 4 || (streamEnded && frameQueue.length > 0);
+            const enoughAudio = !hasAudio || prebufferAudio.length >= 2 || streamEnded;
+            if (!enoughVideo || !enoughAudio) return;
+
+            playbackStarted = true;
+            if (hasAudio && audioCtx) {
+                if (!paused && audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+                flushPrebufferedAudio();
+            } else {
+                videoStartPerfMs = performance.now();
+                if (paused) pauseStartPerfMs = videoStartPerfMs;
+            }
+            if (isLooping) {
+                showTouchPrompt();
+            }
+            rafId = requestAnimationFrame(renderLoop);
+        };
+
+        const renderLoop = () => {
+            if (segStopped || stopped) return;
+
+            if (!paused) {
+                if (isLooping && loopReady) {
+                    feedLoopIterationBuffers();
+                    if (segStopped || stopped) return;
+                }
+
+                const clockUs = getPlaybackClockUs();
+
+                // Drop frames we've fallen behind on, keeping the latest frame <= clockUs.
+                while (frameQueue.length > 1 && frameQueue[1].timestamp <= clockUs) {
+                    const dropped = frameQueue.shift();
+                    try { dropped.close(); } catch {}
+                }
+
+                if (frameQueue.length > 0 && frameQueue[0].timestamp <= clockUs) {
+                    const frame = frameQueue.shift();
+                    const dw = frame.displayWidth || frame.codedWidth || 1280;
+                    const dh = frame.displayHeight || frame.codedHeight || 720;
+                    if (canvas.width !== dw || canvas.height !== dh) {
+                        canvas.width = dw;
+                        canvas.height = dh;
+                    }
+                    if (ctx2d) {
+                        ctx2d.drawImage(frame, 0, 0, canvas.width, canvas.height);
+                    }
+                    try { frame.close(); } catch {}
+                }
+
+                if (!isLooping) {
+                    const audioDone = !hasAudio || !audioCtx || audioCtx.currentTime >= nextAudioTime - 0.025;
+                    if (streamEnded && decoderFlushed && frameQueue.length === 0 && audioDone) {
+                        finish({
+                            action: segIndex + 1 < playlist.length ? 'next' : 'done',
+                            skipped: false
+                        });
+                        return;
+                    }
+                }
+            }
+
+            rafId = requestAnimationFrame(renderLoop);
+        };
+
+        const submitEncodedPacket = (pkt) => {
+            if (segStopped || stopped || !videoDecoder || videoDecoder.state === 'closed') return;
+            if (!seenKeyframe) {
+                if (!pkt.isKey) return;
+                seenKeyframe = true;
+            }
+            if (isLooping) {
+                if (firstVideoPtsUs === null) firstVideoPtsUs = pkt.timestampUs;
+                const endUs = (pkt.timestampUs - firstVideoPtsUs) + (pkt.durationUs || 0);
+                if (endUs > lastVideoEndUs) lastVideoEndUs = endUs;
+                loopVideoPackets.push(pkt);
+            }
+            const relTs = isLooping ? Math.max(0, pkt.timestampUs - (firstVideoPtsUs ?? pkt.timestampUs)) : pkt.timestampUs;
+            try {
+                videoDecoder.decode(new EncodedVideoChunk({
+                    type: pkt.isKey ? 'key' : 'delta',
+                    timestamp: relTs,
+                    duration: pkt.durationUs,
+                    data: pkt.data
+                }));
+            } catch (err) {
+                fatalError = err;
+                finish({ action: 'aborted', skipped: false }, err);
+            }
+        };
+
+        const handleVideoPacket = (pkt, videoInfo) => {
+            if (segStopped || stopped) return;
+            if (videoConfigured) {
+                submitEncodedPacket(pkt);
                 return;
             }
-        }
+            pendingVideoPackets.push(pkt);
+            if (!videoConfigPromise) {
+                const width = videoInfo?.width || 1920;
+                const height = videoInfo?.height || 1080;
+                videoConfigPromise = (async () => {
+                    const cfg = pkt.codecFamily === 'h264'
+                        ? await resolveH264CodecConfig(pkt.codecString, width, height)
+                        : await resolveVp9CodecConfig(pkt.profile, width, height);
+                    if (segStopped || stopped) return;
 
-        rafId = requestAnimationFrame(renderLoop);
-    };
-
-    const submitEncodedPacket = (pkt) => {
-        if (stopped || !videoDecoder || videoDecoder.state === 'closed') return;
-        if (!seenKeyframe) {
-            if (!pkt.isKey) return;
-            seenKeyframe = true;
-        }
-        try {
-            videoDecoder.decode(new EncodedVideoChunk({
-                type: pkt.isKey ? 'key' : 'delta',
-                timestamp: pkt.timestampUs,
-                duration: pkt.durationUs,
-                data: pkt.data
-            }));
-        } catch (err) {
-            fatalError = err;
-            stop({ error: err });
-        }
-    };
-
-    const handleVideoPacket = (pkt, videoInfo) => {
-        if (stopped) return;
-        if (videoConfigured) {
-            submitEncodedPacket(pkt);
-            return;
-        }
-        pendingVideoPackets.push(pkt);
-        if (!videoConfigPromise) {
-            const width = videoInfo?.width || 1920;
-            const height = videoInfo?.height || 1080;
-            videoConfigPromise = (async () => {
-                const cfg = pkt.codecFamily === 'h264'
-                    ? await resolveH264CodecConfig(pkt.codecString, width, height)
-                    : await resolveVp9CodecConfig(pkt.profile, width, height);
-                if (stopped) return;
-
-                videoDecoder = new VideoDecoder({
-                    output: (frame) => {
-                        if (stopped) {
-                            try { frame.close(); } catch {}
-                            return;
+                    videoDecoder = new VideoDecoder({
+                        output: (frame) => {
+                            if (segStopped || stopped) {
+                                try { frame.close(); } catch {}
+                                return;
+                            }
+                            frameQueue.push(frame);
+                            startPlaybackIfReady();
+                        },
+                        error: (err) => {
+                            if (!segStopped && !stopped) {
+                                fatalError = err;
+                                finish({ action: 'aborted', skipped: false }, err);
+                            }
                         }
-                        frameQueue.push(frame);
-                        startPlaybackIfReady();
-                    },
-                    error: (err) => {
-                        if (!stopped) {
-                            fatalError = err;
-                            stop({ error: err });
-                        }
+                    });
+                    videoDecoder.configure(cfg);
+                    videoConfigured = true;
+
+                    const queued = pendingVideoPackets;
+                    pendingVideoPackets = [];
+                    for (const item of queued) {
+                        submitEncodedPacket(item);
+                    }
+                })().catch((err) => {
+                    if (!segStopped && !stopped) {
+                        fatalError = err;
+                        finish({ action: 'aborted', skipped: false }, err);
                     }
                 });
-                videoDecoder.configure(cfg);
-                videoConfigured = true;
-
-                const queued = pendingVideoPackets;
-                pendingVideoPackets = [];
-                for (const item of queued) {
-                    submitEncodedPacket(item);
-                }
-            })().catch((err) => {
-                if (!stopped) {
-                    fatalError = err;
-                    stop({ error: err });
-                }
-            });
-        }
-    };
-
-    const waitForBackpressure = async () => {
-        while (!stopped && !signal.aborted) {
-            if (paused) {
-                await sleepAbortable(60, signal);
-                continue;
             }
-            if (!playbackStarted) {
+        };
+
+        const waitForBackpressure = async () => {
+            // For short @CUE loop clips, stream through quickly so loop buffers are complete before pass 0 ends.
+            if (isLooping) return;
+            while (!segStopped && !stopped && !segSignal.aborted) {
+                if (paused) {
+                    await sleepAbortable(60, segSignal);
+                    continue;
+                }
+                if (!playbackStarted) {
+                    break;
+                }
+                const videoAhead = frameQueue.length
+                    + (videoDecoder?.decodeQueueSize || 0)
+                    + Math.max(0, mpeg1ChunksSent - mpeg1FramesReceived);
+                const audioAheadSec = (hasAudio && audioCtx)
+                    ? (nextAudioTime - audioCtx.currentTime)
+                    : 0;
+                const tooMuchVideo = videoAhead >= 56;
+                const tooMuchAudio = !hasAudio || audioAheadSec >= 2.5;
+                if (tooMuchVideo && tooMuchAudio) {
+                    await sleepAbortable(40, segSignal);
+                    continue;
+                }
+                // Also bound memory if one track races far ahead on an unusual mux.
+                if (audioAheadSec >= 6.0 || videoAhead >= 160) {
+                    await sleepAbortable(40, segSignal);
+                    continue;
+                }
                 break;
             }
-            const videoAhead = frameQueue.length + (videoDecoder?.decodeQueueSize || 0);
-            const audioAheadSec = (hasAudio && audioCtx)
-                ? (nextAudioTime - audioCtx.currentTime)
-                : 0;
-            const tooMuchVideo = videoAhead >= 56;
-            const tooMuchAudio = !hasAudio || audioAheadSec >= 2.5;
-            if (tooMuchVideo && tooMuchAudio) {
-                await sleepAbortable(40, signal);
-                continue;
-            }
-            // Also bound memory if one track races far ahead on an unusual mux.
-            if (audioAheadSec >= 6.0 || videoAhead >= 160) {
-                await sleepAbortable(40, signal);
-                continue;
-            }
-            break;
-        }
-    };
+        };
 
-    // Start streaming pipeline asynchronously.
+        (async () => {
+            try {
+                const opened = await openMovieByteSource(playlist[segIndex], segSignal);
+                if (waitFadePromise) await waitFadePromise;
+                if (segStopped || stopped || segSignal.aborted) return;
+
+                const demuxer = new UsmStreamDemuxer({
+                    key1: options.key1 ?? DEFAULT_CRI_KEY1,
+                    key2: options.key2 ?? DEFAULT_CRI_KEY2,
+                    encrypted: options.encrypted !== false
+                });
+
+                let videoFramer = null;
+                let audioDecoder = null;
+                let videoHeader = null;
+
+                demuxer.onCueDetected = () => {
+                    isLooping = true;
+                };
+
+                demuxer.onVideoHeader = (hdr) => {
+                    videoHeader = hdr;
+                };
+
+                demuxer.onAudioHeader = () => {
+                    hasAudio = true;
+                };
+
+                demuxer.onVideoData = (payload) => {
+                    if (segStopped || stopped) return;
+                    if (!videoFramer && !mpeg1Worker) {
+                        const isIvf = payload.byteLength >= 4
+                            && payload[0] === 0x44 && payload[1] === 0x4B
+                            && payload[2] === 0x49 && payload[3] === 0x46;
+                        const isMpeg1 = payload.byteLength >= 4
+                            && payload[0] === 0 && payload[1] === 0
+                            && payload[2] === 1 && payload[3] === 0xB3;
+                        const codecId = videoHeader?.mpeg_codec;
+                        if (isIvf || codecId === 9) {
+                            videoFramer = new IvfVp9Framer(
+                                (ivfHdr) => {
+                                    if (!videoHeader) {
+                                        videoHeader = { width: ivfHdr.width, height: ivfHdr.height };
+                                    }
+                                },
+                                (pkt) => handleVideoPacket(pkt, videoHeader)
+                            );
+                        } else if (codecId === 5 || (payload.byteLength >= 4 && payload[0] === 0 && payload[1] === 0 && payload[2] === 0 && payload[3] === 1)) {
+                            videoFramer = new AnnexBH264Framer(videoHeader, (pkt) => handleVideoPacket(pkt, videoHeader));
+                        } else if (codecId === 1 || isMpeg1) {
+                            mpeg1Worker = new Worker(new URL('./mpeg1-worker.js', import.meta.url), { type: 'module' });
+                            mpeg1Worker.onmessage = (ev) => {
+                                if (segStopped || stopped) return;
+                                const msg = ev.data;
+                                if (!msg) return;
+                                if (msg.type === 'frame') {
+                                    mpeg1FramesReceived++;
+                                    try {
+                                        const vf = new VideoFrame(msg.i420, {
+                                            format: 'I420',
+                                            codedWidth: msg.width,
+                                            codedHeight: msg.height,
+                                            timestamp: msg.timestampUs,
+                                            duration: msg.durationUs
+                                        });
+                                        frameQueue.push(vf);
+                                        startPlaybackIfReady();
+                                    } catch (err) {
+                                        fatalError = err;
+                                        finish({ action: 'aborted', skipped: false }, err);
+                                    }
+                                } else if (msg.type === 'flushed') {
+                                    if (mpeg1FlushResolve) {
+                                        const r = mpeg1FlushResolve;
+                                        mpeg1FlushResolve = null;
+                                        r();
+                                    }
+                                } else if (msg.type === 'error') {
+                                    const err = new Error(msg.message || 'MPEG-1 decode error');
+                                    fatalError = err;
+                                    finish({ action: 'aborted', skipped: false }, err);
+                                }
+                            };
+                            mpeg1Worker.onerror = (ev) => {
+                                if (!segStopped && !stopped) {
+                                    const err = new Error(ev?.message || 'MPEG-1 worker error');
+                                    fatalError = err;
+                                    finish({ action: 'aborted', skipped: false }, err);
+                                }
+                            };
+                            mpeg1Worker.postMessage({ type: 'init', videoInfo: videoHeader || {} });
+                        } else {
+                            throw new Error(`Unsupported USM video codec (${codecId ?? 'unknown'}).`);
+                        }
+                    }
+                    if (mpeg1Worker) {
+                        const copy = new Uint8Array(payload);
+                        mpeg1ChunksSent++;
+                        mpeg1Worker.postMessage({ type: 'chunk', payload: copy }, [copy.buffer]);
+                    } else {
+                        videoFramer.push(payload);
+                    }
+                };
+
+                demuxer.onAudioData = (payload) => {
+                    if (segStopped || stopped || !audioCtx) return;
+                    hasAudio = true;
+                    if (!audioDecoder) {
+                        audioDecoder = new AdxStreamDecoder((channelArrays, sampleRate) => {
+                            if (segStopped || stopped || !audioCtx || audioCtx.state === 'closed') return;
+                            const frames = channelArrays[0].length;
+                            if (frames === 0) return;
+                            const buf = audioCtx.createBuffer(channelArrays.length, frames, sampleRate);
+                            for (let c = 0; c < channelArrays.length; c++) {
+                                buf.copyToChannel(channelArrays[c], c);
+                            }
+                            if (isLooping) {
+                                loopAudioBuffers.push(buf);
+                                totalAudioDurationSec += buf.duration;
+                            }
+                            if (playbackStarted) {
+                                scheduleAudioBuffer(buf);
+                            } else {
+                                prebufferAudio.push(buf);
+                                startPlaybackIfReady();
+                            }
+                        });
+                    }
+                    audioDecoder.push(payload);
+                };
+
+                for await (const netChunk of iterateMovieByteChunks(opened, segSignal, waitForBackpressure)) {
+                    if (segStopped || stopped || segSignal.aborted) return;
+                    demuxer.push(netChunk);
+                }
+
+                if (segStopped || stopped || segSignal.aborted) return;
+                videoFramer?.flush();
+                audioDecoder?.flush();
+                streamEnded = true;
+
+                if (videoConfigPromise) {
+                    await videoConfigPromise;
+                }
+                if (segStopped || stopped || segSignal.aborted) return;
+
+                if (isLooping) {
+                    if (loopVideoPackets.length === 0) {
+                        throw new Error('No playable video frames found in USM movie.');
+                    }
+                    loopCycleDurationUs = (hasAudio && totalAudioDurationSec > 0)
+                        ? Math.max(1000, Math.round(totalAudioDurationSec * 1e6))
+                        : Math.max(1000, lastVideoEndUs);
+                    loopReady = true;
+                    if (!playbackStarted) {
+                        // VideoDecoder decodes asynchronously; if frames haven't arrived yet,
+                        // output() will invoke startPlaybackIfReady() as soon as the first frames decode.
+                        startPlaybackIfReady();
+                    }
+                    if (!paused) {
+                        feedLoopIterationBuffers();
+                    }
+                } else {
+                    if (mpeg1Worker) {
+                        await new Promise((resolve) => {
+                            mpeg1FlushResolve = resolve;
+                            mpeg1Worker.postMessage({ type: 'flush' });
+                        });
+                        if (segStopped || stopped || segSignal.aborted) return;
+                    } else if (videoDecoder && videoDecoder.state === 'configured') {
+                        await videoDecoder.flush();
+                    }
+                    decoderFlushed = true;
+
+                    if (!playbackStarted) {
+                        if (frameQueue.length > 0) {
+                            startPlaybackIfReady();
+                        } else {
+                            throw new Error('No playable video frames found in USM movie.');
+                        }
+                    }
+                }
+            } catch (err) {
+                if (!segStopped && !stopped && !segSignal.aborted && !fatalError) {
+                    finish({ action: 'aborted', skipped: false }, err);
+                }
+            }
+        })();
+    });
+
+    // Run playlist sequentially on the shared canvas & AudioContext.
     (async () => {
         try {
             const fadePromise = fadeInMs > 0 ? sleepAbortable(fadeInMs, signal) : Promise.resolve();
-            const opened = await openMovieByteSource(moviePathOrUrl, signal);
-            await fadePromise;
-            if (stopped || signal.aborted) return;
-
-            const demuxer = new UsmStreamDemuxer({
-                key1: options.key1 ?? DEFAULT_CRI_KEY1,
-                key2: options.key2 ?? DEFAULT_CRI_KEY2,
-                encrypted: options.encrypted !== false
-            });
-
-            let videoFramer = null;
-            let audioDecoder = null;
-            let videoHeader = null;
-
-            demuxer.onVideoHeader = (hdr) => {
-                videoHeader = hdr;
-                if (hdr.disp_width && hdr.disp_height) {
-                    canvas.width = hdr.disp_width;
-                    canvas.height = hdr.disp_height;
-                }
-            };
-
-            demuxer.onAudioHeader = () => {
-                hasAudio = true;
-            };
-
-            demuxer.onVideoData = (payload) => {
-                if (stopped) return;
-                if (!videoFramer) {
-                    const isIvf = payload.byteLength >= 4
-                        && payload[0] === 0x44 && payload[1] === 0x4B
-                        && payload[2] === 0x49 && payload[3] === 0x46;
-                    const codecId = videoHeader?.mpeg_codec;
-                    if (isIvf || codecId === 9) {
-                        videoFramer = new IvfVp9Framer(
-                            (ivfHdr) => {
-                                if (!videoHeader) {
-                                    videoHeader = { width: ivfHdr.width, height: ivfHdr.height };
-                                }
-                            },
-                            (pkt) => handleVideoPacket(pkt, videoHeader)
-                        );
-                    } else if (codecId === 5 || (payload.byteLength >= 4 && payload[0] === 0 && payload[1] === 0 && payload[2] === 0 && payload[3] === 1)) {
-                        videoFramer = new AnnexBH264Framer(videoHeader, (pkt) => handleVideoPacket(pkt, videoHeader));
-                    } else {
-                        throw new Error(`Unsupported USM video codec (${codecId ?? 'unknown'}).`);
-                    }
-                }
-                videoFramer.push(payload);
-            };
-
-            demuxer.onAudioData = (payload) => {
-                if (stopped || !audioCtx) return;
-                hasAudio = true;
-                if (!audioDecoder) {
-                    audioDecoder = new AdxStreamDecoder((channelArrays, sampleRate) => {
-                        if (stopped || !audioCtx || audioCtx.state === 'closed') return;
-                        const frames = channelArrays[0].length;
-                        if (frames === 0) return;
-                        const buf = audioCtx.createBuffer(channelArrays.length, frames, sampleRate);
-                        for (let c = 0; c < channelArrays.length; c++) {
-                            buf.copyToChannel(channelArrays[c], c);
-                        }
-                        if (playbackStarted) {
-                            scheduleAudioBuffer(buf);
-                        } else {
-                            prebufferAudio.push(buf);
-                            startPlaybackIfReady();
-                        }
-                    });
-                }
-                audioDecoder.push(payload);
-            };
-
-            for await (const netChunk of iterateMovieByteChunks(opened, signal, waitForBackpressure)) {
+            for (let i = 0; i < playlist.length; i++) {
                 if (stopped || signal.aborted) return;
-                demuxer.push(netChunk);
-            }
-
-            if (stopped || signal.aborted) return;
-            videoFramer?.flush();
-            audioDecoder?.flush();
-            streamEnded = true;
-
-            if (videoConfigPromise) {
-                await videoConfigPromise;
-            }
-            if (stopped || signal.aborted) return;
-
-            if (videoDecoder && videoDecoder.state === 'configured') {
-                await videoDecoder.flush();
-            }
-            decoderFlushed = true;
-
-            if (!playbackStarted) {
-                if (frameQueue.length > 0) {
-                    startPlaybackIfReady();
-                } else {
-                    throw new Error('No playable video frames found in USM movie.');
+                try {
+                    const segRes = await runSegment(i, i === 0 ? fadePromise : null);
+                    if (stopped || signal.aborted) return;
+                    if (!segRes || segRes.action !== 'next') break;
+                } catch (err) {
+                    if (stopped || signal.aborted) return;
+                    if (i === 0) throw err;
+                    // Follow-up clip failed (e.g. missing remote _1.usm) — finish gracefully instead of erroring.
+                    console.warn('[usm-player] Follow-up segment failed, ending playback:', playlist[i], err);
+                    break;
                 }
+            }
+            if (!stopped) {
+                await stop({ skipped: false });
             }
         } catch (err) {
-            if (!stopped && !signal.aborted && !fatalError) {
+            if (!stopped && !signal.aborted) {
                 await stop({ error: err, fadeMs: 180 });
             }
         }

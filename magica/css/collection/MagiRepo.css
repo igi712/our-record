@@ -1,0 +1,251 @@
+/* magica/css/collection/MagiRepo.css — Archive -> Story -> MagiRepo (#/MagiRepo) */
+
+#MagiRepo {
+  width: 1024px;
+  height: 100%;
+  position: relative;
+  box-sizing: border-box;
+  pointer-events: auto;
+  opacity: 0;
+  font-family: 'Open Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+  font-weight: 600;
+}
+
+#MagiRepo.fadein {
+  animation: readyFadeIn 0.25s ease-in forwards;
+}
+
+#MagiRepo,
+#MagiRepo * {
+  box-sizing: border-box;
+}
+
+#MagiRepo #tabBtn {
+  width: 222px;
+  padding-top: 28px;
+  padding-bottom: 28px;
+  position: absolute;
+  top: 70px;
+  left: 32px;
+}
+
+#MagiRepo #tabBtn .common_tab.t_pink {
+  width: 176px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  isolation: isolate;
+}
+
+#MagiRepo #tabBtn .common_tab.t_pink li {
+  display: block;
+  min-width: 176px;
+  height: 60px;
+  padding: 0 10px;
+  position: relative;
+  font-size: 18px;
+  line-height: 60px;
+  text-align: center;
+  isolation: isolate;
+  cursor: pointer;
+  background: url("../../resource/image_web/common/btn/tab_pink_off_c.png") center top no-repeat;
+  background-size: calc(100% - 62px) 100%;
+  color: #ffffff;
+  text-shadow: -1px -1px 2px #ff5e7c, 1px -1px 2px #ff5e7c, -1px 1px 2px #ff5e7c, 1px 1px 2px #ff5e7c, -1px -1px 2px #ff5e7c, 1px -1px 2px #ff5e7c, -1px 1px 2px #ff5e7c, 1px 1px 2px #ff5e7c;
+}
+
+#MagiRepo #tabBtn .common_tab.t_pink li.touch {
+  transform: scale(0.95);
+  filter: brightness(120%);
+}
+
+#MagiRepo #tabBtn .common_tab.t_pink li:not(:last-child) {
+  margin-bottom: 14px;
+}
+
+#MagiRepo #tabBtn .common_tab.t_pink li:before,
+#MagiRepo #tabBtn .common_tab.t_pink li:after {
+  width: 32px;
+  height: 100%;
+  display: block;
+  position: absolute;
+  top: 0;
+  content: "";
+  z-index: -1;
+}
+
+#MagiRepo #tabBtn .common_tab.t_pink li:before {
+  background: url("../../resource/image_web/common/btn/tab_pink_off_l.png") left top no-repeat;
+  background-size: 100% 100%;
+  left: 0;
+}
+
+#MagiRepo #tabBtn .common_tab.t_pink li:after {
+  background: url("../../resource/image_web/common/btn/tab_pink_off_r.png") left top no-repeat;
+  background-size: 100% 100%;
+  right: 0;
+}
+
+#MagiRepo #tabBtn .common_tab.t_pink li span {
+  width: 100%;
+  display: inline-block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: #ffffff;
+  z-index: 2;
+}
+
+#MagiRepo #tabBtn .common_tab.t_pink li.current {
+  background: url("../../resource/image_web/common/btn/tab_pink_on_c.png") center top no-repeat;
+  background-size: calc(100% - 64px) 100%;
+  text-shadow: 0 0;
+}
+
+#MagiRepo #tabBtn .common_tab.t_pink li.current:before {
+  background: url("../../resource/image_web/common/btn/tab_pink_on_l.png") left top no-repeat;
+  background-size: 100% 100%;
+}
+
+#MagiRepo #tabBtn .common_tab.t_pink li.current:after {
+  background: url("../../resource/image_web/common/btn/tab_pink_on_r.png") left top no-repeat;
+  background-size: 100% 100%;
+}
+
+#MagiRepo #tabBtn .common_tab.t_pink li.current span {
+  color: #ff5e7c;
+}
+
+#MagiRepo #listWrap {
+  width: 716px;
+  height: calc(100% - 90px);
+  position: absolute;
+  top: 70px;
+  left: 276px;
+}
+
+#MagiRepo #listWrap .icon {
+  width: 160px;
+  height: 68px;
+  background: url("../../resource/image_web/page/collection/magirepo/common/header_chara.png") left top no-repeat;
+  display: block;
+  position: absolute;
+  top: -31px;
+  right: 60px;
+  z-index: 100;
+  pointer-events: none;
+}
+
+#MagiRepo #listWrap:after {
+  z-index: 10;
+}
+
+#MagiRepo #listWrap #listTitle {
+  width: 706px;
+  margin: 0;
+  padding: 0 20px;
+  background: url("../../resource/image_web/common/frame/frame_title.png") left top no-repeat;
+  background-size: 706px 32px;
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 32px;
+  border-radius: 10px 10px 0 0;
+  text-shadow: -1px -1px 2px #ff4f92, 1px -1px 2px #ff4f92, -1px 1px 2px #ff4f92, 1px 1px 2px #ff4f92, -1px -1px 2px #ff4f92, 1px -1px 2px #ff4f92, -1px 1px 2px #ff4f92, 1px 1px 2px #ff4f92;
+  z-index: 1;
+}
+
+#MagiRepo #listWrap #scrollOuter {
+  width: 659px;
+  height: calc(100% - 74px);
+  position: absolute;
+  top: 63px;
+  left: 46px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+#MagiRepo #listWrap #scrollOuter::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+#MagiRepo #listWrap #scrollOuter .scrollInner {
+  width: 100%;
+  height: auto;
+  min-height: 100%;
+  padding: 0 0 20px 0;
+  display: flex;
+  position: relative;
+  flex-wrap: wrap;
+  align-content: flex-start;
+}
+
+#MagiRepo #listWrap .repoBtn {
+  width: 94px;
+  height: 56px;
+  margin: 0 12px 16px 0;
+  padding-top: 14px;
+  background: url("../../resource/image_web/page/collection/magirepo/common/btn_story.png") left top no-repeat;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+#MagiRepo #listWrap .repoBtn.touch {
+  transform: scale(0.95);
+}
+
+#MagiRepo #listWrap .repoBtn .textBox {
+  margin-left: -2px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+#MagiRepo #listWrap .repoBtn .btnText {
+  width: 16px;
+  height: 23px;
+  background-size: 16px 23px !important;
+  display: block;
+}
+
+#MagiRepo #listWrap .repoBtn .btnText.head {
+  background: url("../../resource/image_web/page/collection/magirepo/common/num_sharp.png") left top no-repeat;
+}
+#MagiRepo #listWrap .repoBtn .btnText.num0 {
+  background: url("../../resource/image_web/page/collection/magirepo/common/num_0.png") left top no-repeat;
+}
+#MagiRepo #listWrap .repoBtn .btnText.num1 {
+  background: url("../../resource/image_web/page/collection/magirepo/common/num_1.png") left top no-repeat;
+}
+#MagiRepo #listWrap .repoBtn .btnText.num2 {
+  background: url("../../resource/image_web/page/collection/magirepo/common/num_2.png") left top no-repeat;
+}
+#MagiRepo #listWrap .repoBtn .btnText.num3 {
+  background: url("../../resource/image_web/page/collection/magirepo/common/num_3.png") left top no-repeat;
+}
+#MagiRepo #listWrap .repoBtn .btnText.num4 {
+  background: url("../../resource/image_web/page/collection/magirepo/common/num_4.png") left top no-repeat;
+}
+#MagiRepo #listWrap .repoBtn .btnText.num5 {
+  background: url("../../resource/image_web/page/collection/magirepo/common/num_5.png") left top no-repeat;
+}
+#MagiRepo #listWrap .repoBtn .btnText.num6 {
+  background: url("../../resource/image_web/page/collection/magirepo/common/num_6.png") left top no-repeat;
+}
+#MagiRepo #listWrap .repoBtn .btnText.num7 {
+  background: url("../../resource/image_web/page/collection/magirepo/common/num_7.png") left top no-repeat;
+}
+#MagiRepo #listWrap .repoBtn .btnText.num8 {
+  background: url("../../resource/image_web/page/collection/magirepo/common/num_8.png") left top no-repeat;
+}
+#MagiRepo #listWrap .repoBtn .btnText.num9 {
+  background: url("../../resource/image_web/page/collection/magirepo/common/num_9.png") left top no-repeat;
+}

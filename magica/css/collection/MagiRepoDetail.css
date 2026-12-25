@@ -1,0 +1,206 @@
+/* magica/css/collection/MagiRepoDetail.css — Archive -> MagiRepo comic reader (#/MagiRepoDetail) */
+
+#MagiRepoDetail {
+  width: 1024px;
+  height: 100%;
+  position: relative;
+  box-sizing: border-box;
+  pointer-events: auto;
+  opacity: 0;
+}
+
+#MagiRepoDetail.fadein {
+  animation: readyFadeIn 0.25s ease-in forwards;
+}
+
+#MagiRepoDetail,
+#MagiRepoDetail * {
+  box-sizing: border-box;
+}
+
+#MagiRepoDetail #number {
+  width: 78px;
+  height: 98px;
+  padding-top: 40px;
+  background: url("../../resource/image_web/page/collection/magirepo/common/bg_story.png") left top no-repeat;
+  display: flex;
+  position: absolute;
+  top: 0;
+  left: 214px;
+  flex-wrap: wrap;
+  justify-content: center;
+  z-index: 20;
+  pointer-events: none;
+}
+
+#MagiRepoDetail #number .tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+#MagiRepoDetail #number .numText {
+  width: 18px;
+  height: 26px;
+  margin-right: -1px;
+  display: block;
+}
+
+#MagiRepoDetail #number .numText.head {
+  background: url("../../resource/image_web/page/collection/magirepo/common/num_sharp.png") left top no-repeat;
+}
+#MagiRepoDetail #number .numText.num0 {
+  background: url("../../resource/image_web/page/collection/magirepo/common/num_0.png") left top no-repeat;
+}
+#MagiRepoDetail #number .numText.num1 {
+  background: url("../../resource/image_web/page/collection/magirepo/common/num_1.png") left top no-repeat;
+}
+#MagiRepoDetail #number .numText.num2 {
+  background: url("../../resource/image_web/page/collection/magirepo/common/num_2.png") left top no-repeat;
+}
+#MagiRepoDetail #number .numText.num3 {
+  background: url("../../resource/image_web/page/collection/magirepo/common/num_3.png") left top no-repeat;
+}
+#MagiRepoDetail #number .numText.num4 {
+  background: url("../../resource/image_web/page/collection/magirepo/common/num_4.png") left top no-repeat;
+}
+#MagiRepoDetail #number .numText.num5 {
+  background: url("../../resource/image_web/page/collection/magirepo/common/num_5.png") left top no-repeat;
+}
+#MagiRepoDetail #number .numText.num6 {
+  background: url("../../resource/image_web/page/collection/magirepo/common/num_6.png") left top no-repeat;
+}
+#MagiRepoDetail #number .numText.num7 {
+  background: url("../../resource/image_web/page/collection/magirepo/common/num_7.png") left top no-repeat;
+}
+#MagiRepoDetail #number .numText.num8 {
+  background: url("../../resource/image_web/page/collection/magirepo/common/num_8.png") left top no-repeat;
+}
+#MagiRepoDetail #number .numText.num9 {
+  background: url("../../resource/image_web/page/collection/magirepo/common/num_9.png") left top no-repeat;
+}
+
+#MagiRepoDetail .imgL,
+#MagiRepoDetail .imgR {
+  position: absolute;
+  bottom: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+#MagiRepoDetail .imgL {
+  left: 0;
+}
+
+#MagiRepoDetail .imgR {
+  right: 0;
+}
+
+#MagiRepoDetail .arrowR,
+#MagiRepoDetail .arrowL {
+  width: 76px;
+  height: 96px;
+  position: absolute;
+  top: calc(50% - 55px);
+  cursor: pointer;
+  z-index: 25;
+}
+
+#MagiRepoDetail .arrowR {
+  background: url("../../resource/image_web/page/collection/magirepo/common/btn_prev.png") left top no-repeat;
+  right: 213px;
+}
+
+#MagiRepoDetail .arrowL {
+  background: url("../../resource/image_web/page/collection/magirepo/common/btn_next.png") left top no-repeat;
+  left: 213px;
+}
+
+#MagiRepoDetail .arrowR.touch,
+#MagiRepoDetail .arrowL.touch {
+  transform: scale(0.95);
+}
+
+#MagiRepoDetail #imgWrap #mainImg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+#MagiRepoDetail #imgWrap.zoom {
+  width: 1024px;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1000000;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+#MagiRepoDetail #imgWrap.zoom::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+#MagiRepoDetail #imgWrap.zoom .inner {
+  width: 100%;
+  height: auto;
+  min-height: 100%;
+}
+
+#MagiRepoDetail #imgWrap.zoom #mainImg {
+  width: 100%;
+  height: auto;
+}
+
+#MagiRepoDetail #imgWrap.zoom .loading {
+  display: none;
+}
+
+#MagiRepoDetail #imgWrap.thumb {
+  width: 405px;
+  height: 576px;
+  position: absolute;
+  top: calc(50% - 288px);
+  left: 310px;
+  z-index: 15;
+}
+
+#MagiRepoDetail #imgWrap.thumb .inner {
+  width: 100%;
+  height: 100%;
+}
+
+#MagiRepoDetail #imgWrap.thumb #mainImg {
+  object-fit: contain;
+}
+
+#MagiRepoDetail #imgWrap.thumb.hide #mainImg {
+  opacity: 0;
+}
+
+#MagiRepoDetail #imgWrap.thumb.hide .loading {
+  width: 112px;
+  height: 66px;
+  background: url("../../resource/image_web/page/collection/magirepo/common/loading.png") left top no-repeat;
+  position: absolute;
+  top: calc(50% - 33px);
+  left: calc(50% - 56px);
+  z-index: 30;
+}
+
+#MagiRepoDetail #imgWrap.thumb.show #mainImg {
+  opacity: 1;
+}
+
+#MagiRepoDetail #imgWrap.thumb.show .loading {
+  display: none;
+}

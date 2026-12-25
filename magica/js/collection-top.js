@@ -15,6 +15,7 @@ import {
     getActiveModelEntries,
     setModelFadeAlpha,
     fadeModelTo,
+    cancelModelFades,
     stopVoice
 } from './engine/l2d-stage.js';
 
@@ -86,7 +87,7 @@ export function resetCollectionTop() {
     }
 }
 
-export async function enterCollectionTop({ onBeforeReveal, hadLive2d = false } = {}) {
+export async function enterCollectionTop({ onReadyChrome, onBeforeReveal, hadLive2d = false } = {}) {
     collectionTopActive = true;
     const token = ++collectionTopRequestToken;
 
@@ -113,6 +114,9 @@ export async function enterCollectionTop({ onBeforeReveal, hadLive2d = false } =
 
     document.body.classList.remove('connecting');
     clearStageModels();
+    if (typeof onReadyChrome === 'function') {
+        onReadyChrome();
+    }
     await changeBg(ARCHIVE_BG, { visible: true, autoplay: true, crossfadeMs: 160, waitForCrossfade: true }).catch((e) =>
         console.warn('[collection-top] BG load error:', e)
     );
@@ -150,9 +154,11 @@ export async function enterCollectionTop({ onBeforeReveal, hadLive2d = false } =
             return;
         }
 
+        cancelModelFades();
         getActiveModelEntries().forEach((m) => {
-            m.visible = true;
+            if (!m || m.destroyed) return;
             setModelFadeAlpha(m, 0);
+            m.visible = true;
             fadeModelTo(m, 250, 1);
         });
     } catch (e) {

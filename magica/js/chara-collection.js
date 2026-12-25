@@ -4,10 +4,13 @@ import { state } from './viewer/model.js';
 import { repoUrl, magicaUrl } from './paths.js';
 import { changeBg, preloadBg, setBgPortrait, setBgWebcamVideo } from './engine/bg.js';
 import { startBgm } from './engine/audio.js';
+import { markDragScroll, isDragScrollActive } from './engine/common-events.js';
+import { loadCharaDetailCatalog, resolveImageNativeBase } from './chara-detail-view.js';
 import {
     setStageContext,
     setStageXOffset,
     applySubtitlePlacement,
+    stopVoice,
     clearStageModels
 } from './engine/l2d-stage.js';
 
@@ -115,41 +118,50 @@ function resolveFrameAssetUrl(filename) {
     return magicaUrl(`resource/image_native/card/frame/${filename}`);
 }
 
-let cardIntersectionObserver = null;
+let visibleIconsRaf = 0;
 
-function setupCardIntersectionObserver(scrollContainer) {
-    if (cardIntersectionObserver) {
-        cardIntersectionObserver.disconnect();
-    }
+function loadVisibleCardIcons() {
+    const scrollContainer = document.getElementById('charaHiddenWrap');
+    const wrapInner = document.getElementById('charaWrapInner');
+    if (!scrollContainer || !wrapInner) return;
 
-    cardIntersectionObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const cardRow = entry.target;
-                if (cardRow.getAttribute('data-loaded') === 'true') {
-                    observer.unobserve(cardRow);
-                    return;
-                }
-                cardRow.setAttribute('data-loaded', 'true');
-                observer.unobserve(cardRow);
+    const rootRect = scrollContainer.getBoundingClientRect();
+    if (rootRect.height <= 0 || rootRect.width <= 0) return;
 
-                const loadIconsFn = cardRow._loadIcons;
-                if (typeof loadIconsFn === 'function') {
-                    loadIconsFn();
-                    delete cardRow._loadIcons;
-                }
+    const scale = window.cameraContainer?.scale?.x || 1;
+    const margin = 350 * scale;
+    const minTop = rootRect.top - margin;
+    const maxBottom = rootRect.bottom + margin;
+
+    const rows = wrapInner.children;
+    for (let i = 0; i < rows.length; i++) {
+        const cardRow = rows[i];
+        if (cardRow.getAttribute('data-loaded') === 'true') continue;
+        const rect = cardRow.getBoundingClientRect();
+        // Rows hidden by attribute tab or search filter have 0x0 rects
+        if (rect.height <= 0 && rect.width <= 0) continue;
+        if (rect.bottom >= minTop && rect.top <= maxBottom) {
+            cardRow.setAttribute('data-loaded', 'true');
+            const loadIconsFn = cardRow._loadIcons;
+            if (typeof loadIconsFn === 'function') {
+                delete cardRow._loadIcons;
+                loadIconsFn();
             }
-        });
-    }, {
-        root: scrollContainer || document.getElementById('charaHiddenWrap'),
-        rootMargin: '250px 0px 250px 0px',
-        threshold: 0
+        }
+    }
+}
+
+function scheduleVisibleCardIconsLoad() {
+    if (visibleIconsRaf) return;
+    visibleIconsRaf = requestAnimationFrame(() => {
+        visibleIconsRaf = 0;
+        loadVisibleCardIcons();
     });
 }
 
-function appendCardIconIfValid(iconWrap, chara, charaId, rank, rawAtt, upperAtt) {
-    const cardId = `${charaId}${rank}`;
-    const url = resolveCardIconUrl(cardId);
+function appendCardIconIfValid(iconWrap, chara, cardId, rank, rawAtt, upperAtt, imgBase) {
+    const localUrl = resolveCardIconUrl(cardId);
+    const fallbackUrl = imgBase ? `${imgBase}/card/image/card_${cardId}_f.png` : '';
 
     const img = new Image();
     img.alt = chara.name;
@@ -180,6 +192,7 @@ function appendCardIconIfValid(iconWrap, chara, charaId, rank, rawAtt, upperAtt)
     userIcon.appendChild(iconBg);
 
     let appended = false;
+    let triedFallback = false;
     const show = () => {
         if (appended) return;
         appended = true;
@@ -199,11 +212,16 @@ function appendCardIconIfValid(iconWrap, chara, charaId, rank, rawAtt, upperAtt)
         show();
     };
     img.onerror = () => {
+        if (!triedFallback && fallbackUrl && img.src !== fallbackUrl) {
+            triedFallback = true;
+            img.src = fallbackUrl;
+            return;
+        }
         img.onload = null;
         img.onerror = null;
         // Do not add to DOM if rank icon image 404s
     };
-    img.src = url;
+    img.src = localUrl;
 
     if (img.complete && img.naturalWidth !== 0) {
         show();
@@ -244,44 +262,105 @@ export function applySearchFilter() {
             row.classList.add('search-hidden');
         }
     });
+    scheduleVisibleCardIconsLoad();
 }
 
-export async function renderCharaCollectionGrid() {
+function resetCollectionScrollToTop() {
+    lastCollectionScrollTop = 0;
+    const scrollContainer = document.getElementById('charaHiddenWrap');
+    if (scrollContainer) {
+        scrollContainer.scrollTop = 0;
+    }
+}
+
+function resetCollectionFilters() {
+    const tabBtns = document.querySelectorAll('#CharaCollection #tabArea .tabBtns li');
+    tabBtns.forEach(b => b.classList.toggle('current', (b.getAttribute('data-att') || '').toUpperCase() === 'ALL'));
+    const charaWrap = document.getElementById('charaWrap');
+    if (charaWrap) charaWrap.className = 'all commonFrame2';
+    const searchInput = document.getElementById('charaSearchInput');
+    if (searchInput) searchInput.value = '';
+    resetCollectionScrollToTop();
+}
+
+function setupCollectionDragScroll(scrollEl) {
+    if (!scrollEl || scrollEl.getAttribute('data-has-drag-scroll')) return;
+    scrollEl.setAttribute('data-has-drag-scroll', 'true');
+
+    let dragging = false;
+    let moved = false;
+    let startY = 0;
+    let startTop = 0;
+
+    scrollEl.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        dragging = true;
+        moved = false;
+        startY = e.clientY;
+        startTop = scrollEl.scrollTop;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const scale = window.cameraContainer?.scale?.x || 1;
+        const dy = (e.clientY - startY) / scale;
+        if (!moved && Math.abs(dy) > 6) {
+            moved = true;
+            markDragScroll();
+        }
+        if (moved) {
+            scrollEl.scrollTop = startTop - dy;
+        }
+    });
+
+    const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        if (moved) markDragScroll();
+    };
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+}
+
+export async function renderCharaCollectionGrid(expectedToken = null) {
     const wrapInner = document.getElementById('charaWrapInner');
     if (!wrapInner) return;
 
     const scrollContainer = document.getElementById('charaHiddenWrap');
-    setupCardIntersectionObserver(scrollContainer);
+    setupCollectionDragScroll(scrollContainer);
 
     if (scrollContainer && !scrollContainer.getAttribute('data-has-scroll-listener')) {
         scrollContainer.setAttribute('data-has-scroll-listener', 'true');
         scrollContainer.addEventListener('scroll', () => {
             lastCollectionScrollTop = scrollContainer.scrollTop;
-        });
+            scheduleVisibleCardIconsLoad();
+        }, { passive: true });
+        window.addEventListener('mrv2:viewportChange', scheduleVisibleCardIconsLoad);
+        window.addEventListener('resize', scheduleVisibleCardIconsLoad);
     }
 
-    await loadCharaAttributes();
-    if (!state.charaListData || state.charaListData.length === 0) {
-        await fetchCharacterCatalog();
-    }
+    const [, detailCatalog, imgBase] = await Promise.all([
+        loadCharaAttributes(),
+        loadCharaDetailCatalog().catch(() => ({})),
+        resolveImageNativeBase().catch(() => ''),
+        (!state.charaListData || state.charaListData.length === 0) ? fetchCharacterCatalog() : Promise.resolve()
+    ]);
+    if (expectedToken !== null && expectedToken !== collectionRequestToken) return;
 
+    const hasDetailCatalog = Boolean(detailCatalog && Object.keys(detailCatalog).length > 0);
     setupTabAreaListeners();
     setupSearchFilter();
 
-    if (wrapInner.children.length > 0) {
-        if (cardIntersectionObserver) {
-            Array.from(wrapInner.children).forEach(cardRow => {
-                if (cardRow.getAttribute('data-loaded') !== 'true') {
-                    cardIntersectionObserver.observe(cardRow);
-                }
-            });
-        }
+    if (wrapInner.children.length > 0 && (wrapInner.dataset.hasCatalog === 'true' || !hasDetailCatalog)) {
         applySearchFilter();
         restoreCollectionScrollPosition();
+        loadVisibleCardIcons();
+        scheduleVisibleCardIconsLoad();
         return;
     }
 
     wrapInner.innerHTML = '';
+    wrapInner.dataset.hasCatalog = hasDetailCatalog ? 'true' : 'false';
 
     const charaList = (state.charaListData || []).filter(c => !state.missingCharIds?.has(Number(c.id)));
     charaList.forEach(chara => {
@@ -320,44 +399,40 @@ export async function renderCharaCollectionGrid() {
         nameWrap.appendChild(nameP);
         nameWrap.appendChild(kanaP);
 
-        // Build Card Icons Wrap
+        // Build Card Icons Wrap using exact card entries from charaDetailCatalog (avoids nonexistent rank 404 probes)
         const iconWrap = document.createElement('div');
         iconWrap.className = 'charaIconWrap';
 
-        // Determine valid card ranks for this character
-        let validRanks = [];
-        if (Array.isArray(chara.cardList) && chara.cardList.length > 0) {
-            validRanks = chara.cardList.map(item => {
+        const detailEntry = detailCatalog?.[String(Number(charaId))];
+        let cardEntries = [];
+        if (Array.isArray(detailEntry?.cards) && detailEntry.cards.length > 0) {
+            cardEntries = detailEntry.cards.map(c => ({
+                cardId: c.cardId,
+                rank: c.rankNum || Number(String(c.rank).split('_')[1]) || Number(String(c.cardId).slice(-1))
+            }));
+        } else if (Array.isArray(chara.cardList) && chara.cardList.length > 0) {
+            cardEntries = chara.cardList.map(item => {
                 if (!item) return null;
-                if (item.card && item.card.rank) {
-                    const match = String(item.card.rank).match(/\d+/);
-                    return match ? Number(match[0]) : null;
-                }
-                if (item.cardId) {
-                    return Number(String(item.cardId).slice(-1));
-                }
-                return null;
+                const r = item.card?.rank
+                    ? Number(String(item.card.rank).match(/\d+/)?.[0])
+                    : (item.cardId ? Number(String(item.cardId).slice(-1)) : null);
+                return r ? { cardId: item.cardId || `${charaId}${r}`, rank: r } : null;
             }).filter(Boolean);
-        }
-
-        if (validRanks.length === 0) {
-            const startRank = chara.initialRank || (Number(charaId) >= 1002 && Number(charaId) <= 1005 ? 2 : 1);
-            const endRank = chara.maxRank || 5;
-            for (let r = startRank; r <= endRank; r++) {
-                validRanks.push(r);
-            }
+        } else if (chara.defaultCardId) {
+            const r = Number(String(chara.defaultCardId).slice(-1)) || 4;
+            cardEntries = [{ cardId: chara.defaultCardId, rank: r }];
         }
 
         const loadIcons = () => {
-            validRanks.forEach(rank => {
-                appendCardIconIfValid(iconWrap, chara, charaId, rank, rawAtt, upperAtt);
+            cardEntries.forEach(({ cardId, rank }) => {
+                appendCardIconIfValid(iconWrap, chara, cardId, rank, rawAtt, upperAtt, imgBase);
             });
         };
 
-        if ('IntersectionObserver' in window && scrollContainer) {
+        if (scrollContainer) {
             cardRow._loadIcons = loadIcons;
-            cardIntersectionObserver.observe(cardRow);
         } else {
+            cardRow.setAttribute('data-loaded', 'true');
             loadIcons();
         }
 
@@ -366,6 +441,7 @@ export async function renderCharaCollectionGrid() {
 
         // Click event on card row navigates to CharaCollectionDetail
         cardRow.addEventListener('click', () => {
+            if (isDragScrollActive()) return;
             saveCollectionScrollPosition();
             window.location.hash = `#/CharaCollectionDetail?id=${charaId}`;
         });
@@ -375,6 +451,8 @@ export async function renderCharaCollectionGrid() {
 
     applySearchFilter();
     restoreCollectionScrollPosition();
+    loadVisibleCardIcons();
+    scheduleVisibleCardIconsLoad();
 }
 
 function setupTabAreaListeners() {
@@ -387,11 +465,16 @@ function setupTabAreaListeners() {
         btn.setAttribute('data-has-listener', 'true');
         btn.addEventListener('click', (e) => {
             e.preventDefault();
+            if (isDragScrollActive()) return;
             tabBtns.forEach(b => b.classList.remove('current'));
             btn.classList.add('current');
 
             const att = (btn.getAttribute('data-att') || 'ALL').toLowerCase();
-            charaWrap.className = `commonFrame2 ${att}`;
+            charaWrap.className = `${att} commonFrame2`;
+            resetCollectionScrollToTop();
+            stopVoice();
+            loadVisibleCardIcons();
+            scheduleVisibleCardIconsLoad();
         });
     });
 }
@@ -403,6 +486,7 @@ function setupSearchFilter() {
     searchInput.setAttribute('data-has-listener', 'true');
     searchInput.addEventListener('input', () => {
         applySearchFilter();
+        resetCollectionScrollToTop();
     });
 }
 
@@ -423,6 +507,8 @@ export async function enterCharaCollection({ onBeforeReveal, hadLive2d = false, 
             ),
             startBgm(COLLECTION_BGM, { autoplay: true }).catch((e) => console.warn('[chara-collection] bgm error:', e)),
             loadCharaAttributes(),
+            loadCharaDetailCatalog().catch(() => ({})),
+            resolveImageNativeBase().catch(() => ''),
             (!state.charaListData || state.charaListData.length === 0) ? fetchCharacterCatalog() : Promise.resolve()
         ]);
         if (token !== collectionRequestToken) return;
@@ -431,6 +517,8 @@ export async function enterCharaCollection({ onBeforeReveal, hadLive2d = false, 
             preloadBg(COLLECTION_BG).catch((e) => console.warn('[chara-collection] background preload error:', e)),
             startBgm(COLLECTION_BGM, { autoplay: true }).catch((e) => console.warn('[chara-collection] bgm error:', e)),
             loadCharaAttributes(),
+            loadCharaDetailCatalog().catch(() => ({})),
+            resolveImageNativeBase().catch(() => ''),
             (!state.charaListData || state.charaListData.length === 0) ? fetchCharacterCatalog() : Promise.resolve()
         ]);
 
@@ -479,6 +567,8 @@ export async function enterCharaCollection({ onBeforeReveal, hadLive2d = false, 
             preloadBg(COLLECTION_BG).catch((e) => console.warn('[chara-collection] background preload error:', e)),
             startBgm(COLLECTION_BGM, { autoplay: true }).catch((e) => console.warn('[chara-collection] bgm error:', e)),
             loadCharaAttributes(),
+            loadCharaDetailCatalog().catch(() => ({})),
+            resolveImageNativeBase().catch(() => ''),
             (!state.charaListData || state.charaListData.length === 0) ? fetchCharacterCatalog() : Promise.resolve()
         ]);
         if (token !== collectionRequestToken) return;
@@ -512,11 +602,17 @@ export async function enterCharaCollection({ onBeforeReveal, hadLive2d = false, 
     document.body.classList.remove('connecting');
     const root = document.getElementById('CharaCollection');
     root?.classList.remove('fadein');
+    if (!fromDetail) {
+        resetCollectionFilters();
+    }
     if (typeof onBeforeReveal === 'function') {
         onBeforeReveal();
     }
-    await renderCharaCollectionGrid();
+    await renderCharaCollectionGrid(token);
     if (token !== collectionRequestToken) return;
+    restoreCollectionScrollPosition();
+    loadVisibleCardIcons();
+    scheduleVisibleCardIconsLoad();
     if (root) {
         void root.offsetWidth;
         root.classList.add('fadein');

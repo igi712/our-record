@@ -527,7 +527,11 @@ function buildWearRows() {
     syncMyPageOutfitUI();
 }
 
+let wearChromeHidden = false;
+
 function setWearWrapChrome(hidden) {
+    if (!hidden && !wearChromeHidden) return;
+    wearChromeHidden = Boolean(hidden);
     ['globalMenu', 'sideMenu'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.style.display = hidden ? 'none' : '';

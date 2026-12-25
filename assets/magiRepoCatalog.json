@@ -1,0 +1,2389 @@
+{
+  "part1": [
+    {
+      "part": 1,
+      "number": 1,
+      "imagePath": "/part1/magirepo_01_001.png",
+      "textNumber": "01"
+    },
+    {
+      "part": 1,
+      "number": 2,
+      "imagePath": "/part1/magirepo_01_002.png",
+      "textNumber": "02"
+    },
+    {
+      "part": 1,
+      "number": 3,
+      "imagePath": "/part1/magirepo_01_003.png",
+      "textNumber": "03"
+    },
+    {
+      "part": 1,
+      "number": 4,
+      "imagePath": "/part1/magirepo_01_004.png",
+      "textNumber": "04"
+    },
+    {
+      "part": 1,
+      "number": 5,
+      "imagePath": "/part1/magirepo_01_005.png",
+      "textNumber": "05"
+    },
+    {
+      "part": 1,
+      "number": 6,
+      "imagePath": "/part1/magirepo_01_006.png",
+      "textNumber": "06"
+    },
+    {
+      "part": 1,
+      "number": 7,
+      "imagePath": "/part1/magirepo_01_007.png",
+      "textNumber": "07"
+    },
+    {
+      "part": 1,
+      "number": 8,
+      "imagePath": "/part1/magirepo_01_008.png",
+      "textNumber": "08"
+    },
+    {
+      "part": 1,
+      "number": 9,
+      "imagePath": "/part1/magirepo_01_009.png",
+      "textNumber": "09"
+    },
+    {
+      "part": 1,
+      "number": 10,
+      "imagePath": "/part1/magirepo_01_010.png",
+      "textNumber": "10"
+    },
+    {
+      "part": 1,
+      "number": 11,
+      "imagePath": "/part1/magirepo_01_011.png",
+      "textNumber": "11"
+    },
+    {
+      "part": 1,
+      "number": 12,
+      "imagePath": "/part1/magirepo_01_012.png",
+      "textNumber": "12"
+    },
+    {
+      "part": 1,
+      "number": 13,
+      "imagePath": "/part1/magirepo_01_013.png",
+      "textNumber": "13"
+    },
+    {
+      "part": 1,
+      "number": 14,
+      "imagePath": "/part1/magirepo_01_014.png",
+      "textNumber": "14"
+    },
+    {
+      "part": 1,
+      "number": 15,
+      "imagePath": "/part1/magirepo_01_015.png",
+      "textNumber": "15"
+    },
+    {
+      "part": 1,
+      "number": 16,
+      "imagePath": "/part1/magirepo_01_016.png",
+      "textNumber": "16"
+    },
+    {
+      "part": 1,
+      "number": 17,
+      "imagePath": "/part1/magirepo_01_017.png",
+      "textNumber": "17"
+    },
+    {
+      "part": 1,
+      "number": 18,
+      "imagePath": "/part1/magirepo_01_018.png",
+      "textNumber": "18"
+    },
+    {
+      "part": 1,
+      "number": 19,
+      "imagePath": "/part1/magirepo_01_019.png",
+      "textNumber": "19"
+    },
+    {
+      "part": 1,
+      "number": 20,
+      "imagePath": "/part1/magirepo_01_020.png",
+      "textNumber": "20"
+    },
+    {
+      "part": 1,
+      "number": 21,
+      "imagePath": "/part1/magirepo_01_021.png",
+      "textNumber": "21"
+    },
+    {
+      "part": 1,
+      "number": 22,
+      "imagePath": "/part1/magirepo_01_022.png",
+      "textNumber": "22"
+    },
+    {
+      "part": 1,
+      "number": 23,
+      "imagePath": "/part1/magirepo_01_023.png",
+      "textNumber": "23"
+    },
+    {
+      "part": 1,
+      "number": 24,
+      "imagePath": "/part1/magirepo_01_024.png",
+      "textNumber": "24"
+    },
+    {
+      "part": 1,
+      "number": 25,
+      "imagePath": "/part1/magirepo_01_025.png",
+      "textNumber": "25"
+    },
+    {
+      "part": 1,
+      "number": 26,
+      "imagePath": "/part1/magirepo_01_026.png",
+      "textNumber": "26"
+    },
+    {
+      "part": 1,
+      "number": 27,
+      "imagePath": "/part1/magirepo_01_027.png",
+      "textNumber": "27"
+    },
+    {
+      "part": 1,
+      "number": 28,
+      "imagePath": "/part1/magirepo_01_028.png",
+      "textNumber": "28"
+    },
+    {
+      "part": 1,
+      "number": 29,
+      "imagePath": "/part1/magirepo_01_029.png",
+      "textNumber": "29"
+    },
+    {
+      "part": 1,
+      "number": 30,
+      "imagePath": "/part1/magirepo_01_030.png",
+      "textNumber": "30"
+    },
+    {
+      "part": 1,
+      "number": 31,
+      "imagePath": "/part1/magirepo_01_031.png",
+      "textNumber": "31"
+    },
+    {
+      "part": 1,
+      "number": 32,
+      "imagePath": "/part1/magirepo_01_032.png",
+      "textNumber": "32"
+    },
+    {
+      "part": 1,
+      "number": 33,
+      "imagePath": "/part1/magirepo_01_033.png",
+      "textNumber": "33"
+    },
+    {
+      "part": 1,
+      "number": 34,
+      "imagePath": "/part1/magirepo_01_034.png",
+      "textNumber": "34"
+    },
+    {
+      "part": 1,
+      "number": 35,
+      "imagePath": "/part1/magirepo_01_035.png",
+      "textNumber": "35"
+    },
+    {
+      "part": 1,
+      "number": 36,
+      "imagePath": "/part1/magirepo_01_036.png",
+      "textNumber": "36"
+    },
+    {
+      "part": 1,
+      "number": 37,
+      "imagePath": "/part1/magirepo_01_037.png",
+      "textNumber": "37"
+    },
+    {
+      "part": 1,
+      "number": 38,
+      "imagePath": "/part1/magirepo_01_038.png",
+      "textNumber": "38"
+    },
+    {
+      "part": 1,
+      "number": 39,
+      "imagePath": "/part1/magirepo_01_039.png",
+      "textNumber": "39"
+    },
+    {
+      "part": 1,
+      "number": 40,
+      "imagePath": "/part1/magirepo_01_040.png",
+      "textNumber": "40"
+    },
+    {
+      "part": 1,
+      "number": 41,
+      "imagePath": "/part1/magirepo_01_041.png",
+      "textNumber": "41"
+    },
+    {
+      "part": 1,
+      "number": 42,
+      "imagePath": "/part1/magirepo_01_042.png",
+      "textNumber": "42"
+    },
+    {
+      "part": 1,
+      "number": 43,
+      "imagePath": "/part1/magirepo_01_043.png",
+      "textNumber": "43"
+    },
+    {
+      "part": 1,
+      "number": 44,
+      "imagePath": "/part1/magirepo_01_044.png",
+      "textNumber": "44"
+    },
+    {
+      "part": 1,
+      "number": 45,
+      "imagePath": "/part1/magirepo_01_045.png",
+      "textNumber": "45"
+    },
+    {
+      "part": 1,
+      "number": 46,
+      "imagePath": "/part1/magirepo_01_046.png",
+      "textNumber": "46"
+    }
+  ],
+  "part2": [
+    {
+      "part": 2,
+      "number": 1,
+      "imagePath": "/part2/magirepo_02_001.png",
+      "na": true,
+      "textNumber": "001"
+    },
+    {
+      "part": 2,
+      "number": 2,
+      "imagePath": "/part2/magirepo_02_002.png",
+      "na": true,
+      "textNumber": "002"
+    },
+    {
+      "part": 2,
+      "number": 3,
+      "imagePath": "/part2/magirepo_02_003.png",
+      "na": true,
+      "textNumber": "003"
+    },
+    {
+      "part": 2,
+      "number": 4,
+      "imagePath": "/part2/magirepo_02_004.png",
+      "na": true,
+      "textNumber": "004"
+    },
+    {
+      "part": 2,
+      "number": 5,
+      "imagePath": "/part2/magirepo_02_005.png",
+      "na": true,
+      "textNumber": "005"
+    },
+    {
+      "part": 2,
+      "number": 6,
+      "imagePath": "/part2/magirepo_02_006.png",
+      "na": true,
+      "textNumber": "006"
+    },
+    {
+      "part": 2,
+      "number": 7,
+      "imagePath": "/part2/magirepo_02_007.png",
+      "na": true,
+      "textNumber": "007"
+    },
+    {
+      "part": 2,
+      "number": 8,
+      "imagePath": "/part2/magirepo_02_008.png",
+      "na": true,
+      "textNumber": "008"
+    },
+    {
+      "part": 2,
+      "number": 9,
+      "imagePath": "/part2/magirepo_02_009.png",
+      "na": true,
+      "textNumber": "009"
+    },
+    {
+      "part": 2,
+      "number": 10,
+      "imagePath": "/part2/magirepo_02_010.png",
+      "na": true,
+      "textNumber": "010"
+    },
+    {
+      "part": 2,
+      "number": 11,
+      "imagePath": "/part2/magirepo_02_011.png",
+      "na": true,
+      "textNumber": "011"
+    },
+    {
+      "part": 2,
+      "number": 12,
+      "imagePath": "/part2/magirepo_02_012.png",
+      "na": true,
+      "textNumber": "012"
+    },
+    {
+      "part": 2,
+      "number": 13,
+      "imagePath": "/part2/magirepo_02_013.png",
+      "na": true,
+      "textNumber": "013"
+    },
+    {
+      "part": 2,
+      "number": 14,
+      "imagePath": "/part2/magirepo_02_014.png",
+      "na": true,
+      "textNumber": "014"
+    },
+    {
+      "part": 2,
+      "number": 15,
+      "imagePath": "/part2/magirepo_02_015.png",
+      "na": true,
+      "textNumber": "015"
+    },
+    {
+      "part": 2,
+      "number": 16,
+      "imagePath": "/part2/magirepo_02_016.png",
+      "na": true,
+      "textNumber": "016"
+    },
+    {
+      "part": 2,
+      "number": 17,
+      "imagePath": "/part2/magirepo_02_017.png",
+      "na": true,
+      "textNumber": "017"
+    },
+    {
+      "part": 2,
+      "number": 18,
+      "imagePath": "/part2/magirepo_02_018.png",
+      "na": true,
+      "textNumber": "018"
+    },
+    {
+      "part": 2,
+      "number": 19,
+      "imagePath": "/part2/magirepo_02_019.png",
+      "na": true,
+      "textNumber": "019"
+    },
+    {
+      "part": 2,
+      "number": 20,
+      "imagePath": "/part2/magirepo_02_020.png",
+      "na": true,
+      "textNumber": "020"
+    },
+    {
+      "part": 2,
+      "number": 21,
+      "imagePath": "/part2/magirepo_02_021.png",
+      "na": true,
+      "textNumber": "021"
+    },
+    {
+      "part": 2,
+      "number": 22,
+      "imagePath": "/part2/magirepo_02_022.png",
+      "na": true,
+      "textNumber": "022"
+    },
+    {
+      "part": 2,
+      "number": 23,
+      "imagePath": "/part2/magirepo_02_023.png",
+      "na": true,
+      "textNumber": "023"
+    },
+    {
+      "part": 2,
+      "number": 24,
+      "imagePath": "/part2/magirepo_02_024.png",
+      "na": true,
+      "textNumber": "024"
+    },
+    {
+      "part": 2,
+      "number": 25,
+      "imagePath": "/part2/magirepo_02_025.png",
+      "na": true,
+      "textNumber": "025"
+    },
+    {
+      "part": 2,
+      "number": 26,
+      "imagePath": "/part2/magirepo_02_026.png",
+      "na": true,
+      "textNumber": "026"
+    },
+    {
+      "part": 2,
+      "number": 27,
+      "imagePath": "/part2/magirepo_02_027.png",
+      "na": true,
+      "textNumber": "027"
+    },
+    {
+      "part": 2,
+      "number": 28,
+      "imagePath": "/part2/magirepo_02_028.png",
+      "na": true,
+      "textNumber": "028"
+    },
+    {
+      "part": 2,
+      "number": 29,
+      "imagePath": "/part2/magirepo_02_029.png",
+      "na": true,
+      "textNumber": "029"
+    },
+    {
+      "part": 2,
+      "number": 30,
+      "imagePath": "/part2/magirepo_02_030.png",
+      "na": true,
+      "textNumber": "030"
+    },
+    {
+      "part": 2,
+      "number": 31,
+      "imagePath": "/part2/magirepo_02_031.png",
+      "na": true,
+      "textNumber": "031"
+    },
+    {
+      "part": 2,
+      "number": 32,
+      "imagePath": "/part2/magirepo_02_032.png",
+      "na": true,
+      "textNumber": "032"
+    },
+    {
+      "part": 2,
+      "number": 33,
+      "imagePath": "/part2/magirepo_02_033.png",
+      "na": true,
+      "textNumber": "033"
+    },
+    {
+      "part": 2,
+      "number": 34,
+      "imagePath": "/part2/magirepo_02_034.png",
+      "na": true,
+      "textNumber": "034"
+    },
+    {
+      "part": 2,
+      "number": 35,
+      "imagePath": "/part2/magirepo_02_035.png",
+      "na": true,
+      "textNumber": "035"
+    },
+    {
+      "part": 2,
+      "number": 36,
+      "imagePath": "/part2/magirepo_02_036.png",
+      "na": true,
+      "textNumber": "036"
+    },
+    {
+      "part": 2,
+      "number": 37,
+      "imagePath": "/part2/magirepo_02_037.png",
+      "na": true,
+      "textNumber": "037"
+    },
+    {
+      "part": 2,
+      "number": 38,
+      "imagePath": "/part2/magirepo_02_038.png",
+      "na": true,
+      "textNumber": "038"
+    },
+    {
+      "part": 2,
+      "number": 39,
+      "imagePath": "/part2/magirepo_02_039.png",
+      "na": true,
+      "textNumber": "039"
+    },
+    {
+      "part": 2,
+      "number": 40,
+      "imagePath": "/part2/magirepo_02_040.png",
+      "na": true,
+      "textNumber": "040"
+    },
+    {
+      "part": 2,
+      "number": 41,
+      "imagePath": "/part2/magirepo_02_041.png",
+      "na": true,
+      "textNumber": "041"
+    },
+    {
+      "part": 2,
+      "number": 42,
+      "imagePath": "/part2/magirepo_02_042.png",
+      "na": true,
+      "textNumber": "042"
+    },
+    {
+      "part": 2,
+      "number": 43,
+      "imagePath": "/part2/magirepo_02_043.png",
+      "na": true,
+      "textNumber": "043"
+    },
+    {
+      "part": 2,
+      "number": 44,
+      "imagePath": "/part2/magirepo_02_044.png",
+      "na": true,
+      "textNumber": "044"
+    },
+    {
+      "part": 2,
+      "number": 45,
+      "imagePath": "/part2/magirepo_02_045.png",
+      "na": true,
+      "textNumber": "045"
+    },
+    {
+      "part": 2,
+      "number": 46,
+      "imagePath": "/part2/magirepo_02_046.png",
+      "na": true,
+      "textNumber": "046"
+    },
+    {
+      "part": 2,
+      "number": 47,
+      "imagePath": "/part2/magirepo_02_047.png",
+      "na": true,
+      "textNumber": "047"
+    },
+    {
+      "part": 2,
+      "number": 48,
+      "imagePath": "/part2/magirepo_02_048.png",
+      "na": true,
+      "textNumber": "048"
+    },
+    {
+      "part": 2,
+      "number": 49,
+      "imagePath": "/part2/magirepo_02_049.png",
+      "na": true,
+      "textNumber": "049"
+    },
+    {
+      "part": 2,
+      "number": 50,
+      "imagePath": "/part2/magirepo_02_050.png",
+      "textNumber": "050"
+    },
+    {
+      "part": 2,
+      "number": 51,
+      "imagePath": "/part2/magirepo_02_051.png",
+      "textNumber": "051"
+    },
+    {
+      "part": 2,
+      "number": 52,
+      "imagePath": "/part2/magirepo_02_052.png",
+      "textNumber": "052"
+    },
+    {
+      "part": 2,
+      "number": 53,
+      "imagePath": "/part2/magirepo_02_053.png",
+      "textNumber": "053"
+    },
+    {
+      "part": 2,
+      "number": 54,
+      "imagePath": "/part2/magirepo_02_054.png",
+      "textNumber": "054"
+    },
+    {
+      "part": 2,
+      "number": 55,
+      "imagePath": "/part2/magirepo_02_055.png",
+      "textNumber": "055"
+    },
+    {
+      "part": 2,
+      "number": 56,
+      "imagePath": "/part2/magirepo_02_056.png",
+      "textNumber": "056"
+    },
+    {
+      "part": 2,
+      "number": 57,
+      "imagePath": "/part2/magirepo_02_057.png",
+      "textNumber": "057"
+    },
+    {
+      "part": 2,
+      "number": 58,
+      "imagePath": "/part2/magirepo_02_058.png",
+      "textNumber": "058"
+    },
+    {
+      "part": 2,
+      "number": 59,
+      "imagePath": "/part2/magirepo_02_059.png",
+      "textNumber": "059"
+    },
+    {
+      "part": 2,
+      "number": 60,
+      "imagePath": "/part2/magirepo_02_060.png",
+      "textNumber": "060"
+    },
+    {
+      "part": 2,
+      "number": 61,
+      "imagePath": "/part2/magirepo_02_061.png",
+      "textNumber": "061"
+    },
+    {
+      "part": 2,
+      "number": 62,
+      "imagePath": "/part2/magirepo_02_062.png",
+      "textNumber": "062"
+    },
+    {
+      "part": 2,
+      "number": 63,
+      "imagePath": "/part2/magirepo_02_063.png",
+      "textNumber": "063"
+    },
+    {
+      "part": 2,
+      "number": 64,
+      "imagePath": "/part2/magirepo_02_064.png",
+      "textNumber": "064"
+    },
+    {
+      "part": 2,
+      "number": 65,
+      "imagePath": "/part2/magirepo_02_065.png",
+      "textNumber": "065"
+    },
+    {
+      "part": 2,
+      "number": 66,
+      "imagePath": "/part2/magirepo_02_066.png",
+      "textNumber": "066"
+    },
+    {
+      "part": 2,
+      "number": 67,
+      "imagePath": "/part2/magirepo_02_067.png",
+      "textNumber": "067"
+    },
+    {
+      "part": 2,
+      "number": 68,
+      "imagePath": "/part2/magirepo_02_068.png",
+      "textNumber": "068"
+    },
+    {
+      "part": 2,
+      "number": 69,
+      "imagePath": "/part2/magirepo_02_069.png",
+      "textNumber": "069"
+    },
+    {
+      "part": 2,
+      "number": 70,
+      "imagePath": "/part2/magirepo_02_070.png",
+      "textNumber": "070"
+    },
+    {
+      "part": 2,
+      "number": 71,
+      "imagePath": "/part2/magirepo_02_071.png",
+      "textNumber": "071"
+    },
+    {
+      "part": 2,
+      "number": 72,
+      "imagePath": "/part2/magirepo_02_072.png",
+      "textNumber": "072"
+    },
+    {
+      "part": 2,
+      "number": 73,
+      "imagePath": "/part2/magirepo_02_073.png",
+      "textNumber": "073"
+    },
+    {
+      "part": 2,
+      "number": 74,
+      "imagePath": "/part2/magirepo_02_074.png",
+      "textNumber": "074"
+    },
+    {
+      "part": 2,
+      "number": 75,
+      "imagePath": "/part2/magirepo_02_075.png",
+      "textNumber": "075"
+    },
+    {
+      "part": 2,
+      "number": 76,
+      "imagePath": "/part2/magirepo_02_076.png",
+      "textNumber": "076"
+    },
+    {
+      "part": 2,
+      "number": 77,
+      "imagePath": "/part2/magirepo_02_077.png",
+      "textNumber": "077"
+    },
+    {
+      "part": 2,
+      "number": 78,
+      "imagePath": "/part2/magirepo_02_078.png",
+      "textNumber": "078"
+    },
+    {
+      "part": 2,
+      "number": 79,
+      "imagePath": "/part2/magirepo_02_079.png",
+      "textNumber": "079"
+    },
+    {
+      "part": 2,
+      "number": 80,
+      "imagePath": "/part2/magirepo_02_080.png",
+      "textNumber": "080"
+    },
+    {
+      "part": 2,
+      "number": 81,
+      "imagePath": "/part2/magirepo_02_081.png",
+      "textNumber": "081"
+    },
+    {
+      "part": 2,
+      "number": 82,
+      "imagePath": "/part2/magirepo_02_082.png",
+      "textNumber": "082"
+    },
+    {
+      "part": 2,
+      "number": 83,
+      "imagePath": "/part2/magirepo_02_083.png",
+      "textNumber": "083"
+    },
+    {
+      "part": 2,
+      "number": 84,
+      "imagePath": "/part2/magirepo_02_084.png",
+      "textNumber": "084"
+    },
+    {
+      "part": 2,
+      "number": 85,
+      "imagePath": "/part2/magirepo_02_085.png",
+      "textNumber": "085"
+    },
+    {
+      "part": 2,
+      "number": 86,
+      "imagePath": "/part2/magirepo_02_086.png",
+      "textNumber": "086"
+    },
+    {
+      "part": 2,
+      "number": 87,
+      "imagePath": "/part2/magirepo_02_087.png",
+      "textNumber": "087"
+    },
+    {
+      "part": 2,
+      "number": 88,
+      "imagePath": "/part2/magirepo_02_088.png",
+      "textNumber": "088"
+    },
+    {
+      "part": 2,
+      "number": 89,
+      "imagePath": "/part2/magirepo_02_089.png",
+      "textNumber": "089"
+    },
+    {
+      "part": 2,
+      "number": 90,
+      "imagePath": "/part2/magirepo_02_090.png",
+      "textNumber": "090"
+    },
+    {
+      "part": 2,
+      "number": 91,
+      "imagePath": "/part2/magirepo_02_091.png",
+      "textNumber": "091"
+    },
+    {
+      "part": 2,
+      "number": 92,
+      "imagePath": "/part2/magirepo_02_092.png",
+      "textNumber": "092"
+    },
+    {
+      "part": 2,
+      "number": 93,
+      "imagePath": "/part2/magirepo_02_093.png",
+      "textNumber": "093"
+    },
+    {
+      "part": 2,
+      "number": 94,
+      "imagePath": "/part2/magirepo_02_094.png",
+      "textNumber": "094"
+    },
+    {
+      "part": 2,
+      "number": 95,
+      "imagePath": "/part2/magirepo_02_095.png",
+      "textNumber": "095"
+    },
+    {
+      "part": 2,
+      "number": 96,
+      "imagePath": "/part2/magirepo_02_096.png",
+      "textNumber": "096"
+    },
+    {
+      "part": 2,
+      "number": 97,
+      "imagePath": "/part2/magirepo_02_097.png",
+      "textNumber": "097"
+    },
+    {
+      "part": 2,
+      "number": 98,
+      "imagePath": "/part2/magirepo_02_098.png",
+      "textNumber": "098"
+    },
+    {
+      "part": 2,
+      "number": 99,
+      "imagePath": "/part2/magirepo_02_099.png",
+      "textNumber": "099"
+    },
+    {
+      "part": 2,
+      "number": 100,
+      "imagePath": "/part2/magirepo_02_100.png",
+      "textNumber": "100"
+    },
+    {
+      "part": 2,
+      "number": 101,
+      "imagePath": "/part2/magirepo_02_101.png",
+      "textNumber": "101"
+    },
+    {
+      "part": 2,
+      "number": 102,
+      "imagePath": "/part2/magirepo_02_102.png",
+      "textNumber": "102"
+    },
+    {
+      "part": 2,
+      "number": 103,
+      "imagePath": "/part2/magirepo_02_103.png",
+      "textNumber": "103"
+    },
+    {
+      "part": 2,
+      "number": 104,
+      "imagePath": "/part2/magirepo_02_104.png",
+      "textNumber": "104"
+    },
+    {
+      "part": 2,
+      "number": 105,
+      "imagePath": "/part2/magirepo_02_105.png",
+      "textNumber": "105"
+    },
+    {
+      "part": 2,
+      "number": 106,
+      "imagePath": "/part2/magirepo_02_106.png",
+      "textNumber": "106"
+    },
+    {
+      "part": 2,
+      "number": 107,
+      "imagePath": "/part2/magirepo_02_107.png",
+      "textNumber": "107"
+    },
+    {
+      "part": 2,
+      "number": 108,
+      "imagePath": "/part2/magirepo_02_108.png",
+      "textNumber": "108"
+    },
+    {
+      "part": 2,
+      "number": 109,
+      "imagePath": "/part2/magirepo_02_109.png",
+      "textNumber": "109"
+    },
+    {
+      "part": 2,
+      "number": 110,
+      "imagePath": "/part2/magirepo_02_110.png",
+      "textNumber": "110"
+    },
+    {
+      "part": 2,
+      "number": 111,
+      "imagePath": "/part2/magirepo_02_111.png",
+      "textNumber": "111"
+    },
+    {
+      "part": 2,
+      "number": 112,
+      "imagePath": "/part2/magirepo_02_112.png",
+      "textNumber": "112"
+    },
+    {
+      "part": 2,
+      "number": 113,
+      "imagePath": "/part2/magirepo_02_113.png",
+      "textNumber": "113"
+    },
+    {
+      "part": 2,
+      "number": 114,
+      "imagePath": "/part2/magirepo_02_114.png",
+      "textNumber": "114"
+    },
+    {
+      "part": 2,
+      "number": 115,
+      "imagePath": "/part2/magirepo_02_115.png",
+      "textNumber": "115"
+    },
+    {
+      "part": 2,
+      "number": 116,
+      "imagePath": "/part2/magirepo_02_116.png",
+      "textNumber": "116"
+    },
+    {
+      "part": 2,
+      "number": 117,
+      "imagePath": "/part2/magirepo_02_117.png",
+      "textNumber": "117"
+    },
+    {
+      "part": 2,
+      "number": 118,
+      "imagePath": "/part2/magirepo_02_118.png",
+      "textNumber": "118"
+    },
+    {
+      "part": 2,
+      "number": 119,
+      "imagePath": "/part2/magirepo_02_119.png",
+      "textNumber": "119"
+    },
+    {
+      "part": 2,
+      "number": 120,
+      "imagePath": "/part2/magirepo_02_120.png",
+      "textNumber": "120"
+    },
+    {
+      "part": 2,
+      "number": 121,
+      "imagePath": "/part2/magirepo_02_121.png",
+      "textNumber": "121"
+    },
+    {
+      "part": 2,
+      "number": 122,
+      "imagePath": "/part2/magirepo_02_122.png",
+      "textNumber": "122"
+    },
+    {
+      "part": 2,
+      "number": 123,
+      "imagePath": "/part2/magirepo_02_123.png",
+      "textNumber": "123"
+    },
+    {
+      "part": 2,
+      "number": 124,
+      "imagePath": "/part2/magirepo_02_124.png",
+      "textNumber": "124"
+    },
+    {
+      "part": 2,
+      "number": 125,
+      "imagePath": "/part2/magirepo_02_125.png",
+      "textNumber": "125"
+    },
+    {
+      "part": 2,
+      "number": 126,
+      "imagePath": "/part2/magirepo_02_126.png",
+      "textNumber": "126"
+    },
+    {
+      "part": 2,
+      "number": 127,
+      "imagePath": "/part2/magirepo_02_127.png",
+      "textNumber": "127"
+    },
+    {
+      "part": 2,
+      "number": 128,
+      "imagePath": "/part2/magirepo_02_128.png",
+      "textNumber": "128"
+    },
+    {
+      "part": 2,
+      "number": 129,
+      "imagePath": "/part2/magirepo_02_129.png",
+      "textNumber": "129"
+    },
+    {
+      "part": 2,
+      "number": 130,
+      "imagePath": "/part2/magirepo_02_130.png",
+      "textNumber": "130"
+    },
+    {
+      "part": 2,
+      "number": 131,
+      "imagePath": "/part2/magirepo_02_131.png",
+      "textNumber": "131"
+    },
+    {
+      "part": 2,
+      "number": 132,
+      "imagePath": "/part2/magirepo_02_132.png",
+      "textNumber": "132"
+    },
+    {
+      "part": 2,
+      "number": 133,
+      "imagePath": "/part2/magirepo_02_133.png",
+      "textNumber": "133"
+    },
+    {
+      "part": 2,
+      "number": 134,
+      "imagePath": "/part2/magirepo_02_134.png",
+      "textNumber": "134"
+    },
+    {
+      "part": 2,
+      "number": 135,
+      "imagePath": "/part2/magirepo_02_135.png",
+      "textNumber": "135"
+    },
+    {
+      "part": 2,
+      "number": 136,
+      "imagePath": "/part2/magirepo_02_136.png",
+      "textNumber": "136"
+    },
+    {
+      "part": 2,
+      "number": 137,
+      "imagePath": "/part2/magirepo_02_137.png",
+      "textNumber": "137"
+    },
+    {
+      "part": 2,
+      "number": 138,
+      "imagePath": "/part2/magirepo_02_138.png",
+      "textNumber": "138"
+    },
+    {
+      "part": 2,
+      "number": 139,
+      "imagePath": "/part2/magirepo_02_139.png",
+      "textNumber": "139"
+    },
+    {
+      "part": 2,
+      "number": 140,
+      "imagePath": "/part2/magirepo_02_140.png",
+      "textNumber": "140"
+    },
+    {
+      "part": 2,
+      "number": 141,
+      "imagePath": "/part2/magirepo_02_141.png",
+      "textNumber": "141"
+    },
+    {
+      "part": 2,
+      "number": 142,
+      "imagePath": "/part2/magirepo_02_142.png",
+      "textNumber": "142"
+    },
+    {
+      "part": 2,
+      "number": 143,
+      "imagePath": "/part2/magirepo_02_143.png",
+      "textNumber": "143"
+    },
+    {
+      "part": 2,
+      "number": 144,
+      "imagePath": "/part2/magirepo_02_144.png",
+      "textNumber": "144"
+    },
+    {
+      "part": 2,
+      "number": 145,
+      "imagePath": "/part2/magirepo_02_145.png",
+      "textNumber": "145"
+    },
+    {
+      "part": 2,
+      "number": 146,
+      "imagePath": "/part2/magirepo_02_146.png",
+      "textNumber": "146"
+    },
+    {
+      "part": 2,
+      "number": 147,
+      "imagePath": "/part2/magirepo_02_147.png",
+      "textNumber": "147"
+    },
+    {
+      "part": 2,
+      "number": 148,
+      "imagePath": "/part2/magirepo_02_148.png",
+      "textNumber": "148"
+    },
+    {
+      "part": 2,
+      "number": 149,
+      "imagePath": "/part2/magirepo_02_149.png",
+      "textNumber": "149"
+    },
+    {
+      "part": 2,
+      "number": 150,
+      "imagePath": "/part2/magirepo_02_150.png",
+      "textNumber": "150"
+    },
+    {
+      "part": 2,
+      "number": 151,
+      "imagePath": "/part2/magirepo_02_151.png",
+      "textNumber": "151"
+    },
+    {
+      "part": 2,
+      "number": 152,
+      "imagePath": "/part2/magirepo_02_152.png",
+      "textNumber": "152"
+    },
+    {
+      "part": 2,
+      "number": 153,
+      "imagePath": "/part2/magirepo_02_153.png",
+      "textNumber": "153"
+    },
+    {
+      "part": 2,
+      "number": 154,
+      "imagePath": "/part2/magirepo_02_154.png",
+      "textNumber": "154"
+    },
+    {
+      "part": 2,
+      "number": 155,
+      "imagePath": "/part2/magirepo_02_155.png",
+      "textNumber": "155"
+    },
+    {
+      "part": 2,
+      "number": 156,
+      "imagePath": "/part2/magirepo_02_156.png",
+      "textNumber": "156"
+    },
+    {
+      "part": 2,
+      "number": 157,
+      "imagePath": "/part2/magirepo_02_157.png",
+      "textNumber": "157"
+    },
+    {
+      "part": 2,
+      "number": 158,
+      "imagePath": "/part2/magirepo_02_158.png",
+      "textNumber": "158"
+    },
+    {
+      "part": 2,
+      "number": 159,
+      "imagePath": "/part2/magirepo_02_159.png",
+      "textNumber": "159"
+    },
+    {
+      "part": 2,
+      "number": 160,
+      "imagePath": "/part2/magirepo_02_160.png",
+      "textNumber": "160"
+    },
+    {
+      "part": 2,
+      "number": 161,
+      "imagePath": "/part2/magirepo_02_161.png",
+      "textNumber": "161"
+    },
+    {
+      "part": 2,
+      "number": 162,
+      "imagePath": "/part2/magirepo_02_162.png",
+      "textNumber": "162"
+    },
+    {
+      "part": 2,
+      "number": 163,
+      "imagePath": "/part2/magirepo_02_163.png",
+      "textNumber": "163"
+    },
+    {
+      "part": 2,
+      "number": 164,
+      "imagePath": "/part2/magirepo_02_164.png",
+      "textNumber": "164"
+    },
+    {
+      "part": 2,
+      "number": 165,
+      "imagePath": "/part2/magirepo_02_165.png",
+      "textNumber": "165"
+    },
+    {
+      "part": 2,
+      "number": 166,
+      "imagePath": "/part2/magirepo_02_166.png",
+      "textNumber": "166"
+    },
+    {
+      "part": 2,
+      "number": 167,
+      "imagePath": "/part2/magirepo_02_167.png",
+      "textNumber": "167"
+    },
+    {
+      "part": 2,
+      "number": 168,
+      "imagePath": "/part2/magirepo_02_168.png",
+      "textNumber": "168"
+    },
+    {
+      "part": 2,
+      "number": 169,
+      "imagePath": "/part2/magirepo_02_169.png",
+      "textNumber": "169"
+    },
+    {
+      "part": 2,
+      "number": 170,
+      "imagePath": "/part2/magirepo_02_170.png",
+      "textNumber": "170"
+    },
+    {
+      "part": 2,
+      "number": 171,
+      "imagePath": "/part2/magirepo_02_171.png",
+      "textNumber": "171"
+    },
+    {
+      "part": 2,
+      "number": 172,
+      "imagePath": "/part2/magirepo_02_172.png",
+      "textNumber": "172"
+    },
+    {
+      "part": 2,
+      "number": 173,
+      "imagePath": "/part2/magirepo_02_173.png",
+      "textNumber": "173"
+    },
+    {
+      "part": 2,
+      "number": 174,
+      "imagePath": "/part2/magirepo_02_174.png",
+      "textNumber": "174"
+    },
+    {
+      "part": 2,
+      "number": 175,
+      "imagePath": "/part2/magirepo_02_175.png",
+      "textNumber": "175"
+    },
+    {
+      "part": 2,
+      "number": 176,
+      "imagePath": "/part2/magirepo_02_176.png",
+      "textNumber": "176"
+    },
+    {
+      "part": 2,
+      "number": 177,
+      "imagePath": "/part2/magirepo_02_177.png",
+      "textNumber": "177"
+    },
+    {
+      "part": 2,
+      "number": 178,
+      "imagePath": "/part2/magirepo_02_178.png",
+      "textNumber": "178"
+    },
+    {
+      "part": 2,
+      "number": 179,
+      "imagePath": "/part2/magirepo_02_179.png",
+      "textNumber": "179"
+    },
+    {
+      "part": 2,
+      "number": 180,
+      "imagePath": "/part2/magirepo_02_180.png",
+      "textNumber": "180"
+    },
+    {
+      "part": 2,
+      "number": 181,
+      "imagePath": "/part2/magirepo_02_181.png",
+      "textNumber": "181"
+    },
+    {
+      "part": 2,
+      "number": 182,
+      "imagePath": "/part2/magirepo_02_182.png",
+      "textNumber": "182"
+    },
+    {
+      "part": 2,
+      "number": 183,
+      "imagePath": "/part2/magirepo_02_183.png",
+      "textNumber": "183"
+    },
+    {
+      "part": 2,
+      "number": 184,
+      "imagePath": "/part2/magirepo_02_184.png",
+      "textNumber": "184"
+    },
+    {
+      "part": 2,
+      "number": 185,
+      "imagePath": "/part2/magirepo_02_185.png",
+      "textNumber": "185"
+    },
+    {
+      "part": 2,
+      "number": 186,
+      "imagePath": "/part2/magirepo_02_186.png",
+      "textNumber": "186"
+    },
+    {
+      "part": 2,
+      "number": 187,
+      "imagePath": "/part2/magirepo_02_187.png",
+      "textNumber": "187"
+    },
+    {
+      "part": 2,
+      "number": 188,
+      "imagePath": "/part2/magirepo_02_188.png",
+      "textNumber": "188"
+    },
+    {
+      "part": 2,
+      "number": 189,
+      "imagePath": "/part2/magirepo_02_189.png",
+      "textNumber": "189"
+    },
+    {
+      "part": 2,
+      "number": 190,
+      "imagePath": "/part2/magirepo_02_190.png",
+      "textNumber": "190"
+    },
+    {
+      "part": 2,
+      "number": 191,
+      "imagePath": "/part2/magirepo_02_191.png",
+      "textNumber": "191"
+    },
+    {
+      "part": 2,
+      "number": 192,
+      "imagePath": "/part2/magirepo_02_192.png",
+      "textNumber": "192"
+    },
+    {
+      "part": 2,
+      "number": 193,
+      "imagePath": "/part2/magirepo_02_193.png",
+      "textNumber": "193"
+    },
+    {
+      "part": 2,
+      "number": 194,
+      "imagePath": "/part2/magirepo_02_194.png",
+      "textNumber": "194"
+    },
+    {
+      "part": 2,
+      "number": 195,
+      "imagePath": "/part2/magirepo_02_195.png",
+      "textNumber": "195"
+    },
+    {
+      "part": 2,
+      "number": 196,
+      "imagePath": "/part2/magirepo_02_196.png",
+      "textNumber": "196"
+    },
+    {
+      "part": 2,
+      "number": 197,
+      "imagePath": "/part2/magirepo_02_197.png",
+      "textNumber": "197"
+    },
+    {
+      "part": 2,
+      "number": 198,
+      "imagePath": "/part2/magirepo_02_198.png",
+      "textNumber": "198"
+    },
+    {
+      "part": 2,
+      "number": 199,
+      "imagePath": "/part2/magirepo_02_199.png",
+      "textNumber": "199"
+    },
+    {
+      "part": 2,
+      "number": 200,
+      "imagePath": "/part2/magirepo_02_200.png",
+      "textNumber": "200"
+    },
+    {
+      "part": 2,
+      "number": 201,
+      "imagePath": "/part2/magirepo_02_201.png",
+      "textNumber": "201"
+    },
+    {
+      "part": 2,
+      "number": 202,
+      "imagePath": "/part2/magirepo_02_202.png",
+      "textNumber": "202"
+    },
+    {
+      "part": 2,
+      "number": 203,
+      "imagePath": "/part2/magirepo_02_203_a.png",
+      "textNumber": "203"
+    },
+    {
+      "part": 2,
+      "number": 204,
+      "imagePath": "/part2/magirepo_02_204.png",
+      "textNumber": "204"
+    },
+    {
+      "part": 2,
+      "number": 205,
+      "imagePath": "/part2/magirepo_02_205.png",
+      "textNumber": "205"
+    },
+    {
+      "part": 2,
+      "number": 206,
+      "imagePath": "/part2/magirepo_02_206.png",
+      "textNumber": "206"
+    },
+    {
+      "part": 2,
+      "number": 207,
+      "imagePath": "/part2/magirepo_02_207.png",
+      "textNumber": "207"
+    },
+    {
+      "part": 2,
+      "number": 208,
+      "imagePath": "/part2/magirepo_02_208.png",
+      "textNumber": "208"
+    },
+    {
+      "part": 2,
+      "number": 209,
+      "imagePath": "/part2/magirepo_02_209.png",
+      "textNumber": "209"
+    },
+    {
+      "part": 2,
+      "number": 210,
+      "imagePath": "/part2/magirepo_02_210.png",
+      "textNumber": "210"
+    },
+    {
+      "part": 2,
+      "number": 211,
+      "imagePath": "/part2/magirepo_02_211.png",
+      "textNumber": "211"
+    },
+    {
+      "part": 2,
+      "number": 212,
+      "imagePath": "/part2/magirepo_02_212.png",
+      "textNumber": "212"
+    },
+    {
+      "part": 2,
+      "number": 213,
+      "imagePath": "/part2/magirepo_02_213.png",
+      "textNumber": "213"
+    },
+    {
+      "part": 2,
+      "number": 214,
+      "imagePath": "/part2/magirepo_02_214.png",
+      "textNumber": "214"
+    },
+    {
+      "part": 2,
+      "number": 215,
+      "imagePath": "/part2/magirepo_02_215.png",
+      "textNumber": "215"
+    },
+    {
+      "part": 2,
+      "number": 216,
+      "imagePath": "/part2/magirepo_02_216.png",
+      "textNumber": "216"
+    },
+    {
+      "part": 2,
+      "number": 217,
+      "imagePath": "/part2/magirepo_02_217.png",
+      "textNumber": "217"
+    },
+    {
+      "part": 2,
+      "number": 218,
+      "imagePath": "/part2/magirepo_02_218.png",
+      "textNumber": "218"
+    },
+    {
+      "part": 2,
+      "number": 219,
+      "imagePath": "/part2/magirepo_02_219.png",
+      "textNumber": "219"
+    },
+    {
+      "part": 2,
+      "number": 220,
+      "imagePath": "/part2/magirepo_02_220.png",
+      "textNumber": "220"
+    },
+    {
+      "part": 2,
+      "number": 221,
+      "imagePath": "/part2/magirepo_02_221.png",
+      "textNumber": "221"
+    },
+    {
+      "part": 2,
+      "number": 222,
+      "imagePath": "/part2/magirepo_02_222.png",
+      "textNumber": "222"
+    },
+    {
+      "part": 2,
+      "number": 223,
+      "imagePath": "/part2/magirepo_02_223.png",
+      "textNumber": "223"
+    },
+    {
+      "part": 2,
+      "number": 224,
+      "imagePath": "/part2/magirepo_02_224.png",
+      "textNumber": "224"
+    },
+    {
+      "part": 2,
+      "number": 225,
+      "imagePath": "/part2/magirepo_02_225.png",
+      "textNumber": "225"
+    },
+    {
+      "part": 2,
+      "number": 226,
+      "imagePath": "/part2/magirepo_02_226.png",
+      "textNumber": "226"
+    },
+    {
+      "part": 2,
+      "number": 227,
+      "imagePath": "/part2/magirepo_02_227.png",
+      "textNumber": "227"
+    },
+    {
+      "part": 2,
+      "number": 228,
+      "imagePath": "/part2/magirepo_02_228.png",
+      "textNumber": "228"
+    },
+    {
+      "part": 2,
+      "number": 229,
+      "imagePath": "/part2/magirepo_02_229.png",
+      "textNumber": "229"
+    },
+    {
+      "part": 2,
+      "number": 230,
+      "imagePath": "/part2/magirepo_02_230.png",
+      "textNumber": "230"
+    },
+    {
+      "part": 2,
+      "number": 231,
+      "imagePath": "/part2/magirepo_02_231.png",
+      "textNumber": "231"
+    },
+    {
+      "part": 2,
+      "number": 232,
+      "imagePath": "/part2/magirepo_02_232.png",
+      "textNumber": "232"
+    },
+    {
+      "part": 2,
+      "number": 233,
+      "imagePath": "/part2/magirepo_02_233.png",
+      "textNumber": "233"
+    },
+    {
+      "part": 2,
+      "number": 234,
+      "imagePath": "/part2/magirepo_02_234.png",
+      "textNumber": "234"
+    },
+    {
+      "part": 2,
+      "number": 235,
+      "imagePath": "/part2/magirepo_02_235.png",
+      "textNumber": "235"
+    },
+    {
+      "part": 2,
+      "number": 236,
+      "imagePath": "/part2/magirepo_02_236.png",
+      "textNumber": "236"
+    },
+    {
+      "part": 2,
+      "number": 237,
+      "imagePath": "/part2/magirepo_02_237.png",
+      "textNumber": "237"
+    },
+    {
+      "part": 2,
+      "number": 238,
+      "imagePath": "/part2/magirepo_02_238.png",
+      "textNumber": "238"
+    },
+    {
+      "part": 2,
+      "number": 239,
+      "imagePath": "/part2/magirepo_02_239.png",
+      "textNumber": "239"
+    },
+    {
+      "part": 2,
+      "number": 240,
+      "imagePath": "/part2/magirepo_02_240.png",
+      "textNumber": "240"
+    },
+    {
+      "part": 2,
+      "number": 241,
+      "imagePath": "/part2/magirepo_02_241.png",
+      "textNumber": "241"
+    },
+    {
+      "part": 2,
+      "number": 242,
+      "imagePath": "/part2/magirepo_02_242.png",
+      "textNumber": "242"
+    },
+    {
+      "part": 2,
+      "number": 243,
+      "imagePath": "/part2/magirepo_02_243.png",
+      "textNumber": "243"
+    },
+    {
+      "part": 2,
+      "number": 244,
+      "imagePath": "/part2/magirepo_02_244.png",
+      "textNumber": "244"
+    },
+    {
+      "part": 2,
+      "number": 245,
+      "imagePath": "/part2/magirepo_02_245.png",
+      "textNumber": "245"
+    },
+    {
+      "part": 2,
+      "number": 246,
+      "imagePath": "/part2/magirepo_02_246.png",
+      "textNumber": "246"
+    },
+    {
+      "part": 2,
+      "number": 247,
+      "imagePath": "/part2/magirepo_02_247.png",
+      "textNumber": "247"
+    },
+    {
+      "part": 2,
+      "number": 248,
+      "imagePath": "/part2/magirepo_02_248.png",
+      "textNumber": "248"
+    },
+    {
+      "part": 2,
+      "number": 249,
+      "imagePath": "/part2/magirepo_02_249.png",
+      "textNumber": "249"
+    },
+    {
+      "part": 2,
+      "number": 250,
+      "imagePath": "/part2/magirepo_02_250.png",
+      "textNumber": "250"
+    },
+    {
+      "part": 2,
+      "number": 251,
+      "imagePath": "/part2/magirepo_02_251.png",
+      "textNumber": "251"
+    },
+    {
+      "part": 2,
+      "number": 252,
+      "imagePath": "/part2/magirepo_02_252.png",
+      "textNumber": "252"
+    },
+    {
+      "part": 2,
+      "number": 253,
+      "imagePath": "/part2/magirepo_02_253.png",
+      "textNumber": "253"
+    },
+    {
+      "part": 2,
+      "number": 254,
+      "imagePath": "/part2/magirepo_02_254.png",
+      "textNumber": "254"
+    },
+    {
+      "part": 2,
+      "number": 255,
+      "imagePath": "/part2/magirepo_02_255.png",
+      "textNumber": "255"
+    },
+    {
+      "part": 2,
+      "number": 256,
+      "imagePath": "/part2/magirepo_02_256.png",
+      "textNumber": "256"
+    },
+    {
+      "part": 2,
+      "number": 257,
+      "imagePath": "/part2/magirepo_02_257.png",
+      "textNumber": "257"
+    },
+    {
+      "part": 2,
+      "number": 258,
+      "imagePath": "/part2/magirepo_02_258.png",
+      "textNumber": "258"
+    },
+    {
+      "part": 2,
+      "number": 259,
+      "imagePath": "/part2/magirepo_02_259.png",
+      "textNumber": "259"
+    },
+    {
+      "part": 2,
+      "number": 260,
+      "imagePath": "/part2/magirepo_02_260.png",
+      "textNumber": "260"
+    },
+    {
+      "part": 2,
+      "number": 261,
+      "imagePath": "/part2/magirepo_02_261.png",
+      "textNumber": "261"
+    },
+    {
+      "part": 2,
+      "number": 262,
+      "imagePath": "/part2/magirepo_02_262.png",
+      "textNumber": "262"
+    },
+    {
+      "part": 2,
+      "number": 263,
+      "imagePath": "/part2/magirepo_02_263.png",
+      "textNumber": "263"
+    },
+    {
+      "part": 2,
+      "number": 264,
+      "imagePath": "/part2/magirepo_02_264.png",
+      "textNumber": "264"
+    },
+    {
+      "part": 2,
+      "number": 265,
+      "imagePath": "/part2/magirepo_02_265.png",
+      "textNumber": "265"
+    },
+    {
+      "part": 2,
+      "number": 266,
+      "imagePath": "/part2/magirepo_02_266.png",
+      "textNumber": "266"
+    },
+    {
+      "part": 2,
+      "number": 267,
+      "imagePath": "/part2/magirepo_02_267.png",
+      "textNumber": "267"
+    },
+    {
+      "part": 2,
+      "number": 268,
+      "imagePath": "/part2/magirepo_02_268.png",
+      "textNumber": "268"
+    },
+    {
+      "part": 2,
+      "number": 269,
+      "imagePath": "/part2/magirepo_02_269.png",
+      "textNumber": "269"
+    },
+    {
+      "part": 2,
+      "number": 270,
+      "imagePath": "/part2/magirepo_02_270.png",
+      "textNumber": "270"
+    },
+    {
+      "part": 2,
+      "number": 271,
+      "imagePath": "/part2/magirepo_02_271_a.png",
+      "textNumber": "271"
+    },
+    {
+      "part": 2,
+      "number": 272,
+      "imagePath": "/part2/magirepo_02_272.png",
+      "textNumber": "272"
+    },
+    {
+      "part": 2,
+      "number": 273,
+      "imagePath": "/part2/magirepo_02_273.png",
+      "textNumber": "273"
+    },
+    {
+      "part": 2,
+      "number": 274,
+      "imagePath": "/part2/magirepo_02_274.png",
+      "textNumber": "274"
+    },
+    {
+      "part": 2,
+      "number": 275,
+      "imagePath": "/part2/magirepo_02_275.png",
+      "textNumber": "275"
+    },
+    {
+      "part": 2,
+      "number": 276,
+      "imagePath": "/part2/magirepo_02_276.png",
+      "textNumber": "276"
+    },
+    {
+      "part": 2,
+      "number": 277,
+      "imagePath": "/part2/magirepo_02_277.png",
+      "textNumber": "277"
+    },
+    {
+      "part": 2,
+      "number": 278,
+      "imagePath": "/part2/magirepo_02_278.png",
+      "textNumber": "278"
+    },
+    {
+      "part": 2,
+      "number": 279,
+      "imagePath": "/part2/magirepo_02_279.png",
+      "textNumber": "279"
+    },
+    {
+      "part": 2,
+      "number": 280,
+      "imagePath": "/part2/magirepo_02_280.png",
+      "textNumber": "280"
+    },
+    {
+      "part": 2,
+      "number": 281,
+      "imagePath": "/part2/magirepo_02_281.png",
+      "textNumber": "281"
+    },
+    {
+      "part": 2,
+      "number": 282,
+      "imagePath": "/part2/magirepo_02_282.png",
+      "textNumber": "282"
+    },
+    {
+      "part": 2,
+      "number": 283,
+      "imagePath": "/part2/magirepo_02_283.png",
+      "textNumber": "283"
+    },
+    {
+      "part": 2,
+      "number": 284,
+      "imagePath": "/part2/magirepo_02_284.png",
+      "textNumber": "284"
+    },
+    {
+      "part": 2,
+      "number": 285,
+      "imagePath": "/part2/magirepo_02_285.png",
+      "textNumber": "285"
+    },
+    {
+      "part": 2,
+      "number": 286,
+      "imagePath": "/part2/magirepo_02_286.png",
+      "textNumber": "286"
+    },
+    {
+      "part": 2,
+      "number": 287,
+      "imagePath": "/part2/magirepo_02_287.png",
+      "textNumber": "287"
+    },
+    {
+      "part": 2,
+      "number": 288,
+      "imagePath": "/part2/magirepo_02_288_a.png",
+      "textNumber": "288"
+    },
+    {
+      "part": 2,
+      "number": 289,
+      "imagePath": "/part2/magirepo_02_289.png",
+      "textNumber": "289"
+    },
+    {
+      "part": 2,
+      "number": 290,
+      "imagePath": "/part2/magirepo_02_290.png",
+      "textNumber": "290"
+    },
+    {
+      "part": 2,
+      "number": 291,
+      "imagePath": "/part2/magirepo_02_291.png",
+      "textNumber": "291"
+    },
+    {
+      "part": 2,
+      "number": 292,
+      "imagePath": "/part2/magirepo_02_292.png",
+      "textNumber": "292"
+    },
+    {
+      "part": 2,
+      "number": 293,
+      "imagePath": "/part2/magirepo_02_293.png",
+      "textNumber": "293"
+    },
+    {
+      "part": 2,
+      "number": 294,
+      "imagePath": "/part2/magirepo_02_294.png",
+      "textNumber": "294"
+    },
+    {
+      "part": 2,
+      "number": 295,
+      "imagePath": "/part2/magirepo_02_295.png",
+      "textNumber": "295"
+    },
+    {
+      "part": 2,
+      "number": 296,
+      "imagePath": "/part2/magirepo_02_296.png",
+      "textNumber": "296"
+    },
+    {
+      "part": 2,
+      "number": 297,
+      "imagePath": "/part2/magirepo_02_297.png",
+      "textNumber": "297"
+    },
+    {
+      "part": 2,
+      "number": 298,
+      "imagePath": "/part2/magirepo_02_298.png",
+      "textNumber": "298"
+    },
+    {
+      "part": 2,
+      "number": 299,
+      "imagePath": "/part2/magirepo_02_299.png",
+      "textNumber": "299"
+    },
+    {
+      "part": 2,
+      "number": 300,
+      "imagePath": "/part2/magirepo_02_300.png",
+      "textNumber": "300"
+    },
+    {
+      "part": 2,
+      "number": 301,
+      "imagePath": "/part2/magirepo_02_301.png",
+      "textNumber": "301"
+    },
+    {
+      "part": 2,
+      "number": 302,
+      "imagePath": "/part2/magirepo_02_302.png",
+      "textNumber": "302"
+    },
+    {
+      "part": 2,
+      "number": 303,
+      "imagePath": "/part2/magirepo_02_303.png",
+      "textNumber": "303"
+    },
+    {
+      "part": 2,
+      "number": 304,
+      "imagePath": "/part2/magirepo_02_304.png",
+      "textNumber": "304"
+    },
+    {
+      "part": 2,
+      "number": 305,
+      "imagePath": "/part2/magirepo_02_305.png",
+      "textNumber": "305"
+    },
+    {
+      "part": 2,
+      "number": 306,
+      "imagePath": "/part2/magirepo_02_306.png",
+      "textNumber": "306"
+    },
+    {
+      "part": 2,
+      "number": 307,
+      "imagePath": "/part2/magirepo_02_307.png",
+      "textNumber": "307"
+    },
+    {
+      "part": 2,
+      "number": 308,
+      "imagePath": "/part2/magirepo_02_308.png",
+      "textNumber": "308"
+    },
+    {
+      "part": 2,
+      "number": 309,
+      "imagePath": "/part2/magirepo_02_309.png",
+      "textNumber": "309"
+    },
+    {
+      "part": 2,
+      "number": 310,
+      "imagePath": "/part2/magirepo_02_310.png",
+      "textNumber": "310"
+    },
+    {
+      "part": 2,
+      "number": 311,
+      "imagePath": "/part2/magirepo_02_311.png",
+      "textNumber": "311"
+    },
+    {
+      "part": 2,
+      "number": 312,
+      "imagePath": "/part2/magirepo_02_312.png",
+      "textNumber": "312"
+    },
+    {
+      "part": 2,
+      "number": 313,
+      "imagePath": "/part2/magirepo_02_313.png",
+      "textNumber": "313"
+    },
+    {
+      "part": 2,
+      "number": 314,
+      "imagePath": "/part2/magirepo_02_314.png",
+      "textNumber": "314"
+    },
+    {
+      "part": 2,
+      "number": 315,
+      "imagePath": "/part2/magirepo_02_315.png",
+      "textNumber": "315"
+    },
+    {
+      "part": 2,
+      "number": 316,
+      "imagePath": "/part2/magirepo_02_316.png",
+      "textNumber": "316"
+    },
+    {
+      "part": 2,
+      "number": 317,
+      "imagePath": "/part2/magirepo_02_317.png",
+      "textNumber": "317"
+    },
+    {
+      "part": 2,
+      "number": 318,
+      "imagePath": "/part2/magirepo_02_318.png",
+      "textNumber": "318"
+    },
+    {
+      "part": 2,
+      "number": 319,
+      "imagePath": "/part2/magirepo_02_319.png",
+      "textNumber": "319"
+    },
+    {
+      "part": 2,
+      "number": 320,
+      "imagePath": "/part2/magirepo_02_320.png",
+      "textNumber": "320"
+    },
+    {
+      "part": 2,
+      "number": 321,
+      "imagePath": "/part2/magirepo_02_321.png",
+      "textNumber": "321"
+    },
+    {
+      "part": 2,
+      "number": 322,
+      "imagePath": "/part2/magirepo_02_322.png",
+      "textNumber": "322"
+    },
+    {
+      "part": 2,
+      "number": 323,
+      "imagePath": "/part2/magirepo_02_323.png",
+      "textNumber": "323"
+    },
+    {
+      "part": 2,
+      "number": 324,
+      "imagePath": "/part2/magirepo_02_324.png",
+      "textNumber": "324"
+    },
+    {
+      "part": 2,
+      "number": 325,
+      "imagePath": "/part2/magirepo_02_325.png",
+      "textNumber": "325"
+    },
+    {
+      "part": 2,
+      "number": 326,
+      "imagePath": "/part2/magirepo_02_326.png",
+      "textNumber": "326"
+    },
+    {
+      "part": 2,
+      "number": 327,
+      "imagePath": "/part2/magirepo_02_327.png",
+      "textNumber": "327"
+    },
+    {
+      "part": 2,
+      "number": 328,
+      "imagePath": "/part2/magirepo_02_328.png",
+      "textNumber": "328"
+    },
+    {
+      "part": 2,
+      "number": 329,
+      "imagePath": "/part2/magirepo_02_329.png",
+      "textNumber": "329"
+    },
+    {
+      "part": 2,
+      "number": 330,
+      "imagePath": "/part2/magirepo_02_330.png",
+      "textNumber": "330"
+    },
+    {
+      "part": 2,
+      "number": 331,
+      "imagePath": "/part2/magirepo_02_331.png",
+      "textNumber": "331"
+    },
+    {
+      "part": 2,
+      "number": 332,
+      "imagePath": "/part2/magirepo_02_332.png",
+      "textNumber": "332"
+    },
+    {
+      "part": 2,
+      "number": 333,
+      "imagePath": "/part2/magirepo_02_333.png",
+      "textNumber": "333"
+    },
+    {
+      "part": 2,
+      "number": 334,
+      "imagePath": "/part2/magirepo_02_334.png",
+      "textNumber": "334"
+    },
+    {
+      "part": 2,
+      "number": 335,
+      "imagePath": "/part2/magirepo_02_335.png",
+      "textNumber": "335"
+    },
+    {
+      "part": 2,
+      "number": 336,
+      "imagePath": "/part2/magirepo_02_336.png",
+      "textNumber": "336"
+    },
+    {
+      "part": 2,
+      "number": 337,
+      "imagePath": "/part2/magirepo_02_337.png",
+      "textNumber": "337"
+    },
+    {
+      "part": 2,
+      "number": 338,
+      "imagePath": "/part2/magirepo_02_338.png",
+      "textNumber": "338"
+    },
+    {
+      "part": 2,
+      "number": 339,
+      "imagePath": "/part2/magirepo_02_339.png",
+      "textNumber": "339"
+    },
+    {
+      "part": 2,
+      "number": 340,
+      "imagePath": "/part2/magirepo_02_340.png",
+      "textNumber": "340"
+    },
+    {
+      "part": 2,
+      "number": 341,
+      "imagePath": "/part2/magirepo_02_341.png",
+      "textNumber": "341"
+    },
+    {
+      "part": 2,
+      "number": 342,
+      "imagePath": "/part2/magirepo_02_342.png",
+      "textNumber": "342"
+    },
+    {
+      "part": 2,
+      "number": 343,
+      "imagePath": "/part2/magirepo_02_343.png",
+      "textNumber": "343"
+    }
+  ]
+}

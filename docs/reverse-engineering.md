@@ -160,3 +160,7 @@ SparkGear drives 5★ uncap auras, weapon glows, and stance/reaction particles o
 - **`LoadingSceneLayer::update` (`0x00b6ff30`):** Steps both `loadingIcon` (`271x71`) and `loadingChar` (`128x64`) every 4 updates -> `30 / 4 = 7.5 FPS`.
 - **`TapSceneLayer::onEnter` (`0x00b8a514`):** Plays the `ef_tap` Cocos armature.
 - **`CriSoundImpl::criBgmStart` (`0x0090e168`):** `bgmPlayFade` uses a `1500ms` (`0x5dc`) fade-in/out.
+- **`MovieSceneLayer` / `CriMovieLayer` (`0x00b77a9c`, `0x0090b718`, `0x0090c6ec`, `0x0090cb44`):**
+  - `MovieSceneLayer::RegistCharaMovieList` queues `movie_<id>.usm` followed by `movie_<id>_1.usm`, `_2.usm`, … until the first missing index (2 files for most characters, 4 for 10 characters like `2002`–`2007`, 6 for `1701`).
+  - `CriMovieLayer::loadMovieFile` enables looping (`m_isLoop`) iff the `.usm` header has a `@CUE` (`CUEPOINT_INFO`) chunk (`criManaPlayer_GetCuePointInfo != NULL`), and displays `package/movie/ui_touchscreen.ExportJson` (`action`, 81 frames @ 60fps = `1.35s` loop, `TouchBase` at 42px / `TouchTxt` at 45px above the bottom edge regardless of aspect ratio).
+  - Between segments, `addScreenshot()`/`removeScreenshot()` holds the previous frame until the next clip enters `PLAYING`. Taps are locked out while preparing (`m_state == 1`) or transitioning (`m_isTouchSkip`); accepted taps advance to the next queued `.usm` and exit only on the final segment.

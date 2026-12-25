@@ -156,7 +156,31 @@ async function fetchTemplate(url, kind) {
     return html;
 }
 
+let stillDetailController = null;
+
+function syncStillDetailBounds(detail) {
+    if (!detail) return;
+    const camera = window.cameraContainer;
+    const vp = window.VIEWPORT;
+    if (camera && vp) {
+        const scale = camera.scale?.x ?? 1;
+        detail.style.left = `${Math.floor(camera.x)}px`;
+        detail.style.top = `${Math.floor(camera.y)}px`;
+        detail.style.width = `${Math.ceil(vp.viewW * scale)}px`;
+        detail.style.height = `${Math.ceil(vp.viewH * scale)}px`;
+    } else {
+        detail.style.left = '0px';
+        detail.style.top = '0px';
+        detail.style.width = '100vw';
+        detail.style.height = '100vh';
+    }
+}
+
 function closeStillDetail() {
+    if (stillDetailController) {
+        stillDetailController.abort();
+        stillDetailController = null;
+    }
     const detail = document.getElementById('stillDetail');
     if (detail) detail.remove();
 }
@@ -506,6 +530,12 @@ async function openStillDetail(imgRelPath) {
         e.stopPropagation();
         closeStillDetail();
     });
+    stillDetailController = new AbortController();
+    const { signal } = stillDetailController;
+    const onBounds = () => syncStillDetailBounds(detail);
+    syncStillDetailBounds(detail);
+    window.addEventListener('mrv2:viewportChange', onBounds, { signal });
+    window.addEventListener('resize', onBounds, { signal });
     document.body.appendChild(detail);
 
     const base = await resolveMaReAssetsBase().catch(() => '');
@@ -567,30 +597,42 @@ export function openStoryGalleryPopup({ galleries = [], initialChapterId } = {})
         inner.appendChild(rightArrow);
     }
 
-    // Enable drag-to-scroll on thumbnail list without triggering tile clicks.
+    // Enable scale-aware drag-to-scroll on thumbnail list without leaking global listeners.
+    const galleryController = new AbortController();
+    const { signal: gallerySignal } = galleryController;
     let dragActive = false;
+    let dragMoved = false;
     let dragStartY = 0;
     let dragStartScroll = 0;
     listWrap.addEventListener('pointerdown', (e) => {
         if (e.button !== 0) return;
         dragActive = true;
+        dragMoved = false;
         dragStartY = e.clientY;
         dragStartScroll = listWrap.scrollTop;
-    });
+    }, { signal: gallerySignal });
     window.addEventListener('pointermove', (e) => {
         if (!dragActive || !listWrap.isConnected) {
             dragActive = false;
             return;
         }
-        const dy = e.clientY - dragStartY;
-        if (Math.abs(dy) > 6) {
+        const scale = window.cameraContainer?.scale?.x || 1;
+        const dy = (e.clientY - dragStartY) / scale;
+        if (!dragMoved && Math.abs(dy) > 6) {
+            dragMoved = true;
             markDragScroll(140);
+        }
+        if (dragMoved) {
             listWrap.scrollTop = dragStartScroll - dy;
         }
-    });
-    const endDrag = () => { dragActive = false; };
-    window.addEventListener('pointerup', endDrag);
-    window.addEventListener('pointercancel', endDrag);
+    }, { signal: gallerySignal });
+    const endDrag = () => {
+        if (!dragActive) return;
+        dragActive = false;
+        if (dragMoved) markDragScroll(140);
+    };
+    window.addEventListener('pointerup', endDrag, { signal: gallerySignal });
+    window.addEventListener('pointercancel', endDrag, { signal: gallerySignal });
 
     let hoverStillTimer = null;
     let hoveredStillPath = null;
@@ -679,7 +721,11 @@ export function openStoryGalleryPopup({ galleries = [], initialChapterId } = {})
             currentIndex = (next + galleries.length) % galleries.length;
             renderGalleryPage();
         },
-        getCurrentGallery: () => galleries[currentIndex]
+        getCurrentGallery: () => galleries[currentIndex],
+        onClose: () => {
+            clearHoverStill();
+            galleryController.abort();
+        }
     };
     bindEvents();
 }

@@ -307,7 +307,7 @@ export function fadeModelTo(model, ms, toAlpha, onDone, onCancel) {
     const filter = modelFadeFilter(model);
     const token = modelFadeToken;
     const from = filter.alpha;
-    const start = performance.now();
+    const duration = Math.max(0, Number(ms) || 0);
     let settled = false;
     beginStageTransition();
     const finishFade = (cb) => {
@@ -316,30 +316,50 @@ export function fadeModelTo(model, ms, toAlpha, onDone, onCancel) {
         endStageTransition();
         if (cb) cb();
     };
-    const tick = () => {
+    const clearFilterIfOpaque = () => {
+        if (toAlpha >= 1) {
+            const fl = model.filters;
+            if (fl) {
+                const remaining = fl.filter((f) => f !== filter);
+                model.filters = remaining.length ? remaining : null;
+                if (!remaining.length) model.filterArea = null;
+            }
+        }
+    };
+    if (duration <= 0) {
+        filter.alpha = toAlpha;
+        clearFilterIfOpaque();
+        finishFade(onDone);
+        return;
+    }
+    // Start the clock on the first rAF and clamp per-frame dt so a first-frame GPU texture upload
+    // or layout hitch never swallows a 200-250ms fade (matching story-chara.js runTween).
+    // Uses linear alpha to match native Cocos FadeIn::create.
+    let prev = 0;
+    let elapsed = 0;
+    const tick = (now) => {
         if (!model || model.destroyed || token !== modelFadeToken) {
             finishFade(onCancel);
             return;
         }
-        const t = Math.min(1, (performance.now() - start) / ms);
-        const eased = 1 - Math.pow(1 - t, 3);
-        filter.alpha = from + (toAlpha - from) * eased;
+        const ts = typeof now === 'number' ? now : performance.now();
+        if (!prev) {
+            prev = ts;
+        } else {
+            elapsed += Math.min(50, Math.max(0, ts - prev));
+            prev = ts;
+        }
+        const t = Math.min(1, elapsed / duration);
+        filter.alpha = from + (toAlpha - from) * t;
         if (t < 1) {
             requestAnimationFrame(tick);
         } else {
             filter.alpha = toAlpha;
-            if (toAlpha >= 1) {
-                const fl = model.filters;
-                if (fl) {
-                    const remaining = fl.filter((f) => f !== filter);
-                    model.filters = remaining.length ? remaining : null;
-                    if (!remaining.length) model.filterArea = null;
-                }
-            }
+            clearFilterIfOpaque();
             finishFade(onDone);
         }
     };
-    tick();
+    requestAnimationFrame(tick);
 }
 
 export function destroyStageModels() {
@@ -527,8 +547,14 @@ export async function loadOutfitModels(
         seqPlayer.setControllers(controllersMap, state.currentController);
         applySubtitlePlacement({ isDual: true });
         if (!startHidden) {
-            if (state.currentModel) state.currentModel.visible = true;
-            if (secondaryResult?.model) secondaryResult.model.visible = true;
+            cancelModelFades();
+            [state.currentModel, secondaryResult?.model]
+                .filter((m) => m && !m.destroyed)
+                .forEach((m) => {
+                    setModelFadeAlpha(m, 0);
+                    m.visible = true;
+                    fadeModelTo(m, 200, 1);
+                });
         }
         return true;
     }
@@ -582,14 +608,20 @@ export async function performOutfitSwap(
         stopVoice();
         const scenarioPromise = loadScenarioForOutfit(charaId, l2d, token);
 
+        const nextDualConfig = await getDualUnitConfig(charaId, l2d);
+        if (token !== outfitChangeToken) return false;
+
         let isDualUnit = false;
         if (skipVfxIfDual) {
             isDualUnit = state.dualMode
-                || (await getDualUnitConfig(charaId, l2d)).isDual
+                || nextDualConfig.isDual
                 || (await getDualUnitConfig(charaId, '00')).isDual;
         }
 
-        await preloadModelToRam(modelId, { showConnecting });
+        const preloadIds = nextDualConfig.isDual
+            ? [nextDualConfig.primaryId, nextDualConfig.secondaryId]
+            : [modelId];
+        await Promise.all(preloadIds.map((id) => preloadModelToRam(id, { showConnecting })));
         if (token !== outfitChangeToken) return false;
 
         if (!skipVfxIfDual || !isDualUnit) {

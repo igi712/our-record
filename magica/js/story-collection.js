@@ -300,11 +300,7 @@ export async function handleMoviePlayback(movieId) {
 }
 
 export function handleMagiRepoClick() {
-    console.info('[story-collection] openMagiRepo');
-    openStoryNoticePopup({
-        title: 'MagiRepo',
-        message: 'MagiRepo is not implemented yet.'
-    });
+    window.location.hash = '#/MagiRepo';
 }
 
 // --- DOM Builders ---
@@ -678,39 +674,49 @@ function renderTabContent(tabKey, catalog) {
 function attachDragScroll(scrollEl, signal) {
     if (!scrollEl) return;
     let dragging = false;
+    let moved = false;
     let startY = 0;
     let startTop = 0;
 
     scrollEl.addEventListener('pointerdown', (e) => {
         if (e.button !== 0) return;
         dragging = true;
+        moved = false;
         startY = e.clientY;
         startTop = scrollEl.scrollTop;
     }, { signal });
 
     window.addEventListener('pointermove', (e) => {
         if (!dragging) return;
-        const dy = e.clientY - startY;
-        if (Math.abs(dy) > 6) {
+        const scale = window.cameraContainer?.scale?.x || 1;
+        const dy = (e.clientY - startY) / scale;
+        if (!moved && Math.abs(dy) > 6) {
+            moved = true;
             markDragScroll(140);
+        }
+        if (moved) {
             scrollEl.scrollTop = startTop - dy;
         }
     }, { signal });
 
-    const end = () => { dragging = false; };
+    const end = () => {
+        if (!dragging) return;
+        dragging = false;
+        if (moved) markDragScroll(140);
+    };
     window.addEventListener('pointerup', end, { signal });
     window.addEventListener('pointercancel', end, { signal });
 }
 
 // --- View Setup ---
 
-function setupStoryCollectionView(catalog) {
+function setupStoryCollectionView(catalog, { restoreUiState = false } = {}) {
     resetStoryCollection();
     activeController = new AbortController();
     const { signal } = activeController;
 
     const root = document.getElementById('StoryCollection');
-    if (!root) return;
+    if (!root) return null;
 
     try {
         continuousPlay = localStorage.getItem(STORAGE_CONTINUOUS_KEY) === '1';
@@ -727,14 +733,15 @@ function setupStoryCollectionView(catalog) {
     contBtn?.classList.toggle('on', continuousPlay);
     midBtn?.classList.toggle('on', Boolean(getStoryBookmark()));
 
-    // Restore previous tab, open accordions, and scroll position (or jump to URL-requested tab)
-    const savedState = loadStoryCollectionUiState();
+    // Restore previous tab/accordions/scroll only when returning (e.g. from MagiRepo or story playback),
+    // matching original fresh reset to Main Story at scroll 0 when entering from CollectionTop/MyPage.
     const validTabs = new Set([...tabBtns].map((b) => b.dataset.wrap).filter(Boolean));
     const hashTabMatch = /^#\/StoryCollection\/([A-Za-z0-9_]+)/.exec(window.location.hash || '');
     const queryTab = new URLSearchParams((window.location.hash || '').split('?')[1] || '').get('tab');
     const requestedTab = (hashTabMatch && validTabs.has(hashTabMatch[1]))
         ? hashTabMatch[1]
         : (queryTab && validTabs.has(queryTab) ? queryTab : null);
+    const savedState = (restoreUiState && !requestedTab) ? loadStoryCollectionUiState() : null;
     activeTab = requestedTab || ((savedState?.activeTab && validTabs.has(savedState.activeTab)) ? savedState.activeTab : 'main');
     renderedTabs = new Set();
     root.querySelectorAll('.listMain .scrollInner').forEach((el) => {
@@ -768,7 +775,6 @@ function setupStoryCollectionView(catalog) {
             }
         }
     }
-    restoreStoryCollectionScroll(savedState);
 
     // Drag-to-scroll on tab sidebar and each tab's list container
     attachDragScroll(root.querySelector('#storyTabScroll'), signal);
@@ -873,16 +879,10 @@ function setupStoryCollectionView(catalog) {
         const isOpen = sectionList.classList.toggle('on');
         if (arrow) arrow.classList.toggle('on', isOpen);
         if (galleryBtn) galleryBtn.classList.toggle('on', isOpen);
-
-        if (isOpen) {
-            const scrollContainer = root.querySelector(`#${activeTab}HiddenWrap`);
-            const wrapEl = header.closest('.wrap');
-            if (scrollContainer && wrapEl) {
-                scrollContainer.scrollTop = Math.max(0, wrapEl.offsetTop - 20);
-            }
-        }
         captureStoryCollectionUiState();
     }, { signal });
+
+    return savedState;
 }
 
 export function resetStoryCollection() {
@@ -892,8 +892,9 @@ export function resetStoryCollection() {
     }
 }
 
-export async function enterStoryCollection({ onBeforeReveal, hadLive2d = false, fromCollectionTop = false } = {}) {
+export async function enterStoryCollection({ onBeforeReveal, hadLive2d = false, fromCollectionTop = false, fromMagiRepo = false } = {}) {
     const token = ++storyCollectionToken;
+    let restoredState = null;
 
     if (fromCollectionTop) {
         const preloadTask = Promise.all([
@@ -939,7 +940,7 @@ export async function enterStoryCollection({ onBeforeReveal, hadLive2d = false, 
         await new Promise((r) => setTimeout(r, 60));
         if (token !== storyCollectionToken) return;
 
-        setupStoryCollectionView(catalog);
+        restoredState = setupStoryCollectionView(catalog, { restoreUiState: false });
     } else {
         const step1Start = performance.now();
         const [, , catalog] = await Promise.all([
@@ -962,13 +963,13 @@ export async function enterStoryCollection({ onBeforeReveal, hadLive2d = false, 
         setBgPortrait(false);
         clearStageModels();
 
-        await changeBg(COLLECTION_BG, { visible: true, autoplay: true, crossfadeMs: 250, waitForCrossfade: true }).catch((e) =>
+        await changeBg(COLLECTION_BG, { visible: true, autoplay: true, crossfadeMs: fromMagiRepo ? 0 : 250, waitForCrossfade: !fromMagiRepo }).catch((e) =>
             console.warn('[story-collection] BG error:', e)
         );
         if (token !== storyCollectionToken) return;
 
         document.body.classList.remove('connecting');
-        setupStoryCollectionView(catalog);
+        restoredState = setupStoryCollectionView(catalog, { restoreUiState: fromMagiRepo });
     }
 
     setStageContext({ mode: 'detail' });
@@ -982,6 +983,16 @@ export async function enterStoryCollection({ onBeforeReveal, hadLive2d = false, 
     root?.classList.remove('fadein');
     if (typeof onBeforeReveal === 'function') {
         onBeforeReveal();
+    }
+    // Apply scroll positions after #StoryCollection is revealed (browsers clamp scrollTop to 0 while display:none).
+    if (restoredState) {
+        restoreStoryCollectionScroll(restoredState);
+    } else if (root) {
+        const tabScroll = root.querySelector('#storyTabScroll');
+        if (tabScroll) tabScroll.scrollTop = 0;
+        root.querySelectorAll('.listMain .hiddenWrap').forEach((wrap) => {
+            wrap.scrollTop = 0;
+        });
     }
     if (root) {
         void root.offsetWidth;

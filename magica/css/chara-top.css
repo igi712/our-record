@@ -90,6 +90,8 @@
           filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.5));
 }
 
+/* Original CharaCommon.css overrides #charaData.show's chara_data_slide_in
+   via higher-specificity `#baseContainer.fadein #charaData` (readyFadeIn .2s ease-in). */
 #CharaTop #charaData.show {
   -webkit-animation: readyFadeIn .2s ease-in;
           animation: readyFadeIn .2s ease-in;
@@ -205,7 +207,7 @@
 }
 
 #CharaTop #charaData #lv .sla {
-  margin: 0 -2px;
+  margin: 0 -5px;
 }
 
 #CharaTop #charaData #lv #currentLv {
@@ -220,7 +222,7 @@
 #CharaTop #charaData #lv .lvMaxFlag {
   width: 74px;
   height: 22px;
-  margin-left: 24px;
+  margin-left: 40px;
   background: url("../resource/image_web/common/chara/lv_max.png") left top no-repeat;
   display: none;
 }
@@ -570,7 +572,7 @@
 }
 
 #CharaTop #btnArea .touch {
-  transform: scale(0.96);
+  transform: scale(1);
   filter: brightness(120%);
 }
 
@@ -988,13 +990,14 @@
 }
 
 #favChangePop .popupCloseBtn.closeDefault {
-  width: 52px;
-  height: 51px;
-  background: url("../resource/image_web/common/popup/popup_close.png") left top no-repeat;
+  width: 85px;
+  height: 85px;
+  background: url("../resource/image_web/common/popup/popup_close.png") 29px 6px no-repeat;
+  background-size: 52px 51px;
   display: inline-block;
   position: absolute;
-  top: -18px;
-  right: -18px;
+  top: -40px;
+  right: -40px;
   z-index: 20;
   cursor: pointer;
 }
@@ -1018,13 +1021,14 @@
 }
 
 #sortFilterPop .popupInner .closeDefault {
-  width: 52px;
-  height: 51px;
-  background: url("../resource/image_web/common/popup/popup_close.png") left top no-repeat;
+  width: 85px;
+  height: 85px;
+  background: url("../resource/image_web/common/popup/popup_close.png") 29px 6px no-repeat;
+  background-size: 52px 51px;
   display: inline-block;
   position: absolute;
-  top: -18px;
-  right: -18px;
+  top: -40px;
+  right: -40px;
   z-index: 20;
   cursor: pointer;
 }
@@ -1100,7 +1104,7 @@
 #sortfilter.chara .filterBar .filterInitial {
   font-size: 20px;
   width: auto;
-  color: #ffffff;
+  color: #5b5b5b;
 }
 
 #sortfilter.chara .filterBar .checkBox {
@@ -1209,7 +1213,7 @@
 
 #sortfilter.chara #filterNameList #filterNameClear {
   font-size: 18px;
-  color: #ffffff;
+  color: #5b5b5b;
   cursor: pointer;
 }
 

@@ -7,15 +7,32 @@ import { getCommittedHomeBg, setCommittedHomeBg } from './background-set.js';
 import { changeBg, preloadBg, getImageNativeBase, setBgPortrait, setBgWebcamVideo } from './engine/bg.js';
 import { startBgm } from './engine/audio.js';
 import { showMiniChara, hideMiniChara } from './engine/mini-chara.js';
+import { stopUsmMovie } from './engine/usm-player.js';
 import { markDragScroll } from './engine/common-events.js';
 import {
     HOME_X_OFFSET,
     setStageContext,
     setStageXOffset,
     applySubtitlePlacement,
-    clearStageModels
+    clearStageModels,
+    ensureMetadataLoaded,
+    getHomeOutfits,
+    stopVoice
 } from './engine/l2d-stage.js';
 import { state } from './viewer/model.js';
+import {
+    getCharaDetailEntry,
+    resolveImageNativeBase,
+    getSavedCharaVisual,
+    saveCharaVisual,
+    applyDetailCardImage,
+    renderCharaStatusSection,
+    updateIllustratorRow,
+    renderCharaSkillsSection,
+    renderCharaSettingsSection,
+    bindCardImageActions,
+    setupDetailDragScroll
+} from './chara-detail-view.js';
 
 const CHARA_CARDS_URL = repoUrl('assets/charaCards.json');
 const CH_TOP_COMMON_BG = { dir: 'web', file: 'web_common.ExportJson', id: 'web_common' };
@@ -47,6 +64,8 @@ let cardsCache = null;
 let selectedCharaId = null;
 let currentSortPrm = [...DEFAULT_SORT_PRM];
 let activeController = null;
+let detailOverlayController = null;
+let detailOverlayEl = null;
 let iconObserver = null;
 let scrollFadeTimer = null;
 let didDragScroll = false;
@@ -136,14 +155,17 @@ async function loadCharaCards() {
             Number(timeParts[1]) || 0,
             Number(timeParts[2]) || 0
         ).getTime();
+        const savedVisual = getSavedCharaVisual(card.charaId);
+        const effectiveDisplayCardId = savedVisual?.displayCardId || card.displayCardId;
         return {
             ...card,
+            displayCardId: effectiveDisplayCardId,
             rankNum,
             maxRare,
             totalHp: (Number(card.hp) || 0) + (Number(card.addendHp) || 0),
             totalAtk: (Number(card.attack) || 0) + (Number(card.addendAttack) || 0),
             totalDef: (Number(card.defense) || 0) + (Number(card.addendDefense) || 0),
-            createdShort: (createdParts[0] || '').slice(2),
+            createdShort: `${dateParts[1] || '01'}/${dateParts[2] || '01'}/${(dateParts[0] || '2024').slice(2)}`,
             createdTime
         };
     });
@@ -204,11 +226,12 @@ function compareCards(a, b, sortKey, ascDesc) {
     const valA = getCardSortValue(a, sortKey);
     const valB = getCardSortValue(b, sortKey);
     if (valA !== valB) return ascDesc === 'asc' ? valA - valB : valB - valA;
-    if (sortKey !== 'get') {
-        const attDiff = (ATTR_ORDER[a.attributeId] ?? 99) - (ATTR_ORDER[b.attributeId] ?? 99);
-        if (attDiff !== 0) return attDiff;
-        if (a.rankNum !== b.rankNum) return b.rankNum - a.rankNum;
+    if (sortKey === 'get') {
+        return a.charaId - b.charaId;
     }
+    const attDiff = (ATTR_ORDER[a.attributeId] ?? 99) - (ATTR_ORDER[b.attributeId] ?? 99);
+    if (attDiff !== 0) return attDiff;
+    if (a.rankNum !== b.rankNum) return b.rankNum - a.rankNum;
     return b.charaId - a.charaId;
 }
 
@@ -399,7 +422,7 @@ function renderCharaDataCard(card) {
 
     const setStat = (id, bonusId, base, bonus) => {
         const el = document.getElementById(id);
-        if (el) el.textContent = String((Number(base) || 0) + (Number(bonus) || 0));
+        if (el) el.textContent = String(Number(base) || 0);
         const bEl = document.getElementById(bonusId);
         if (bEl) {
             if (bonus > 0) {
@@ -425,7 +448,7 @@ function renderCharaDataCard(card) {
     if (magiaNum) magiaNum.textContent = String(card.magiaLevel);
     document.querySelectorAll('#charaDataMagiaIcons li').forEach((li, idx) => {
         li.classList.toggle('on', idx < card.magiaLevel);
-        li.classList.toggle('none', idx >= card.maxRare);
+        li.classList.toggle('none', idx >= card.episodeLevel);
     });
 
     const epNum = document.getElementById('episodeLv');
@@ -436,6 +459,11 @@ function renderCharaDataCard(card) {
     const compAttEl = document.querySelector('#CharaTop #btnArea .composeAttribute');
     if (compAttEl) {
         compAttEl.className = `TE composeAttribute ${String(card.attributeId || 'LIGHT').toLowerCase()}`;
+    }
+
+    const enhanceEl = document.querySelector('#CharaTop #btnArea .enhance');
+    if (enhanceEl) {
+        enhanceEl.classList.toggle('off', !card.enhanced);
     }
 
     const leaderBtn = document.getElementById('leaderChangeBtn');
@@ -662,7 +690,51 @@ function setupCharaTopView({ cards, nativeRoot, initialCharaId }) {
         renderCharaDataCard(initialCard);
     }
 
+    let longPressTimer = null;
+    let longPressTriggered = false;
+    let longPressStartX = 0;
+    let longPressStartY = 0;
+    const cancelLongPress = () => {
+        if (longPressTimer) {
+            clearTimeout(longPressTimer);
+            longPressTimer = null;
+        }
+    };
+
+    listEl.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        const li = e.target.closest('li.userCharaIcon');
+        if (!li) return;
+        const id = Number(li.dataset.charaId);
+        const card = cardsById.get(id);
+        if (!card) return;
+        cancelLongPress();
+        longPressTriggered = false;
+        longPressStartX = e.clientX;
+        longPressStartY = e.clientY;
+        longPressTimer = setTimeout(() => {
+            longPressTimer = null;
+            if (didDragScroll || signal.aborted) return;
+            longPressTriggered = true;
+            openCharaDetailOverlay(card, nativeRoot);
+        }, 800);
+    }, { signal });
+
+    window.addEventListener('pointermove', (e) => {
+        if (!longPressTimer) return;
+        if (Math.abs(e.clientX - longPressStartX) > 6 || Math.abs(e.clientY - longPressStartY) > 6) {
+            cancelLongPress();
+        }
+    }, { signal });
+    window.addEventListener('pointerup', cancelLongPress, { signal });
+    window.addEventListener('pointercancel', cancelLongPress, { signal });
+    signal.addEventListener('abort', cancelLongPress);
+
     listEl.addEventListener('click', (e) => {
+        if (longPressTriggered) {
+            longPressTriggered = false;
+            return;
+        }
         if (didDragScroll) return;
         const li = e.target.closest('li.userCharaIcon');
         if (!li) return;
@@ -699,12 +771,18 @@ function setupCharaTopView({ cards, nativeRoot, initialCharaId }) {
     listEl.addEventListener('pointerleave', clearHoverPrefetch, { signal });
     signal.addEventListener('abort', clearHoverPrefetch);
 
+    document.getElementById('detailBtn')?.addEventListener('click', () => {
+        const card = cardsById.get(selectedCharaId);
+        if (!card) return;
+        openCharaDetailOverlay(card, nativeRoot);
+    }, { signal });
+
     document.getElementById('leaderChangeBtn')?.addEventListener('click', () => {
         const card = cardsById.get(selectedCharaId);
         if (!card || card.charaId === getFavoriteCharaId()) return;
         setFavoriteCharaId(card.charaId);
         state.currentCharacterId = Number(card.charaId);
-        state.currentLive2dId = '00';
+        state.currentLive2dId = getSavedCharaVisual(card.charaId)?.live2dId || '00';
         document.getElementById('leaderChangeBtn')?.classList.add('off');
         openFavoriteChangedPopup(card.name);
     }, { signal });
@@ -774,7 +852,259 @@ function setupCharaTopView({ cards, nativeRoot, initialCharaId }) {
     };
 }
 
+function closeCharaDetailOverlay({ restoreCharaTop = true, card = null, nativeRoot = '', cardVisualChanged = false } = {}) {
+    if (detailOverlayController) {
+        detailOverlayController.abort();
+        detailOverlayController = null;
+    }
+    stopUsmMovie({ fadeMs: 0 }).catch(() => {});
+    stopVoice();
+    if (detailOverlayEl) {
+        detailOverlayEl.remove();
+        detailOverlayEl = null;
+    }
+    if (!restoreCharaTop) return;
+
+    const charaTopEl = document.getElementById('CharaTop');
+    const globalMenuEl = document.getElementById('globalMenu');
+    const sideMenuEl = document.getElementById('sideMenu');
+    const globalBackBtn = document.getElementById('globalBackBtn');
+    if (charaTopEl) charaTopEl.style.display = 'block';
+    if (globalMenuEl) globalMenuEl.style.display = 'block';
+    if (sideMenuEl) sideMenuEl.style.visibility = 'visible';
+    if (globalBackBtn) globalBackBtn.style.display = 'block';
+
+    if (card && activeController && !activeController.signal.aborted) {
+        if (cardVisualChanged) {
+            const li = iconElementsByCharaId.get(card.charaId);
+            if (li) {
+                const img = li.querySelector('img');
+                if (img) {
+                    const rel = `card/image/card_${card.displayCardId}_f.png`;
+                    img.dataset.imgRel = rel;
+                    img.src = magicaUrl(`resource/image_native/${rel}`);
+                }
+            }
+            const selToken = ++charaSelectToken;
+            loadLargeCardImage(card, nativeRoot, selToken).then(() => {
+                if (selToken === charaSelectToken && activeController && !activeController.signal.aborted) {
+                    showMiniChara(card.miniCharaNo, { standPose: getMiniCharaStandPose() });
+                }
+            });
+        } else {
+            showMiniChara(card.miniCharaNo, { standPose: getMiniCharaStandPose() });
+        }
+    }
+}
+
+async function openCharaDetailOverlay(card, nativeRoot) {
+    if (!card || detailOverlayEl) return;
+    const uiLayer = document.getElementById('ui-layer');
+    if (!uiLayer) return;
+
+    const openReqToken = charaTopRequestToken;
+    const [detailEntry, imgBase] = await Promise.all([
+        getCharaDetailEntry(card.charaId).catch(() => null),
+        resolveImageNativeBase().catch(() => nativeRoot || ''),
+        ensureMetadataLoaded().catch(() => {})
+    ]);
+    if (!detailEntry || openReqToken !== charaTopRequestToken || !activeController || activeController.signal.aborted) {
+        return;
+    }
+
+    hideMiniChara();
+    const charaTopEl = document.getElementById('CharaTop');
+    const globalMenuEl = document.getElementById('globalMenu');
+    const sideMenuEl = document.getElementById('sideMenu');
+    const globalBackBtn = document.getElementById('globalBackBtn');
+    if (charaTopEl) charaTopEl.style.display = 'none';
+    if (globalMenuEl) globalMenuEl.style.display = 'none';
+    if (sideMenuEl) sideMenuEl.style.visibility = 'hidden';
+    if (globalBackBtn) globalBackBtn.style.display = 'none';
+
+    const overlay = document.createElement('div');
+    overlay.id = 'charaDetailOverlay';
+    overlay.className = 'cardDetailView charaDetailMode';
+    overlay.innerHTML = `
+        <span class="collectionBack"><span class="se_cancel"></span></span>
+        <div class="detailCardName">
+            <span class="attIcon"></span>
+            <p class="charaName ts_pink"></p>
+            <p class="charaKana"></p>
+        </div>
+        <div class="detailCardImage">
+            <div class="cardFrame"></div>
+            <img class="cardImg se_tabs" alt="">
+            <div class="cardNameSpecial" style="display: none;"></div>
+            <div class="zoomImg se_tabs">
+                <img alt="">
+                <div class="cardNameSpecialZoom" style="display: none;"></div>
+                <div class="zoomProfile show">
+                    <p class="ts_black"></p>
+                    <div class="textToggleBtn sb_gold_02 se_tabs TE"><span class="b_screen"></span>Hide Profile</div>
+                </div>
+            </div>
+            <span class="moviePlayBtn se_tabs TE"></span>
+            <span class="voicePlayBtn se_tabs TE"></span>
+        </div>
+        <ul class="detailTab common_tab t_gold">
+            <li data-type="status" class="current se_tabs TE"><span>About</span></li>
+            <li data-type="skill" class="se_tabs TE"><span>Skills</span></li>
+            <li data-type="setting" class="se_tabs TE"><span>Settings</span></li>
+        </ul>
+        <div class="cardDetailWrap status">
+            <div class="hiddenWrap">
+                <div class="scrollInner">
+                    <div class="charaStatus"></div>
+                    <div class="charaSkill"></div>
+                    <div class="charaSetting"></div>
+                </div>
+            </div>
+        </div>
+    `;
+    uiLayer.appendChild(overlay);
+    detailOverlayEl = overlay;
+
+    detailOverlayController = new AbortController();
+    const { signal } = detailOverlayController;
+
+    const attEl = overlay.querySelector('.attIcon');
+    if (attEl) attEl.className = `attIcon ${String(detailEntry.attributeId || card.attributeId || 'light').toLowerCase()}`;
+
+    const nameEl = overlay.querySelector('.charaName');
+    if (nameEl) {
+        nameEl.textContent = '';
+        nameEl.appendChild(document.createTextNode(`${detailEntry.name || card.name} `));
+        const title = detailEntry.title || card.title;
+        if (title) {
+            const titleSpan = document.createElement('span');
+            titleSpan.className = 'title ts_pink';
+            titleSpan.textContent = title;
+            nameEl.appendChild(titleSpan);
+        }
+    }
+
+    const cards = Array.isArray(detailEntry.cards) && detailEntry.cards.length > 0 ? detailEntry.cards : [];
+    const topCard = cards[cards.length - 1];
+    const savedVisual = getSavedCharaVisual(card.charaId);
+    let selectedCard = cards.find((c) => Number(c.cardId) === Number(savedVisual?.displayCardId || card.displayCardId)) || topCard;
+    let cardVisualChanged = false;
+
+    const cardImageWrap = overlay.querySelector('.detailCardImage');
+    const detailWrap = overlay.querySelector('.cardDetailWrap');
+    const hiddenWrap = overlay.querySelector('.hiddenWrap');
+    const statusContainer = overlay.querySelector('.charaStatus');
+    const skillContainer = overlay.querySelector('.charaSkill');
+    const settingContainer = overlay.querySelector('.charaSetting');
+
+    if (topCard) {
+        applyDetailCardImage(cardImageWrap, { detail: detailEntry, card: selectedCard, frameCard: topCard, imgBase, showZoomProfile: true });
+        bindCardImageActions(cardImageWrap, {
+            detail: detailEntry,
+            signal,
+            isStillActive: () => Boolean(detailOverlayEl && detailOverlayEl.isConnected)
+        });
+
+        renderCharaStatusSection(statusContainer, {
+            detail: detailEntry,
+            topCard,
+            displayCard: selectedCard,
+            imgBase,
+            mode: 'charaTop',
+            charaCardOverride: card
+        });
+
+        renderCharaSkillsSection(skillContainer, {
+            detail: detailEntry,
+            topCard,
+            imgBase,
+            includeEnhance: true,
+            magiaLevel: card.magiaLevel ?? 5,
+            episodeLevel: card.episodeLevel ?? 5
+        });
+
+        const homeOutfits = getHomeOutfits(card.charaId);
+        const initialLive2dId = savedVisual?.live2dId
+            || (Number(card.charaId) === Number(state.currentCharacterId) ? String(state.currentLive2dId || '00') : '00');
+
+        renderCharaSettingsSection(settingContainer, {
+            detail: detailEntry,
+            topCard,
+            selectedCardId: selectedCard.cardId,
+            commandVisualType: savedVisual?.commandVisualType || 'CHARA',
+            commandVisualId: savedVisual?.commandVisualId || topCard.miniCharaNo,
+            imgBase,
+            homeOutfits,
+            storyOutfits: [],
+            selectedLive2dId: initialLive2dId,
+            onSelectCard: (nextCard) => {
+                selectedCard = nextCard;
+                card.displayCardId = nextCard.cardId;
+                cardVisualChanged = true;
+                saveCharaVisual(card.charaId, { displayCardId: nextCard.cardId });
+                applyDetailCardImage(cardImageWrap, { detail: detailEntry, card: nextCard, frameCard: topCard, imgBase, showZoomProfile: true });
+                updateIllustratorRow(overlay, nextCard);
+            },
+            onSelectCommandVisual: (type, id) => {
+                saveCharaVisual(card.charaId, { commandVisualType: type, commandVisualId: id });
+            },
+            onSelectOutfit: (outfit) => {
+                const lid = String(outfit.live2dId).padStart(2, '0');
+                saveCharaVisual(card.charaId, { live2dId: lid });
+                if (Number(card.charaId) === Number(getFavoriteCharaId())) {
+                    state.currentLive2dId = lid;
+                }
+            }
+        });
+    }
+
+    // Tab switching
+    const detailTab = overlay.querySelector('.detailTab');
+    detailTab?.addEventListener('click', (e) => {
+        const tab = e.target.closest('li[data-type]');
+        if (!tab || tab.classList.contains('off') || tab.classList.contains('current')) return;
+        e.preventDefault();
+        const type = tab.getAttribute('data-type');
+        detailTab.querySelectorAll('li').forEach((t) => t.classList.toggle('current', t === tab));
+        if (detailWrap) detailWrap.className = `cardDetailWrap ${type}`;
+        if (hiddenWrap) hiddenWrap.scrollTop = 0;
+    }, { signal });
+
+    // Back button closes overlay
+    overlay.querySelector('.collectionBack')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        closeCharaDetailOverlay({ restoreCharaTop: true, card, nativeRoot, cardVisualChanged });
+    }, { signal });
+
+    // Escape closes zoom first, then overlay
+    window.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (cardImageWrap?.classList.contains('zoom')) {
+            e.preventDefault();
+            cardImageWrap.classList.remove('zoom');
+        } else {
+            e.preventDefault();
+            closeCharaDetailOverlay({ restoreCharaTop: true, card, nativeRoot, cardVisualChanged });
+        }
+    }, { signal });
+
+    // Touch highlight feedback
+    overlay.addEventListener('pointerdown', (e) => {
+        const el = e.target.closest('.moviePlayBtn, .voicePlayBtn');
+        if (el) el.classList.add('touch');
+    }, { signal });
+    const clearTouch = () => {
+        overlay.querySelectorAll('.touch').forEach((el) => el.classList.remove('touch'));
+    };
+    window.addEventListener('pointerup', clearTouch, { signal });
+    window.addEventListener('pointercancel', clearTouch, { signal });
+
+    setupDetailDragScroll(hiddenWrap, signal);
+}
+
 export function resetCharaTop() {
+    closeCharaDetailOverlay({ restoreCharaTop: false });
     if (activeController) {
         activeController.abort();
         activeController = null;

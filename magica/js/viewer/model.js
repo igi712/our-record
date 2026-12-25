@@ -1138,14 +1138,20 @@ async function transitionIn(model, controller, ctx, performFadeOut, lastMotionSt
     model.visible = true;
 
     const fadeDuration = 200;
-    const fadeStartTime = performance.now();
+    let prevTime = 0;
+    let elapsed = 0;
 
-    function animateFade() {
+    function animateFade(now) {
         // If the user switched models mid-fade or model was destroyed, stop updating this old one
         if (state.currentModel !== model || model.destroyed) return;
 
-        const now = performance.now();
-        const elapsed = now - fadeStartTime;
+        const ts = typeof now === 'number' ? now : performance.now();
+        if (!prevTime) {
+            prevTime = ts;
+        } else {
+            elapsed += Math.min(50, Math.max(0, ts - prevTime));
+            prevTime = ts;
+        }
         const progress = Math.min(1, elapsed / fadeDuration);
 
         if (alphaFilter) {

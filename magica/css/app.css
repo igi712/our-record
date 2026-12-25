@@ -130,7 +130,7 @@ canvas {
     paint-order: stroke fill;
     text-shadow: 0 0 3px rgba(255, 255, 255, 0.4);
     pointer-events: none;
-    z-index: 20;
+    z-index: 60;
 }
 
 /* Homescreen subtitle placement from notes/live2d_positioning_and_subtitles.md. */
@@ -263,6 +263,82 @@ canvas {
 
 #moviePlayerOverlay .movie-skip-btn.visible:active {
     transform: scale(calc(var(--movie-ui-scale, 1) * 0.95));
+}
+
+/* Native CriMovieLayer ui_touchscreen prompt (81 frames @ 60fps = 1.35s loop) */
+#moviePlayerOverlay .movie-touch-screen {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    display: none;
+}
+
+#moviePlayerOverlay .movie-touch-screen.visible {
+    display: block;
+}
+
+#moviePlayerOverlay .movie-touch-base {
+    position: absolute;
+    left: 50%;
+    bottom: calc(42px * var(--movie-ui-scale, 1));
+    width: 515px;
+    height: 70px;
+    background: url('../resource/image_native/movie/touch_screen_base.png') center center / 100% 100% no-repeat;
+    transform-origin: center center;
+    transform: translate(-50%, 50%) scale(var(--movie-ui-scale, 1));
+    animation: movieTouchBase 1.35s linear infinite;
+}
+
+#moviePlayerOverlay .movie-touch-txt {
+    position: absolute;
+    left: 50%;
+    bottom: calc(45px * var(--movie-ui-scale, 1));
+    width: 340px;
+    height: 50px;
+    background: url('../resource/image_native/movie/touch_screen_text.png') center center / 100% 100% no-repeat;
+    transform-origin: center center;
+    transform: translate(-50%, 50%) scale(var(--movie-ui-scale, 1));
+    animation: movieTouchTxt 1.35s linear infinite;
+}
+
+#moviePlayerOverlay.paused .movie-touch-base,
+#moviePlayerOverlay.paused .movie-touch-txt {
+    animation-play-state: paused;
+}
+
+@keyframes movieTouchBase {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, 50%) scale(calc(var(--movie-ui-scale, 1) * 1.5), var(--movie-ui-scale, 1));
+        animation-timing-function: ease-out;
+    }
+    37.5% {
+        opacity: 1;
+        transform: translate(-50%, 50%) scale(var(--movie-ui-scale, 1));
+        animation-timing-function: linear;
+    }
+    100% {
+        opacity: 1;
+        transform: translate(-50%, 50%) scale(var(--movie-ui-scale, 1));
+    }
+}
+
+@keyframes movieTouchTxt {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, 50%) scale(var(--movie-ui-scale, 1));
+        animation-timing-function: ease-in;
+    }
+    37.5% {
+        opacity: 1;
+        transform: translate(-50%, 50%) scale(var(--movie-ui-scale, 1));
+        animation-timing-function: linear;
+    }
+    100% {
+        opacity: 1;
+        transform: translate(-50%, 50%) scale(var(--movie-ui-scale, 1));
+    }
 }
 
 /* Keyboard/gamepad focus ring (engine/pad-nav.js); only present while navigating without a pointer. */
