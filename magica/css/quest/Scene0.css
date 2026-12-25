@@ -12,7 +12,7 @@
     pointer-events: auto;
     user-select: none;
     -webkit-user-select: none;
-    font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    font-family: 'Open Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif;
     font-weight: 600;
 }
 
@@ -1522,7 +1522,7 @@
     align-items: center;
     justify-content: center;
     pointer-events: auto;
-    font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    font-family: 'Open Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif;
     font-weight: 600;
 }
 

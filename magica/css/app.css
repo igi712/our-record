@@ -9,7 +9,7 @@ body {
     margin: 0;
     overflow: hidden;
     background-color: #000000;
-    font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    font-family: 'Open Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif;
     font-weight: 400;
 }
 
@@ -120,7 +120,7 @@ canvas {
     top: calc(50% + 172px);
     width: 440px;
     color: #000;
-    font-family: 'Open Sans', sans-serif;
+    font-family: 'Open Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif;
     font-weight: 600;
     font-size: 19px;
     line-height: 1.4;
@@ -327,7 +327,7 @@ html.mr-cursor-hidden, html.mr-cursor-hidden * { cursor: none !important; }
     box-sizing: border-box;
     display: inline-block;
     position: relative;
-    font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    font-family: 'Open Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif;
     font-size: 20px;
     font-weight: 600;
     line-height: 64px;

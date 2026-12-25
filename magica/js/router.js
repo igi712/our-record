@@ -15,6 +15,9 @@ import { enterCameraTop, leaveCameraTop } from './camera-top.js';
 import { enterConfigTop, leaveConfigTop } from './config-top.js';
 import { enterCollectionTop, leaveCollectionTop } from './collection-top.js';
 import { enterStoryCollection, leaveStoryCollection } from './story-collection.js';
+import { enterDoppelCollection, leaveDoppelCollection } from './doppel-collection.js';
+import { enterEnemyCollection, leaveEnemyCollection } from './enemy-collection.js';
+import { enterMemoriaCollection, leaveMemoriaCollection } from './memoria-collection.js';
 import { enterMainQuest, leaveMainQuest, getQuestBackRouteForSection } from './main-quest.js';
 import { enterSubQuest, leaveSubQuest } from './sub-quest.js';
 import { enterCharaQuest, leaveCharaQuest, handleCharaQuestBack } from './chara-quest.js';
@@ -56,6 +59,9 @@ let activeRouteKey = null;
 let pendingTeardown = null;
 let collectionEntrySource = OPENED_FROM_ROOT_INDEX ? 'index' : 'direct';
 let storyEntrySource = 'direct';
+let memoriaEntrySource = 'direct';
+let doppelEntrySource = 'direct';
+let enemyEntrySource = 'direct';
 
 function waitMs(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
@@ -104,6 +110,9 @@ function resolveRouteKey(hash) {
     if (hash.startsWith('#/ConfigTop')) return 'ConfigTop';
     if (hash.startsWith('#/CollectionTop')) return 'CollectionTop';
     if (hash.startsWith('#/StoryCollection') || hash.startsWith('#/StoryPlayer')) return 'StoryCollection';
+    if (hash.startsWith('#/PieceCollection') || hash.startsWith('#/MemoriaCollection')) return 'MemoriaCollection';
+    if (hash.startsWith('#/DoppelCollection')) return 'DoppelCollection';
+    if (hash.startsWith('#/EnemyCollection')) return 'EnemyCollection';
     if (hash.startsWith('#/QuestBattleSelect')) return 'QuestBattleSelect';
     if (hash.startsWith('#/PuellaHistoriaSingleRaid')) return 'PuellaHistoriaSingleRaid';
     if (hash.startsWith('#/PuellaHistoriaTop')) return 'PuellaHistoriaTop';
@@ -168,6 +177,12 @@ function setupBackBtn() {
             } else {
                 window.location.hash = '#/MyPage';
             }
+        } else if (currentHash.startsWith('#/PieceCollection') || currentHash.startsWith('#/MemoriaCollection')) {
+            window.location.hash = memoriaEntrySource === 'archive' ? '#/CollectionTop' : '#/MyPage';
+        } else if (currentHash.startsWith('#/DoppelCollection')) {
+            window.location.hash = doppelEntrySource === 'archive' ? '#/CollectionTop' : '#/MyPage';
+        } else if (currentHash.startsWith('#/EnemyCollection')) {
+            window.location.hash = enemyEntrySource === 'archive' ? '#/CollectionTop' : '#/MyPage';
         } else if (currentHash.startsWith('#/QuestBattleSelect')) {
             const secMatch = currentHash.match(/^#\/QuestBattleSelect\/(\d+)/);
             const secId = Number(secMatch?.[1] || 0);
@@ -214,7 +229,7 @@ function setupBackBtn() {
 }
 
 function hideAllViews() {
-    const ids = ['CharaCollection', 'StoryCollection', 'CollectionTop', 'ConfigTop', 'cardDetail', 'MyPage', 'BackgroundSet', 'CharaTop', 'CameraTop', 'QuestMap', 'SubQuest', 'CharaQuest', 'EventQuest', 'PuellaHistoriaTop', 'PuellaHistoriaSingleRaid', 'MainQuestBranch', 'MainQuestSingleRaid', 'QuestBattleSelect', 'Scene0Top', 'Scene0StorySelectBeforeFilm1', 'Scene0StorySelectAfterFilm1', 'Scene0SideStorySelect', 'Scene0BattleSelect'];
+    const ids = ['CharaCollection', 'StoryCollection', 'MemoriaCollection', 'DoppelCollection', 'EnemyCollection', 'CollectionTop', 'ConfigTop', 'cardDetail', 'MyPage', 'BackgroundSet', 'CharaTop', 'CameraTop', 'QuestMap', 'SubQuest', 'CharaQuest', 'EventQuest', 'PuellaHistoriaTop', 'PuellaHistoriaSingleRaid', 'MainQuestBranch', 'MainQuestSingleRaid', 'QuestBattleSelect', 'Scene0Top', 'Scene0StorySelectBeforeFilm1', 'Scene0StorySelectAfterFilm1', 'Scene0SideStorySelect', 'Scene0BattleSelect'];
     for (const id of ids) {
         const el = document.getElementById(id);
         if (el) {
@@ -246,6 +261,15 @@ function leaveRouteByKey(leavingRouteKey, nextRouteKey) {
             break;
         case 'StoryCollection':
             leaveStoryCollection();
+            break;
+        case 'MemoriaCollection':
+            leaveMemoriaCollection();
+            break;
+        case 'DoppelCollection':
+            leaveDoppelCollection();
+            break;
+        case 'EnemyCollection':
+            leaveEnemyCollection();
             break;
         case 'MainQuest':
             leaveMainQuest();
@@ -331,10 +355,22 @@ export async function handleRoute() {
             storyEntrySource = 'direct';
         }
     }
+    if (nextRouteKey === 'MemoriaCollection') {
+        memoriaEntrySource = prevRouteKey === 'CollectionTop' ? 'archive' : 'direct';
+    }
+    if (nextRouteKey === 'DoppelCollection') {
+        doppelEntrySource = prevRouteKey === 'CollectionTop' ? 'archive' : 'direct';
+    }
+    if (nextRouteKey === 'EnemyCollection') {
+        enemyEntrySource = prevRouteKey === 'CollectionTop' ? 'archive' : 'direct';
+    }
     const hadLive2d = hasActiveStageModels();
     const isArchiveToHome = prevRouteKey === 'CollectionTop' && nextRouteKey === 'MyPage';
     const isArchiveToCharaCollection = prevRouteKey === 'CollectionTop' && nextRouteKey === 'CharaCollection';
     const isArchiveToStoryCollection = prevRouteKey === 'CollectionTop' && nextRouteKey === 'StoryCollection';
+    const isArchiveToMemoriaCollection = prevRouteKey === 'CollectionTop' && nextRouteKey === 'MemoriaCollection';
+    const isArchiveToDoppelCollection = prevRouteKey === 'CollectionTop' && nextRouteKey === 'DoppelCollection';
+    const isArchiveToEnemyCollection = prevRouteKey === 'CollectionTop' && nextRouteKey === 'EnemyCollection';
     const isCharaCollectionDetailNav =
         (prevRouteKey === 'CharaCollection' && nextRouteKey === 'CharaCollectionDetail')
         || (prevRouteKey === 'CharaCollectionDetail' && nextRouteKey === 'CharaCollection');
@@ -372,7 +408,8 @@ export async function handleRoute() {
         document.body.classList.remove('connecting');
     } else {
         setGlobalBackDisabled(true);
-        if (!isArchiveToHome && !isArchiveToCharaCollection && !isArchiveToStoryCollection) {
+        if (!isArchiveToHome && !isArchiveToCharaCollection && !isArchiveToStoryCollection
+            && !isArchiveToMemoriaCollection && !isArchiveToDoppelCollection && !isArchiveToEnemyCollection) {
             document.body.classList.add('connecting');
         }
     }
@@ -548,6 +585,83 @@ export async function handleRoute() {
                     initGlobalMenuForPage({ showHelp: false });
                     if (storyCollectionEl) storyCollectionEl.style.display = 'block';
                     if (globalBackBtn) globalBackBtn.style.display = 'block';
+                    setupBackBtn();
+                    uiLayer.classList.remove('route-transitioning');
+                }
+            });
+        } else if (nextRouteKey === 'MemoriaCollection') {
+            if (!document.getElementById('globalMenu')) {
+                if (!await loadRouteTemplate('template/base/GlobalMenu.html', generation, 'globalMenu', 'sideMenu')) return;
+            }
+            if (!document.getElementById('MemoriaCollection')) {
+                if (!await loadRouteTemplate('template/collection/MemoriaCollection.html', generation, 'MemoriaCollection')) return;
+            }
+
+            await enterMemoriaCollection({
+                hadLive2d,
+                fromCollectionTop: isArchiveToMemoriaCollection,
+                onBeforeReveal: () => {
+                    if (generation !== routeGeneration) return;
+                    document.body.classList.remove('connecting');
+                    const memoriaEl = document.getElementById('MemoriaCollection');
+                    const homeMenuEl = document.getElementById('globalMenu');
+                    const globalBackBtn = document.getElementById('globalBackBtn');
+                    if (homeMenuEl) homeMenuEl.style.display = 'block';
+                    initGlobalMenuForPage({ showHelp: false });
+                    if (memoriaEl) memoriaEl.style.display = 'block';
+                    if (globalBackBtn) globalBackBtn.style.display = 'block';
+                    setupBackBtn();
+                    uiLayer.classList.remove('route-transitioning');
+                }
+            });
+        } else if (nextRouteKey === 'DoppelCollection') {
+            if (!document.getElementById('DoppelCollection')) {
+                if (!await loadRouteTemplate('template/collection/DoppelCollection.html', generation, 'DoppelCollection')) return;
+            }
+
+            await enterDoppelCollection({
+                hadLive2d,
+                fromCollectionTop: isArchiveToDoppelCollection,
+                onBackToHub: () => {
+                    window.location.hash = doppelEntrySource === 'archive' ? '#/CollectionTop' : '#/MyPage';
+                },
+                onBeforeReveal: () => {
+                    if (generation !== routeGeneration) return;
+                    document.body.classList.remove('connecting');
+                    const doppelEl = document.getElementById('DoppelCollection');
+                    const homeMenuEl = document.getElementById('globalMenu');
+                    const sideMenuEl = document.getElementById('sideMenu');
+                    const globalBackBtn = document.getElementById('globalBackBtn');
+                    if (homeMenuEl) homeMenuEl.style.display = 'none';
+                    if (sideMenuEl) sideMenuEl.style.visibility = 'hidden';
+                    if (globalBackBtn) globalBackBtn.style.display = 'none';
+                    if (doppelEl) doppelEl.style.display = 'block';
+                    setupBackBtn();
+                    uiLayer.classList.remove('route-transitioning');
+                }
+            });
+        } else if (nextRouteKey === 'EnemyCollection') {
+            if (!document.getElementById('EnemyCollection')) {
+                if (!await loadRouteTemplate('template/collection/EnemyCollection.html', generation, 'EnemyCollection')) return;
+            }
+
+            await enterEnemyCollection({
+                hadLive2d,
+                fromCollectionTop: isArchiveToEnemyCollection,
+                onBackToHub: () => {
+                    window.location.hash = enemyEntrySource === 'archive' ? '#/CollectionTop' : '#/MyPage';
+                },
+                onBeforeReveal: () => {
+                    if (generation !== routeGeneration) return;
+                    document.body.classList.remove('connecting');
+                    const enemyEl = document.getElementById('EnemyCollection');
+                    const homeMenuEl = document.getElementById('globalMenu');
+                    const sideMenuEl = document.getElementById('sideMenu');
+                    const globalBackBtn = document.getElementById('globalBackBtn');
+                    if (homeMenuEl) homeMenuEl.style.display = 'none';
+                    if (sideMenuEl) sideMenuEl.style.visibility = 'hidden';
+                    if (globalBackBtn) globalBackBtn.style.display = 'none';
+                    if (enemyEl) enemyEl.style.display = 'block';
                     setupBackBtn();
                     uiLayer.classList.remove('route-transitioning');
                 }

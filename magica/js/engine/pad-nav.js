@@ -267,15 +267,22 @@ function confirm() {
 
 function back() {
     if (storyMode().active || document.getElementById('stillDetail')) return false;
+    const zoomedCard = document.querySelector('#memoriaDetailWrap .popupCardImage.zoom');
+    if (zoomedCard) {
+        zoomedCard.click();
+        return true;
+    }
     const popup = document.getElementById('popupArea');
     if (popup && collectCandidates().some((c) => !isVirtual(c.el) && popup.contains(c.el))) {
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
         return true;
     }
-    const btn = document.getElementById('globalBackBtn');
-    if (btn && btn.getClientRects().length && getComputedStyle(btn).visibility === 'visible') {
-        btn.click();
-        return true;
+    for (const id of ['memoriaPopClose', 'doppelBackBtn', 'enemyBackBtn', 'globalBackBtn']) {
+        const btn = document.getElementById(id);
+        if (btn && btn.getClientRects().length && getComputedStyle(btn).visibility === 'visible') {
+            btn.click();
+            return true;
+        }
     }
     return false;
 }

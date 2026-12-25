@@ -15,13 +15,13 @@
   width: 825px;
   height: 290px;
   color: #555555;
-  font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  font-family: 'Open Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif;
   font-weight: 600;
 }
 
 .popupContent.typeA .popupInner .popupTitle {
   width: 532px;
-  font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  font-family: 'Open Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif;
   font-weight: 600;
 }
 
@@ -46,13 +46,13 @@
   height: 196px;
   font-size: 22px;
   color: #555555;
-  font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  font-family: 'Open Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif;
   font-weight: 600;
 }
 
 .popupContent.typeC .popupInner .popupTitle {
   width: 532px;
-  font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  font-family: 'Open Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif;
   font-weight: 600;
 }
 
@@ -64,7 +64,7 @@
   box-sizing: border-box;
   display: inline-block;
   position: relative;
-  font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  font-family: 'Open Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif;
   font-size: 20px;
   font-weight: 600;
   line-height: 64px;
@@ -248,7 +248,7 @@
   border-width: 0 !important;
   border-radius: 0 !important;
   -webkit-border-image: none !important;
-  font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  font-family: 'Open Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif;
   font-weight: 600;
 }
 
@@ -900,7 +900,7 @@
   position: relative;
   pointer-events: auto;
   user-select: none;
-  font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  font-family: 'Open Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif;
 }
 
 #BackgroundSet .touch {

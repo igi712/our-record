@@ -1053,7 +1053,7 @@
 
 /* ===== SPA Integration & Local Overrides ===== */
 #cardDetail {
-    font-family: 'Open Sans', sans-serif !important;
+    font-family: 'Open Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif !important;
     font-weight: 600 !important;
     pointer-events: none;
     width: 100%;
@@ -1249,7 +1249,7 @@
     bottom: 20px;
     max-width: 460px;
     color: #000;
-    font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    font-family: 'Open Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif;
     font-size: 16px;
     font-weight: 600;
     line-height: 1.4;

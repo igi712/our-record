@@ -69,21 +69,12 @@ function setupCollectionTopView() {
     window.addEventListener('pointercancel', clearTouch, { signal });
 
     root.addEventListener('click', (e) => {
-        const charaBtn = e.target.closest('#CollectionTop .charaBtn');
-        if (charaBtn) {
-            e.preventDefault();
-            window.location.hash = '#/CharaCollection';
-            return;
-        }
-        const storyBtn = e.target.closest('#CollectionTop .storyBtn');
-        if (storyBtn) {
-            e.preventDefault();
-            window.location.hash = '#/StoryCollection';
-            return;
-        }
-        const otherBtn = e.target.closest('#CollectionTop .collectionBtn');
-        if (otherBtn) {
-            e.preventDefault();
+        const btn = e.target.closest('#CollectionTop .collectionBtn');
+        if (!btn) return;
+        e.preventDefault();
+        const href = btn.dataset.href;
+        if (href) {
+            window.location.hash = href;
         }
     }, { signal });
 }
