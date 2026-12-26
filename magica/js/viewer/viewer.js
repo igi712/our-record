@@ -398,6 +398,7 @@ if (!window.__MAGICA_CONFIG) {
 
 window.app = app;
 window.cameraContainer = cameraContainer;
+window.cameraMask = cameraMask;
 window.sceneBgContainer = sceneBgContainer;
 window.worldContainer = worldContainer;
 window.viewerBgSprite = viewerBgGraphics;

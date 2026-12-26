@@ -393,8 +393,8 @@ let cardArmature = null;
 let cardTexturesToDispose = [];
 
 function getViewH() {
-    if (window.cameraContainer && window.app && window.cameraContainer.scale && window.cameraContainer.scale.x > 0) {
-        return Math.round(window.app.screen.height / window.cameraContainer.scale.x);
+    if (window.VIEWPORT && Number.isFinite(window.VIEWPORT.viewH) && window.VIEWPORT.viewH > 0) {
+        return window.VIEWPORT.viewH;
     }
     return 576;
 }
@@ -402,18 +402,19 @@ function getViewH() {
 function syncOverlayBounds() {
     if (!overlayEl || !window.cameraContainer || !window.app) return;
     const scale = window.cameraContainer.scale.x || 1;
-    const viewH = Math.round(window.app.screen.height / scale);
-    const left = Math.round(window.cameraContainer.x || 0);
-    const top = Math.round(window.cameraContainer.y || 0);
+    const viewW = window.VIEWPORT?.viewW || 1024;
+    const viewH = getViewH();
+    const left = Math.floor(window.cameraContainer.x || 0);
+    const top = Math.floor(window.cameraContainer.y || 0);
 
     overlayEl.style.left = `${left}px`;
     overlayEl.style.top = `${top}px`;
-    overlayEl.style.width = '1024px';
+    overlayEl.style.width = `${viewW}px`;
     overlayEl.style.height = `${viewH}px`;
     overlayEl.style.transform = `scale(${scale})`;
 
     // Center active armatures in 1024 x viewH
-    const cx = 512;
+    const cx = viewW / 2;
     const cy = viewH / 2;
     for (const arm of activeArmatures) {
         arm.position.set(cx, cy);
@@ -430,8 +431,9 @@ function suspendUnderlyingScene() {
         uiLayer.style.display = 'none';
     }
     if (window.cameraContainer) {
+        const mask = window.cameraContainer.mask || window.cameraMask;
         for (const child of window.cameraContainer.children) {
-            if (child === gachaPixiRoot || child === window.cameraMask) continue;
+            if (child === gachaPixiRoot || child === mask || child === window.cameraMask) continue;
             if (child.visible) {
                 child.visible = false;
                 savedHiddenNodes.push(child);
@@ -710,13 +712,16 @@ async function enterWaitingForStart(token, preloadedMitama = null) {
         if (type === 'complete' && movName === 'GachaIN') {
             waitingTapReady = true;
             mainArmature.play('GachaINLoop', true);
+            mainArmature.update(0);
             if (!touchArmature) {
                 touchArmature = createCenteredArmature();
                 touchArmature.play('touchScreen', true);
+                touchArmature.update(0);
             }
         }
     };
     mainArmature.play('GachaIN', false);
+    mainArmature.update(0);
     syncMitamaVisibility();
 }
 
@@ -959,6 +964,7 @@ async function enterCardResult(token) {
         if (type === 'complete' && movName === 'CardOUT') {
             // Transition to CardLoop; hide NEW bone if !isNew
             nextArm.play('CardLoop', true);
+            nextArm.update(0);
             if (!item.isNew && nextArm.bones && nextArm.bones.NEW) {
                 nextArm.bones.NEW.visible = false;
             }
@@ -977,6 +983,7 @@ async function enterCardResult(token) {
                     nextArm.setBoneDisplayTexture('ITEM', gemTex, 0);
                 }
                 nextArm.play('DestinyGem', false);
+                nextArm.update(0);
             }
         } else if (type === 'complete' && movName === 'DestinyGem') {
             advanceFromCardResult(token);
@@ -1125,7 +1132,8 @@ export async function enterGachaAnimation() {
     // Mount PIXI root before cameraMask inside cameraContainer
     gachaPixiRoot = new PIXI.Container();
     if (window.cameraContainer) {
-        const maskIdx = window.cameraMask ? window.cameraContainer.children.indexOf(window.cameraMask) : -1;
+        const mask = window.cameraContainer.mask || window.cameraMask;
+        const maskIdx = mask ? window.cameraContainer.children.indexOf(mask) : -1;
         if (maskIdx >= 0) window.cameraContainer.addChildAt(gachaPixiRoot, maskIdx);
         else window.cameraContainer.addChild(gachaPixiRoot);
     }

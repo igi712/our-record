@@ -3,9 +3,8 @@
 import { repoUrl } from '../paths.js';
 import { resolveActiveShopkeeper } from '../shop-top.js';
 
-// Verified gacha intro lines keyed by vo_game_0003_XX messageId (1..72).
-// Entries without verified dialogue text omit `message` so the overlay hides the text bar
-// instead of displaying mismatched or invented subtitles while playing the authentic voice.
+// Translated gacha intro lines keyed by vo_game_0003_XX messageId (1..72).
+// Entries without a bespoke live2dDetail fall back to DEFAULT_SLOT_DETAILS[voiceSlot].
 const VERIFIED_GACHA_MESSAGES = Object.freeze({
     // Default Mitama (101700): 01..06
     1:  { live2dDetail: '20001000', message: 'Let me take a peek into your Soul Gem.' },
@@ -14,9 +13,27 @@ const VERIFIED_GACHA_MESSAGES = Object.freeze({
     4:  { live2dDetail: '00101100', message: 'Deep, wide, endless... show me everything about you.' },
     5:  { live2dDetail: '30001000', message: 'How curious... it seems a change has occurred in your fate.' },
     6:  { live2dDetail: '00101100', message: 'An anomaly in your fate... Let me look even deeper.' },
-    // New Year Mitama (111700): 07..08 (verified in gachaAnimationMeta.json)
+    // New Year Mitama (111700): 07..12 (07..08 live2dDetail verified in gachaAnimationMeta.json)
     7:  { live2dDetail: '10001110', message: "I'll do my best as the Coordinator this year too~" },
     8:  { live2dDetail: '30005100', message: 'Did you have a good dream? I can see so many images.' },
+    9:  { message: 'What kind of meetings await you in the new year...?' },
+    10: { message: 'There may be someone that you can only meet here.' },
+    11: { message: 'This reaction is different than last year... Has something changed since then...?' },
+    12: { message: "It seems that you've changed after this special holiday." },
+    // Valentine's Mitama (101701): 13..18
+    13: { message: '...*Chuckle* You seem a little nervous today.' },
+    14: { message: "Don't worry, I won't look into the person that you like." },
+    15: { message: "When it comes to love and adjustments, it's important to relax." },
+    16: { message: 'The intensity of your love could do the Coordinator in.' },
+    17: { message: 'A new knot of fate is forming... What color will this thread be?' },
+    18: { message: 'The red thread of fate... It may be wise to believe in it.' },
+    // Hikaru Kirari (102200): 19..24
+    19: { message: 'Any kind of encounter is important!' },
+    20: { message: 'These memories are filling Hikaru with energy!' },
+    21: { message: "Your fate might be tied to Hikaru's after all!" },
+    22: { message: 'Yuna-san! Yuna-san! Yuna-san! YUNA-SAN!' },
+    23: { message: "Huh, isn't this reaction a bit different than usual...?" },
+    24: { message: "Huhh?! I'm sensing some sorta powerful magic!" },
     // Ao Kasane (102300): 25..30
     25: { live2dDetail: '10001000', message: 'You always have to look before you leap.' },
     26: { live2dDetail: '20001000', message: "If making friends were that easy, I wouldn't have any trouble~" },
@@ -24,6 +41,55 @@ const VERIFIED_GACHA_MESSAGES = Object.freeze({
     28: { live2dDetail: '20001000', message: 'Choices like this are exciting in any game~' },
     29: { live2dDetail: '30001000', message: 'Somehow, I feel like I sensed a bit of a bond.' },
     30: { live2dDetail: '30001000', message: 'My heart is pounding... is this what it feels like to be bound by fate?' },
+    // Juri Oba (102400): 31..36
+    31: { message: "Heehee, a good wave's coming!" },
+    32: { message: 'At times like these, you gotta get rowdy! Rowdier!' },
+    33: { message: "Juri the Great'll be able to blend in someday, don't worry." },
+    34: { message: 'As a first impression, you gotta mount your opponent!' },
+    35: { message: "Watch out, this reaction's different from the usual." },
+    36: { message: "Woah woah, even Juri the Great's shakin' in her boots..." },
+    // Yuna Kureha (102100): 37..42
+    37: { message: 'I hope you run into good people.' },
+    38: { message: 'All I can do is watch... I wonder what will happen...' },
+    39: { message: "Don't be greedy; make one connection at a time." },
+    40: { message: 'Go, fate is something you have to seize yourself.' },
+    41: { message: 'I feel as if something is about to change.' },
+    42: { message: 'The bonds between people truly are incredible.' },
+    // Halloween Mitama (101700): 43..48
+    43: { message: 'Huhu, some fun feelings are being sent to me.' },
+    44: { message: "I'm sorry, I may have looked a little too deeply." },
+    45: { message: 'Will the Coordinator be mischievous too, I wonder.' },
+    46: { message: "It looks like you've gone to an event and made more connections." },
+    47: { message: "A witch's influence...? I can see something strange..." },
+    48: { message: 'The possibilities of your karmic potential are spreading... is this influence from Halloween...?' },
+    // Christmas Mitama (101751): 49..54
+    49: { message: 'I can hear fun sounds coming from your Soul Gem.' },
+    50: { message: "Relax. Even though it's a holy day, nothing will be different from the usual." },
+    51: { message: 'So special days can also affect your fate, huh...' },
+    52: { message: 'I can see something... Is it because of Christmas?' },
+    53: { message: "I wonder what sort of connections you'll make on this Holy Night..." },
+    54: { message: "It's supposed to be cold, and yet it feels warm... What's happening here...?" },
+    // Tanabata Mitama (101700): 55..60
+    55: { message: "Something's making a rustling sound... Are these bamboo leaves, perhaps?" },
+    56: { message: "Oh my, you've made a lot of memories during Tanabata." },
+    57: { message: "The stars aren't the only things shining on the night of Tanabata." },
+    58: { message: 'How strange... Your magic is sparkling just like the Milky Way.' },
+    59: { message: "Since this precious day happens only once a year, perhaps it'd be a good time for relationships to deepen." },
+    60: { message: 'Is this what they call... a Tanabata miracle...?' },
+    // Summer Mitama (101750): 61..66
+    61: { message: 'The Coordinator will do her best to not give in to the heat.' },
+    62: { message: "Alright, we'll dive as deep as the Deep Sea." },
+    63: { message: "The sound of waves crashing... *Chuckle* So you've been to the beach." },
+    64: { message: 'Perhaps one of your summer memories now lies deeper...' },
+    65: { message: 'It seems that an encounter during your trip has changed your fate a bit.' },
+    66: { message: 'I see it... The summer memories that spin together to form your fate...' },
+    // Otsukimi Mitama (101700): 67..72
+    67: { message: '...*Chuckle* Your heart is full of images of the moon.' },
+    68: { message: 'Perhaps the power of dango will help me do my best.' },
+    69: { message: 'Your magic is as gentle as the moonlight.' },
+    70: { message: 'I can sense that there are people you want to go moon viewing with.' },
+    71: { message: "This must be what's called... the miracle of the 15th night's full moon!" },
+    72: { message: "What a strong fate you have... Perhaps it's because you saw this same moon at the same time as before..." },
 });
 
 const DEFAULT_SLOT_DETAILS = Object.freeze([
