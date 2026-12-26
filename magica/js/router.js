@@ -20,6 +20,7 @@ import { enterGachaAnimation, leaveGachaAnimation } from './gacha/gacha-animatio
 import { enterGachaResult, leaveGachaResult } from './gacha/gacha-result.js';
 import { enterSelectableGachaCharaSelect, leaveSelectableGachaCharaSelect } from './gacha/selectable-gacha-chara-select.js';
 import { enterGachaHistory, leaveGachaHistory } from './gacha/gacha-history.js';
+import { enterPresentList, leavePresentList } from './present-list.js';
 import { enterCollectionTop, leaveCollectionTop } from './collection-top.js';
 import { enterStoryCollection, leaveStoryCollection } from './story-collection.js';
 import { enterDoppelCollection, leaveDoppelCollection } from './doppel-collection.js';
@@ -128,6 +129,7 @@ function resolveRouteKey(hash) {
     if (hash.startsWith('#/ShopTop')) return 'ShopTop';
     if (hash.startsWith('#/SelectableGachaCharaSelect')) return 'SelectableGachaCharaSelect';
     if (hash.startsWith('#/GachaHistory')) return 'GachaHistory';
+    if (hash.startsWith('#/PresentList') || hash.startsWith('#/PresentHistory')) return 'PresentList';
     if (hash.startsWith('#/GachaAnimation')) return 'GachaAnimation';
     if (hash.startsWith('#/GachaResult')) return 'GachaResult';
     if (hash.startsWith('#/GachaTop')) return 'GachaTop';
@@ -241,7 +243,7 @@ function setupBackBtn() {
             window.location.hash = '#/MyPage';
         } else if (currentHash.startsWith('#/CollectionTop')) {
             window.location.hash = '#/MyPage';
-        } else if (currentHash.startsWith('#/ConfigTop') || currentHash.startsWith('#/ItemListTop') || currentHash.startsWith('#/ShopTop') || currentHash.startsWith('#/GachaTop')) {
+        } else if (currentHash.startsWith('#/ConfigTop') || currentHash.startsWith('#/ItemListTop') || currentHash.startsWith('#/ShopTop') || currentHash.startsWith('#/GachaTop') || currentHash.startsWith('#/PresentList') || currentHash.startsWith('#/PresentHistory')) {
             window.location.hash = '#/MyPage';
         } else if (currentHash.startsWith('#/GachaResult') || currentHash.startsWith('#/SelectableGachaCharaSelect') || currentHash.startsWith('#/GachaHistory')) {
             window.location.hash = '#/GachaTop';
@@ -262,7 +264,7 @@ function setupBackBtn() {
 }
 
 function hideAllViews() {
-    const ids = ['CharaCollection', 'StoryCollection', 'MagiRepo', 'MagiRepoDetail', 'MemoriaCollection', 'DoppelCollection', 'EnemyCollection', 'CollectionTop', 'ConfigTop', 'userItemList', 'ShopTop', 'GachaTop', 'GachaResult', 'GachaHistory', 'SelectableGachaCharaSelect', 'cardDetail', 'MyPage', 'BackgroundSet', 'CharaTop', 'CameraTop', 'QuestMap', 'SubQuest', 'CharaQuest', 'EventQuest', 'PuellaHistoriaTop', 'PuellaHistoriaSingleRaid', 'MainQuestBranch', 'MainQuestSingleRaid', 'QuestBattleSelect', 'Scene0Top', 'Scene0StorySelectBeforeFilm1', 'Scene0StorySelectAfterFilm1', 'Scene0SideStorySelect', 'Scene0BattleSelect'];
+    const ids = ['CharaCollection', 'StoryCollection', 'MagiRepo', 'MagiRepoDetail', 'MemoriaCollection', 'DoppelCollection', 'EnemyCollection', 'CollectionTop', 'ConfigTop', 'userItemList', 'ShopTop', 'GachaTop', 'GachaResult', 'GachaHistory', 'PresentScreen', 'SelectableGachaCharaSelect', 'cardDetail', 'MyPage', 'BackgroundSet', 'CharaTop', 'CameraTop', 'QuestMap', 'SubQuest', 'CharaQuest', 'EventQuest', 'PuellaHistoriaTop', 'PuellaHistoriaSingleRaid', 'MainQuestBranch', 'MainQuestSingleRaid', 'QuestBattleSelect', 'Scene0Top', 'Scene0StorySelectBeforeFilm1', 'Scene0StorySelectAfterFilm1', 'Scene0SideStorySelect', 'Scene0BattleSelect'];
     for (const id of ids) {
         const el = document.getElementById(id);
         if (el) {
@@ -309,6 +311,9 @@ function leaveRouteByKey(leavingRouteKey, nextRouteKey) {
             break;
         case 'GachaHistory':
             leaveGachaHistory();
+            break;
+        case 'PresentList':
+            leavePresentList();
             break;
         case 'CollectionTop':
             leaveCollectionTop({ keepStage: true });
@@ -748,6 +753,26 @@ export async function handleRoute() {
             document.body.classList.remove('connecting');
             const histEl = document.getElementById('GachaHistory');
             if (histEl) playPageFadeIn(histEl, generation);
+            uiLayer.classList.remove('route-transitioning');
+        } else if (nextRouteKey === 'PresentList') {
+            if (!document.getElementById('globalMenu')) {
+                if (!await loadRouteTemplate('template/base/GlobalMenu.html', generation, 'globalMenu', 'sideMenu')) return;
+            }
+            if (!document.getElementById('PresentScreen')) {
+                if (!await loadRouteTemplate('template/present/PresentList.html', generation, 'PresentScreen')) return;
+            }
+            const homeMenuEl = document.getElementById('globalMenu');
+            const globalBackBtn = document.getElementById('globalBackBtn');
+            if (homeMenuEl) homeMenuEl.style.display = 'block';
+            initGlobalMenuForPage({ showHelp: false });
+            if (globalBackBtn) globalBackBtn.style.display = 'block';
+            setupBackBtn();
+            const initialTab = hash.startsWith('#/PresentHistory') ? 'history' : 'list';
+            await enterPresentList({ tab: initialTab });
+            if (generation !== routeGeneration) return;
+            document.body.classList.remove('connecting');
+            const presEl = document.getElementById('PresentScreen');
+            if (presEl) playPageFadeIn(presEl, generation);
             uiLayer.classList.remove('route-transitioning');
         } else if (nextRouteKey === 'GachaResult') {
             if (!document.getElementById('globalMenu')) {

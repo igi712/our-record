@@ -1,0 +1,41 @@
+<div id="PresentScreen" style="display: none;">
+	<div id="presentTabBtnWrap" class="commonFrame2">
+		<ul class="common_tab t_gold ml_tab">
+			<li class="TE se_decide current" data-present-tab="list"><span>Present Box</span></li>
+			<li class="TE se_decide" data-present-tab="history"><span>History</span></li>
+		</ul>
+	</div>
+
+	<div id="PresentList">
+		<div id="presentBaseWrap" class="commonFrame2">
+			<h2>Presents</h2>
+			<div id="presentWrap">
+				<div id="presentScrollWrap">
+					<div id="presentInner" class="presentScrollInner"></div>
+				</div>
+			</div>
+			<p class="presentCnt c_gold">Presents:<span id="presentCnt" class="c_gold">0</span></p>
+			<div data-receive-type="ALL" class="mb_pink se_decide receiveBtn TE"><span class="b_screen"></span>Receive All</div>
+		</div>
+	</div>
+
+	<div id="PresentHistory" style="display: none;">
+		<ul id="filterTab" class="common_tab t_gold">
+			<li data-id="ALL" class="se_tabs TE current"><span>ALL</span></li>
+			<li data-id="LOGIN_BONUS" class="se_tabs TE"><span>Login Bonus</span></li>
+			<li data-id="GACHA" class="se_tabs TE"><span>Fate Weave</span></li>
+			<li data-id="QUEST" class="se_tabs TE"><span>Quest</span></li>
+			<li data-id="OTHER" class="se_tabs TE"><span>Other</span></li>
+		</ul>
+		<div id="historyBaseWrap" class="commonFrame2">
+			<h2><span id="titleFilter" class="c_white">ALL</span></h2>
+			<div id="presentWrap">
+				<div id="presentScrollWrap">
+					<div id="presentInner" class="presentScrollInner"></div>
+				</div>
+				<div id="historyCaution" class="hide">No Available History</div>
+			</div>
+			<p class="presentCnt c_gold">Presents: <span id="presentCntHistory" class="c_gold">0</span></p>
+		</div>
+	</div>
+</div>

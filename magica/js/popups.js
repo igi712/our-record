@@ -9,13 +9,16 @@ import { HOME_STATUS_DEMO } from './home-menu.js';
 import { resolveMaReAssetsBase } from './viewer/model.js';
 import { magicaUrl } from './paths.js';
 import { markDragScroll, isDragScrollActive } from './engine/common-events.js';
+import { loadGachaState, saveGachaState, refillSimulatorCurrency } from './gacha/gacha-store.js';
 
 const ETC_TEMPLATE = magicaUrl('template/etc/EtcPopup.html');
 const PROFILE_TEMPLATE = magicaUrl('template/user/MyProfilePopup.html');
 const CARD_SORT_TEMPLATE = magicaUrl('template/card/CardSort.html');
 const CLOSE_ANIM_MS = 200;
 const STORAGE_PLAYER_NAME_KEY = 'mrPlayerName';
+const STORAGE_PLAYER_COMMENT_KEY = 'mrPlayerComment';
 const MAX_PLAYER_NAME_LEN = 12;
+const MAX_PLAYER_COMMENT_LEN = 50;
 
 const PROFILE_DEMO = {
     userName: 'Mokyu',
@@ -51,6 +54,22 @@ export function setPlayerName(name) {
 
 export function getPlayerId() {
     return PROFILE_DEMO.playerId;
+}
+
+export function getPlayerComment() {
+    try {
+        const saved = localStorage.getItem(STORAGE_PLAYER_COMMENT_KEY);
+        if (saved !== null) return saved.slice(0, MAX_PLAYER_COMMENT_LEN);
+    } catch {}
+    return PROFILE_DEMO.comment;
+}
+
+export function setPlayerComment(comment) {
+    const trimmed = String(comment ?? '').trim().slice(0, MAX_PLAYER_COMMENT_LEN) || '...';
+    try {
+        localStorage.setItem(STORAGE_PLAYER_COMMENT_KEY, trimmed);
+    } catch {}
+    return trimmed;
 }
 
 const TOUCH_SELECTOR = [
@@ -1069,7 +1088,7 @@ function populateProfileDemo(rootEl) {
     const arenaNums = rootEl.querySelectorAll('.arenaParams .freeNum');
     if (arenaNums[0]) arenaNums[0].textContent = PROFILE_DEMO.mirrorsPts;
     if (arenaNums[1]) arenaNums[1].textContent = PROFILE_DEMO.mirrorsWins;
-    setText('#followImageWrap .messageInner', PROFILE_DEMO.comment);
+    setText('#followImageWrap .messageInner', getPlayerComment());
 }
 
 export async function openProfilePopup({ charaId = 1001, onChangeBackground, onChangeFavorite } = {}) {
@@ -1564,6 +1583,514 @@ export function openCameraHelpPopup() {
     bindEvents();
 }
 
+export function openScreenHelpPopup(hash = '') {
+    if (activePopup) closeActivePopup({ immediate: true });
+    const area = ensurePopupArea();
+
+    const h = String(hash || window.location.hash || '');
+    let popupTitle = 'Help';
+    let rows = [];
+
+    if (h.startsWith('#/GachaTop')) {
+        popupTitle = 'Fate Weave';
+        rows = [
+            {
+                title: 'About Fate Weave',
+                body: 'Use Magia Stones, Fate Weave Tickets, or Support Points to summon Magical Girls and Memoria.<br><br>・<strong>Details</strong>: View full drop rates and tap or long-press any Magical Girl or Memoria to inspect stats.<br>・<strong>History</strong>: Review your recent pulls and tap/long-press any result card to inspect it.<br>・<strong>Pity Counter</strong>: If 99 draws do not yield a ★4 Magical Girl, the 100th draw guarantees a ★4 Magical Girl.'
+            },
+            {
+                title: 'Selectable Pickup Fate Weave',
+                body: 'Tap <strong>Select</strong> on a Selectable Fate Weave banner to choose your featured ★4 Magical Girl before drawing.'
+            }
+        ];
+    } else if (h.startsWith('#/CharaListTop')) {
+        popupTitle = 'Magical Girls';
+        rows = [
+            {
+                title: 'Managing Magical Girls',
+                body: 'Browse all Magical Girls, switch card art poses, change your Home screen Favorite, and open <strong>Details</strong> to inspect full stats, skills, voices, outfits, and transformation movies.'
+            },
+            {
+                title: 'Sorting & Filtering',
+                body: 'Use the bottom bar to sort by Rarity, Attribute, HP, ATK, DEF, or Spirit Enhancement, or open <strong>Filter</strong> to narrow by element, rarity, or name.'
+            }
+        ];
+    } else if (h.startsWith('#/ShopTop')) {
+        popupTitle = 'Shop';
+        rows = [
+            {
+                title: 'About the Shop',
+                body: 'Browse official shop categories on the left and select any item to view details or simulate purchases.'
+            }
+        ];
+    } else if (h.startsWith('#/MainQuest') || h.startsWith('#/SubQuest') || h.startsWith('#/CharaQuest') || h.startsWith('#/EventQuest') || h.startsWith('#/PuellaHistoria')) {
+        popupTitle = 'Quests';
+        rows = [
+            {
+                title: 'Story & Quest Playback',
+                body: 'Select any chapter and section to view quest battles and play their ADV story cutscenes with English translations (falling back to JP when untranslated).'
+            }
+        ];
+    } else {
+        popupTitle = 'Help';
+        rows = [
+            {
+                title: 'About Our Record',
+                body: 'Browse Magical Girls, Home backgrounds, Story archives, Fate Weave simulator, Present Box, and Camera Mode directly in your browser.'
+            }
+        ];
+    }
+
+    const el = document.createElement('div');
+    el.id = 'cameraHelpPop';
+    el.className = 'popupContent open typeB';
+
+    const inner = document.createElement('div');
+    inner.className = 'popupInner';
+
+    const closeX = document.createElement('span');
+    closeX.className = 'popupCloseBtn closeDefault se_cancel TE';
+
+    const title = document.createElement('div');
+    title.className = 'popupTitle';
+    title.textContent = popupTitle;
+
+    const textArea = document.createElement('div');
+    textArea.className = 'popupTextArea';
+    textArea.innerHTML = `
+        <div id="HelpPopup">
+            <div class="hiddenWrap" id="helpPopScrollOuter">
+                <div class="scrollInner">
+                    <div class="helpRows">
+                        ${rows.map((r, idx) => `
+                            <div class="colLow se_tabs commonFrame4${idx === 0 ? ' open' : ''}">${r.title}<span class="panArrow"></span></div>
+                            <div class="colText"${idx === 0 ? ' style="display:block;"' : ''}>${r.body}</div>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>
+        </div>`;
+
+    inner.appendChild(closeX);
+    inner.appendChild(title);
+    inner.appendChild(textArea);
+    el.appendChild(inner);
+    area.appendChild(el);
+    applyPopupScale(inner);
+
+    const curtain = area.querySelector('#popupCurtain');
+    if (curtain) curtain.classList.add('show');
+    activePopup = {
+        kind: 'cameraHelp',
+        el,
+        canClose: true
+    };
+    bindEvents();
+}
+
+const AP_STOCK_STORAGE_KEY = 'mrApPotionStock';
+
+function loadApPotionStock() {
+    try {
+        const raw = localStorage.getItem(AP_STOCK_STORAGE_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+                ap50: Math.max(0, Number(parsed?.ap50 ?? 20)),
+                apMax: Math.max(0, Number(parsed?.apMax ?? 20)),
+            };
+        }
+    } catch {}
+    return { ap50: 20, apMax: 20 };
+}
+
+function saveApPotionStock(stock) {
+    try {
+        localStorage.setItem(AP_STOCK_STORAGE_KEY, JSON.stringify(stock));
+    } catch {}
+}
+
+function formatApFullDuration(totalSec) {
+    const s = Math.max(0, Math.floor(totalSec));
+    const hrs = Math.floor(s / 3600);
+    const mins = Math.floor((s % 3600) / 60);
+    const secs = s % 60;
+    return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+function formatApNextDuration(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const mins = Math.floor(s / 60);
+    const secs = s % 60;
+    return `${mins}:${String(secs).padStart(2, '0')}`;
+}
+
+export function openApRecoveryPopup({ currentAp = 74, maxAp = 156, onRecover } = {}) {
+    if (activePopup) closeActivePopup({ immediate: true });
+    const area = ensurePopupArea();
+
+    const apCap = maxAp * 3;
+    let curAp = Number(currentAp) || 0;
+    let stock = loadApPotionStock();
+    let secToNextAp = 300; // 5 minutes per AP
+
+    const el = document.createElement('div');
+    el.className = 'popupContent open typeB apPopup';
+
+    const inner = document.createElement('div');
+    inner.className = 'popupInner';
+    inner.innerHTML = `
+        <span class="popupCloseBtn closeDefault se_cancel TE"></span>
+        <div id="popupInfoDetailTitle" class="popupTitle">Restore AP</div>
+        <div class="popupTextArea">
+            <div class="APPopWrap">
+                <div id="apPointWrap" class="timeShow">
+                    <div class="ap">
+                        <span class="pointWrap">
+                            <span class="popACP"></span>/<span class="popMAX_ACP">${maxAp}</span>
+                        </span>
+                    </div>
+                </div>
+                <div class="maxTime">
+                    <div class="timer" id="apTimerText"></div>
+                </div>
+                <div id="useItemWrap">
+                    <div class="itemBtn commonFrame4 sp50">
+                        <div class="itemName">50 AP Potion</div>
+                        <div class="useNum c_gold">Use 1</div>
+                        <div class="itemRemain"><p class="pointFrame">Stock: <span id="apStock50"></span></p></div>
+                        <div class="mb_pink cureBtn se_decide TE" data-item="CURE_AP_50"><span class="b_screen"></span>Restore</div>
+                    </div>
+                    <div class="itemBtn commonFrame4 spmax">
+                        <div class="itemName">AP Potion</div>
+                        <div class="useNum c_gold">Use 1</div>
+                        <div class="itemRemain"><p class="pointFrame">Stock: <span id="apStockMax"></span></p></div>
+                        <div class="mb_pink cureBtn se_decide TE" data-item="CURE_AP"><span class="b_screen"></span>Restore</div>
+                    </div>
+                    <div class="itemBtn commonFrame4 spstone">
+                        <div class="itemName">Magia Stones</div>
+                        <div class="useNum c_gold">Cost: 5</div>
+                        <div class="itemRemain"><p class="pointFrame">Stock: <span id="apStockStone"></span></p></div>
+                        <div class="mb_pink cureBtn se_decide TE" data-item="MONEY"><span class="b_screen"></span>Restore</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    el.appendChild(inner);
+    area.appendChild(el);
+    applyPopupScale(inner);
+
+    const curtain = area.querySelector('#popupCurtain');
+    if (curtain) curtain.classList.add('show');
+
+    const syncApView = () => {
+        const gachaSt = loadGachaState();
+        const stones = (Number(gachaSt.money) || 0) + (Number(gachaSt.purchasedMoney) || 0);
+        const acpEl = inner.querySelector('.popACP');
+        if (acpEl) {
+            acpEl.textContent = String(curAp);
+            acpEl.classList.toggle('limit', curAp >= apCap);
+            acpEl.classList.toggle('over', curAp > maxAp && curAp < apCap);
+        }
+        const timerEl = inner.querySelector('#apTimerText');
+        if (timerEl) {
+            if (curAp >= apCap) {
+                timerEl.textContent = 'AP has reached the maximum recovery limit.';
+            } else if (curAp >= maxAp) {
+                timerEl.textContent = 'AP is full.';
+            } else {
+                const missingAfterNext = Math.max(0, maxAp - curAp - 1);
+                const fullSec = secToNextAp + missingAfterNext * 300;
+                timerEl.innerHTML = `1 AP will recover in <span id="apFullTime">${formatApNextDuration(secToNextAp)}</span> AP will be fully recovered in <span id="apFullTime2">${formatApFullDuration(fullSec)}</span>`;
+            }
+        }
+        const s50El = inner.querySelector('#apStock50');
+        const sMaxEl = inner.querySelector('#apStockMax');
+        const sStoneEl = inner.querySelector('#apStockStone');
+        if (s50El) s50El.textContent = String(stock.ap50);
+        if (sMaxEl) sMaxEl.textContent = String(stock.apMax);
+        if (sStoneEl) sStoneEl.textContent = String(stones);
+
+        const atLimit = curAp >= apCap;
+        inner.querySelector('[data-item="CURE_AP_50"]')?.classList.toggle('off', atLimit || stock.ap50 <= 0);
+        inner.querySelector('[data-item="CURE_AP"]')?.classList.toggle('off', atLimit || stock.apMax <= 0);
+        inner.querySelector('[data-item="MONEY"]')?.classList.toggle('off', atLimit || stones < 5);
+    };
+
+    syncApView();
+
+    const apTickTimer = setInterval(() => {
+        if (curAp >= maxAp) return;
+        secToNextAp -= 1;
+        if (secToNextAp <= 0) {
+            curAp = Math.min(maxAp, curAp + 1);
+            secToNextAp = 300;
+            onRecover?.(curAp);
+        }
+        syncApView();
+    }, 1000);
+
+    inner.querySelectorAll('.cureBtn[data-item]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (btn.classList.contains('off')) return;
+            const kind = btn.dataset.item;
+            if (kind === 'CURE_AP_50') {
+                if (stock.ap50 <= 0) return;
+                stock.ap50 -= 1;
+                saveApPotionStock(stock);
+                curAp = Math.min(apCap, curAp + 50);
+            } else if (kind === 'CURE_AP') {
+                if (stock.apMax <= 0) return;
+                stock.apMax -= 1;
+                saveApPotionStock(stock);
+                curAp = Math.min(apCap, curAp + maxAp);
+            } else if (kind === 'MONEY') {
+                const gachaSt = loadGachaState();
+                const free = Number(gachaSt.money) || 0;
+                const paid = Number(gachaSt.purchasedMoney) || 0;
+                if (free + paid < 5) return;
+                if (free >= 5) {
+                    gachaSt.money = free - 5;
+                } else {
+                    gachaSt.money = 0;
+                    gachaSt.purchasedMoney = Math.max(0, paid - (5 - free));
+                }
+                saveGachaState(gachaSt);
+                curAp = Math.min(apCap, curAp + maxAp);
+            }
+            syncApView();
+            onRecover?.(curAp);
+        });
+    });
+
+    activePopup = {
+        kind: 'apRecovery',
+        el,
+        canClose: true,
+        onClose: () => clearInterval(apTickTimer),
+    };
+    bindEvents();
+}
+
+const SIM_STONE_PACKS = Object.freeze([
+    { id: 'pack_a', paid: 25, free: 0, name: '25 Magia Stones', desc: 'Paid: 25', img: 'item_money_pack_a_a.png' },
+    { id: 'pack_b', paid: 65, free: 0, name: '65 Magia Stones', desc: 'Paid: 65', img: 'item_money_pack_a_b.png' },
+    { id: 'pack_c', paid: 130, free: 10, name: '140 Magia Stones', desc: 'Paid: 130 + Free: 10', img: 'item_money_pack_a_c.png' },
+    { id: 'pack_d', paid: 250, free: 50, name: '300 Magia Stones', desc: 'Paid: 250 + Free: 50', img: 'item_money_pack_a_d.png' },
+    { id: 'pack_e', paid: 750, free: 150, name: '900 Magia Stones', desc: 'Paid: 750 + Free: 150', img: 'item_money_pack_a_e.png' },
+    { id: 'pack_f', paid: 2500, free: 500, name: '3,000 Magia Stones', desc: 'Paid: 2,500 + Free: 500', img: 'item_money_pack_a_f.png' },
+]);
+
+export function openPurchasePopup() {
+    if (activePopup) closeActivePopup({ immediate: true });
+    const area = ensurePopupArea();
+
+    const el = document.createElement('div');
+    el.className = 'popupContent open typeB purchasePop';
+
+    const packsHtml = SIM_STONE_PACKS.map((pack) => `
+        <div class="stoneWrap commonFrame4" data-pack-id="${pack.id}">
+            <div class="itemWrap"><img src="${magicaUrl(`resource/image_web/purchase/${pack.img}`)}" alt=""></div>
+            <div class="nameWrap">${pack.name}</div>
+            <div class="descWrap c_gold">${pack.desc}</div>
+            <div class="priceWrap"><p class="pointFrame">Price</p><br>Free</div>
+            <div class="mb_pink purchaseConfirmBtn se_decide TE" data-add-paid="${pack.paid}" data-add-free="${pack.free}"><span class="b_screen"></span>Buy</div>
+        </div>
+    `).join('');
+
+    const inner = document.createElement('div');
+    inner.className = 'popupInner';
+    inner.innerHTML = `
+        <span class="popupCloseBtn closeDefault se_cancel TE"></span>
+        <div id="popupInfoDetailTitle" class="popupTitle">Buy Magia Stones</div>
+        <div class="popupTextArea">
+            <div id="PurchaseTop">
+                <div class="purchaseScrollOuter" id="purchaseScrollX">
+                    <div id="PurchaseListWrap" class="purchaseScrollInner">
+                        ${packsHtml}
+                    </div>
+                </div>
+                <div class="purchasePopFeedback" id="purchaseFeedback"></div>
+                <div class="purchaseSimNote">
+                    <span>※Simulator mode: Magia Stone packs are free.</span>
+                    <span class="sb_gold_01 se_decide TE" id="purchaseRefillTicketsBtn">Refill Tickets</span>
+                </div>
+                <div class="purchasePopStoneWrap">
+                    <span class="titleWrapStone">Total</span>
+                    <span id="purchasePopNum" class="pointWrap pointFrame">0</span>
+                </div>
+                <div class="purchasePopStoneWrap2">
+                    <span class="titleWrapStone c_gold">Paid</span>
+                    <span class="stonePoint" id="purchasePaidNum">0</span>
+                </div>
+                <div class="purchasePopFreeStoneWrap">
+                    <span class="titleWrapStone c_gold">Free</span>
+                    <span class="stonePoint" id="purchaseFreeNum">0</span>
+                </div>
+            </div>
+        </div>
+    `;
+
+    el.appendChild(inner);
+    area.appendChild(el);
+    applyPopupScale(inner);
+
+    const curtain = area.querySelector('#popupCurtain');
+    if (curtain) curtain.classList.add('show');
+
+    const syncMoneyView = () => {
+        const st = loadGachaState();
+        const paid = Number(st.purchasedMoney) || 0;
+        const free = Number(st.money) || 0;
+        const total = paid + free;
+        const totalEl = inner.querySelector('#purchasePopNum');
+        const paidEl = inner.querySelector('#purchasePaidNum');
+        const freeEl = inner.querySelector('#purchaseFreeNum');
+        if (totalEl) totalEl.textContent = String(total);
+        if (paidEl) paidEl.textContent = String(paid);
+        if (freeEl) freeEl.textContent = String(free);
+    };
+    syncMoneyView();
+
+    const feedbackEl = inner.querySelector('#purchaseFeedback');
+    let feedbackTimer = null;
+    const showFeedback = (msg) => {
+        if (!feedbackEl) return;
+        feedbackEl.textContent = msg;
+        if (feedbackTimer) clearTimeout(feedbackTimer);
+        feedbackTimer = setTimeout(() => {
+            if (feedbackEl) feedbackEl.textContent = '';
+        }, 2500);
+    };
+
+    // Horizontal drag scroll on #purchaseScrollX
+    const scrollX = inner.querySelector('#purchaseScrollX');
+    if (scrollX) {
+        let dragging = false;
+        let startX = 0;
+        let startLeft = 0;
+        let moved = false;
+        const onMove = (e) => {
+            if (!dragging) return;
+            const s = window.cameraContainer?.scale?.x || 1;
+            const dx = (e.clientX - startX) / s;
+            if (!moved && Math.abs(dx) > 6) {
+                moved = true;
+                markDragScroll();
+            }
+            if (moved) scrollX.scrollLeft = startLeft - dx;
+        };
+        const onEnd = () => {
+            if (!dragging) return;
+            dragging = false;
+            if (moved) markDragScroll();
+        };
+        scrollX.addEventListener('pointerdown', (e) => {
+            if (e.button !== 0) return;
+            dragging = true;
+            moved = false;
+            startX = e.clientX;
+            startLeft = scrollX.scrollLeft;
+        });
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onEnd);
+        window.addEventListener('pointercancel', onEnd);
+    }
+
+    inner.querySelectorAll('.purchaseConfirmBtn[data-add-paid]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+            if (isDragScrollActive()) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const addPaid = Number(btn.dataset.addPaid) || 0;
+            const addFree = Number(btn.dataset.addFree) || 0;
+            if (addPaid <= 0 && addFree <= 0) return;
+            const st = loadGachaState();
+            st.purchasedMoney = (Number(st.purchasedMoney) || 0) + addPaid;
+            st.money = (Number(st.money) || 0) + addFree;
+            saveGachaState(st);
+            syncMoneyView();
+            const label = addFree > 0
+                ? `+${addPaid.toLocaleString()} Paid & +${addFree.toLocaleString()} Free Magia Stones added!`
+                : `+${addPaid.toLocaleString()} Paid Magia Stones added!`;
+            showFeedback(label);
+        });
+    });
+
+    inner.querySelector('#purchaseRefillTicketsBtn')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        refillSimulatorCurrency({ money: 0, ticket: 5, ticket10: 2, yell: 5000 });
+        syncMoneyView();
+        showFeedback('+2 10x Tickets, +5 Tickets, +5,000 Support Pts added!');
+    });
+
+    activePopup = {
+        kind: 'purchase',
+        el,
+        canClose: true,
+        onClose: () => { if (feedbackTimer) clearTimeout(feedbackTimer); },
+    };
+    bindEvents();
+}
+
+function openCommentChangePopup({ onSaved } = {}) {
+    if (activePopup) closeActivePopup({ immediate: true });
+    const area = ensurePopupArea();
+
+    const el = document.createElement('div');
+    el.id = 'nameChangePopWrap';
+    el.className = 'popupContent open typeC';
+
+    const inner = document.createElement('div');
+    inner.className = 'popupInner';
+    inner.innerHTML = `
+        <span class="popupCloseBtn closeDefault se_cancel TE"></span>
+        <div class="popupTitle">Change Comment</div>
+        <div class="popupTextArea" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px 28px;box-sizing:border-box;">
+            <input type="text" id="commentInput" maxlength="${MAX_PLAYER_COMMENT_LEN}" style="width:420px;height:42px;padding:0 12px;font-size:18px;border:2px solid #c9b28a;border-radius:6px;color:#5b5b5b;font-family:inherit;font-weight:600;box-sizing:border-box;">
+            <div style="font-size:14px;color:#a47122;">Up to ${MAX_PLAYER_COMMENT_LEN} characters.</div>
+        </div>
+        <table class="popupBtnArea" border="0" cellspacing="0" cellpadding="0">
+            <tr>
+                <td><span class="cancelBtn se_cancel popupCloseBtn btn b_white TE"><span class="b_screen"></span>Cancel</span></td>
+                <td><span class="decideBtn se_decide btn b_pink TE" id="commentSaveBtn"><span class="b_screen"></span>OK</span></td>
+            </tr>
+        </table>
+    `;
+
+    el.appendChild(inner);
+    area.appendChild(el);
+    applyPopupScale(inner);
+
+    const input = inner.querySelector('#commentInput');
+    if (input) {
+        input.value = getPlayerComment();
+        setTimeout(() => input.focus(), 60);
+    }
+
+    inner.querySelector('#commentSaveBtn')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const saved = setPlayerComment(input?.value ?? '');
+        closeActivePopup({ immediate: true });
+        onSaved?.(saved);
+    });
+
+    const curtain = area.querySelector('#popupCurtain');
+    if (curtain) curtain.classList.add('show');
+    activePopup = {
+        kind: 'commentChange',
+        el,
+        canClose: true
+    };
+    bindEvents();
+}
+
 const FILTER_GROUPS = [
     { selector: '.filterAtt', dataKey: 'typeFilter', prmIndex: 2, single: false },
     { selector: '.filterRank', dataKey: 'rankfilterId', prmIndex: 3, single: false },
@@ -1919,6 +2446,24 @@ function onPopupClick(e) {
             copyTextToClipboard(getPlayerId()).then(() => {
                 openConfigNoticePopup('Player ID', 'Copied to your clipboard.', 'OK');
             });
+            return;
+        }
+        if (e.target.closest('#followImageWrap .miniBtn.profBtn')) {
+            e.preventDefault();
+            e.stopPropagation();
+            openCommentChangePopup();
+            return;
+        }
+        if (e.target.closest('#myProfile .totalForcesHelpBtn')) {
+            e.preventDefault();
+            e.stopPropagation();
+            openConfigNoticePopup('Total Forces', 'Total Forces reflects the combined strength of all Magical Girls in your roster.', 'OK');
+            return;
+        }
+        if (e.target.closest('#myProfile .arenaHelpBtn')) {
+            e.preventDefault();
+            e.stopPropagation();
+            openConfigNoticePopup('Mirrors', 'Endless Mirrors and Mirrors Ranking show your Mirrors battle record and current Layer.', 'OK');
             return;
         }
         if (e.target.closest('#myProfile .se_decide')) {

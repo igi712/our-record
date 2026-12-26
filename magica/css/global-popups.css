@@ -1,0 +1,514 @@
+/* magica/css/global-popups.css — Official .apPopup (Restore AP) & .purchasePop (Buy Magia Stones) */
+
+/* typeB popup dimensions (988 x 534, matching official Magia Record common.css) */
+#popupArea .popupContent.typeB .popupInner {
+  width: 988px;
+  height: 534px;
+  position: relative;
+  font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  font-weight: 600;
+}
+
+#popupArea .popupContent.typeB .popupInner .popupTextArea {
+  width: 100%;
+  height: calc(100% - 54px);
+  display: block;
+  position: relative;
+}
+
+/* Shared 3-slice .mb_pink & .pointFrame inside .apPopup / .purchasePop */
+#popupArea .apPopup *,
+#popupArea .apPopup *:before,
+#popupArea .apPopup *:after,
+#popupArea .purchasePop *,
+#popupArea .purchasePop *:before,
+#popupArea .purchasePop *:after {
+  box-sizing: border-box;
+}
+
+#popupArea .apPopup .c_gold,
+#popupArea .purchasePop .c_gold {
+  color: #a47122;
+}
+
+#popupArea .apPopup .c_pink,
+#popupArea .purchasePop .c_pink {
+  color: #ff4f92;
+}
+
+#popupArea .apPopup .c_red,
+#popupArea .purchasePop .c_red {
+  color: #e60033;
+}
+
+#popupArea .apPopup .mb_pink,
+#popupArea .purchasePop .mb_pink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  isolation: isolate;
+  text-align: center;
+  padding: 0 12px;
+  background: url("../resource/image_web/common/btn/btn_m_pink_c.png") center top no-repeat;
+  background-size: calc(100% - 18px) 100%;
+  color: #ffffff;
+  text-shadow: -1px -1px 2px #ff5e7c, 1px -1px 2px #ff5e7c, -1px 1px 2px #ff5e7c, 1px 1px 2px #ff5e7c;
+  cursor: pointer;
+}
+
+#popupArea .apPopup .mb_pink:before,
+#popupArea .apPopup .mb_pink:after,
+#popupArea .purchasePop .mb_pink:before,
+#popupArea .purchasePop .mb_pink:after {
+  content: "";
+  width: 12px;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  z-index: -1;
+}
+
+#popupArea .apPopup .mb_pink:before,
+#popupArea .purchasePop .mb_pink:before {
+  left: 0;
+  background: url("../resource/image_web/common/btn/btn_m_pink_l.png") left top no-repeat;
+  background-size: 100% 100%;
+}
+
+#popupArea .apPopup .mb_pink:after,
+#popupArea .purchasePop .mb_pink:after {
+  right: 0;
+  background: url("../resource/image_web/common/btn/btn_m_pink_r.png") right top no-repeat;
+  background-size: 100% 100%;
+}
+
+#popupArea .apPopup .mb_pink .b_screen,
+#popupArea .purchasePop .mb_pink .b_screen {
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.4);
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: 10px;
+}
+
+#popupArea .apPopup .mb_pink:active:not(.off),
+#popupArea .purchasePop .mb_pink:active:not(.off) {
+  transform: scale(0.95) translateZ(0);
+}
+
+#popupArea .apPopup .mb_pink:active:not(.off) .b_screen,
+#popupArea .purchasePop .mb_pink:active:not(.off) .b_screen {
+  opacity: 1;
+}
+
+#popupArea .apPopup .mb_pink.off,
+#popupArea .purchasePop .mb_pink.off {
+  filter: grayscale(100%);
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+#popupArea .apPopup .pointFrame,
+#popupArea .purchasePop .pointFrame {
+  min-height: 24px;
+  padding: 0 12px;
+  background: url("../resource/image_web/common/frame/point_frame_bg.png") center top no-repeat;
+  background-size: calc(100% - 18px) 100%;
+  display: inline-block;
+  position: relative;
+  isolation: isolate;
+  color: #ffffff;
+  text-align: center;
+}
+
+#popupArea .apPopup .pointFrame:before,
+#popupArea .apPopup .pointFrame:after,
+#popupArea .purchasePop .pointFrame:before,
+#popupArea .purchasePop .pointFrame:after {
+  width: 12px;
+  height: 24px;
+  display: block;
+  position: absolute;
+  top: 0;
+  content: "";
+  z-index: -1;
+}
+
+#popupArea .apPopup .pointFrame:before,
+#popupArea .purchasePop .pointFrame:before {
+  left: 0;
+  background: url("../resource/image_web/common/frame/point_frame_l.png") left top no-repeat;
+}
+
+#popupArea .apPopup .pointFrame:after,
+#popupArea .purchasePop .pointFrame:after {
+  right: 0;
+  background: url("../resource/image_web/common/frame/point_frame_r.png") right top no-repeat;
+}
+
+/* ===== Restore AP Popup (.apPopup) ===== */
+#popupArea .apPopup .APPopWrap {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+#popupArea .apPopup .APPopWrap #apPointWrap {
+  display: block;
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+#popupArea .apPopup .APPopWrap .ap {
+  width: 163px;
+  height: 38px;
+  margin: 0 auto;
+  background: url("../resource/image_web/common/global/ap_base.png") no-repeat center center;
+  display: block;
+  position: relative;
+}
+
+#popupArea .apPopup .APPopWrap .ap .pointWrap {
+  position: absolute;
+  top: 9px;
+  right: 26px;
+  color: #ffe38f;
+  font-size: 15px;
+  line-height: 20px;
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.6);
+  z-index: 10;
+}
+
+#popupArea .apPopup .APPopWrap .ap .pointWrap .popACP,
+#popupArea .apPopup .APPopWrap .ap .pointWrap .popMAX_ACP {
+  color: #ffe38f;
+}
+
+#popupArea .apPopup .APPopWrap .ap .pointWrap .popACP.over {
+  color: #ffff00;
+}
+
+#popupArea .apPopup .APPopWrap .ap .pointWrap .popACP.limit {
+  color: #00ffff;
+}
+
+#popupArea .apPopup .APPopWrap .maxTime {
+  width: 100%;
+  text-align: center;
+  display: flex;
+  position: absolute;
+  top: 48px;
+  left: 0;
+  font-size: 16px;
+  color: #5b5b5b;
+  justify-content: center;
+  align-items: center;
+}
+
+#popupArea .apPopup .APPopWrap .maxTime #apFullTime,
+#popupArea .apPopup .APPopWrap .maxTime #apFullTime2 {
+  display: inline-block;
+  margin: 0 4px;
+  color: #a47122;
+}
+
+#popupArea .apPopup .APPopWrap #useItemWrap {
+  width: 816px;
+  display: flex;
+  position: absolute;
+  top: 82px;
+  left: calc(50% - 408px);
+  justify-content: space-between;
+}
+
+#popupArea .apPopup .APPopWrap #useItemWrap .itemBtn {
+  width: 256px;
+  height: 342px;
+  position: relative;
+}
+
+#popupArea .apPopup .APPopWrap #useItemWrap .itemBtn:before {
+  width: 100px;
+  height: 100px;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  position: absolute;
+  top: 24px;
+  left: calc(50% - 50px);
+  content: "";
+}
+
+#popupArea .apPopup .APPopWrap #useItemWrap .itemBtn.sp50:before {
+  background-image: url("../resource/image_web/item/main/cure_ap_50.png");
+}
+
+#popupArea .apPopup .APPopWrap #useItemWrap .itemBtn.spmax:before {
+  background-image: url("../resource/image_web/item/main/cure_ap.png");
+}
+
+#popupArea .apPopup .APPopWrap #useItemWrap .itemBtn.spstone:before {
+  background-image: url("../resource/image_web/item/main/money.png");
+}
+
+#popupArea .apPopup .APPopWrap #useItemWrap .itemBtn .itemName {
+  width: 100%;
+  position: absolute;
+  top: 138px;
+  left: 0;
+  font-size: 19px;
+  color: #5b5b5b;
+  text-align: center;
+}
+
+#popupArea .apPopup .APPopWrap #useItemWrap .itemBtn .useNum {
+  width: 100%;
+  position: absolute;
+  top: 172px;
+  left: 0;
+  font-size: 17px;
+  text-align: center;
+}
+
+#popupArea .apPopup .APPopWrap #useItemWrap .itemBtn .itemRemain {
+  width: 100%;
+  position: absolute;
+  top: 210px;
+  left: 0;
+  font-size: 16px;
+  text-align: center;
+  z-index: 1;
+}
+
+#popupArea .apPopup .APPopWrap #useItemWrap .itemBtn .itemRemain .pointFrame {
+  min-width: 138px;
+  margin: 0 auto;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+#popupArea .apPopup .APPopWrap #useItemWrap .itemBtn .cureBtn {
+  width: 132px;
+  height: 46px;
+  position: absolute;
+  bottom: 18px;
+  left: calc(50% - 66px);
+  font-size: 16px;
+  line-height: 46px;
+}
+
+/* ===== Buy Magia Stones Popup (.purchasePop) ===== */
+#popupArea .purchasePop #PurchaseTop {
+  width: 100%;
+  height: 438px;
+  position: relative;
+}
+
+#popupArea .purchasePop #PurchaseTop .purchaseScrollOuter {
+  width: 900px;
+  height: 382px;
+  position: absolute;
+  top: 2px;
+  left: 24px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  text-align: left;
+}
+
+#popupArea .purchasePop #PurchaseTop .purchaseScrollOuter::-webkit-scrollbar {
+  display: none;
+}
+
+#popupArea .purchasePop #PurchaseTop #PurchaseListWrap {
+  display: inline-flex;
+  align-items: flex-start;
+  height: 368px;
+  padding: 6px 4px;
+  gap: 12px;
+}
+
+#popupArea .purchasePop #PurchaseTop #PurchaseListWrap .stoneWrap {
+  width: 220px;
+  height: 356px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+#popupArea .purchasePop #PurchaseTop #PurchaseListWrap .stoneWrap .itemWrap {
+  width: 100%;
+  position: absolute;
+  top: 10px;
+  left: 0;
+  display: flex;
+  justify-content: center;
+}
+
+#popupArea .purchasePop #PurchaseTop #PurchaseListWrap .stoneWrap .itemWrap img {
+  width: 146px;
+  height: 146px;
+  object-fit: contain;
+}
+
+#popupArea .purchasePop #PurchaseTop #PurchaseListWrap .stoneWrap .nameWrap {
+  width: 100%;
+  position: absolute;
+  top: 160px;
+  left: 0;
+  font-size: 18px;
+  color: #5b5b5b;
+  text-align: center;
+}
+
+#popupArea .purchasePop #PurchaseTop #PurchaseListWrap .stoneWrap .descWrap {
+  width: 100%;
+  height: 38px;
+  padding: 0 10px;
+  display: flex;
+  position: absolute;
+  top: 188px;
+  left: 0;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.3;
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+}
+
+#popupArea .purchasePop #PurchaseTop #PurchaseListWrap .stoneWrap .priceWrap {
+  width: 100%;
+  position: absolute;
+  top: 230px;
+  left: 0;
+  font-size: 17px;
+  color: #5b5b5b;
+  text-align: center;
+}
+
+#popupArea .purchasePop #PurchaseTop #PurchaseListWrap .stoneWrap .priceWrap .pointFrame {
+  width: 144px;
+  margin: 0 auto 4px;
+  font-size: 15px;
+  line-height: 24px;
+}
+
+#popupArea .purchasePop #PurchaseTop #PurchaseListWrap .stoneWrap .purchaseConfirmBtn {
+  width: 136px;
+  height: 44px;
+  line-height: 44px;
+  position: absolute;
+  bottom: 16px;
+  left: calc(50% - 68px);
+  font-size: 16px;
+}
+
+#popupArea .purchasePop #PurchaseTop .purchaseSimNote {
+  position: absolute;
+  left: 24px;
+  bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: #a47122;
+}
+
+#popupArea .purchasePop #PurchaseTop .purchasePopFeedback {
+  position: absolute;
+  left: 24px;
+  bottom: 34px;
+  font-size: 14px;
+  color: #ff4f92;
+  min-height: 20px;
+}
+
+#popupArea .purchasePop #PurchaseTop .purchasePopStoneWrap {
+  width: 150px;
+  display: block;
+  position: absolute;
+  right: 275px;
+  bottom: 6px;
+  text-align: right;
+  z-index: 4;
+}
+
+#popupArea .purchasePop #PurchaseTop .purchasePopStoneWrap .pointWrap {
+  width: 150px;
+  padding-right: 15px;
+  display: inline-block;
+  font-size: 16px;
+  line-height: 24px;
+  text-align: right;
+}
+
+#popupArea .purchasePop #PurchaseTop .purchasePopStoneWrap:before {
+  width: 34px;
+  height: 34px;
+  background: url("../resource/image_web/common/icon/icon_money_f.png") no-repeat center center;
+  background-size: contain;
+  display: block;
+  position: absolute;
+  top: -5px;
+  left: -6px;
+  content: "";
+  z-index: 2;
+}
+
+#popupArea .purchasePop #PurchaseTop .purchasePopStoneWrap .titleWrapStone {
+  position: absolute;
+  top: 1px;
+  left: 34px;
+  font-size: 15px;
+  color: #ffffff;
+  text-shadow: -1px -1px 2px #a47122, 1px -1px 2px #a47122, -1px 1px 2px #a47122, 1px 1px 2px #a47122;
+  z-index: 4;
+}
+
+#popupArea .purchasePop #PurchaseTop .purchasePopStoneWrap2,
+#popupArea .purchasePop #PurchaseTop .purchasePopFreeStoneWrap {
+  height: 24px;
+  line-height: 24px;
+  font-size: 15px;
+  color: #5b5b5b;
+}
+
+#popupArea .purchasePop #PurchaseTop .purchasePopStoneWrap2 .titleWrapStone,
+#popupArea .purchasePop #PurchaseTop .purchasePopFreeStoneWrap .titleWrapStone {
+  position: absolute;
+  top: 0;
+  left: 8px;
+  font-size: 14px;
+  z-index: 2;
+}
+
+#popupArea .purchasePop #PurchaseTop .purchasePopStoneWrap2 {
+  width: 132px;
+  padding-right: 15px;
+  background: url("../resource/image_web/common/frame/point_frame_lb_bg.png") repeat-x;
+  display: block;
+  position: absolute;
+  right: 147px;
+  bottom: 6px;
+  text-align: right;
+}
+
+#popupArea .purchasePop #PurchaseTop .purchasePopFreeStoneWrap {
+  width: 124px;
+  padding-right: 15px;
+  background: url("../resource/image_web/common/frame/point_frame_lb_bg.png") top left no-repeat,
+              url("../resource/image_web/common/frame/point_frame_lb_r.png") top right no-repeat;
+  background-size: 113px 24px, 12px 24px;
+  display: block;
+  position: absolute;
+  right: 23px;
+  bottom: 6px;
+  text-align: right;
+}

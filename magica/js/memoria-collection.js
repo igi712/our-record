@@ -47,6 +47,7 @@ let catalogCache = null;
 let imageNativeBaseCache = null;
 let activeController = null;
 let detailController = null;
+let detailCleanup = null;
 let iconObserver = null;
 let memoriaRequestToken = 0;
 let savedScrollTop = 0;
@@ -138,6 +139,35 @@ export function closeMemoriaDetail() {
     const existing = document.getElementById('memoriaDetailWrap');
     if (existing) existing.remove();
     document.getElementById('ui-layer')?.classList.remove('memoria-detail-open');
+    const cleanup = detailCleanup;
+    detailCleanup = null;
+    if (typeof cleanup === 'function') cleanup();
+}
+
+export async function openMemoriaDetailById(pieceId, { imgBase = '', onClose = null } = {}) {
+    if (!pieceId) return false;
+    const [catalog, resolvedBase] = await Promise.all([
+        loadMemoriaCatalog().catch(() => []),
+        imgBase ? Promise.resolve(imgBase) : resolveImageNativeBase().catch(() => ''),
+    ]);
+    const piece = catalog.find((p) => Number(p.pieceId) === Number(pieceId));
+    if (!piece) return false;
+
+    const popupArea = document.getElementById('popupArea');
+    const prevVis = popupArea ? popupArea.style.visibility : '';
+    const hadVisiblePopupArea = Boolean(popupArea && popupArea.style.visibility !== 'hidden');
+    if (hadVisiblePopupArea) {
+        popupArea.style.visibility = 'hidden';
+    }
+
+    openMemoriaDetail(piece, resolvedBase);
+    detailCleanup = () => {
+        if (hadVisiblePopupArea && popupArea) {
+            popupArea.style.visibility = prevVis;
+        }
+        onClose?.();
+    };
+    return true;
 }
 
 export function openMemoriaDetail(piece, imgBase) {
@@ -387,6 +417,15 @@ export function openMemoriaDetail(piece, imgBase) {
         e.preventDefault();
         if (isDragScrollActive()) return;
         cardImageWrap.classList.toggle('zoom');
+    }, { signal });
+
+    window.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (cardImageWrap.classList.contains('zoom')) {
+            cardImageWrap.classList.remove('zoom');
+            return;
+        }
+        closeMemoriaDetail();
     }, { signal });
 }
 

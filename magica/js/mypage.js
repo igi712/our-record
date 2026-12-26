@@ -6,6 +6,8 @@ import { preloadScenarioVoices, scenarioCache } from './viewer/scenario-sequence
 import { fetchScenarioJson } from './viewer/model-scenario.js';
 import { magicaUrl } from './paths.js';
 import { resolveSavedHomeBackground, DEFAULT_HOME_BG_FILE, DEFAULT_HOME_BGM_FILE } from './home-bg.js';
+import { getUnclaimedPresentCount } from './present-list.js';
+import { HOME_BANNERS, openAnnouncePopup, closeAnnouncePopup } from './announce-popup.js';
 import { revealHomeMenu } from './home-menu.js';
 import { getFavoriteCharaId } from './chara-top.js';
 import { setCommittedHomeBg } from './background-set.js';
@@ -138,12 +140,19 @@ function waitForHomeModelVisible() {
     });
 }
 
-function fillDemoData() {
+function syncPresentBadge() {
+    const count = getUnclaimedPresentCount();
     const present = document.getElementById('present');
-    if (present && MYPAGE_DEMO.presentCount > 0) present.classList.add('anim');
-
+    if (present) present.classList.toggle('anim', count > 0);
     const badge = document.getElementById('presentBadge');
-    if (badge) badge.textContent = String(MYPAGE_DEMO.presentCount);
+    if (badge) {
+        badge.textContent = String(count);
+        badge.style.display = count > 0 ? '' : 'none';
+    }
+}
+
+function fillDemoData() {
+    syncPresentBadge();
 
     renderBanner();
 
@@ -158,15 +167,20 @@ function renderBanner() {
     if (!banner) return;
     banner.innerHTML = '';
 
-    bannerLength = MYPAGE_DEMO.banners.length;
+    bannerLength = HOME_BANNERS.length;
     bannerIndex = 0;
     bannerActive = false;
 
-    MYPAGE_DEMO.banners.forEach((src) => {
+    HOME_BANNERS.forEach((item) => {
         const img = document.createElement('img');
-        img.className = 'mypageBanner';
-        img.src = src;
-        img.alt = '';
+        img.className = item.bannerLink
+            ? 'mypageBanner linkBtn se_decide'
+            : 'mypageBanner announceOpen se_decide';
+        img.src = item.src;
+        if (item.bannerLink) img.dataset.href = item.bannerLink;
+        else if (item.announcementId) img.dataset.announceId = item.announcementId;
+        img.style.cursor = 'pointer';
+        img.alt = item.bannerText || '';
         banner.appendChild(img);
     });
 
@@ -1034,6 +1048,35 @@ function onClick(e) {
         return;
     }
 
+    const presentBtn = e.target.closest('#present');
+    if (presentBtn && !uiHidden) {
+        e.preventDefault();
+        e.stopPropagation();
+        window.location.hash = '#/PresentList';
+        return;
+    }
+
+    const announceBtn = e.target.closest('#announce');
+    if (announceBtn && !uiHidden) {
+        e.preventDefault();
+        e.stopPropagation();
+        openAnnouncePopup();
+        return;
+    }
+
+    const bannerImg = e.target.closest('#mypageBanner img.mypageBanner');
+    if (bannerImg && !uiHidden) {
+        e.preventDefault();
+        e.stopPropagation();
+        const href = bannerImg.dataset.href;
+        if (href) {
+            window.location.hash = href;
+        } else if (bannerImg.dataset.announceId) {
+            openAnnouncePopup({ announceId: bannerImg.dataset.announceId });
+        }
+        return;
+    }
+
     if (!e.target.closest('#config')) return;
     e.preventDefault();
     e.stopPropagation();
@@ -1048,6 +1091,7 @@ function bindEvents() {
     window.addEventListener('pointercancel', onPointerUp, true);
     document.addEventListener('click', onClick);
     document.addEventListener('animationend', onBannerAnimationEnd);
+    window.addEventListener('mrv2:presentStateChange', syncPresentBadge);
 }
 
 export function initMyPage() {
@@ -1342,6 +1386,7 @@ export async function enterMyPage({ onBeforeReveal, hasStageToUnload = false, fr
 }
 
 export function leaveMyPage({ keepHomeCache = true, keepStage = false } = {}) {
+    closeAnnouncePopup();
     homeRequestToken++;
     homeActive = false;
     homeRevealed = false;

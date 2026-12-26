@@ -836,3 +836,184 @@ export function bindCardImageActions(cardImageWrap, {
         }, { signal });
     }
 }
+
+let popupOverlayEl = null;
+let popupOverlayController = null;
+let popupOverlayCleanup = null;
+let popupOverlayReqToken = 0;
+
+export function closeCharaDetailPopup() {
+    popupOverlayReqToken++;
+    if (popupOverlayController) {
+        popupOverlayController.abort();
+        popupOverlayController = null;
+    }
+    if (popupOverlayEl) {
+        popupOverlayEl.remove();
+        popupOverlayEl = null;
+    }
+    document.getElementById('ui-layer')?.classList.remove('chara-detail-popup-open');
+    stopVoice();
+    const cleanup = popupOverlayCleanup;
+    popupOverlayCleanup = null;
+    if (typeof cleanup === 'function') cleanup();
+}
+
+export async function openCharaDetailPopup(charaId, { cardId = null, nativeRoot = '', onClose = null } = {}) {
+    if (!charaId) return false;
+    closeCharaDetailPopup();
+    const uiLayer = document.getElementById('ui-layer');
+    if (!uiLayer) return false;
+
+    const reqToken = ++popupOverlayReqToken;
+    const [detailEntry, imgBase] = await Promise.all([
+        getCharaDetailEntry(charaId).catch(() => null),
+        resolveImageNativeBase().catch(() => nativeRoot || ''),
+    ]);
+    if (!detailEntry || reqToken !== popupOverlayReqToken) return false;
+
+    const popupArea = document.getElementById('popupArea');
+    const prevPopupAreaVisibility = popupArea ? popupArea.style.visibility : '';
+    const hadVisiblePopupArea = Boolean(popupArea && popupArea.style.visibility !== 'hidden');
+    if (hadVisiblePopupArea) {
+        popupArea.style.visibility = 'hidden';
+    }
+
+    popupOverlayCleanup = () => {
+        if (hadVisiblePopupArea && popupArea) {
+            popupArea.style.visibility = prevPopupAreaVisibility;
+        }
+        onClose?.();
+    };
+
+    const overlay = document.createElement('div');
+    overlay.id = 'charaDetailPopupOverlay';
+    overlay.className = 'cardDetailView charaDetailMode';
+    overlay.innerHTML = `
+        <span class="collectionBack"><span class="se_cancel"></span></span>
+        <div class="detailCardName">
+            <span class="attIcon"></span>
+            <p class="charaName ts_pink"></p>
+            <p class="charaKana"></p>
+        </div>
+        <div class="detailCardImage">
+            <div class="cardFrame"></div>
+            <img class="cardImg se_tabs" alt="">
+            <div class="cardNameSpecial" style="display: none;"></div>
+            <div class="zoomImg se_tabs">
+                <img alt="">
+                <div class="cardNameSpecialZoom" style="display: none;"></div>
+                <div class="zoomProfile show">
+                    <p class="ts_black"></p>
+                    <div class="textToggleBtn sb_gold_02 se_tabs TE"><span class="b_screen"></span>Hide Profile</div>
+                </div>
+            </div>
+            <span class="moviePlayBtn se_tabs TE"></span>
+            <span class="voicePlayBtn se_tabs TE"></span>
+        </div>
+        <ul class="detailTab common_tab t_gold">
+            <li data-type="status" class="current se_tabs TE"><span>About</span></li>
+            <li data-type="skill" class="se_tabs TE"><span>Skills</span></li>
+        </ul>
+        <div class="cardDetailWrap status">
+            <div class="hiddenWrap">
+                <div class="scrollInner">
+                    <div class="charaStatus"></div>
+                    <div class="charaSkill"></div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    uiLayer.classList.add('chara-detail-popup-open');
+    uiLayer.appendChild(overlay);
+    popupOverlayEl = overlay;
+
+    popupOverlayController = new AbortController();
+    const { signal } = popupOverlayController;
+
+    const attEl = overlay.querySelector('.attIcon');
+    if (attEl) attEl.className = `attIcon ${String(detailEntry.attributeId || 'light').toLowerCase()}`;
+
+    const nameEl = overlay.querySelector('.charaName');
+    if (nameEl) {
+        nameEl.textContent = '';
+        nameEl.appendChild(document.createTextNode(`${detailEntry.name || ''} `));
+        if (detailEntry.title) {
+            const titleSpan = document.createElement('span');
+            titleSpan.className = 'title ts_pink';
+            titleSpan.textContent = detailEntry.title;
+            nameEl.appendChild(titleSpan);
+        }
+    }
+
+    const cards = Array.isArray(detailEntry.cards) && detailEntry.cards.length > 0 ? detailEntry.cards : [];
+    const topCard = cards[cards.length - 1];
+    const selectedCard = (cardId && cards.find((c) => Number(c.cardId) === Number(cardId))) || topCard;
+
+    const cardImageWrap = overlay.querySelector('.detailCardImage');
+    const detailWrap = overlay.querySelector('.cardDetailWrap');
+    const hiddenWrap = overlay.querySelector('.hiddenWrap');
+    const statusContainer = overlay.querySelector('.charaStatus');
+    const skillContainer = overlay.querySelector('.charaSkill');
+
+    if (topCard) {
+        applyDetailCardImage(cardImageWrap, {
+            detail: detailEntry,
+            card: selectedCard,
+            frameCard: selectedCard || topCard,
+            imgBase,
+            showZoomProfile: true,
+        });
+        bindCardImageActions(cardImageWrap, {
+            detail: detailEntry,
+            signal,
+            isStillActive: () => Boolean(popupOverlayEl && popupOverlayEl.isConnected),
+        });
+        renderCharaStatusSection(statusContainer, {
+            detail: detailEntry,
+            topCard: selectedCard || topCard,
+            displayCard: selectedCard || topCard,
+            imgBase,
+            mode: 'collection',
+        });
+        renderCharaSkillsSection(skillContainer, {
+            detail: detailEntry,
+            topCard: selectedCard || topCard,
+            imgBase,
+            includeEnhance: true,
+            magiaLevel: 5,
+            episodeLevel: 5,
+        });
+    }
+
+    setupDetailDragScroll(hiddenWrap, signal);
+
+    const detailTab = overlay.querySelector('.detailTab');
+    detailTab?.addEventListener('click', (e) => {
+        const tab = e.target.closest('li[data-type]');
+        if (!tab || tab.classList.contains('off') || tab.classList.contains('current')) return;
+        e.preventDefault();
+        const type = tab.getAttribute('data-type');
+        detailTab.querySelectorAll('li').forEach((t) => t.classList.toggle('current', t === tab));
+        if (detailWrap) detailWrap.className = `cardDetailWrap ${type}`;
+        if (hiddenWrap) hiddenWrap.scrollTop = 0;
+    }, { signal });
+
+    overlay.querySelector('.collectionBack')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        closeCharaDetailPopup();
+    }, { signal });
+
+    window.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (cardImageWrap?.classList.contains('zoom')) {
+            cardImageWrap.classList.remove('zoom');
+            return;
+        }
+        closeCharaDetailPopup();
+    }, { signal });
+
+    return true;
+}

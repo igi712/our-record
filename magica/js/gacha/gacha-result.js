@@ -13,6 +13,7 @@ import {
     resolveKindPayment,
     performGachaDraw,
 } from './gacha-store.js';
+import { bindInspectInteraction, closeInspectPopups } from './gacha-inspect.js';
 
 const RESULT_BG = Object.freeze({ id: 'web:web_0017', dir: 'web', file: 'web_0017.ExportJson' });
 
@@ -32,7 +33,7 @@ function escapeHtml(str) {
         .replace(/"/g, '&quot;');
 }
 
-function buildResultCardHtml(item) {
+function buildResultCardHtml(item, idx) {
     const isNewCls = item.isNew ? ' on' : '';
     const isDupChara = item.type === 'CARD' && !item.isNew && item.charaId;
     const itemWrapHtml = isDupChara
@@ -60,7 +61,7 @@ function buildResultCardHtml(item) {
     }
 
     return `
-        <div class="cardChild" title="${escapeHtml(item.displayName || '')}">
+        <div class="cardChild se_decide" data-result-idx="${idx}" style="cursor:pointer;" title="${escapeHtml(item.displayName || '')}">
             <div class="newMark${isNewCls}"></div>
             ${itemWrapHtml}
             ${frameHtml}
@@ -112,6 +113,14 @@ function bindEventsOnce() {
     if (!root) return;
     boundOnce = true;
 
+    const cardWrap = root.querySelector('#cardWrap');
+    if (cardWrap) {
+        bindInspectInteraction(cardWrap, '.cardChild[data-result-idx]', (el) => {
+            const idx = Number(el.dataset.resultIdx);
+            return activeSession?.gachaAnimation?.gachaResultList?.[idx] || null;
+        }, { nativeBase });
+    }
+
     root.querySelector('#backLinkBtn')?.addEventListener('click', () => {
         const schedId = activeSession?.schedule?.id;
         window.location.hash = schedId ? `#/GachaTop/${schedId}` : '#/GachaTop';
@@ -154,5 +163,5 @@ export async function enterGachaResult() {
 }
 
 export function leaveGachaResult() {
-    // No persistent timers or overlays to tear down
+    closeInspectPopups();
 }

@@ -7,6 +7,7 @@ import { startBgm } from '../engine/audio.js';
 import { DEFAULT_HOME_BGM_FILE, resolveSavedHomeBackground } from '../home-bg.js';
 import { getCommittedHomeBg, setCommittedHomeBg } from '../background-set.js';
 import { loadGachaCatalog, loadGachaState } from './gacha-store.js';
+import { bindInspectInteraction, closeInspectPopups } from './gacha-inspect.js';
 
 const HISTORY_BG = 'bg/web/web_common.ExportJson';
 
@@ -47,6 +48,7 @@ function syncPopupAreaBounds(area) {
 }
 
 function closeResultPopup() {
+    closeInspectPopups();
     if (activePopupEl) {
         activePopupEl.remove();
         activePopupEl = null;
@@ -73,7 +75,7 @@ function openResultPopup(entry, title) {
 
     const list = entry.results || [];
     const singleCls = list.length === 1 ? ' single' : '';
-    const cardsHtml = list.map((txt) => {
+    const cardsHtml = list.map((txt, idx) => {
         let frameHtml = '';
         let itemFlag = '';
         let imgSrc = '';
@@ -93,7 +95,7 @@ function openResultPopup(entry, title) {
             imgSrc = magicaUrl(`resource/image_web/item/main/${String(txt.itemId || '').toLowerCase()}.png`);
         }
         return `
-            <div class="partsWrap" title="${escapeHtml(txt.displayName || '')}">
+            <div class="partsWrap se_decide" data-result-idx="${idx}" style="cursor:pointer;" title="${escapeHtml(txt.displayName || '')}">
                 ${frameHtml}
                 <div class="typeWrap ${escapeHtml(txt.type || 'ITEM')}"></div>
                 <img class="resultImage ${itemFlag}" src="${imgSrc}" alt="${escapeHtml(txt.displayName || '')}">
@@ -120,6 +122,11 @@ function openResultPopup(entry, title) {
     if (inner) inner.style.transform = `scale(${scale})`;
 
     pop.querySelector('.popupCloseBtn')?.addEventListener('click', closeResultPopup);
+    const resultWrap = pop.querySelector('.gachaResultWrap');
+    bindInspectInteraction(resultWrap, '.partsWrap[data-result-idx]', (el) => {
+        const idx = Number(el.dataset.resultIdx);
+        return list[idx] || null;
+    }, { nativeBase });
     area.appendChild(pop);
     activePopupEl = pop;
 }

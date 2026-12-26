@@ -1,0 +1,517 @@
+/* magica/css/present/PresentList.css — Ported from official NA EN PresentController.css, PresentList.css, PresentHistory.css */
+
+#PresentScreen {
+  width: 1024px;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  font-weight: 600;
+  box-sizing: border-box;
+}
+
+#PresentScreen *,
+#PresentScreen *:before,
+#PresentScreen *:after {
+  box-sizing: border-box;
+}
+
+#PresentScreen h2,
+#PresentScreen p,
+#PresentScreen ul,
+#PresentScreen li {
+  margin: 0;
+  padding: 0;
+  font-weight: 600;
+}
+
+#PresentScreen ul,
+#PresentScreen li {
+  list-style: none;
+}
+
+#PresentScreen .c_gold {
+  color: #a47122;
+}
+
+#PresentScreen .c_purple {
+  color: #5b5b5b;
+}
+
+#PresentScreen .c_white {
+  color: #ffffff;
+}
+
+/* Left tab panel (PresentController.css) */
+#PresentScreen #presentTabBtnWrap {
+  width: 222px;
+  height: auto;
+  padding: 30px 16px 20px;
+  position: absolute;
+  top: 70px;
+  left: 32px;
+  z-index: 1001;
+}
+
+#PresentScreen #presentTabBtnWrap li {
+  margin-bottom: 14px;
+  cursor: pointer;
+  isolation: isolate;
+  background-size: calc(100% - 58px) 100%;
+}
+
+#PresentScreen #presentTabBtnWrap li.current {
+  pointer-events: none;
+  background-size: calc(100% - 58px) 100%;
+}
+
+#PresentScreen #presentTabBtnWrap li:before,
+#PresentScreen #presentTabBtnWrap li:after {
+  z-index: -1;
+}
+
+/* Scoped 3-slice buttons (.mb_pink for Receive All, .b_white for Receive) */
+#PresentScreen .mb_pink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  isolation: isolate;
+  text-align: center;
+  padding: 0 12px;
+  background: url("../../resource/image_web/common/btn/btn_m_pink_c.png") center top no-repeat;
+  background-size: calc(100% - 18px) 100%;
+  color: #ffffff;
+  text-shadow: -1px -1px 2px #ff5e7c, 1px -1px 2px #ff5e7c, -1px 1px 2px #ff5e7c, 1px 1px 2px #ff5e7c;
+  cursor: pointer;
+}
+
+#PresentScreen .mb_pink:before,
+#PresentScreen .mb_pink:after {
+  content: "";
+  width: 12px;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  z-index: -1;
+}
+
+#PresentScreen .mb_pink:before {
+  left: 0;
+  background: url("../../resource/image_web/common/btn/btn_m_pink_l.png") left top no-repeat;
+  background-size: 100% 100%;
+}
+
+#PresentScreen .mb_pink:after {
+  right: 0;
+  background: url("../../resource/image_web/common/btn/btn_m_pink_r.png") right top no-repeat;
+  background-size: 100% 100%;
+}
+
+#PresentScreen .b_white {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  isolation: isolate;
+  text-align: center;
+  padding: 0 22px;
+  background: url("../../resource/image_web/common/btn/btn_white_c.png") center top no-repeat;
+  background-size: calc(100% - 42px) 100%;
+  color: #5b5b5b;
+  text-shadow: none;
+  cursor: pointer;
+}
+
+#PresentScreen .b_white:before,
+#PresentScreen .b_white:after {
+  content: "";
+  width: 24px;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  z-index: -1;
+}
+
+#PresentScreen .b_white:before {
+  left: 0;
+  background: url("../../resource/image_web/common/btn/btn_white_l.png") left top no-repeat;
+  background-size: 100% 100%;
+}
+
+#PresentScreen .b_white:after {
+  right: 0;
+  background: url("../../resource/image_web/common/btn/btn_white_r.png") right top no-repeat;
+  background-size: 100% 100%;
+}
+
+#PresentScreen .mb_pink .b_screen,
+#PresentScreen .b_white .b_screen {
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.4);
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: 10px;
+}
+
+#PresentScreen .mb_pink:active:not(.off),
+#PresentScreen .b_white:active:not(.off) {
+  transform: scale(0.95) translateZ(0);
+}
+
+#PresentScreen .mb_pink:active:not(.off) .b_screen,
+#PresentScreen .b_white:active:not(.off) .b_screen {
+  opacity: 1;
+}
+
+/* ===== Present List ===== */
+#PresentScreen #PresentList {
+  width: 1024px;
+  height: 100%;
+  position: relative;
+}
+
+#PresentScreen #PresentList #presentBaseWrap {
+  width: 712px;
+  height: calc(100% - 134px);
+  padding: 59px 7px 5px 18px;
+  position: absolute;
+  top: 70px;
+  left: 276px;
+}
+
+#PresentScreen #PresentList #presentBaseWrap h2 {
+  width: 703px;
+  height: 50px;
+  padding: 3px 0 0 22px;
+  background: url("../../resource/image_web/page/mission/mission_header2.png") no-repeat;
+  background-size: 100% 50px;
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  font-size: 18px;
+  line-height: 28px;
+  color: #ffffff;
+  text-shadow: -1px -1px 2px #ff4f92, 1px -1px 2px #ff4f92, -1px 1px 2px #ff4f92, 1px 1px 2px #ff4f92;
+  z-index: 6;
+}
+
+#PresentScreen #PresentList #presentBaseWrap .presentCnt {
+  position: absolute;
+  top: 16px;
+  right: 164px;
+  font-size: 16px;
+  z-index: 100;
+}
+
+#PresentScreen #PresentList #presentBaseWrap .presentCnt span {
+  margin-left: 8px;
+}
+
+#PresentScreen #PresentList #presentBaseWrap .receiveBtn {
+  width: 130px;
+  height: 40px;
+  position: absolute;
+  top: 10px;
+  right: 20px;
+  line-height: 40px;
+  font-size: 15px;
+  z-index: 100;
+  cursor: pointer;
+}
+
+#PresentScreen #PresentList #presentBaseWrap .receiveBtn.off {
+  filter: grayscale(100%);
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+#PresentScreen #PresentList #presentWrap {
+  width: 695px;
+  height: 100%;
+  padding: 10px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+}
+
+#PresentScreen #PresentList #presentWrap #presentScrollWrap {
+  width: calc(100% - 20px);
+  height: calc(100% - 62px);
+  padding-right: 12px;
+  position: absolute;
+  top: 52px;
+  left: 16px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+
+#PresentScreen #PresentList #presentWrap #presentScrollWrap::-webkit-scrollbar {
+  display: none;
+}
+
+#PresentScreen #PresentList #presentWrap #presentScrollWrap #presentInner {
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  padding-top: 10px;
+  padding-bottom: 20px;
+}
+
+#PresentScreen #PresentList #presentWrap #presentScrollWrap #presentInner .presentNoItem {
+  font-size: 20px;
+  width: 450px;
+  height: 30px;
+  line-height: 30px;
+  position: absolute;
+  top: calc(50% - 15px);
+  left: calc(50% - 225px);
+  text-align: center;
+  color: #5b5b5b;
+}
+
+#PresentScreen .present {
+  min-height: 114px;
+  margin: 0 0 12px 4px;
+  padding: 10px 5px;
+  position: relative;
+}
+
+#PresentScreen .present .imgWrap {
+  width: 85px;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 14px;
+  display: flex;
+  flex-flow: wrap;
+  justify-content: center;
+  align-items: center;
+}
+
+#PresentScreen .present .imgWrap .imgMiniWrap {
+  width: 85px;
+  height: 85px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#PresentScreen .present .imgWrap .imgMiniWrap .miniImg {
+  max-width: 85px;
+  max-height: 85px;
+  object-fit: contain;
+}
+
+#PresentScreen .present .imgWrap .imgMiniWrap .quantity {
+  position: absolute;
+  bottom: 2px;
+  right: 4px;
+  font-size: 16px;
+  color: #ffffff;
+  text-shadow: 1px 0 2px #504432, -1px 0 2px #504432, 0 1px 2px #504432, 0 -1px 2px #504432;
+}
+
+#PresentScreen .present .presentName {
+  width: 460px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  font-size: 19px;
+  position: absolute;
+  top: 12px;
+  left: 112px;
+}
+
+#PresentScreen .present .presentDate {
+  position: absolute;
+  top: 76px;
+  left: 112px;
+  font-size: 14px;
+}
+
+#PresentScreen .present .presentCommentWrap {
+  width: 490px;
+  padding: 36px 0 0 107px;
+}
+
+#PresentScreen .present .presentComment {
+  width: 370px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 15px;
+  margin: 0 0 4px;
+}
+
+#PresentScreen .present .receiveLimit {
+  padding: 2px 10px;
+  margin-left: 120px;
+  background: #f86688;
+  color: #ffffff;
+  font-size: 13px;
+  border-radius: 5px;
+  display: inline-block;
+}
+
+#PresentScreen #PresentList .present .btn {
+  font-size: 16px;
+  min-width: 132px;
+  width: 132px;
+  height: 44px;
+  line-height: 44px;
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  cursor: pointer;
+}
+
+/* ===== Present History ===== */
+#PresentScreen #PresentHistory {
+  width: 1024px;
+  height: 100%;
+  position: relative;
+}
+
+#PresentScreen #PresentHistory #filterTab {
+  width: 716px;
+  height: 36px;
+  display: flex;
+  position: absolute;
+  top: 70px;
+  left: 276px;
+  justify-content: center;
+}
+
+#PresentScreen #PresentHistory #filterTab li {
+  width: 140px;
+  min-width: 110px;
+  height: 36px;
+  margin-right: 2px;
+  position: relative;
+  cursor: pointer;
+  isolation: isolate;
+  background-size: calc(100% - 24px) 100%;
+}
+
+#PresentScreen #PresentHistory #filterTab li.current {
+  background-size: calc(100% - 24px) 100%;
+}
+
+#PresentScreen #PresentHistory #filterTab li:before,
+#PresentScreen #PresentHistory #filterTab li:after {
+  width: 15px;
+  z-index: -1;
+}
+
+#PresentScreen #PresentHistory #filterTab li span {
+  height: 36px;
+  font-size: 14px;
+  line-height: 36px;
+}
+
+#PresentScreen #PresentHistory #historyBaseWrap {
+  width: 712px;
+  height: calc(100% - 178px);
+  padding: 59px 7px 5px 18px;
+  position: absolute;
+  top: 114px;
+  left: 276px;
+}
+
+#PresentScreen #PresentHistory #historyBaseWrap h2 {
+  width: 703px;
+  height: 50px;
+  padding: 3px 0 0 22px;
+  background: url("../../resource/image_web/page/mission/mission_header2.png") no-repeat;
+  background-size: 100% 50px;
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  font-size: 18px;
+  line-height: 28px;
+  color: #ffffff;
+  text-shadow: -1px -1px 2px #ff4f92, 1px -1px 2px #ff4f92, -1px 1px 2px #ff4f92, 1px 1px 2px #ff4f92;
+  z-index: 6;
+}
+
+#PresentScreen #PresentHistory .presentCnt {
+  position: absolute;
+  top: 16px;
+  right: 24px;
+  font-size: 16px;
+  z-index: 100;
+}
+
+#PresentScreen #PresentHistory #presentWrap {
+  width: 695px;
+  height: 100%;
+  padding: 10px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+}
+
+#PresentScreen #PresentHistory #presentWrap #historyCaution {
+  font-size: 20px;
+  width: 450px;
+  height: 30px;
+  line-height: 30px;
+  position: absolute;
+  top: calc(50% - 15px);
+  left: calc(50% - 225px);
+  text-align: center;
+  color: #5b5b5b;
+}
+
+#PresentScreen #PresentHistory #presentWrap #historyCaution.hide {
+  display: none;
+}
+
+#PresentScreen #PresentHistory #presentWrap #presentScrollWrap {
+  width: calc(100% - 20px);
+  height: calc(100% - 62px);
+  padding-right: 12px;
+  position: absolute;
+  top: 52px;
+  left: 16px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+
+#PresentScreen #PresentHistory #presentWrap #presentScrollWrap::-webkit-scrollbar {
+  display: none;
+}
+
+#PresentScreen #PresentHistory #presentWrap #presentScrollWrap #presentInner {
+  width: 100%;
+  min-height: 100%;
+  padding-top: 10px;
+  padding-bottom: 20px;
+  position: relative;
+}
+
+#PresentScreen #PresentHistory .present .presentComment {
+  width: 520px;
+}
+
+#PresentScreen #PresentHistory .present .presentReceivedDate {
+  position: absolute;
+  top: 76px;
+  right: 18px;
+  font-size: 13px;
+  color: #a47122;
+}

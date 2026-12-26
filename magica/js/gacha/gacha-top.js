@@ -19,6 +19,7 @@ import {
     getScheduleRateTables,
     performGachaDraw,
 } from './gacha-store.js';
+import { bindInspectInteraction, closeInspectPopups } from './gacha-inspect.js';
 
 const GACHA_TOP_BG = Object.freeze({ id: 'web:web_0002', dir: 'web', file: 'web_0002.jpg' });
 const NORMAL_MEMORIA_MARKER_URL = magicaUrl('resource/image_native/effect/web_ef_unit_marker/web_ef_unit_marker.ExportJson');
@@ -260,6 +261,7 @@ function ensurePopupArea() {
 }
 
 function closeGachaPopup() {
+    closeInspectPopups();
     if (activePopupEl) {
         activePopupEl.remove();
         activePopupEl = null;
@@ -698,7 +700,7 @@ function onDrawButtonClick(schedule, kind) {
     });
 }
 
-function openRefillPopup() {
+export function openRefillPopup() {
     const state = loadGachaState();
     const totalMoney = state.money + state.purchasedMoney;
     const body = `
@@ -780,7 +782,7 @@ function openDetailsPopup(schedule) {
                     <th><div>Guaranteed<br>★3+</div></th>
                     <th><div>Guaranteed<br>★4</div></th>
                 </tr>
-                <tr class="CARD${pickupCard.isLimited ? ' limited' : ''}">
+                <tr class="CARD${pickupCard.isLimited ? ' limited' : ''}" data-card-id="${pickupCard.cardId}" data-chara-id="${pickupCard.charaId || Math.floor(Number(pickupCard.cardId) / 10)}" style="cursor:pointer;">
                     <th class="firstCol" rowspan="2">${buildUserCharaIconHtml(pickupCard)}</th>
                     <td class="starWrap"><span></span><span></span><span></span><span></span></td>
                     <td rowspan="2" class="proNum">${fmtSplit(rates.normal.CARD_4 * pickupShare, 1)}</td>
@@ -788,7 +790,7 @@ function openDetailsPopup(schedule) {
                     <td rowspan="2" class="proNum">${fmtSplit(rates.guaranteeStar3.CARD_4 * pickupShare, 1)}</td>
                     <td rowspan="2" class="proNum lastCol">${fmtSplit(rates.guaranteeStar4.CARD_4 * pickupShare, 1)}</td>
                 </tr>
-                <tr class="CARD${pickupCard.isLimited ? ' limited' : ''}">
+                <tr class="CARD${pickupCard.isLimited ? ' limited' : ''}" data-card-id="${pickupCard.cardId}" data-chara-id="${pickupCard.charaId || Math.floor(Number(pickupCard.cardId) / 10)}" style="cursor:pointer;">
                     <td class="c_purple dischargeNameWrap">${escapeHtml(pickupCard.name)}${pickupCard.title ? `<br><span class="c_purple title">${escapeHtml(pickupCard.title)}</span>` : ''}</td>
                 </tr>
             </table>
@@ -796,23 +798,23 @@ function openDetailsPopup(schedule) {
     ` : '';
 
     const buildCharaRows = (list, starCount, cols) => list.map((c) => `
-        <tr class="CARD${c.isLimited ? ' limited' : ''}">
+        <tr class="CARD${c.isLimited ? ' limited' : ''}" data-card-id="${c.cardId}" data-chara-id="${c.charaId || Math.floor(Number(c.cardId) / 10)}" style="cursor:pointer;">
             <th class="firstCol" rowspan="2">${buildUserCharaIconHtml(c)}</th>
             <td class="starWrap">${'<span></span>'.repeat(starCount)}</td>
             ${cols.map((val, idx) => `<td rowspan="2" class="proNum${idx === cols.length - 1 ? ' lastCol' : ''}">${val}</td>`).join('')}
         </tr>
-        <tr class="CARD${c.isLimited ? ' limited' : ''}">
+        <tr class="CARD${c.isLimited ? ' limited' : ''}" data-card-id="${c.cardId}" data-chara-id="${c.charaId || Math.floor(Number(c.cardId) / 10)}" style="cursor:pointer;">
             <td class="c_purple dischargeNameWrap">${escapeHtml(c.name)}${c.title ? `<br><span class="c_purple title">${escapeHtml(c.title)}</span>` : ''}</td>
         </tr>
     `).join('');
 
     const buildMemRows = (list, starCount, cols) => list.map((m) => `
-        <tr class="PIECE">
+        <tr class="PIECE" data-piece-id="${m.pieceId}" style="cursor:pointer;">
             <th class="pieceIcon firstCol" rowspan="2"><img src="${memoriaSquareUrl(m.pieceId)}" loading="lazy" alt=""></th>
             <td class="starWrap">${'<span class="memoriaStar"></span>'.repeat(starCount)}</td>
             ${cols.map((val, idx) => `<td rowspan="2" class="proNum${idx === cols.length - 1 ? ' lastCol' : ''}">${val}</td>`).join('')}
         </tr>
-        <tr class="PIECE">
+        <tr class="PIECE" data-piece-id="${m.pieceId}" style="cursor:pointer;">
             <td class="c_purple dischargeNameWrap">${escapeHtml(m.name)}</td>
         </tr>
     `).join('');
@@ -944,6 +946,16 @@ function openDetailsPopup(schedule) {
             if (scrollEl) scrollEl.scrollTop = 0;
         });
     });
+
+    bindInspectInteraction(probRoot, 'tr.CARD[data-card-id], tr.PIECE[data-piece-id]', (row) => {
+        if (row.dataset.cardId) {
+            return { type: 'CARD', cardId: Number(row.dataset.cardId), charaId: Number(row.dataset.charaId) };
+        }
+        if (row.dataset.pieceId) {
+            return { type: 'PIECE', pieceId: Number(row.dataset.pieceId) };
+        }
+        return null;
+    }, { nativeBase });
 }
 
 // ===== Events & Lifecycle =====

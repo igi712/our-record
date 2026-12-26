@@ -21,6 +21,15 @@
   z-index: 1100;
 }
 
+#ui-layer.chara-detail-popup-open > :not(#charaDetailPopupOverlay) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+#charaDetailPopupOverlay {
+  z-index: 1050;
+}
+
 .cardDetailView,
 .cardDetailView * {
   box-sizing: border-box;

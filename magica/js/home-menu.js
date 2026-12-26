@@ -173,6 +173,40 @@ function onClick(e) {
         return;
     }
 
+    const moneyPlus = e.target.closest('#globalMenu #money .plusBtn');
+    if (moneyPlus) {
+        e.preventDefault();
+        e.stopPropagation();
+        import('./popups.js').then((m) => m.openPurchasePopup?.()).catch(() => {});
+        return;
+    }
+
+    const apPlus = e.target.closest('#globalMenu #ap .plusBtn');
+    if (apPlus) {
+        e.preventDefault();
+        e.stopPropagation();
+        import('./popups.js').then((m) => {
+            m.openApRecoveryPopup?.({
+                currentAp: HOME_STATUS_DEMO.acp,
+                maxAp: HOME_STATUS_DEMO.maxAcp,
+                onRecover: (nextAp) => {
+                    HOME_STATUS_DEMO.acp = nextAp;
+                    const acpEl = document.querySelector('#ap .ACP');
+                    if (acpEl) acpEl.textContent = String(nextAp);
+                },
+            });
+        }).catch(() => {});
+        return;
+    }
+
+    const helpBtn = e.target.closest('#globalMenu .helpBtn:not(.off)');
+    if (helpBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        import('./popups.js').then((m) => m.openScreenHelpPopup?.(window.location.hash)).catch(() => {});
+        return;
+    }
+
     const link = e.target.closest(MENU_LINK);
     if (!link) return;
     e.preventDefault();
