@@ -224,6 +224,11 @@
   text-shadow: -1px -1px 1px #bb1d97, 1px -1px 1px #bb1d97, -1px 1px 1px #bb1d97, 1px 1px 1px #bb1d97, -1px -1px 2px #bb1d97, 1px -1px 2px #bb1d97, -1px 1px 2px #bb1d97, 1px 1px 2px #bb1d97, -1px -1px 3px #bb1d97, 1px -1px 3px #bb1d97, -1px 1px 3px #bb1d97, 1px 1px 3px #bb1d97;
 }
 
+#QuestMap #content #questListWrap #questList.challenge .section .sectionTitle,
+#QuestMap #content #questListWrapSeason2 #questListSeason2.challenge .section .sectionTitle {
+  max-width: 380px;
+}
+
 #QuestMap #content #questListWrap #questList.challenge .section .treasure,
 #QuestMap #content #questListWrapSeason2 #questListSeason2.challenge .section .treasure {
   display: none;
@@ -311,7 +316,7 @@
 #QuestMap #content #questListWrap #questList .section .sectionTitle,
 #QuestMap #content #questListWrapSeason2 #questListSeason2 .section .sectionTitle {
   margin: 33px 0 0 50px;
-  max-width: 315px;
+  max-width: 324px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -482,13 +487,15 @@
 
 #QuestMap #content #questListWrap #questList .chapter .chapterTitle,
 #QuestMap #content #questListWrapSeason2 #questListSeason2 .chapter .chapterTitle {
-  display: flex;
-  align-items: center;
+  display: block;
   width: 332px;
   height: 114px;
   color: #ffffff;
   font-size: 21px;
-  line-height: 1.2;
+  line-height: 114px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   text-shadow: -1px -1px 1px #915bda, 1px -1px 1px #915bda, -1px 1px 1px #915bda, 1px 1px 1px #915bda, -1px -1px 2px #915bda, 1px -1px 2px #915bda, -1px 1px 2px #915bda, 1px 1px 2px #915bda, -1px -1px 3px #915bda, 1px -1px 3px #915bda, -1px 1px 3px #915bda, 1px 1px 3px #915bda;
 }
 

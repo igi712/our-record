@@ -503,6 +503,22 @@ function renderChapterList(listEl, chapters, openChapterIds, clearedSet) {
     listEl.appendChild(frag);
 }
 
+function fitSingleLineText(el, baseSize, minSize) {
+    if (!el || !el.clientWidth) return;
+    el.style.fontSize = `${baseSize}px`;
+    let size = baseSize;
+    while (size > minSize && el.scrollWidth > el.clientWidth) {
+        size -= 0.5;
+        el.style.fontSize = `${size}px`;
+    }
+}
+
+function fitMainQuestTitles(scope) {
+    if (!scope) return;
+    scope.querySelectorAll('.chapterTitle').forEach((el) => fitSingleLineText(el, 21, 13));
+    scope.querySelectorAll('.sectionTitle').forEach((el) => fitSingleLineText(el, 19, 13));
+}
+
 function getActiveScrollWrap(root) {
     return root.querySelector(activePartNo === 1 ? '#questListWrap' : '#questListWrapSeason2');
 }
@@ -832,11 +848,19 @@ export async function enterMainQuest({ fromRoute = null, releaseOutgoing, onRead
 
     // Restore scroll right as #QuestMap becomes display: block (frame 0 of fade-in)
     if (activeWrap) {
+        fitMainQuestTitles(activeWrap);
         activeWrap.scrollTop = initialIdx * ROW_HEIGHT;
         requestAnimationFrame(() => {
             if (token !== routeToken) return;
+            fitMainQuestTitles(activeWrap);
             activeWrap.scrollTop = initialIdx * ROW_HEIGHT;
             syncFocusFromScroll(root, token, { immediateBg: true });
+        });
+    }
+    if (document.fonts?.ready) {
+        document.fonts.ready.then(() => {
+            if (token !== routeToken) return;
+            fitMainQuestTitles(getActiveScrollWrap(root));
         });
     }
 
@@ -887,6 +911,7 @@ export async function enterMainQuest({ fromRoute = null, releaseOutgoing, onRead
             }
             const nowOpen = chLi.classList.toggle('open');
             chLi.querySelectorAll('.section').forEach((s) => s.classList.toggle('scrollElm', nowOpen));
+            if (nowOpen) fitMainQuestTitles(chLi);
             saveUiState(root);
             syncFocusFromScroll(root, token);
         }
@@ -904,6 +929,7 @@ export async function enterMainQuest({ fromRoute = null, releaseOutgoing, onRead
 
         const nextWrap = getActiveScrollWrap(root);
         if (nextWrap) {
+            fitMainQuestTitles(nextWrap);
             const nextSaved = loadUiState()?.scrollTopByPart?.[activePartNo] ?? 0;
             nextWrap.scrollTop = nextSaved;
         }
@@ -921,6 +947,7 @@ export async function enterMainQuest({ fromRoute = null, releaseOutgoing, onRead
         renderChapterList(part1List, catalog.part1 || [], new Set(curUi?.openChaptersByPart?.[1] || []), curCleared);
         renderChapterList(part2List, catalog.part2 || [], new Set(curUi?.openChaptersByPart?.[2] || []), curCleared);
         applyPartClasses();
+        fitMainQuestTitles(getActiveScrollWrap(root));
         syncFocusFromScroll(root, token);
     }, { signal });
 

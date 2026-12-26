@@ -64,6 +64,28 @@ function loadStoryGuideCatalog() {
     return storyGuideCatalogPromise;
 }
 
+// Debug helper: run `window.__storyGuideAll()` in DevTools console to inspect all Story Guide entries at once.
+window.__storyGuideAll = async () => {
+    const catalog = await loadStoryGuideCatalog();
+    if (!catalog || !catalog.slots) return;
+    const allItems = [];
+    for (const [slotId, items] of Object.entries(catalog.slots)) {
+        for (const it of items) {
+            allItems.push({
+                ...it,
+                note: it.note ? `[${slotId}] ${it.note}` : `[${slotId}]`
+            });
+        }
+    }
+    openStoryGuidePopup({
+        chapterLabel: `All Entries (${allItems.length})`,
+        isFinale: false,
+        beforeItems: allItems,
+        afterItems: []
+    });
+    return allItems.length;
+};
+
 function getReplayCutscenesEnabled() {
     try {
         const raw = localStorage.getItem(STORAGE_REPLAY_CUTSCENES_KEY);

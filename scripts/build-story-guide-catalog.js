@@ -1150,8 +1150,53 @@ function main() {
         }
         return catName;
     }
+    // Extra prerequisites noted in MagiReco Event Guide.xlsx that aren't in Story Map
+    const EXTRA_PREREQS = new Map([
+        ['event:1003', [
+            { label: 'Ren Isuzu Magical Girl Story', target: { route: '#/CharaQuest?chara=3025' } }
+        ]],
+        ['event:1006', [
+            { label: 'Karin Misono Magical Girl Story', target: { route: '#/CharaQuest?chara=1012' } }
+        ]],
+        ['event:1042', [
+            { label: 'Shizuku Hozumi Magical Girl Story', target: { route: '#/CharaQuest?chara=3007' } }
+        ]],
+        ['event:1045', [
+            { label: 'Holy Alina Magical Girl Story', target: { route: '#/CharaQuest?chara=1108' } }
+        ]],
+        ['event:1060', [
+            { label: 'And So, The Azaleas Bloom', target: { tab: 'event', key: '1005' } },
+            { label: 'See You Tomorrow', target: { tab: 'event', key: '1017' } },
+            { label: 'Nanaka Tokiwa Magical Girl Story', target: { route: '#/CharaQuest?chara=3005' } }
+        ]],
+        ['event:1069', [
+            { label: 'Ring Around Kamihama', target: { tab: 'special', key: '1072' } }
+        ]],
+        ['event:1102', [
+            { label: 'The Maiden of Hope ~Puella Magi☆Tart Magica~', target: { tab: 'event', key: '1015' } }
+        ]],
+        ['event:1129', [
+            { label: 'Mitsune Miwa Magical Girl Story', target: { route: '#/CharaQuest?chara=3054' } }
+        ]],
+        ['event:1132', [
+            { label: 'And So, The Azaleas Bloom', target: { tab: 'event', key: '1005' } }
+        ]],
+        ['event:1154', [
+            { label: 'The Green Jasper Diviners', target: { tab: 'event', key: '1068' } }
+        ]],
+        ['event:1173', [
+            { label: 'Mikoto Sena Magical Girl Story', target: { route: '#/CharaQuest?chara=1044' } }
+        ]]
+    ]);
     for (const list of Object.values(slots)) {
         for (const item of list) {
+            if (item.target?.tab && item.target?.key != null) {
+                const extra = EXTRA_PREREQS.get(`${item.target.tab}:${item.target.key}`);
+                if (extra) {
+                    const existing = Array.isArray(item.prereqs) ? item.prereqs : [];
+                    item.prereqs = [...existing, ...extra];
+                }
+            }
             item.title = resolveCatalogTitle(item.target, item.title);
             if (Array.isArray(item.prereqs)) {
                 for (const p of item.prereqs) {

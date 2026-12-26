@@ -293,7 +293,15 @@
         "target": {
           "tab": "event",
           "key": "1003"
-        }
+        },
+        "prereqs": [
+          {
+            "label": "Ren Isuzu Magical Girl Story",
+            "target": {
+              "route": "#/CharaQuest?chara=3025"
+            }
+          }
+        ]
       },
       {
         "title": "Mitama's Special Training - Kyoko & Felicia",
@@ -371,7 +379,15 @@
         "target": {
           "tab": "event",
           "key": "1006"
-        }
+        },
+        "prereqs": [
+          {
+            "label": "Karin Misono Magical Girl Story",
+            "target": {
+              "route": "#/CharaQuest?chara=1012"
+            }
+          }
+        ]
       },
       {
         "title": "Reaching a Happier Height",
@@ -410,7 +426,7 @@
         "title": "Manaka Kurumi Magical Girl Story",
         "type": "mgs",
         "tier": "skippable",
-        "note": "Manaka runs her family restaurant while juggling magical girl duties.",
+        "note": "Manaka runs her family restaurant while juggling Magical Girl duties.",
         "target": {
           "route": "#/CharaQuest?chara=3009"
         }
@@ -574,7 +590,15 @@
         "target": {
           "tab": "event",
           "key": "1042"
-        }
+        },
+        "prereqs": [
+          {
+            "label": "Shizuku Hozumi Magical Girl Story",
+            "target": {
+              "route": "#/CharaQuest?chara=3007"
+            }
+          }
+        ]
       },
       {
         "title": "Mifuyu Azusa Magical Girl Story",
@@ -760,7 +784,15 @@
         "target": {
           "tab": "event",
           "key": "1045"
-        }
+        },
+        "prereqs": [
+          {
+            "label": "Holy Alina Magical Girl Story",
+            "target": {
+              "route": "#/CharaQuest?chara=1108"
+            }
+          }
+        ]
       },
       {
         "title": "Mitama's Festive Feast",
@@ -899,7 +931,29 @@
         "target": {
           "tab": "event",
           "key": "1060"
-        }
+        },
+        "prereqs": [
+          {
+            "label": "And So, The Azaleas Bloom",
+            "target": {
+              "tab": "event",
+              "key": "1005"
+            }
+          },
+          {
+            "label": "See You Tomorrow",
+            "target": {
+              "tab": "event",
+              "key": "1017"
+            }
+          },
+          {
+            "label": "Nanaka Tokiwa Magical Girl Story",
+            "target": {
+              "route": "#/CharaQuest?chara=3005"
+            }
+          }
+        ]
       },
       {
         "title": "Nemu Hiiragi Magical Girl Story",
@@ -926,7 +980,7 @@
         "type": "event",
         "tier": "optional",
         "date": "2019-04-26",
-        "note": "Ui takes a test to be officially accepted as a Kamihama magical girl.",
+        "note": "Ui takes a test to be officially accepted as a Kamihama Magical Girl.",
         "target": {
           "tab": "event",
           "key": "1057"
@@ -998,7 +1052,7 @@
         "title": "Ui Tamaki Magical Girl Story",
         "type": "mgs",
         "tier": "skippable",
-        "note": "Ui adjusts to everyday school and magical girl life after Arc 1.",
+        "note": "Ui adjusts to everyday school and Magical Girl life after Arc 1.",
         "target": {
           "route": "#/CharaQuest?chara=1015"
         }
@@ -1026,7 +1080,7 @@
         "type": "event",
         "tier": "unnecessary",
         "date": "2019-01-04",
-        "note": "After finally getting a banner, Iroha-chan tries to become a proper 4-star magical girl.",
+        "note": "After finally getting a banner, Iroha-chan tries to become a proper 4-star Magical Girl.",
         "target": {
           "tab": "event",
           "key": "1056"
@@ -1048,7 +1102,7 @@
         "type": "event",
         "tier": "unnecessary",
         "date": "2019-07-12",
-        "note": "Elisa fights three masked magical girls while Ui wakes from a dream about the Order of the Dragons.",
+        "note": "Elisa fights three masked Magical Girls while Ui wakes from a dream about the Order of the Dragons.",
         "target": {
           "tab": "event",
           "key": "1065"
@@ -1087,7 +1141,7 @@
         "title": "Yachiyo Nanami Magical Girl Story Ep. 1",
         "type": "mgs",
         "tier": "recommended",
-        "note": "Covers Yachiyo's early magical girl days and modeling work.",
+        "note": "Covers Yachiyo's early Magical Girl days and modeling work.",
         "target": {
           "route": "#/CharaQuest?chara=1002"
         }
@@ -1155,7 +1209,7 @@
         "target": {
           "route": "#/SubQuest?part=1&chapter=53"
         },
-        "note": "Mitakihara investigates Kamihama's barrier rumors while Mami keeps acting on her own."
+        "note": "Mitakihara investigates Kamihama's barrier Rumors while Mami keeps acting on her own."
       },
       {
         "title": "Yachiyo Nanami Magical Girl Story Ep. 2",
@@ -1193,7 +1247,7 @@
         "title": "Ring Around Kamihama",
         "type": "special",
         "tier": "required",
-        "note": "2nd Anniversary login story serving as the first half of A New Beginning.",
+        "note": "Kamihama's Magical Girls gather to plan their future together ahead of A New Beginning.",
         "prereqs": [
           {
             "label": "Cherry Blossom Dreams",
@@ -1213,6 +1267,15 @@
         "type": "event",
         "tier": "required",
         "note": "Touka tries to expand the Automatic Purification System while Kamihama searches for a kidnapped Nemu.",
+        "prereqs": [
+          {
+            "label": "Ring Around Kamihama",
+            "target": {
+              "tab": "special",
+              "key": "1072"
+            }
+          }
+        ],
         "target": {
           "tab": "event",
           "key": "1069"
@@ -1438,7 +1501,7 @@
         "type": "special",
         "tier": "skippable",
         "date": "2020-07-02",
-        "note": "Short Valentine login story featuring Kamihama's magical girls.",
+        "note": "Short Valentine login story featuring Kamihama's Magical Girls.",
         "target": {
           "tab": "special",
           "key": "1112"
@@ -1660,7 +1723,7 @@
         "type": "event",
         "tier": "skippable",
         "date": "2020-05-29",
-        "note": "Yuna gathers magical girls for info on Kimochi stones while Chika reports back to the Tokime.",
+        "note": "Yuna gathers Magical Girls for info on Kimochi stones while Chika reports back to the Tokime.",
         "prereqs": [
           {
             "label": "Otsukimi is After an Elegant Tea Party",
@@ -1743,6 +1806,13 @@
               "tab": "event",
               "key": "1065"
             }
+          },
+          {
+            "label": "The Maiden of Hope ~Puella Magi☆Tart Magica~",
+            "target": {
+              "tab": "event",
+              "key": "1015"
+            }
           }
         ],
         "target": {
@@ -1795,7 +1865,7 @@
         "type": "event",
         "tier": "recommended",
         "date": "2020-09-28",
-        "note": "Shut-in Mitsune meets retro-candy fan Jun and gets pulled into Kamihama's magical girl world.",
+        "note": "Shut-in Mitsune meets retro-candy fan Jun and gets pulled into Kamihama's Magical Girl world.",
         "target": {
           "tab": "event",
           "key": "1111"
@@ -1823,7 +1893,7 @@
         "title": "Mitama's Special Training - Mikage",
         "type": "event",
         "tier": "optional",
-        "note": "Mikage trains with Mitama and tests her place as a magical girl.",
+        "note": "Mikage trains with Mitama and tests her place as a Magical Girl.",
         "target": {
           "tab": "event",
           "key": "1116"
@@ -1998,6 +2068,12 @@
               "tab": "event",
               "key": "1111"
             }
+          },
+          {
+            "label": "Mitsune Miwa Magical Girl Story",
+            "target": {
+              "route": "#/CharaQuest?chara=3054"
+            }
           }
         ],
         "target": {
@@ -2019,7 +2095,7 @@
         "type": "event",
         "tier": "recommended",
         "date": "2021-12-02",
-        "note": "Sana joins Nemu's experiment to bring Ai back to the human world, sparking new rumors.",
+        "note": "Sana joins Nemu's experiment to bring Ai back to the human world, sparking new Rumors.",
         "target": {
           "tab": "event",
           "key": "1125"
@@ -2155,6 +2231,13 @@
               "tab": "event",
               "key": "1060"
             }
+          },
+          {
+            "label": "And So, The Azaleas Bloom",
+            "target": {
+              "tab": "event",
+              "key": "1005"
+            }
           }
         ],
         "target": {
@@ -2186,7 +2269,7 @@
         "title": "My True Self Reflected in the Mirror",
         "type": "event",
         "tier": "skippable",
-        "note": "Local magical girls help Sae track down an impostor claiming to be her.",
+        "note": "Local Magical Girls help Sae track down an impostor claiming to be her.",
         "target": {
           "tab": "event",
           "key": "1135"
@@ -2422,7 +2505,7 @@
         "type": "event",
         "tier": "required",
         "date": "2022-01-28",
-        "note": "Three magical girls try to reveal their existence to Yukuni City to reclaim what they lost.",
+        "note": "Three Magical Girls try to reveal their existence to Yukuni City to reclaim what they lost.",
         "target": {
           "tab": "event",
           "key": "1156"
@@ -2485,7 +2568,7 @@
         "type": "accomplish",
         "tier": "optional",
         "date": "2021-12-11",
-        "note": "Yozuru revisits her earliest days as a magical girl and how she ended up under Livia.",
+        "note": "Yozuru revisits her earliest days as a Magical Girl and how she ended up under Livia.",
         "target": {
           "tab": "accomplish",
           "key": "420131"
@@ -2507,6 +2590,15 @@
         "type": "event",
         "tier": "optional",
         "note": "Shizuka and Kirimine Village prepare a ritual to ward off an approaching disaster.",
+        "prereqs": [
+          {
+            "label": "The Green Jasper Diviners",
+            "target": {
+              "tab": "event",
+              "key": "1068"
+            }
+          }
+        ],
         "target": {
           "tab": "event",
           "key": "1154"
@@ -2629,7 +2721,7 @@
         "type": "event",
         "tier": "skippable",
         "date": "2022-03-28",
-        "note": "Takarazaki magical girl Kuroe comes to Kamihama chasing a rumor that magical girls can be saved.",
+        "note": "Takarazaki Magical Girl Kuroe comes to Kamihama chasing a rumor that Magical Girls can be saved.",
         "target": {
           "tab": "event",
           "key": "1160"
@@ -2739,7 +2831,7 @@
         "type": "event",
         "tier": "recommended",
         "date": "2022-08-22",
-        "note": "Explores what Kamihama would look like if magical girls had never contracted.",
+        "note": "Explores what Kamihama would look like if Magical Girls had never contracted.",
         "target": {
           "tab": "event",
           "key": "1171"
@@ -2762,6 +2854,12 @@
             "label": "Hanna Sarasa Magical Girl Story",
             "target": {
               "route": "#/CharaQuest?chara=3018"
+            }
+          },
+          {
+            "label": "Mikoto Sena Magical Girl Story",
+            "target": {
+              "route": "#/CharaQuest?chara=1044"
             }
           }
         ],
@@ -2914,7 +3012,7 @@
         "title": "Kagome Satori Magical Girl Story",
         "type": "mgs",
         "tier": "recommended",
-        "note": "Covers Kagome's childhood with Hibari and Al-chan during an Arc 2 Kamihama rescue.",
+        "note": "Covers Kagome's childhood with Hibari and Aru-chan during an Arc 2 Kamihama rescue.",
         "target": {
           "route": "#/CharaQuest?chara=1020"
         }
@@ -3047,7 +3145,7 @@
         "title": "Kuro Magical Girl Story",
         "type": "mgs",
         "tier": "skippable",
-        "note": "Standalone story of a solo magical girl learning from Iroha in Takarazaki.",
+        "note": "Standalone story of a solo Magical Girl learning from Iroha in Takarazaki.",
         "target": {
           "route": "#/CharaQuest?chara=1047"
         }
@@ -3409,7 +3507,7 @@
         "title": "Mitsuru Inami Magical Girl Story",
         "type": "mgs",
         "tier": "optional",
-        "note": "31-year-old Futatsugi magical girl relives past turf wars and gets hired by Yuna.",
+        "note": "31-year-old Futatsugi Magical Girl relives past turf wars and gets hired by Yuna.",
         "target": {
           "route": "#/CharaQuest?chara=3022"
         }
