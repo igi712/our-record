@@ -1,0 +1,476 @@
+{
+  "1020": {
+    "tier": "recommended",
+    "slot": "arc2-intermission",
+    "note": "Covers Kagome's childhood with Hibari and Al-chan during an Arc 2 Kamihama rescue.",
+    "date": "2022-11-25"
+  },
+  "1021": {
+    "tier": "recommended",
+    "slot": "arc2-ch7-ch8",
+    "note": "Covers Yuna's wish, student council rise, and early Promised Blood history in Futatsugi.",
+    "date": "2021-08-10"
+  },
+  "1022": {
+    "tier": "recommended",
+    "slot": "arc2-pre-prologue",
+    "note": "Covers Hikaru's wish and how she became Yuna's devoted right hand in Futatsugi.",
+    "date": "2019-10-15"
+  },
+  "1023": {
+    "tier": "recommended",
+    "slot": "arc2-ch2-ch3",
+    "note": "Covers Ao's wish, forming Janomiya, and Promised Blood's departure for Kamihama.",
+    "date": "2020-04-13"
+  },
+  "1024": {
+    "tier": "recommended",
+    "slot": "arc2-ch4-ch5",
+    "note": "Explains Juri's wish, her split from Yuna, and Futatsugi's Blood Tragedy.",
+    "date": "2021-01-18"
+  },
+  "1026": {
+    "tier": "optional",
+    "slot": "arc2-pre-prologue",
+    "note": "Follows Chiharu, Shizuka, and Sunao trying out village tourism after Green Jasper Diviners.",
+    "date": "2019-08-09"
+  },
+  "1027": {
+    "tier": "recommended",
+    "slot": "arc2-ch1-ch2",
+    "note": "Covers Sunao's past and family life before leaving for Kamihama.",
+    "date": "2019-11-11"
+  },
+  "1029": {
+    "tier": "recommended",
+    "slot": "arc2-ch1-ch2",
+    "note": "Covers Shigure's wish, Black Feather days with Hagumu, and Neo-Magius's founding.",
+    "date": "2019-12-09"
+  },
+  "1030": {
+    "tier": "recommended",
+    "slot": "arc2-ch1-ch2",
+    "note": "Follows Hagumu after Walpurgisnacht as she rejects the Union and joins Shigure.",
+    "date": "2020-02-25"
+  },
+  "1033": {
+    "tier": "recommended",
+    "slot": "arc2-ch11-ch12",
+    "note": "Covers Rabi's past, her wish, and her true feelings while serving Nayuta.",
+    "date": "2022-07-11"
+  },
+  "1035": {
+    "tier": "recommended",
+    "slot": "arc2-ch5-ch6",
+    "note": "Explores Alexandra's school life and the secret behind her wish.",
+    "date": "2021-04-14"
+  },
+  "1036": {
+    "tier": "recommended",
+    "slot": "arc2-ch10-ch11",
+    "note": "Covers Urara leaving her Yukuni duo, confronting Kurara, and coaching diabolo.",
+    "date": "2022-06-27"
+  },
+  "1038": {
+    "tier": "recommended",
+    "slot": "arc2-ch3-ch4",
+    "note": "Mikage seeks Magical Girl friends while learning about Mitama's wish and Kamihama's conflict.",
+    "date": "2020-11-16"
+  },
+  "1040": {
+    "tier": "recommended",
+    "slot": "arc2-ch1-ch2",
+    "note": "Mifuyu investigates Yozuru, revealing her upbringing, wish, and entry into Puella Care.",
+    "date": "2020-03-09"
+  },
+  "1041": {
+    "tier": "recommended",
+    "slot": "arc2-ch1-ch2",
+    "note": "Livia explains Puella Care's role, Coordinator origins, and her outlook on curses.",
+    "date": "2020-01-17"
+  },
+  "1043": {
+    "tier": "recommended",
+    "slot": "arc2-ch9-ch10",
+    "note": "Follows anime-continuity Kuroe's contract in Takarazaki and her journey toward Kamihama.",
+    "date": "2022-03-28"
+  },
+  "1044": {
+    "tier": "recommended",
+    "slot": "arc2-intermission",
+    "note": "Covers Mikoto's life with Hanna and her transformation into the Mirror Witch.",
+    "date": "2022-09-20"
+  },
+  "1045": {
+    "tier": "recommended",
+    "slot": "ph-era1-era2",
+    "note": "Follows Tsuyu's contract to save Mizuna's sacred tree and her bond with Chizuru.",
+    "date": "2023-01-27"
+  },
+  "1046": {
+    "tier": "recommended",
+    "slot": "ph-era1-era2",
+    "note": "Follows Chizuru's contract at Suitoku Temple and her partnership with Tsuyu Mizuna.",
+    "date": "2023-01-27"
+  },
+  "1047": {
+    "tier": "skippable",
+    "slot": "ph-era1-era2",
+    "note": "Standalone story of a solo magical girl learning from Iroha in Takarazaki.",
+    "date": "2023-02-10"
+  },
+  "1048": {
+    "tier": "recommended",
+    "slot": "ph-era2-era3",
+    "note": "Covers Ebony's Met Clan contract and forced service under Queen Cleopatra in Alexandria.",
+    "date": "2023-03-10"
+  },
+  "1049": {
+    "tier": "recommended",
+    "slot": "ph-era3-era4",
+    "note": "Follows Olga and Gunhild surviving thralldom in Isvik (mentions Valkyrie of Vik's ending).",
+    "date": "2023-04-24"
+  },
+  "1050": {
+    "tier": "recommended",
+    "slot": "ph-era3-era4",
+    "note": "Covers Gunhild's contract to free Olga and her effort to keep her human.",
+    "date": "2023-04-24"
+  },
+  "1051": {
+    "tier": "recommended",
+    "slot": "ph-era4-era5",
+    "note": "Heruka's letter to Dolma recounting their nunnery days and the Mongol invasion.",
+    "date": "2023-05-19"
+  },
+  "1052": {
+    "tier": "recommended",
+    "slot": "ph-era5-era6",
+    "note": "Follows Toyo bonding with Himiko and Slurpy during and after the Yamatai arc.",
+    "date": "2023-06-26"
+  },
+  "1053": {
+    "tier": "recommended",
+    "slot": "ph-era6-pillar",
+    "note": "Amaryllis and the Pompeii time-travel team avert a smartphone paradox before Vesuvius.",
+    "date": "2023-07-24"
+  },
+  "1105": {
+    "tier": "unnecessary",
+    "slot": "arc1-intermission",
+    "note": "MagiRepo gag story about Mitama's cursed camera photos.",
+    "date": "2019-04-15"
+  },
+  "1107": {
+    "tier": "optional",
+    "slot": "arc2-ch3-ch4",
+    "note": "Hospital flashback of Touka, Nemu, and Ui planning their first Christmas party.",
+    "date": "2020-12-16"
+  },
+  "1109": {
+    "tier": "unnecessary",
+    "slot": "arc2-ch2-ch3",
+    "note": "MagiRepo gag story about Rena-chan hesitating to become an idol.",
+    "date": "2020-04-02"
+  },
+  "1112": {
+    "tier": "optional",
+    "slot": "arc2-ch7-ch8",
+    "note": "Karin draws a Halloween manga while amnesiac Alina criticizes her pandering.",
+    "date": "2021-10-29"
+  },
+  "1118": {
+    "tier": "skippable",
+    "slot": "arc1-intermission",
+    "note": "The Amane twins compete against Mikazuki Villa during a beach trip.",
+    "date": "2019-07-01"
+  },
+  "1120": {
+    "tier": "skippable",
+    "slot": "ph-era6-pillar",
+    "note": "Kagome dreams of Kamihama factions staging Seven Wonders during a summer festival.",
+    "date": "2023-08-04"
+  },
+  "1121": {
+    "tier": "optional",
+    "slot": "ph-post-pillar",
+    "note": "Yuna and Juri do Futatsugi community work post-Arc 2, mentoring a shy girl.",
+    "date": "2023-10-23"
+  },
+  "1125": {
+    "tier": "skippable",
+    "slot": "arc2-ch8-ch9",
+    "note": "Shizuka seeks help mending her Tokime New Year's outfit after Mikoshiba's passing.",
+    "date": "2022-01-01"
+  },
+  "1137": {
+    "tier": "optional",
+    "slot": "arc2-ch8-ch9",
+    "note": "Nayuta and Mikage deliver Christmas treats around Kamihama while Nayuta ponders Rabi's feelings.",
+    "date": "2021-12-20"
+  },
+  "1139": {
+    "tier": "optional",
+    "slot": "ph-era1-era2",
+    "note": "Sudachi makes Valentine chocolates with Mikage and confronts her survivor's guilt back home.",
+    "date": "2023-02-10"
+  },
+  "1143": {
+    "tier": "optional",
+    "slot": "arc2-ch11-ch12",
+    "note": "Kuroe struggles to fit in across Kamihama during summer before meeting Iroha.",
+    "date": "2022-07-29"
+  },
+  "1144": {
+    "tier": "recommended",
+    "slot": "ph-post-pillar",
+    "note": "Follows Uwasa Mikoto and revived Hanna on the run during Endless Mirrors.",
+    "date": "2023-11-24"
+  },
+  "1201": {
+    "tier": "unnecessary",
+    "slot": "arc1-intermission",
+    "note": "Non-canon MagiRepo gag story starring Iroha-chan.",
+    "date": "2019-04-15"
+  },
+  "1203": {
+    "tier": "skippable",
+    "slot": "arc2-ch3-ch4",
+    "note": "Follows Tsuruno and Felicia tackling Christmas delivery mishaps during Angels on the Road.",
+    "date": "2020-12-04"
+  },
+  "1209": {
+    "tier": "skippable",
+    "slot": "arc2-ch2-ch3",
+    "note": "Rena and Kaede join Mikazuki Villa's summer beach study camp and enjoy fireworks.",
+    "date": "2020-07-15"
+  },
+  "1210": {
+    "tier": "optional",
+    "slot": "arc2-ch6-ch7",
+    "note": "Momoko and Mitama enter a beach contest, and Mitama confronts her Mizuna Academy past.",
+    "date": "2021-07-12"
+  },
+  "1301": {
+    "tier": "skippable",
+    "slot": "arc1-intermission",
+    "note": "Iroha joins Yachiyo on a modeling shoot to help with Mikazuki Villa's finances.",
+    "date": "2019-08-22"
+  },
+  "1401": {
+    "tier": "skippable",
+    "slot": "arc2-ch3-ch4",
+    "note": "Iroha and Ui clean their Takarazaki home and film a New Year's video message.",
+    "date": "2021-01-01"
+  },
+  "1601": {
+    "tier": "required",
+    "slot": "arc2-ch11-ch12",
+    "note": "Arc 2 finale aftermath as ∞Iroha, Ui, and Little Kyubey keep the future moving.",
+    "date": "2022-08-22"
+  },
+  "1701": {
+    "tier": "unnecessary",
+    "slot": "arc2-ch11-ch12",
+    "note": "MagiRepo gag story about Infinite Iroha-chan testing her gacha luck.",
+    "date": "2022-08-22"
+  },
+  "1801": {
+    "tier": "recommended",
+    "slot": "ph-post-pillar",
+    "note": "After returning from the Magia Record, Iroha reconnects with Kuroe in Takarazaki.",
+    "date": "2024-05-10"
+  },
+  "2009": {
+    "tier": "recommended",
+    "slot": "ph-post-pillar",
+    "note": "Mabayu experiences mysterious time-stops and recovers repressed memories of her fortune-teller mother.",
+    "date": "2023-10-03"
+  },
+  "2103": {
+    "tier": "unnecessary",
+    "slot": "arc2-ch4-ch5",
+    "note": "MagiRepo gag story about a Magical Paper Sumo Mirrors tournament.",
+    "date": "2021-04-02"
+  },
+  "2104": {
+    "tier": "optional",
+    "slot": "arc2-ch7-ch8",
+    "note": "Iroha and Madoka slip into a parallel Endless Mirrors world where they never met.",
+    "date": "2021-08-22"
+  },
+  "2107": {
+    "tier": "unnecessary",
+    "slot": "ph-post-pillar",
+    "note": "MagiRepo gag story where the duo visits the main Kamihama timeline.",
+    "date": "2024-04-08"
+  },
+  "2201": {
+    "tier": "unnecessary",
+    "slot": "arc2-ch9-ch10",
+    "note": "MagiRepo gag story tied to the Kamihama Spa Adventure event.",
+    "date": "2022-04-08"
+  },
+  "2202": {
+    "tier": "skippable",
+    "slot": "ph-post-pillar",
+    "note": "Standalone retelling of the Rebellion movie outside Magia Record's timeline.",
+    "date": "2023-08-22"
+  },
+  "3017": {
+    "tier": "optional",
+    "slot": "arc2-pre-prologue",
+    "note": "Black Feather Yukika protects Lil' Kyubey from Yachiyo and returns him to Iroha.",
+    "date": "2019-09-17"
+  },
+  "3022": {
+    "tier": "optional",
+    "slot": "ph-post-pillar",
+    "note": "31-year-old Futatsugi magical girl relives past turf wars and gets hired by Yuna.",
+    "date": "2023-09-11"
+  },
+  "3024": {
+    "tier": "skippable",
+    "slot": "arc2-ch2-ch3",
+    "note": "Tsumugi contracts to support Manaka's restaurant after failing as a food reviewer.",
+    "date": "2020-05-18"
+  },
+  "3034": {
+    "tier": "skippable",
+    "slot": "arc2-ch1-ch2",
+    "note": "Moka tries to stand on her own instead of relying on her family and friends.",
+    "date": "2020-02-25"
+  },
+  "3036": {
+    "tier": "skippable",
+    "slot": "arc2-ch2-ch3",
+    "note": "Maria helps a lonely daycare boy and his busy mother reconnect.",
+    "date": "2020-04-13"
+  },
+  "3038": {
+    "tier": "optional",
+    "slot": "arc2-ch1-ch2",
+    "note": "Mikura discovers a kofun behind Kosho School and forms the Historical Research Club.",
+    "date": "2019-11-29"
+  },
+  "3039": {
+    "tier": "optional",
+    "slot": "arc2-ch1-ch2",
+    "note": "Seira films a kaiju movie to convince her father and joins Mikura's club.",
+    "date": "2019-11-29"
+  },
+  "3040": {
+    "tier": "optional",
+    "slot": "arc2-ch1-ch2",
+    "note": "Temari forms the Historical Research Club with Mikura and Seira and tests Mirrors.",
+    "date": "2019-11-29"
+  },
+  "3041": {
+    "tier": "optional",
+    "slot": "arc2-ch2-ch3",
+    "note": "Hotori contracts to protect Rion, though Yukika hides their altered Magius memories.",
+    "date": "2020-05-29"
+  },
+  "3042": {
+    "tier": "skippable",
+    "slot": "arc2-ch1-ch2",
+    "note": "Meguru commentates a Mirrors event for Mitama and saves her school's broadcasting club.",
+    "date": "2020-03-23"
+  },
+  "3045": {
+    "tier": "optional",
+    "slot": "arc2-ch2-ch3",
+    "note": "Rion struggles to express her devotion to Hotori while Yukika hides their true past.",
+    "date": "2020-05-29"
+  },
+  "3046": {
+    "tier": "recommended",
+    "slot": "arc1-ch9-ch10",
+    "note": "Ryo faces Daito discrimination, witnesses a Doppel with Ikumi, and joins the Magius.",
+    "date": "2018-11-12"
+  },
+  "3048": {
+    "tier": "skippable",
+    "slot": "arc2-ch7-ch8",
+    "note": "Hotaru's lazy daily life with Akari, plus a brief Alina and Karin cameo.",
+    "date": "2021-09-13"
+  },
+  "3050": {
+    "tier": "skippable",
+    "slot": "arc2-ch2-ch3",
+    "note": "Yuuna learns to help friends like Hotori, Kanoko, and Chiharu without using money.",
+    "date": "2020-05-29"
+  },
+  "3051": {
+    "tier": "optional",
+    "slot": "arc2-ch3-ch4",
+    "note": "Jun saves the Tomorrow Shop while encountering a map inside Tasuke Satomi's folklore book.",
+    "date": "2020-09-28"
+  },
+  "3054": {
+    "tier": "optional",
+    "slot": "arc2-ch3-ch4",
+    "note": "Mitsune overcomes her shut-in past, awakens a Doppel, and declines Mifuyu's Magius invite.",
+    "date": "2020-09-12"
+  },
+  "3055": {
+    "tier": "optional",
+    "slot": "arc2-ch5-ch6",
+    "note": "Covers Sae's wish and her past connection to Hinano and Maria.",
+    "date": "2021-06-04"
+  },
+  "3056": {
+    "tier": "skippable",
+    "slot": "arc2-ch2-ch3",
+    "note": "Rui hides her chuunibyou until Seira casts her in a superhero student film.",
+    "date": "2020-05-01"
+  },
+  "3057": {
+    "tier": "skippable",
+    "slot": "arc2-ch10-ch11",
+    "note": "Akari tells Hotaru about wishing to look sixteen for her crush Haruto.",
+    "date": "2022-06-09"
+  },
+  "3059": {
+    "tier": "skippable",
+    "slot": "arc2-ch7-ch8",
+    "note": "Kushu, Mitama, and Karin investigate a mountain vampire rumor with Ui visiting early.",
+    "date": "2021-09-21"
+  },
+  "3501": {
+    "tier": "skippable",
+    "slot": "arc2-ch1-ch2",
+    "note": "Ren plans a Christmas Eve aquarium outing for Rika with Ria's help.",
+    "date": "2019-12-16"
+  },
+  "3503": {
+    "tier": "skippable",
+    "slot": "arc2-ch5-ch6",
+    "note": "Post-Arc 1 slice-of-life about Konoha trying to give Ayame space.",
+    "date": "2021-04-30"
+  },
+  "3504": {
+    "tier": "skippable",
+    "slot": "ph-era4-era5",
+    "note": "Ashley films a reality show testing bonds among Kamihama pairs.",
+    "date": "2023-06-09"
+  },
+  "3505": {
+    "tier": "skippable",
+    "slot": "ph-post-pillar",
+    "note": "Apartment trio revives a monthly festival to save the complex from redevelopment.",
+    "date": "2024-02-05"
+  },
+  "3901": {
+    "tier": "optional",
+    "slot": "ph-post-pillar",
+    "note": "Nagisa watches over Yu, who hunts people from Shii's list and cannot remember her wish.",
+    "date": "2024-04-22"
+  },
+  "3902": {
+    "tier": "optional",
+    "slot": "ph-post-pillar",
+    "note": "Explores Shii's nightmare-sharing curse, Yuu's list, and her warped view of justice.",
+    "date": "2024-05-10"
+  }
+}

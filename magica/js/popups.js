@@ -416,7 +416,7 @@ export function openStoryOutlinePopup({ title = '', outline = '', defaultCardId 
     }
 }
 
-const STORY_GUIDE_DEFAULT_OPEN_TIERS = new Set(['required', 'recommended', 'optional']);
+const STORY_GUIDE_DEFAULT_OPEN_TIERS = new Set(['required', 'recommended', 'optional', 'skippable', 'unnecessary', 'mgs']);
 const STORY_GUIDE_TIER_GLYPHS = {
     required: '!',
     recommended: '★',

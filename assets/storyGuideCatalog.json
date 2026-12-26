@@ -225,10 +225,11 @@
         "tier": "recommended",
         "target": {
           "route": "#/SubQuest?part=1&chapter=54"
-        }
+        },
+        "note": "Mami digs deeper into the Wings of the Magius while the others try to reach her."
       },
       {
-        "title": "And So the Azaleas Bloom",
+        "title": "And So, The Azaleas Bloom",
         "type": "event",
         "tier": "recommended",
         "date": "2017-10-10",
@@ -239,18 +240,36 @@
         }
       },
       {
+        "title": "Iroha Tamaki Magical Girl Story Ep. 2",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Follows Iroha after Felicia joins Mikazuki Villa.",
+        "target": {
+          "route": "#/CharaQuest?chara=1001"
+        }
+      },
+      {
         "title": "Felicia Mitsuki Magical Girl Story",
         "type": "mgs",
         "tier": "recommended",
-        "note": "Unlocks after Arc 1 Chapter 4 Episode 2.",
+        "note": "Explores Felicia's past and her wish after losing her parents.",
         "target": {
           "route": "#/CharaQuest?chara=1005"
         }
       },
       {
+        "title": "Asuka Tatsuki Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Asuka wrestles with her family's strict traditions and expectations.",
+        "target": {
+          "route": "#/CharaQuest?chara=1013"
+        }
+      },
+      {
         "title": "Ren Isuzu Magical Girl Story",
         "type": "mgs",
-        "tier": "recommended",
+        "tier": "optional",
         "note": "Precedes A Diary to Write With You.",
         "target": {
           "route": "#/CharaQuest?chara=3025"
@@ -259,46 +278,29 @@
       {
         "title": "Konoha Shizumi Magical Girl Story",
         "type": "mgs",
-        "tier": "recommended",
+        "tier": "optional",
         "note": "Azalea trio backstory.",
         "target": {
           "route": "#/CharaQuest?chara=3026"
         }
       },
       {
-        "title": "Iroha Tamaki Magical Girl Story Ep. 2",
-        "type": "mgs",
-        "tier": "optional",
-        "target": {
-          "route": "#/CharaQuest?chara=1001"
-        }
-      },
-      {
-        "title": "Asuka Tatsuki Magical Girl Story",
-        "type": "mgs",
-        "tier": "optional",
-        "note": "Unlocks after Arc 1 Chapter 4 Episode 2.",
-        "target": {
-          "route": "#/CharaQuest?chara=1013"
-        }
-      },
-      {
-        "title": "A Diary to Write With You",
+        "title": "My Diary with You",
         "type": "event",
         "tier": "skippable",
         "date": "2017-09-19",
-        "note": "Ren and Rika slice-of-life story.",
+        "note": "Ren grows suspicious as Rika keeps getting busier every day while they spend time together.",
         "target": {
           "tab": "event",
           "key": "1003"
         }
       },
       {
-        "title": "Mitama's Special Training - Kyouko and Felicia Episode",
+        "title": "Mitama's Special Training - Kyoko & Felicia",
         "type": "event",
         "tier": "unnecessary",
         "date": "2017-09-29",
-        "note": "Kyoko, Felicia, and Mitama cooking comedy.",
+        "note": "Kyoko and Felicia try to help Mitama cook.",
         "target": {
           "tab": "event",
           "key": "1004"
@@ -312,30 +314,32 @@
         "tier": "recommended",
         "target": {
           "route": "#/SubQuest?part=1&chapter=55"
+        },
+        "note": "Parallel look at the Magius recruiting girls during the Lucky Owl Water arc."
+      },
+      {
+        "title": "Iroha Tamaki Magical Girl Story Ep. 3",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Unlocks after Arc 1 Chapter 5 Episode 5.",
+        "target": {
+          "route": "#/CharaQuest?chara=1001"
         }
       },
       {
         "title": "Sana Futaba Magical Girl Story",
         "type": "mgs",
         "tier": "recommended",
-        "note": "Unlocks after Arc 1 Chapter 5 Episode 5.",
+        "note": "Covers Sana's lonely family life and how she found a place with Mikazuki Villa.",
         "target": {
           "route": "#/CharaQuest?chara=1004"
         }
       },
       {
-        "title": "Mitama Yakumo Magical Girl Story",
-        "type": "mgs",
-        "tier": "recommended",
-        "target": {
-          "route": "#/CharaQuest?chara=1017"
-        }
-      },
-      {
         "title": "Shizuku Hozumi Magical Girl Story",
         "type": "mgs",
-        "tier": "recommended",
-        "note": "Unlocks after Arc 1 Chapter 5 Episode 5.",
+        "tier": "optional",
+        "note": "Covers Shizuku leaving home and sets up Whereabouts of the Feather.",
         "target": {
           "route": "#/CharaQuest?chara=3007"
         }
@@ -343,36 +347,19 @@
       {
         "title": "Karin Misono Magical Girl Story",
         "type": "mgs",
-        "tier": "recommended",
+        "tier": "optional",
         "note": "Precedes Magical Halloween Theater.",
         "target": {
           "route": "#/CharaQuest?chara=1012"
         }
       },
       {
-        "title": "Iroha Tamaki Magical Girl Story Ep. 3",
-        "type": "mgs",
-        "tier": "optional",
-        "note": "Unlocks after Arc 1 Chapter 5 Episode 5.",
-        "target": {
-          "route": "#/CharaQuest?chara=1001"
-        }
-      },
-      {
         "title": "Holy Mami Magical Girl Story",
         "type": "mgs",
         "tier": "optional",
+        "note": "Shows Mami struggling with her mind while bound to the Magius's Rumor.",
         "target": {
           "route": "#/CharaQuest?chara=2500"
-        }
-      },
-      {
-        "title": "Manaka Kurumi Magical Girl Story",
-        "type": "mgs",
-        "tier": "optional",
-        "note": "Unlocks after Arc 1 Chapter 5 Episode 5.",
-        "target": {
-          "route": "#/CharaQuest?chara=3009"
         }
       },
       {
@@ -387,22 +374,22 @@
         }
       },
       {
-        "title": "Happier Heights",
+        "title": "Reaching a Happier Height",
         "type": "event",
         "tier": "skippable",
         "date": "2017-11-10",
-        "note": "Kokoro and Masara slice-of-life story.",
+        "note": "Masara and Kokoro want to go hiking together, and Mitama steps in to help them pitch the idea.",
         "target": {
           "tab": "event",
           "key": "1007"
         }
       },
       {
-        "title": "Mitama's Special Training - Amane Sisters and Tsuruno Episode",
+        "title": "Mitama's Special Training - Amane Sisters and Tsuruno",
         "type": "event",
         "tier": "skippable",
         "date": "2017-11-30",
-        "note": "Tsuruno and the Amane sisters training story.",
+        "note": "Tsuruno dreams about her grandpa and gets a letter from her sister about him.",
         "target": {
           "tab": "event",
           "key": "1009"
@@ -413,14 +400,23 @@
         "type": "event",
         "tier": "skippable",
         "date": "2017-12-15",
-        "note": "Mikazuki Villa Christmas story.",
+        "note": "Felicia runs away from Mikazuki Villa's Christmas party while Himika struggles to celebrate.",
         "target": {
           "tab": "event",
           "key": "1010"
         }
       },
       {
-        "title": "Another Daze",
+        "title": "Manaka Kurumi Magical Girl Story",
+        "type": "mgs",
+        "tier": "skippable",
+        "note": "Manaka runs her family restaurant while juggling magical girl duties.",
+        "target": {
+          "route": "#/CharaQuest?chara=3009"
+        }
+      },
+      {
+        "title": "Another Daze ~Puella Magi Kazumi☆Magica~",
         "type": "event",
         "tier": "unnecessary",
         "date": "2017-11-20",
@@ -428,15 +424,6 @@
         "target": {
           "tab": "event",
           "key": "1008"
-        }
-      },
-      {
-        "title": "Uwasa Sana Magical Girl Story",
-        "type": "mgs",
-        "tier": "mgs",
-        "note": "Unlocks after Arc 1 Chapter 5 Episode 5.",
-        "target": {
-          "route": "#/CharaQuest?chara=1104"
         }
       }
     ],
@@ -447,13 +434,14 @@
         "tier": "recommended",
         "target": {
           "route": "#/SubQuest?part=1&chapter=56"
-        }
+        },
+        "note": "Follows Sayaka, Madoka, and Homura confronting Mami and the Magius behind the scenes."
       },
       {
         "title": "Alina Gray Magical Girl Story",
         "type": "mgs",
         "tier": "recommended",
-        "note": "Alina Gray backstory.",
+        "note": "Covers Alina's obsession with art and how it shaped her wish and outlook.",
         "target": {
           "route": "#/CharaQuest?chara=1008"
         }
@@ -462,72 +450,72 @@
         "title": "Mitama Yakumo Magical Girl Story",
         "type": "mgs",
         "tier": "recommended",
-        "note": "Mitama backstory.",
+        "note": "Covers Mitama's past, her wish, and why she became a Coordinator.",
         "target": {
           "route": "#/CharaQuest?chara=1017"
         }
       },
       {
-        "title": "Mitama's Special Training - Iroha and Yachiyo",
+        "title": "Mitama's Special Training - Iroha & Yachiyo",
         "type": "event",
         "tier": "optional",
         "date": "2018-01-15",
-        "note": "Yachiyo reflects on Kanae and Mel between Chapters 6 and 7.",
+        "note": "Yachiyo confronts a box full of Kanae and Mel's memories.",
         "target": {
           "tab": "event",
           "key": "1012"
         }
       },
       {
-        "title": "Mitama's Special Training - Rumor Tsuruno Episode",
+        "title": "Mitama's Special Training - Uwasa Tsuruno",
         "type": "event",
         "tier": "optional",
         "date": "2018-01-06",
-        "note": "Side story set around Chapter 7.",
+        "note": "Banbanzai puts on a story about Smiley Kingdom.",
         "target": {
           "tab": "event",
           "key": "1026"
         }
       },
       {
-        "title": "Mitama's Special Training - Felicia Episode",
+        "title": "Mitama's Special Training - Felicia",
         "type": "event",
         "tier": "optional",
         "date": "2018-02-08",
-        "note": "Side story centered on Felicia and Mikazuki Villa.",
+        "note": "After seeing Tsuruno and Yachiyo fight, Felicia can't sleep and runs away from home.",
         "target": {
           "tab": "event",
           "key": "1031"
         }
       },
       {
-        "title": "Happy New Year at the Mizuna Shrine!",
+        "title": "New Year's at Mizuna Shrine",
         "type": "event",
         "tier": "skippable",
         "date": "2018-01-01",
-        "note": "Mikazuki Villa New Year story.",
+        "note": "The Mikazuki Villa girls find a way to celebrate New Year's together.",
         "target": {
           "tab": "event",
           "key": "1011"
         }
       },
       {
-        "title": "The Chiming Bell That Transcends Time",
+        "title": "The Maiden of Hope ~Puella Magi☆Tart Magica~",
         "type": "event",
         "tier": "unnecessary",
         "date": "2018-02-15",
-        "note": "First Tart Magica crossover event.",
+        "note": "Mitama's new candles send Iroha and Yachiyo back to medieval France alongside Tart.",
         "target": {
           "tab": "event",
           "key": "1015"
         }
       },
       {
-        "title": "Mitama's Special Training - Alina and Hinano Episode",
+        "title": "Mitama's Special Training - Alina & Hinano",
         "type": "event",
         "tier": "unnecessary",
         "date": "2018-02-03",
-        "note": "Hinano experiment comedy.",
+        "note": "Hinano's latest experiment goes sideways.",
         "target": {
           "tab": "event",
           "key": "1016"
@@ -538,29 +526,21 @@
         "type": "event",
         "tier": "unnecessary",
         "date": "2018-02-04",
-        "note": "MagiRepo April Fools comedy.",
+        "note": "Iroha-chan and Madoka-senpai start hosting a radio show for FM Kamihama.",
         "target": {
           "tab": "event",
           "key": "1021"
         }
       },
       {
-        "title": "Mitama's Special Training - Mitama Episode",
+        "title": "Mitama's Special Training - Mitama",
         "type": "event",
         "tier": "unnecessary",
         "date": "2018-04-13",
-        "note": "Mitama quiz show comedy.",
+        "note": "Mitama hosts a quiz game at the Coordinator shop with a free adjustment on the line.",
         "target": {
           "tab": "event",
           "key": "1022"
-        }
-      },
-      {
-        "title": "Yachiyo & Mifuyu (Starting Out) Magical Girl Story",
-        "type": "mgs",
-        "tier": "mgs",
-        "target": {
-          "route": "#/CharaQuest?chara=1102"
         }
       }
     ],
@@ -571,14 +551,15 @@
         "tier": "recommended",
         "target": {
           "route": "#/SubQuest?part=1&chapter=57"
-        }
+        },
+        "note": "Side events with the Amane sisters, Mifuyu, and Mitakihara ahead of the Fendt Hope raid."
       },
       {
-        "title": "Spurred to Separation",
+        "title": "Breakpoint",
         "type": "event",
         "tier": "recommended",
         "date": "2018-08-06",
-        "note": "Covers the history behind the East and West Kamihama divide.",
+        "note": "Territorial attacks push East and West Kamihama toward conflict as Mikazuki investigates.",
         "target": {
           "tab": "event",
           "key": "1027"
@@ -589,72 +570,49 @@
         "type": "event",
         "tier": "recommended",
         "date": "2018-11-11",
-        "note": "Continues Shizuku Hozumi Magical Girl Story and ties into Arc 1 Chapter 8.",
+        "note": "Frustrated with Ayaka, Shizuku is recruited into the Wings of the Magius by Mifuyu.",
         "target": {
           "tab": "event",
           "key": "1042"
         }
       },
       {
-        "title": "Touka Satomi Magical Girl Story Ep. 1",
+        "title": "Mifuyu Azusa Magical Girl Story",
         "type": "mgs",
         "tier": "recommended",
+        "note": "Covers Mifuyu's history with Yachiyo and why she sided with the Magius.",
         "target": {
-          "route": "#/CharaQuest?chara=1007"
+          "route": "#/CharaQuest?chara=1006"
         }
       },
       {
-        "title": "A Voice From Beyond That Strokes the Ears",
+        "title": "Voices From Beyond",
         "type": "event",
         "tier": "optional",
         "date": "2018-05-21",
-        "note": "Kanae and Mel look back on Yachiyo through Arc 1 Chapters 1-6.",
+        "note": "Kanae and Mel watch over Yachiyo from the afterlife and look back on their time together.",
         "target": {
           "tab": "event",
           "key": "1025"
         }
       },
       {
-        "title": "Mitama's Special Training - Akemi Homura Episode",
+        "title": "Mitama's Special Training - Homura (Glasses)",
         "type": "event",
         "tier": "optional",
         "date": "2018-06-07",
-        "note": "Homura investigates strange happenings in Kamihama.",
+        "note": "Homura visits Kamihama to investigate an anomaly in her time loops and runs into a local Witch.",
         "target": {
           "tab": "event",
           "key": "1029"
         }
       },
       {
-        "title": "Mifuyu Azusa Magical Girl Story",
-        "type": "mgs",
-        "tier": "optional",
-        "target": {
-          "route": "#/CharaQuest?chara=1006"
-        }
-      },
-      {
-        "title": "Nemu Hiiragi Magical Girl Story Ep. 1",
-        "type": "mgs",
-        "tier": "optional",
-        "target": {
-          "route": "#/CharaQuest?chara=1014"
-        }
-      },
-      {
-        "title": "Kanagi Izumi Magical Girl Story",
-        "type": "mgs",
-        "tier": "optional",
-        "target": {
-          "route": "#/CharaQuest?chara=1016"
-        }
-      },
-      {
-        "title": "À La Carte Valentine ~Delivering Everyone's Feelings~",
+        "title": "A La Carte Valentines ~Delivering Everyone's Feelings~",
         "type": "event",
         "tier": "skippable",
         "date": "2018-05-02",
-        "note": "Short Valentine side stories.",
+        "note": "Short Valentine stories featuring Madoka, Sayaka, Aimi, and other Kamihama girls.",
         "target": {
           "tab": "event",
           "key": "1014"
@@ -664,27 +622,28 @@
         "title": "Uwasa Tsuruno Magical Girl Story",
         "type": "mgs",
         "tier": "skippable",
+        "note": "Mostly recaps Uwasa Tsuruno's events from the main story.",
         "target": {
           "route": "#/CharaQuest?chara=1103"
         }
       },
       {
-        "title": "The Howa-Howa Girl Tries Her Best!",
+        "title": "Wait, You Got It Wrong!",
         "type": "event",
         "tier": "unnecessary",
         "date": "2018-08-23",
-        "note": "Mayu, Asuka, and Ria comedy mystery.",
+        "note": "Mayu, Asuka, and Ria try to clear Ria's name during a string of mysterious thefts.",
         "target": {
           "tab": "event",
           "key": "1019"
         }
       },
       {
-        "title": "Cross Connection",
+        "title": "CROSS CONNECTION ~Puella Magi Suzune☆Magica~",
         "type": "event",
         "tier": "unnecessary",
         "date": "2018-05-01",
-        "note": "First Suzune Magica crossover event.",
+        "note": "Chisato and Arisa visit Kamihama searching for something of Chisato's father's and cross paths with Suzune.",
         "target": {
           "tab": "event",
           "key": "1023"
@@ -698,105 +657,117 @@
         "tier": "recommended",
         "target": {
           "route": "#/SubQuest?part=1&chapter=59"
-        }
+        },
+        "note": "Behind-the-scenes lead-in to the battle against Walpurgisnacht."
       },
       {
-        "title": "Touka Satomi Magical Girl Story Ep. 3",
+        "title": "Touka Satomi Magical Girl Story",
         "type": "mgs",
         "tier": "recommended",
+        "note": "Explores Touka's upbringing, her wish, and her role leading the Magius.",
         "target": {
           "route": "#/CharaQuest?chara=1007"
         }
       },
       {
-        "title": "Holy Alina Magical Girl Story",
+        "title": "Ryo Midori Magical Girl Story",
         "type": "mgs",
         "tier": "recommended",
-        "note": "Precedes Alina Is Coming to Town.",
+        "note": "Ryo faces Daito discrimination, witnesses a Doppel with Ikumi, and joins the Magius.",
         "target": {
-          "route": "#/CharaQuest?chara=1108"
+          "route": "#/CharaQuest?chara=3046"
         }
       },
       {
-        "title": "Bye Bye, See You Tomorrow",
+        "title": "See You Tomorrow",
         "type": "event",
         "tier": "optional",
         "date": "2018-12-03",
-        "note": "Origin story for Mito, Reira, and Seika.",
+        "note": "Seika investigates disappearances around the Daito Apartment Complex with Mito and Reira.",
         "target": {
           "tab": "event",
           "key": "1017"
         }
       },
       {
-        "title": "Mitama's Special Training - Kaede Episode",
+        "title": "Mitama's Special Training - Kaede",
         "type": "event",
         "tier": "optional",
         "date": "2018-09-03",
-        "note": "Side story centered on Kaede.",
+        "note": "Kaede is forced to confront the ideals behind her wish.",
         "target": {
           "tab": "event",
           "key": "1034"
         }
       },
       {
-        "title": "Momoe Nagisa's Wish Was Granted",
+        "title": "Nagisa's Wish",
         "type": "event",
         "tier": "optional",
         "date": "2018-10-29",
-        "note": "Nagisa backstory that connects to later Nagisa and Yu events.",
+        "note": "Looks back at Nagisa's past and the truth behind her wish.",
         "target": {
           "tab": "event",
           "key": "1040"
         }
       },
       {
-        "title": "Mitama's Special Training - Nanaka Episode",
+        "title": "Mitama's Special Training - Nanaka",
         "type": "event",
         "tier": "optional",
         "date": "2019-01-16",
-        "note": "Side story centered on Nanaka.",
+        "note": "Nanaka wakes up in a strange place confronted by a shadow of herself.",
         "target": {
           "tab": "event",
           "key": "1048"
         }
       },
       {
-        "title": "Nemu Hiiragi Magical Girl Story Ep. 3",
+        "title": "Nagisa Momoe Magical Girl Story",
         "type": "mgs",
         "tier": "optional",
+        "note": "Nagisa reflects on her past, cheese obsession, and life in the Law of Cycles.",
         "target": {
-          "route": "#/CharaQuest?chara=1014"
+          "route": "#/CharaQuest?chara=2007"
         }
       },
       {
-        "title": "Chiaki Riko's It's Okay to Be Clumsy",
+        "title": "Holy Alina Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Sets up Alina's Fur God plan ahead of Alina Is Coming to Town.",
+        "target": {
+          "route": "#/CharaQuest?chara=1108"
+        }
+      },
+      {
+        "title": "It's Okay to Be Clumsy",
         "type": "event",
         "tier": "skippable",
         "date": "2018-09-10",
-        "note": "Riko side story (set after Riko Chiaki Magical Girl Story).",
+        "note": "While cooking, Riko gets pulled into what seems to be a Witch's barrier.",
         "target": {
           "tab": "event",
           "key": "1038"
         }
       },
       {
-        "title": "Alina Is Coming to Town ~White Christmas Rhapsody~",
+        "title": "Alina is Comin' to Town ~White Christmas Rhapsody~",
         "type": "event",
         "tier": "skippable",
         "date": "2018-11-12",
-        "note": "Alina and the Amane sisters Christmas story.",
+        "note": "Alina tests her Fur God Rumor to gather energy while the Amane sisters try to enjoy Christmas.",
         "target": {
           "tab": "event",
           "key": "1045"
         }
       },
       {
-        "title": "Mitama and the Delicious New Year's Party",
+        "title": "Mitama's Festive Feast",
         "type": "event",
         "tier": "skippable",
         "date": "2019-01-01",
-        "note": "Mitama and Kanagi New Year comedy.",
+        "note": "Mitama plans a New Year's feast at the Coordinator shop after strolling Daito shrine with Kanagi.",
         "target": {
           "tab": "event",
           "key": "1046"
@@ -807,18 +778,18 @@
         "type": "event",
         "tier": "unnecessary",
         "date": "2018-09-11",
-        "note": "Nagisa comedy event.",
+        "note": "Nagisa comes down from the Law of Cycles to stop an outbreak of Charlotte copies across Kamihama.",
         "target": {
           "tab": "event",
           "key": "1041"
         }
       },
       {
-        "title": "Beginning and Eternal ［The Lost Record］",
+        "title": "Endless Beginnings",
         "type": "event",
         "tier": "unnecessary",
         "date": "2019-01-21",
-        "note": "Recap of the original anime told through Ultimate Madoka.",
+        "note": "Recaps the original anime through Ultimate Madoka's eyes.",
         "target": {
           "tab": "event",
           "key": "1049"
@@ -832,87 +803,66 @@
         "tier": "recommended",
         "target": {
           "route": "#/SubQuest?part=1&chapter=58"
-        }
-      },
-      {
-        "title": "Touka Satomi Magical Girl Story Ep. 2",
-        "type": "mgs",
-        "tier": "recommended",
-        "target": {
-          "route": "#/CharaQuest?chara=1007"
-        }
-      },
-      {
-        "title": "Holy Alina Magical Girl Story",
-        "type": "mgs",
-        "tier": "recommended",
-        "target": {
-          "route": "#/CharaQuest?chara=1108"
-        }
+        },
+        "note": "Mitakihara and East Kamihama side plots running alongside the raid on the Magius."
       },
       {
         "title": "Ultimate Madoka Magical Girl Story",
         "type": "mgs",
         "tier": "recommended",
+        "note": "Magia Record core lore (Ep. 2-3).",
         "target": {
           "route": "#/CharaQuest?chara=2101"
         }
       },
       {
-        "title": "And From Here On. \"The Rumor of the Rumor of the Rumor\"",
+        "title": "Hereafter",
         "type": "event",
         "tier": "optional",
         "date": "2018-08-21",
-        "note": "1st Anniversary event revisiting Uwasa from Arc 1 Chapters 2-7.",
+        "note": "Mikazuki Villa looks back on the Rumors they encountered across Kamihama.",
         "target": {
           "tab": "event",
           "key": "1033"
         }
       },
       {
-        "title": "Nemu Hiiragi Magical Girl Story Ep. 2",
+        "title": "Kanagi Izumi Magical Girl Story",
         "type": "mgs",
         "tier": "optional",
+        "note": "Covers Kanagi's burden leading East Kamihama and her family life.",
         "target": {
-          "route": "#/CharaQuest?chara=1014"
+          "route": "#/CharaQuest?chara=1016"
         }
       },
       {
-        "title": "Nagisa Momoe Magical Girl Story",
-        "type": "mgs",
-        "tier": "optional",
-        "target": {
-          "route": "#/CharaQuest?chara=2007"
-        }
-      },
-      {
-        "title": "Newbie Maid Carefree Kanagi",
+        "title": "Let's See What You're Maid Of",
         "type": "event",
         "tier": "skippable",
         "date": "2018-06-25",
-        "note": "Kanagi comedy story.",
+        "note": "Kanagi takes a job at a maid cafe and struggles to fit in.",
         "target": {
           "tab": "event",
           "key": "1028"
         }
       },
       {
-        "title": "The Ribbon at the Beach",
+        "title": "Beachside Bonds",
         "type": "event",
         "tier": "skippable",
         "date": "2018-07-20",
-        "note": "Mitakihara summer story.",
+        "note": "The Mitakihara girls head to the beach for vacation while Homura uncovers its hidden history.",
         "target": {
           "tab": "event",
           "key": "1030"
         }
       },
       {
-        "title": "Mikazuki's Summer Vacation",
+        "title": "Summer with Mikazuki Villa",
         "type": "event",
         "tier": "skippable",
         "date": "2018-08-08",
-        "note": "Mikazuki Villa summer comedy.",
+        "note": "Iroha wins an all-expenses-paid beach trip for Mikazuki Villa.",
         "target": {
           "tab": "event",
           "key": "1032"
@@ -921,11 +871,11 @@
     ],
     "arc1-intermission": [
       {
-        "title": "Dreaming Cherry Blossoms",
+        "title": "Cherry Blossom Dreams",
         "type": "event",
         "tier": "required",
         "date": "2019-03-25",
-        "note": "Follows Touka and Nemu after Arc 1 and leads into Arc 2.",
+        "note": "After the Magius conflict, Kamihama holds a trial over Touka and Nemu alongside Sakurako.",
         "target": {
           "tab": "event",
           "key": "1054"
@@ -937,45 +887,46 @@
         "tier": "recommended",
         "target": {
           "route": "#/SubQuest?part=1&chapter=60"
-        }
+        },
+        "note": "Epilogue following the Mitakihara cast and others after the Arc 1 finale."
       },
       {
-        "title": "Scattered Flowers Melancholy Chapter",
+        "title": "The Flowers' Lament",
         "type": "event",
         "tier": "recommended",
         "date": "2019-05-24",
-        "note": "Brings together the Azalea trio, the Apartment trio, and Nanaka.",
+        "note": "The Azalea trio goes on the run from an accusation while Nanaka's group and Kanagi investigate.",
         "target": {
           "tab": "event",
           "key": "1060"
         }
       },
       {
-        "title": "Hanna Sarasa Magical Girl Story",
+        "title": "Nemu Hiiragi Magical Girl Story",
         "type": "mgs",
         "tier": "recommended",
-        "note": "Prerequisite for Scattered Flowers Melancholy Chapter and Farewell Storage.",
+        "note": "Explores Nemu's illness, writing, and role creating the Magius's Rumors.",
         "target": {
-          "route": "#/CharaQuest?chara=3018"
+          "route": "#/CharaQuest?chara=1014"
         }
       },
       {
-        "title": "Mitama's Special Training - Asuka Episode",
+        "title": "Mitama's Special Training - Asuka",
         "type": "event",
         "tier": "optional",
         "date": "2019-11-01",
-        "note": "Side story centered on Asuka.",
+        "note": "Asuka faces off in a duel against herself.",
         "target": {
           "tab": "event",
           "key": "1047"
         }
       },
       {
-        "title": "Leaving the Nest Looking Skyward",
+        "title": "A Fledgling's First Flight",
         "type": "event",
         "tier": "optional",
         "date": "2019-04-26",
-        "note": "Post-Arc 1 intermission story centered on Ui.",
+        "note": "Ui takes a test to be officially accepted as a Kamihama magical girl.",
         "target": {
           "tab": "event",
           "key": "1057"
@@ -985,49 +936,59 @@
         "title": "Eternal Sakura Magical Girl Story",
         "type": "mgs",
         "tier": "optional",
+        "note": "Sakurako learns about everyday life and her bond with Iroha, Touka, Nemu, and Ui.",
         "target": {
           "route": "#/CharaQuest?chara=3043"
         }
       },
       {
-        "title": "À La Carte Valentine 2nd ~What If That Girl Took the Lead Role On This Day?~",
+        "title": "Hanna Sarasa Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Prerequisite for Scattered Flowers Melancholy Chapter and Farewell Storage.",
+        "target": {
+          "route": "#/CharaQuest?chara=3018"
+        }
+      },
+      {
+        "title": "A la Carte Valentines 2nd ~What If That Girl Took the Lead Role On This Day?~",
         "type": "event",
         "tier": "skippable",
         "date": "2019-04-02",
-        "note": "Short Valentine side stories (Rika route follows her Magical Girl Story).",
+        "note": "Second batch of short Valentine stories, including Tsuruno's Spicy Day and Rika's ex.",
         "target": {
           "tab": "event",
           "key": "1050"
         }
       },
       {
-        "title": "Sayuki Steps Up! Desuu~",
+        "title": "Sayuki Steps Up!",
         "type": "event",
         "tier": "skippable",
         "date": "2019-10-06",
-        "note": "Sayuki slice-of-life story (set after Sayuki Fumino Magical Girl Story).",
+        "note": "Sayuki takes an acting gig touring famous spots across Mizuna.",
         "target": {
           "tab": "event",
           "key": "1062"
         }
       },
       {
-        "title": "The Ephemeral Summer Night",
+        "title": "One Fleeting Summer Night",
         "type": "event",
         "tier": "skippable",
         "date": "2019-01-07",
-        "note": "Amane sisters and Magius summer story.",
+        "note": "At the Satomis' private beach, Touka challenges the Amane sisters to do something fun for tickets.",
         "target": {
           "tab": "event",
           "key": "1064"
         }
       },
       {
-        "title": "The Summer Treasure that Disappeared into the Fire",
+        "title": "Summer Treasures",
         "type": "event",
         "tier": "skippable",
         "date": "2019-07-26",
-        "note": "Desert island summer comedy.",
+        "note": "Kyoko, Karin, Kanagi, Ui, and Mitama get stranded on a deserted island and search for treasure.",
         "target": {
           "tab": "event",
           "key": "1067"
@@ -1037,8 +998,27 @@
         "title": "Ui Tamaki Magical Girl Story",
         "type": "mgs",
         "tier": "skippable",
+        "note": "Ui adjusts to everyday school and magical girl life after Arc 1.",
         "target": {
           "route": "#/CharaQuest?chara=1015"
+        }
+      },
+      {
+        "title": "Amane Sisters (Swimsuit) Magical Girl Story",
+        "type": "mgs",
+        "tier": "skippable",
+        "note": "The Amane twins compete against Mikazuki Villa during a beach trip.",
+        "target": {
+          "route": "#/CharaQuest?chara=1118"
+        }
+      },
+      {
+        "title": "Iroha & Yachiyo (Final Battle) Magical Girl Story",
+        "type": "mgs",
+        "tier": "skippable",
+        "note": "Iroha joins Yachiyo on a modeling shoot to help with Mikazuki Villa's finances.",
+        "target": {
+          "route": "#/CharaQuest?chara=1301"
         }
       },
       {
@@ -1046,40 +1026,50 @@
         "type": "event",
         "tier": "unnecessary",
         "date": "2019-01-04",
-        "note": "MagiRepo April Fools comedy.",
+        "note": "After finally getting a banner, Iroha-chan tries to become a proper 4-star magical girl.",
         "target": {
           "tab": "event",
           "key": "1056"
         }
       },
       {
-        "title": "Magia Clash! ~Magical Girl Lyrical Nanoha Detonation~",
+        "title": "Magia Clash!",
         "type": "event",
         "tier": "unnecessary",
         "date": "2019-06-17",
-        "note": "Magical Girl Lyrical Nanoha Detonation crossover event.",
+        "note": "The TSAB's Three Aces accidentally pass through a Mirrors portal into the wrong tournament.",
         "target": {
           "tab": "event",
           "key": "1063"
         }
       },
       {
-        "title": "Rebels from the Land of Everlasting Night",
+        "title": "Rebels of a Dawnless Land ~Puella Magi☆Tart Magica~",
         "type": "event",
         "tier": "unnecessary",
         "date": "2019-07-12",
-        "note": "Second Tart Magica crossover event.",
+        "note": "Elisa fights three masked magical girls while Ui wakes from a dream about the Order of the Dragons.",
         "target": {
           "tab": "event",
           "key": "1065"
         }
       },
       {
-        "title": "Lil Kyubey Magical Girl Story",
+        "title": "Felicia-chan Magical Girl Story",
         "type": "mgs",
-        "tier": "mgs",
+        "tier": "unnecessary",
+        "note": "MagiRepo gag story about Mitama's cursed camera photos.",
         "target": {
-          "route": "#/CharaQuest?chara=1042"
+          "route": "#/CharaQuest?chara=1105"
+        }
+      },
+      {
+        "title": "Iroha-chan Magical Girl Story",
+        "type": "mgs",
+        "tier": "unnecessary",
+        "note": "Non-canon MagiRepo gag story starring Iroha-chan.",
+        "target": {
+          "route": "#/CharaQuest?chara=1201"
         }
       }
     ],
@@ -1090,28 +1080,23 @@
         "tier": "recommended",
         "target": {
           "route": "#/SubQuest?part=1&chapter=52"
-        }
+        },
+        "note": "Follows the Mitakihara girls noticing anomalies around Kamihama and Kyubey."
       },
       {
         "title": "Yachiyo Nanami Magical Girl Story Ep. 1",
         "type": "mgs",
         "tier": "recommended",
+        "note": "Covers Yachiyo's early magical girl days and modeling work.",
         "target": {
           "route": "#/CharaQuest?chara=1002"
-        }
-      },
-      {
-        "title": "Kanoko Yayoi Magical Girl Story",
-        "type": "mgs",
-        "tier": "recommended",
-        "target": {
-          "route": "#/CharaQuest?chara=3001"
         }
       },
       {
         "title": "Rena Minami Magical Girl Story",
         "type": "mgs",
         "tier": "optional",
+        "note": "Focuses on Rena's insecurity and her wish to hide behind someone else.",
         "target": {
           "route": "#/CharaQuest?chara=1009"
         }
@@ -1120,6 +1105,7 @@
         "title": "Momoko Togame Magical Girl Story",
         "type": "mgs",
         "tier": "optional",
+        "note": "Follows Momoko mentoring Rena and Kaede while hiding her own worries.",
         "target": {
           "route": "#/CharaQuest?chara=1010"
         }
@@ -1128,14 +1114,25 @@
         "title": "Kaede Akino Magical Girl Story",
         "type": "mgs",
         "tier": "optional",
+        "note": "Focuses on Kaede's love of nature and her friendship with Rena and Momoko.",
         "target": {
           "route": "#/CharaQuest?chara=1011"
+        }
+      },
+      {
+        "title": "Kanoko Yayoi Magical Girl Story",
+        "type": "mgs",
+        "tier": "skippable",
+        "note": "Comedy story about Kanoko's fashion dream and mushroom aesthetics.",
+        "target": {
+          "route": "#/CharaQuest?chara=3001"
         }
       },
       {
         "title": "Natsuki Utsuho Magical Girl Story",
         "type": "mgs",
         "tier": "skippable",
+        "note": "Personal story about Natsuki's cheerleading and wanting to support others.",
         "target": {
           "route": "#/CharaQuest?chara=3002"
         }
@@ -1144,6 +1141,7 @@
         "title": "Konomi Haruna Magical Girl Story",
         "type": "mgs",
         "tier": "skippable",
+        "note": "Personal story about Konomi working at the flower shop.",
         "target": {
           "route": "#/CharaQuest?chara=3030"
         }
@@ -1156,12 +1154,14 @@
         "tier": "recommended",
         "target": {
           "route": "#/SubQuest?part=1&chapter=53"
-        }
+        },
+        "note": "Mitakihara investigates Kamihama's barrier rumors while Mami keeps acting on her own."
       },
       {
         "title": "Yachiyo Nanami Magical Girl Story Ep. 2",
         "type": "mgs",
         "tier": "recommended",
+        "note": "Continues Yachiyo's backstory around her past teammates.",
         "target": {
           "route": "#/CharaQuest?chara=1002"
         }
@@ -1169,10 +1169,10 @@
     ],
     "arc2-pre-prologue": [
       {
-        "title": "Green Jasper Diviners",
+        "title": "The Green Jasper Diviners",
         "type": "event",
         "tier": "required",
-        "note": "Introduces the Tokime Clan faction.",
+        "note": "Chiharu is called to Tokime Village to become a Diviner alongside Shizuka and Sunao.",
         "target": {
           "tab": "event",
           "key": "1068"
@@ -1183,7 +1183,7 @@
         "type": "event",
         "tier": "required",
         "date": "2019-10-15",
-        "note": "Introduces the Promised Blood faction.",
+        "note": "Follows Futatsugi's warring factions and an underground group trying to wipe them both out.",
         "target": {
           "tab": "event",
           "key": "1074"
@@ -1193,10 +1193,10 @@
         "title": "Ring Around Kamihama",
         "type": "special",
         "tier": "required",
-        "note": "2nd Anniversary login story; first half of From New Breath.",
+        "note": "2nd Anniversary login story serving as the first half of A New Beginning.",
         "prereqs": [
           {
-            "label": "Dreaming Cherry Blossoms",
+            "label": "Cherry Blossom Dreams",
             "target": {
               "tab": "event",
               "key": "1054"
@@ -1212,10 +1212,37 @@
         "title": "A New Beginning",
         "type": "event",
         "tier": "required",
-        "note": "2nd Anniversary event covering the founding of the Kamihama Magia Union.",
+        "note": "Touka tries to expand the Automatic Purification System while Kamihama searches for a kidnapped Nemu.",
         "target": {
           "tab": "event",
           "key": "1069"
+        }
+      },
+      {
+        "title": "Hikaru Kirari Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Covers Hikaru's wish and how she became Yuna's devoted right hand in Futatsugi.",
+        "target": {
+          "route": "#/CharaQuest?chara=1022"
+        }
+      },
+      {
+        "title": "Chiharu Hiroe Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Follows Chiharu, Shizuka, and Sunao trying out village tourism after Green Jasper Diviners.",
+        "target": {
+          "route": "#/CharaQuest?chara=1026"
+        }
+      },
+      {
+        "title": "Yukika Nanase Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Black Feather Yukika protects Lil' Kyubey from Yachiyo and returns him to Iroha.",
+        "target": {
+          "route": "#/CharaQuest?chara=3017"
         }
       },
       {
@@ -1223,7 +1250,7 @@
         "type": "event",
         "tier": "skippable",
         "date": "2019-09-17",
-        "note": "Introduces Kamihama side characters.",
+        "note": "Former Black Feather Yukika notices something subtly wrong while working on the student council.",
         "prereqs": [
           {
             "label": "Arc 1 Chapter 10",
@@ -1238,10 +1265,10 @@
         }
       },
       {
-        "title": "Training – Meiyui",
+        "title": "Mitama's Special Training - Meiyui",
         "type": "event",
         "tier": "unnecessary",
-        "note": "Meiyui Doppel training event.",
+        "note": "A member of the Blue Seas family is stabbed while helping set up an event.",
         "prereqs": [
           {
             "label": "Meiyui Chun Magical Girl Story",
@@ -1263,47 +1290,138 @@
         "tier": "recommended",
         "target": {
           "route": "#/SubQuest?part=2&chapter=71"
-        }
+        },
+        "note": "Early side perspective on Tokime Clan, Neo-Magius, and the Union forming their stances."
       },
       {
-        "title": "I’ll Keep Waving at You",
+        "title": "I'll Keep Waving at You",
         "type": "event",
         "tier": "recommended",
         "date": "2020-01-27",
-        "note": "Sets up faction tensions leading into Arc 2 Chapter 7.",
+        "note": "Sakuya infiltrates Kamihama Municipal University Affiliated School as a Promised Blood spy.",
         "target": {
           "tab": "event",
           "key": "1085"
         }
       },
       {
-        "title": "Moka Megumi Magical Girl Story",
+        "title": "Ranka Chizu Magical Girl Story",
         "type": "mgs",
         "tier": "recommended",
         "note": "Sets up faction tensions leading into Arc 2 Chapter 7.",
         "target": {
-          "route": "#/CharaQuest?chara=3034"
+          "route": "#/CharaQuest?chara=3044"
+        }
+      },
+      {
+        "title": "Sunao Toki Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Covers Sunao's past and family life before leaving for Kamihama.",
+        "target": {
+          "route": "#/CharaQuest?chara=1027"
+        }
+      },
+      {
+        "title": "Shigure Miyabi Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Covers Shigure's wish, Black Feather days with Hagumu, and Neo-Magius's founding.",
+        "target": {
+          "route": "#/CharaQuest?chara=1029"
+        }
+      },
+      {
+        "title": "Hagumu Azumi Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Follows Hagumu after Walpurgisnacht as she rejects the Union and joins Shigure.",
+        "target": {
+          "route": "#/CharaQuest?chara=1030"
+        }
+      },
+      {
+        "title": "Yozuru Sasame Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Mifuyu investigates Yozuru, revealing her upbringing, wish, and entry into Puella Care.",
+        "target": {
+          "route": "#/CharaQuest?chara=1040"
+        }
+      },
+      {
+        "title": "Livia Medeiros Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Livia explains Puella Care's role, Coordinator origins, and her outlook on curses.",
+        "target": {
+          "route": "#/CharaQuest?chara=1041"
+        }
+      },
+      {
+        "title": "Sakuya Suzuka Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Sakuya watches Kamihama as a Promised Blood scout reporting back to Yuna.",
+        "target": {
+          "route": "#/CharaQuest?chara=3021"
+        }
+      },
+      {
+        "title": "Ryoko Natsu Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Ryoko hunts Witches on the outskirts of Kamihama while digging into Tokime legends.",
+        "target": {
+          "route": "#/CharaQuest?chara=3058"
+        }
+      },
+      {
+        "title": "Mikura Komachi Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Mikura discovers a kofun behind Kosho School and forms the Historical Research Club.",
+        "target": {
+          "route": "#/CharaQuest?chara=3038"
+        }
+      },
+      {
+        "title": "Seira Mihono Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Seira films a kaiju movie to convince her father and joins Mikura's club.",
+        "target": {
+          "route": "#/CharaQuest?chara=3039"
+        }
+      },
+      {
+        "title": "Temari Kira Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Temari forms the Historical Research Club with Mikura and Seira and tests Mirrors.",
+        "target": {
+          "route": "#/CharaQuest?chara=3040"
         }
       },
       {
         "title": "The Rondo of Oblivion Sleeps for Eternity",
         "type": "event",
         "tier": "skippable",
-        "note": "Introduces Kamihama side characters.",
+        "note": "The Historical Research Club investigates a rumor to save its budget for next semester.",
         "target": {
           "tab": "event",
           "key": "1078"
         }
       },
       {
-        "title": "The Page I Write on the Holy Night",
+        "title": "The Page I Write on the Holy Night ~Together with You, From Here Onwards~",
         "type": "event",
         "tier": "skippable",
         "date": "2019-12-16",
-        "note": "Rika and Ren Christmas story.",
+        "note": "Guided by a mysterious familiar, Rika and Ren hunt down Coward's Hearts before Christmas.",
         "prereqs": [
           {
-            "label": "A Diary to Write With You",
+            "label": "My Diary with You",
             "target": {
               "tab": "event",
               "key": "1003"
@@ -1320,21 +1438,48 @@
         "type": "special",
         "tier": "skippable",
         "date": "2020-07-02",
-        "note": "Short Kamihama Valentine login story.",
+        "note": "Short Valentine login story featuring Kamihama's magical girls.",
         "target": {
           "tab": "special",
           "key": "1112"
         }
       },
       {
-        "title": "Rumors In Disguise",
+        "title": "Moka Megumi Magical Girl Story",
+        "type": "mgs",
+        "tier": "skippable",
+        "note": "Moka tries to stand on her own instead of relying on her family and friends.",
+        "target": {
+          "route": "#/CharaQuest?chara=3034"
+        }
+      },
+      {
+        "title": "Meguru Hibiki Magical Girl Story",
+        "type": "mgs",
+        "tier": "skippable",
+        "note": "Meguru commentates a Mirrors event for Mitama and saves her school's broadcasting club.",
+        "target": {
+          "route": "#/CharaQuest?chara=3042"
+        }
+      },
+      {
+        "title": "Rika & Ren (Christmas) Magical Girl Story",
+        "type": "mgs",
+        "tier": "skippable",
+        "note": "Ren plans a Christmas Eve aquarium outing for Rika with Ria's help.",
+        "target": {
+          "route": "#/CharaQuest?chara=3501"
+        }
+      },
+      {
+        "title": "Rumors in Disguise ~Puella Magi Suzune☆Magica~",
         "type": "event",
         "tier": "unnecessary",
         "date": "2019-10-31",
-        "note": "Second Suzune Magica crossover event.",
+        "note": "Haruka's team investigates Ripper Girl rumors in Kamihama and confronts their own pasts.",
         "prereqs": [
           {
-            "label": "Cross Connection",
+            "label": "CROSS CONNECTION ~Puella Magi Suzune☆Magica~",
             "target": {
               "tab": "event",
               "key": "1023"
@@ -1347,31 +1492,31 @@
         }
       },
       {
-        "title": "Happy New Year's First Festival",
+        "title": "Happy New Year's First Festival! ~A Loving and Sincere Heart~",
         "type": "event",
         "tier": "unnecessary",
-        "note": "Sayaka New Year story.",
+        "note": "Sayaka celebrates New Year's in Kamihama.",
         "target": {
           "tab": "event",
           "key": "1082"
         }
       },
       {
-        "title": "Training – Emiri",
+        "title": "Mitama's Special Training - Emiri",
         "type": "event",
         "tier": "unnecessary",
-        "note": "Emiri Doppel training event.",
+        "note": "Emiri worries she is annoying after overhearing classmates talk about a school incident.",
         "target": {
           "tab": "event",
           "key": "1084"
         }
       },
       {
-        "title": "The Mirror World Chocolatier",
+        "title": "The Mirror World Chocolatier Part 1",
         "type": "event",
         "tier": "unnecessary",
         "date": "2020-02-14",
-        "note": "Mami and Nagisa Valentine story.",
+        "note": "Trapped with false memories of friendship, Nagisa tries to bake the best chocolate cake.",
         "prereqs": [
           {
             "label": "Nagisa Momoe Magical Girl Story",
@@ -1380,7 +1525,7 @@
             }
           },
           {
-            "label": "Momoe Nagisa's Wish Was Granted",
+            "label": "Nagisa's Wish",
             "target": {
               "tab": "event",
               "key": "1040"
@@ -1391,48 +1536,6 @@
           "tab": "event",
           "key": "1087"
         }
-      },
-      {
-        "title": "San Kagura Magical Girl Story Ep. 2",
-        "type": "mgs",
-        "tier": "mgs",
-        "note": "Unlocks after Arc 2 Chapter 1 Episode 3.",
-        "target": {
-          "route": "#/CharaQuest?chara=1031"
-        }
-      },
-      {
-        "title": "Sakuya Suzuka Magical Girl Story",
-        "type": "mgs",
-        "tier": "mgs",
-        "target": {
-          "route": "#/CharaQuest?chara=3021"
-        }
-      },
-      {
-        "title": "Ranka Chizu Magical Girl Story",
-        "type": "mgs",
-        "tier": "mgs",
-        "target": {
-          "route": "#/CharaQuest?chara=3044"
-        }
-      },
-      {
-        "title": "Chika Aoba Magical Girl Story",
-        "type": "mgs",
-        "tier": "mgs",
-        "target": {
-          "route": "#/CharaQuest?chara=3047"
-        }
-      },
-      {
-        "title": "Ryoko Natsu Magical Girl Story",
-        "type": "mgs",
-        "tier": "mgs",
-        "note": "Unlocks after Arc 2 Chapter 1 Episode 2.",
-        "target": {
-          "route": "#/CharaQuest?chara=3058"
-        }
       }
     ],
     "arc2-ch2-ch3": [
@@ -1442,56 +1545,111 @@
         "tier": "recommended",
         "target": {
           "route": "#/SubQuest?part=2&chapter=72"
+        },
+        "note": "Follows side factions reacting as the Kimochi hunt heats up."
+      },
+      {
+        "title": "Ao Kasane Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Covers Ao's wish, forming Janomiya, and Promised Blood's departure for Kamihama.",
+        "target": {
+          "route": "#/CharaQuest?chara=1023"
         }
       },
       {
-        "title": "Tracks of Cherry Blossom",
+        "title": "Tracks of Cherry Blossoms",
         "type": "event",
         "tier": "optional",
         "date": "2020-03-27",
-        "note": "Focuses on Sakurako and her bonds.",
+        "note": "The Kamihama Magia Union asks Sakurako to make a cherry tree in Sankyo bloom for a viewing party.",
         "target": {
           "tab": "event",
           "key": "1092"
         }
       },
       {
-        "title": "Training – Sudachi",
+        "title": "Mitama's Special Training - Sudachi",
         "type": "event",
         "tier": "optional",
-        "note": "Sudachi character story.",
+        "note": "Sudachi tries to cheer Livia up after she leaves a study session upset.",
         "target": {
           "tab": "event",
           "key": "1103"
         }
       },
       {
-        "title": "Welcome to Uwasa Aquarium",
+        "title": "Welcome to Uwasa Aquarium ~The Memories Entrusted in the Treasure Casket~",
         "type": "event",
         "tier": "optional",
-        "note": "Further character development for Sakurako.",
+        "note": "Sakurako tries to grant Ui's wish to visit an aquarium with everyone.",
         "target": {
           "tab": "event",
           "key": "1107"
         }
       },
       {
-        "title": "I, the Reincarnated Overlord, Magnificently Thwart “THEIR” Conspiracy!!",
+        "title": "Sudachi Sawa Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Sudachi adjusts to working under Livia as a quiet Coordinator apprentice.",
+        "target": {
+          "route": "#/CharaQuest?chara=1039"
+        }
+      },
+      {
+        "title": "Chika Aoba Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Chika takes Shizuka out into the mountains and talks about her life in Hokuyo.",
+        "target": {
+          "route": "#/CharaQuest?chara=3047"
+        }
+      },
+      {
+        "title": "Lil Kyubey Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Touka, Nemu, and Ui look into Lil' Kyubey's behavior and link to Ui.",
+        "target": {
+          "route": "#/CharaQuest?chara=1042"
+        }
+      },
+      {
+        "title": "Hotori Yuzuki Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Hotori contracts to protect Rion, though Yukika hides their altered Magius memories.",
+        "target": {
+          "route": "#/CharaQuest?chara=3041"
+        }
+      },
+      {
+        "title": "Rion Yuzuki Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Rion struggles to express her devotion to Hotori while Yukika hides their true past.",
+        "target": {
+          "route": "#/CharaQuest?chara=3045"
+        }
+      },
+      {
+        "title": "I, the Reincarnated Overlord, Magnificently Thwart \"THEIR\" Conspiracy!!",
         "type": "event",
         "tier": "skippable",
         "date": "2020-01-05",
-        "note": "Introduces Kamihama side characters.",
+        "note": "Rui senses something wrong at the KamiKet doujin convention in Minagi.",
         "target": {
           "tab": "event",
           "key": "1097"
         }
       },
       {
-        "title": "Trick-Trouble-School Festival",
+        "title": "Trick☆Trouble☆School Festival",
         "type": "event",
         "tier": "skippable",
         "date": "2020-05-18",
-        "note": "Introduces Kamihama side characters.",
+        "note": "Tsumugi and Yukika investigate threatening letters aimed at the Mizuna joint school festival.",
         "target": {
           "tab": "event",
           "key": "1099"
@@ -1502,7 +1660,7 @@
         "type": "event",
         "tier": "skippable",
         "date": "2020-05-29",
-        "note": "Side investigation running alongside Arc 2.",
+        "note": "Yuna gathers magical girls for info on Kimochi stones while Chika reports back to the Tokime.",
         "prereqs": [
           {
             "label": "Otsukimi is After an Elegant Tea Party",
@@ -1518,24 +1676,69 @@
         }
       },
       {
-        "title": "KamiFest",
+        "title": "Rena & Kaede (Swimsuit) Magical Girl Story",
+        "type": "mgs",
+        "tier": "skippable",
+        "note": "Rena and Kaede join Mikazuki Villa's summer beach study camp and enjoy fireworks.",
+        "target": {
+          "route": "#/CharaQuest?chara=1209"
+        }
+      },
+      {
+        "title": "Tsumugi Wakana Magical Girl Story",
+        "type": "mgs",
+        "tier": "skippable",
+        "note": "Tsumugi contracts to support Manaka's restaurant after failing as a food reviewer.",
+        "target": {
+          "route": "#/CharaQuest?chara=3024"
+        }
+      },
+      {
+        "title": "Maria Yuki Magical Girl Story",
+        "type": "mgs",
+        "tier": "skippable",
+        "note": "Maria helps a lonely daycare boy and his busy mother reconnect.",
+        "target": {
+          "route": "#/CharaQuest?chara=3036"
+        }
+      },
+      {
+        "title": "Yuuna Kaharu Magical Girl Story",
+        "type": "mgs",
+        "tier": "skippable",
+        "note": "Yuuna learns to help friends like Hotori, Kanoko, and Chiharu without using money.",
+        "target": {
+          "route": "#/CharaQuest?chara=3050"
+        }
+      },
+      {
+        "title": "Rui Mizuki Magical Girl Story",
+        "type": "mgs",
+        "tier": "skippable",
+        "note": "Rui hides her chuunibyou until Seira casts her in a superhero student film.",
+        "target": {
+          "route": "#/CharaQuest?chara=3056"
+        }
+      },
+      {
+        "title": "KamiFest: Kamihama Idol Festival 2020",
         "type": "event",
         "tier": "unnecessary",
-        "note": "Non-canon April Fools comedy.",
+        "note": "Kamiha*Magica and producer Madoka-senpai try to revive their fading idol popularity.",
         "target": {
           "tab": "event",
           "key": "1093"
         }
       },
       {
-        "title": "End of a Legend, the Limits of Light",
+        "title": "End of a Legend, the Limits of Light ~Puella Magi☆Tart Magica~",
         "type": "event",
         "tier": "unnecessary",
         "date": "2020-06-19",
-        "note": "Third Tart Magica crossover event.",
+        "note": "Sakurako chases an indestructible Witch that swallowed Ui, Nemu, and Touka into its barrier.",
         "prereqs": [
           {
-            "label": "Rebels from the Land of Everlasting Night",
+            "label": "Rebels of a Dawnless Land ~Puella Magi☆Tart Magica~",
             "target": {
               "tab": "event",
               "key": "1065"
@@ -1548,39 +1751,32 @@
         }
       },
       {
-        "title": "Mixed Summer",
+        "title": "Mixed Summer! ~The Phantom Best Shot~",
         "type": "event",
         "tier": "unnecessary",
-        "note": "Summer side event.",
+        "note": "An unlikely summer team comes together for Tomo-C's six-student movie contest.",
         "target": {
           "tab": "event",
           "key": "1105"
         }
       },
       {
-        "title": "Unknown Story",
+        "title": "Unknown Story ~The Midsummer Magic and Tomorrow's Memories~",
         "type": "event",
         "tier": "unnecessary",
-        "note": "Mami summer story.",
+        "note": "Nagisa takes everyone to a water park with her new friend Manatsu, but something feels off.",
         "target": {
           "tab": "event",
           "key": "1106"
         }
       },
       {
-        "title": "Nayuta Satomi Magical Girl Story",
+        "title": "Rena-chan (Idol) Magical Girl Story",
         "type": "mgs",
-        "tier": "mgs",
+        "tier": "unnecessary",
+        "note": "MagiRepo gag story about Rena-chan hesitating to become an idol.",
         "target": {
-          "route": "#/CharaQuest?chara=1037"
-        }
-      },
-      {
-        "title": "Sudachi Sawa Magical Girl Story",
-        "type": "mgs",
-        "tier": "mgs",
-        "target": {
-          "route": "#/CharaQuest?chara=1039"
+          "route": "#/CharaQuest?chara=1109"
         }
       }
     ],
@@ -1591,24 +1787,43 @@
         "tier": "recommended",
         "target": {
           "route": "#/SubQuest?part=2&chapter=73"
-        }
+        },
+        "note": "Side cast resolves their stances as tensions rise between the factions."
       },
       {
         "title": "Girls in the Hood",
         "type": "event",
         "tier": "recommended",
         "date": "2020-09-28",
-        "note": "Introduces Mitsune and Jun ahead of Dependence Blue.",
+        "note": "Shut-in Mitsune meets retro-candy fan Jun and gets pulled into Kamihama's magical girl world.",
         "target": {
           "tab": "event",
           "key": "1111"
         }
       },
       {
-        "title": "Training – Mikage",
+        "title": "Shizuka Tokime Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Shizuka navigates her first steps in modern Kamihama alongside Chiharu.",
+        "target": {
+          "route": "#/CharaQuest?chara=1025"
+        }
+      },
+      {
+        "title": "Mikage Yakumo Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Mikage seeks Magical Girl friends while learning about Mitama's wish and Kamihama's conflict.",
+        "target": {
+          "route": "#/CharaQuest?chara=1038"
+        }
+      },
+      {
+        "title": "Mitama's Special Training - Mikage",
         "type": "event",
         "tier": "optional",
-        "note": "Mikage character story.",
+        "note": "Mikage trains with Mitama and tests her place as a magical girl.",
         "target": {
           "tab": "event",
           "key": "1116"
@@ -1619,7 +1834,7 @@
         "type": "special",
         "tier": "optional",
         "date": "2020-11-27",
-        "note": "Shizuku character story.",
+        "note": "Feeling left out from her friends, Shizuku pulls away from Ryo, Ikumi, and Ayaka.",
         "prereqs": [
           {
             "label": "Whereabouts of the Feather",
@@ -1635,7 +1850,43 @@
         }
       },
       {
-        "title": "Let’s Go To The All Gods’ Festival",
+        "title": "Yachiyo & Mifuyu (Starting Out) Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Flashback to Yachiyo, Mifuyu, and Kanae in their early days together.",
+        "target": {
+          "route": "#/CharaQuest?chara=1102"
+        }
+      },
+      {
+        "title": "Touka & Nemu (Holy Night) Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Hospital flashback of Touka, Nemu, and Ui planning their first Christmas party.",
+        "target": {
+          "route": "#/CharaQuest?chara=1107"
+        }
+      },
+      {
+        "title": "Jun Kazari Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Jun saves the Tomorrow Shop while encountering a map inside Tasuke Satomi's folklore book.",
+        "target": {
+          "route": "#/CharaQuest?chara=3051"
+        }
+      },
+      {
+        "title": "Mitsune Miwa Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Mitsune overcomes her shut-in past, awakens a Doppel, and declines Mifuyu's Magius invite.",
+        "target": {
+          "route": "#/CharaQuest?chara=3054"
+        }
+      },
+      {
+        "title": "Fun At The All Gods Festival! ~A Little Break For Us~",
         "type": "event",
         "tier": "skippable",
         "note": "Follow-up on Arc 1 side characters.",
@@ -1645,51 +1896,69 @@
         }
       },
       {
-        "title": "Training – Shizuka",
+        "title": "Mitama's Special Training - Shizuka",
         "type": "event",
         "tier": "skippable",
-        "note": "Shizuka adjusting to life in Kamihama.",
+        "note": "Shizuka tries to map out Kamihama City while overcoming her fear of the city.",
         "target": {
           "tab": "event",
           "key": "1110"
         }
       },
       {
-        "title": "A Piece of Hope that Reaches Beyond",
+        "title": "A Piece of Hope that Reaches Beyond ~The Story of New Magical Girls~",
         "type": "event",
         "tier": "skippable",
-        "note": "Origin story for Yachiyo and Mifuyu.",
+        "note": "After Mikazuki finds an old photo, Yachiyo and Mifuyu tell the story of how they met.",
         "target": {
           "tab": "event",
           "key": "1114"
         }
       },
       {
-        "title": "Christmas String",
+        "title": "Christmas String ~The Day Our Fingers Were Tied~",
         "type": "event",
         "tier": "skippable",
-        "note": "Touka and Nemu Christmas time-travel story.",
+        "note": "A magical book turns Touka and Nemu into ghosts during a cleaning session.",
         "target": {
           "tab": "event",
           "key": "1120"
         }
       },
       {
-        "title": "The Dream that Transcends Day",
+        "title": "The Dream that Transcends Today",
         "type": "event",
         "tier": "skippable",
-        "note": "Iroha and Ui side story.",
+        "note": "Iroha and Ui fill in for an injured shrine maiden during New Year's festivities.",
         "target": {
           "tab": "event",
           "key": "1121"
         }
       },
       {
-        "title": "Angels on the Road",
+        "title": "Tsuruno & Felicia (Special Delivery) Magical Girl Story",
+        "type": "mgs",
+        "tier": "skippable",
+        "note": "Follows Tsuruno and Felicia tackling Christmas delivery mishaps during Angels on the Road.",
+        "target": {
+          "route": "#/CharaQuest?chara=1203"
+        }
+      },
+      {
+        "title": "Iroha & Ui (Shrine Maiden) Magical Girl Story",
+        "type": "mgs",
+        "tier": "skippable",
+        "note": "Iroha and Ui clean their Takarazaki home and film a New Year's video message.",
+        "target": {
+          "route": "#/CharaQuest?chara=1401"
+        }
+      },
+      {
+        "title": "Angels on the Road ~Chronicle of the Prosperous Reindeer Santas~",
         "type": "event",
         "tier": "unnecessary",
         "date": "2020-12-04",
-        "note": "Side story featuring data-world characters.",
+        "note": "In a world where every day is Christmas, two deliverers of smiles journey to the End of the World.",
         "target": {
           "tab": "event",
           "key": "1119"
@@ -1702,7 +1971,7 @@
         "note": "Christmas login follow-up to Angels on the Road.",
         "prereqs": [
           {
-            "label": "Angels on the Road",
+            "label": "Angels on the Road ~Chronicle of the Prosperous Reindeer Santas~",
             "target": {
               "tab": "event",
               "key": "1119"
@@ -1713,14 +1982,6 @@
           "tab": "special",
           "key": "1175"
         }
-      },
-      {
-        "title": "Shizuka Tokime Magical Girl Story",
-        "type": "mgs",
-        "tier": "mgs",
-        "target": {
-          "route": "#/CharaQuest?chara=1025"
-        }
       }
     ],
     "arc2-ch4-ch5": [
@@ -1729,7 +1990,7 @@
         "type": "event",
         "tier": "required",
         "date": "2021-03-22",
-        "note": "Introduces the Neo-Magius faction.",
+        "note": "Neo-Magius tests two former White Feathers against a powerful Witch in Takarazaki.",
         "prereqs": [
           {
             "label": "Girls in the Hood",
@@ -1750,49 +2011,68 @@
         "tier": "recommended",
         "target": {
           "route": "#/SubQuest?part=2&chapter=74"
-        }
+        },
+        "note": "Looks at girls caught between safety and the widening Kimochi war."
       },
       {
         "title": "Bittersweet AI Memory",
         "type": "event",
         "tier": "recommended",
         "date": "2021-12-02",
-        "note": "Character development for Sana.",
+        "note": "Sana joins Nemu's experiment to bring Ai back to the human world, sparking new rumors.",
         "target": {
           "tab": "event",
           "key": "1125"
         }
       },
       {
-        "title": "Halloween Castle of Prayer and Mourning",
+        "title": "Juri Oba Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Explains Juri's wish, her split from Yuna, and Futatsugi's Blood Tragedy.",
+        "target": {
+          "route": "#/CharaQuest?chara=1024"
+        }
+      },
+      {
+        "title": "Halloween Castle of Prayer and Mourning ~The Living are Bewildered, The Dead are Silent~",
         "type": "event",
         "tier": "optional",
-        "note": "Character development for Kanagi.",
+        "note": "A Witch hijacks a Halloween party and a late-arriving Momoko investigates what happened.",
         "target": {
           "tab": "event",
           "key": "1115"
         }
       },
       {
-        "title": "Where is Ashley Taylor’s Japanese Horror?",
+        "title": "Ashley Taylor's \"Where's the Japanese Horror!?\"",
         "type": "event",
         "tier": "skippable",
         "date": "2021-02-22",
-        "note": "Ashley Taylor comedy story.",
+        "note": "Ashley and Riko ask Mitama for scary stories to film a new video.",
         "target": {
           "tab": "event",
           "key": "1126"
         }
       },
       {
-        "title": "Memorable Flower",
+        "title": "Uwasa Sana Magical Girl Story",
+        "type": "mgs",
+        "tier": "skippable",
+        "note": "Sana writes a picture book inspired by Ai with help from Ui and Nemu.",
+        "target": {
+          "route": "#/CharaQuest?chara=1104"
+        }
+      },
+      {
+        "title": "Memorable Flower ~Puella Magi Suzune☆Magica~",
         "type": "event",
         "tier": "unnecessary",
         "date": "2021-01-25",
-        "note": "Third Suzune Magica crossover event.",
+        "note": "Kokoro, Masara, and Aimi help Suzune, Matsuri, Tsubaki, and Kagari face the crisis between them.",
         "prereqs": [
           {
-            "label": "Rumors in Disguise",
+            "label": "Rumors in Disguise ~Puella Magi Suzune☆Magica~",
             "target": {
               "tab": "event",
               "key": "1075"
@@ -1809,10 +2089,19 @@
         "type": "event",
         "tier": "unnecessary",
         "date": "2021-02-04",
-        "note": "Non-canon April Fools comedy.",
+        "note": "A giant Iroha-chan rampages across Kamihama and Madoka-senpai has to stop her.",
         "target": {
           "tab": "event",
           "key": "1130"
+        }
+      },
+      {
+        "title": "Ultimate Madoka-senpai Magical Girl Story",
+        "type": "mgs",
+        "tier": "unnecessary",
+        "note": "MagiRepo gag story about a Magical Paper Sumo Mirrors tournament.",
+        "target": {
+          "route": "#/CharaQuest?chara=2103"
         }
       }
     ],
@@ -1823,26 +2112,45 @@
         "tier": "recommended",
         "target": {
           "route": "#/SubQuest?part=2&chapter=75"
-        }
+        },
+        "note": "Follows wavering faction members questioning whose side is right."
       },
       {
         "title": "Extermination Battle: Witch’s Paradise",
         "type": "event",
         "tier": "recommended",
-        "note": "Mitakihara team event involving Mirrors time travel.",
+        "note": "Mitakihara Witches suddenly break out in Chuo Ward while the Holy Quintet is visiting.",
         "target": {
           "tab": "event",
           "key": "2009"
         }
       },
       {
+        "title": "Nayuta Satomi Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Explores Nayuta's folklore obsession and her tie to Touka and her father.",
+        "target": {
+          "route": "#/CharaQuest?chara=1037"
+        }
+      },
+      {
+        "title": "Alexandra Kurusu Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Explores Alexandra's school life and the secret behind her wish.",
+        "target": {
+          "route": "#/CharaQuest?chara=1035"
+        }
+      },
+      {
         "title": "The Beginning of Our Overlapping Dreams",
         "type": "event",
         "tier": "optional",
-        "note": "Third Azalea trio event with setup for later chapters.",
+        "note": "The Kimochi war pushes the Azalea trio to work as bodyguards to protect themselves.",
         "prereqs": [
           {
-            "label": "Scattered Flowers Melancholy Chapter",
+            "label": "The Flowers' Lament",
             "target": {
               "tab": "event",
               "key": "1060"
@@ -1855,35 +2163,53 @@
         }
       },
       {
-        "title": "The Peaceful Daily Life of Nayuta’s Family",
+        "title": "The Peaceful Daily Life of Nayuta's Family",
         "type": "event",
         "tier": "optional",
         "date": "2021-11-06",
-        "note": "Character development for Nayuta and Rabi.",
+        "note": "Feeling unreliable, Nayuta tries to pay Rabi back.",
         "target": {
           "tab": "event",
           "key": "1136"
         }
       },
       {
+        "title": "Sae Kirino Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Covers Sae's wish and her past connection to Hinano and Maria.",
+        "target": {
+          "route": "#/CharaQuest?chara=3055"
+        }
+      },
+      {
         "title": "My True Self Reflected in the Mirror",
         "type": "event",
         "tier": "skippable",
-        "note": "Mirrors time-travel side story.",
+        "note": "Local magical girls help Sae track down an impostor claiming to be her.",
         "target": {
           "tab": "event",
           "key": "1135"
         }
       },
       {
-        "title": "The Masked Student Council Strikes Back",
+        "title": "Konoha & Hazuki Magical Girl Story",
+        "type": "mgs",
+        "tier": "skippable",
+        "note": "Post-Arc 1 slice-of-life about Konoha trying to give Ayame space.",
+        "target": {
+          "route": "#/CharaQuest?chara=3503"
+        }
+      },
+      {
+        "title": "The Masked Student Council Strikes Back ~Puella Magi Tart☆Magica (Holy Maiden Academy Edition)~",
         "type": "event",
         "tier": "unnecessary",
         "date": "2021-05-24",
-        "note": "Fourth Tart Magica crossover event.",
+        "note": "What-if Tart Magica event set at Holy Maiden Academy.",
         "prereqs": [
           {
-            "label": "End of a Legend, the Limits of Light",
+            "label": "End of a Legend, the Limits of Light ~Puella Magi☆Tart Magica~",
             "target": {
               "tab": "event",
               "key": "1102"
@@ -1894,32 +2220,6 @@
           "tab": "event",
           "key": "1134"
         }
-      },
-      {
-        "title": "Himena Aika Magical Girl Story",
-        "type": "mgs",
-        "tier": "mgs",
-        "target": {
-          "route": "#/CharaQuest?chara=1028"
-        }
-      },
-      {
-        "title": "San Kagura Magical Girl Story Ep. 3",
-        "type": "mgs",
-        "tier": "mgs",
-        "note": "Unlocks after Arc 2 Chapter 5 Episode 1.",
-        "target": {
-          "route": "#/CharaQuest?chara=1031"
-        }
-      },
-      {
-        "title": "Miyuri Yukari Magical Girl Story",
-        "type": "mgs",
-        "tier": "mgs",
-        "note": "Unlocks after Arc 2 Chapter 5 Episode 1.",
-        "target": {
-          "route": "#/CharaQuest?chara=1032"
-        }
       }
     ],
     "arc2-ch6-ch7": [
@@ -1929,14 +2229,15 @@
         "tier": "recommended",
         "target": {
           "route": "#/SubQuest?part=2&chapter=76"
-        }
+        },
+        "note": "Tracks shifting alliances after the battles in Chapter 6."
       },
       {
-        "title": "The Legendary Story of the Paper Mulberry Leaf",
+        "title": "The Legendary Tale of the Paper Mulberry Leaf ~These Wavering Feelings Captivate Us Again and Again~",
         "type": "event",
         "tier": "recommended",
         "date": "2021-06-28",
-        "note": "Introduces Tsuyu and Chizuru.",
+        "note": "Tsuruno and Ria scramble to coach a stiff Yachiyo for a Tanabata stage drama.",
         "target": {
           "tab": "event",
           "key": "1137"
@@ -1947,28 +2248,29 @@
         "type": "event",
         "tier": "optional",
         "date": "2021-12-07",
-        "note": "Develops the bond between Mitama and Momoko.",
+        "note": "Beach event deepening the bond between Mitama and Momoko.",
         "target": {
           "tab": "event",
           "key": "1139"
         }
       },
       {
-        "title": "Nacht Märchen",
-        "type": "event",
-        "tier": "unnecessary",
-        "note": "Sayaka summer event.",
+        "title": "Momoko & Mitama (Mermaid) Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Momoko and Mitama enter a beach contest, and Mitama confronts her Mizuna Academy past.",
         "target": {
-          "tab": "event",
-          "key": "1140"
+          "route": "#/CharaQuest?chara=1210"
         }
       },
       {
-        "title": "Asahi Miura Magical Girl Story",
-        "type": "mgs",
-        "tier": "mgs",
+        "title": "Nacht Märchen ~There You Were, by the Water's Edge~",
+        "type": "event",
+        "tier": "unnecessary",
+        "note": "On vacation with the Holy Quintet, Sayaka helps an autonomous robot search for something.",
         "target": {
-          "route": "#/CharaQuest?chara=1034"
+          "tab": "event",
+          "key": "1140"
         }
       }
     ],
@@ -1979,14 +2281,33 @@
         "tier": "recommended",
         "target": {
           "route": "#/SubQuest?part=2&chapter=77"
+        },
+        "note": "Behind-the-scenes moves by the factions ahead of the late-Arc 2 showdown."
+      },
+      {
+        "title": "San Kagura Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Covers San's strict exterior, past, and loyalty inside Neo-Magius.",
+        "target": {
+          "route": "#/CharaQuest?chara=1031"
         }
       },
       {
-        "title": "Dream Halloween Festa",
+        "title": "Yuna Kureha Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Covers Yuna's wish, student council rise, and early Promised Blood history in Futatsugi.",
+        "target": {
+          "route": "#/CharaQuest?chara=1021"
+        }
+      },
+      {
+        "title": "Dream Halloween Festa ~Alina-senpai! Be a Good Girl!~",
         "type": "event",
         "tier": "optional",
         "date": "2021-10-29",
-        "note": "Alina and Karin Halloween event with light setup for the pair.",
+        "note": "Karin asks Alina to help run Sakae's Halloween Festa, hoping she'll learn to be good.",
         "prereqs": [
           {
             "label": "Arc 2 Chapter 3",
@@ -2007,10 +2328,28 @@
         }
       },
       {
-        "title": "Please, Yuna!",
+        "title": "Karin & Alina (Halloween) Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Karin draws a Halloween manga while amnesiac Alina criticizes her pandering.",
+        "target": {
+          "route": "#/CharaQuest?chara=1112"
+        }
+      },
+      {
+        "title": "Madoka & Iroha Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Iroha and Madoka slip into a parallel Endless Mirrors world where they never met.",
+        "target": {
+          "route": "#/CharaQuest?chara=2104"
+        }
+      },
+      {
+        "title": "Please, Yuna ~Leave Your Worries to Your Eldest Sister~",
         "type": "event",
         "tier": "skippable",
-        "note": "Casual Promised Blood hangout event.",
+        "note": "Yuna tries to fix her Promised Blood teammates' moods before they get in the way of plans.",
         "target": {
           "tab": "event",
           "key": "1141"
@@ -2020,7 +2359,7 @@
         "title": "The Great Banquet that Transcends Time",
         "type": "event",
         "tier": "skippable",
-        "note": "Mirrors time-travel side story featuring the Mitakihara cast.",
+        "note": "Mikazuki, Tokime, and Promised Blood are summoned to a strange banquet where one girl from each vanishes.",
         "target": {
           "tab": "event",
           "key": "1142"
@@ -2031,24 +2370,42 @@
         "type": "special",
         "tier": "skippable",
         "date": "2021-09-13",
-        "note": "Introduces Kamihama side characters.",
+        "note": "The Holy Quintet and Mikazuki's moon-viewing pajama party takes a strange turn.",
         "target": {
           "tab": "special",
           "key": "1251"
         }
       },
       {
-        "title": "Only Dreamers",
+        "title": "Only Dreamers ~The Fable Watches the Dream of the Girl~",
         "type": "event",
         "tier": "skippable",
-        "note": "Introduces Kamihama side characters.",
+        "note": "Kushu enters the Dreaming Mirror Rumor, where winning lets you redo one moment from the past.",
         "target": {
           "tab": "event",
           "key": "1144"
         }
       },
       {
-        "title": "The Cuddly Despairs",
+        "title": "Hotaru Yura Magical Girl Story",
+        "type": "mgs",
+        "tier": "skippable",
+        "note": "Hotaru's lazy daily life with Akari, plus a brief Alina and Karin cameo.",
+        "target": {
+          "route": "#/CharaQuest?chara=3048"
+        }
+      },
+      {
+        "title": "Kushu Irina Magical Girl Story",
+        "type": "mgs",
+        "tier": "skippable",
+        "note": "Kushu, Mitama, and Karin investigate a mountain vampire rumor with Ui visiting early.",
+        "target": {
+          "route": "#/CharaQuest?chara=3059"
+        }
+      },
+      {
+        "title": "The Cuddly Despairs ~Puella Magi Kazumi☆Magica~",
         "type": "event",
         "tier": "unnecessary",
         "date": "2021-10-20",
@@ -2065,7 +2422,7 @@
         "type": "event",
         "tier": "required",
         "date": "2022-01-28",
-        "note": "Introduces the Folklore of Zero faction.",
+        "note": "Three magical girls try to reveal their existence to Yukuni City to reclaim what they lost.",
         "target": {
           "tab": "event",
           "key": "1156"
@@ -2077,13 +2434,32 @@
         "tier": "recommended",
         "target": {
           "route": "#/SubQuest?part=2&chapter=78"
+        },
+        "note": "Parallel lead-in to the crisis that sets off Arc 2's final stretch."
+      },
+      {
+        "title": "Miyuri Yukari Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Follows Miyuri's skate past and her role inside Neo-Magius.",
+        "target": {
+          "route": "#/CharaQuest?chara=1032"
+        }
+      },
+      {
+        "title": "Asahi Miura Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Asahi settles into the Tokime Clan after joining Chiharu and the others.",
+        "target": {
+          "route": "#/CharaQuest?chara=1034"
         }
       },
       {
         "title": "San Kagura Wants To Be Honest",
         "type": "special",
         "tier": "optional",
-        "note": "Neo-Magius training story.",
+        "note": "San runs a strict training regimen for Neo-Magius and gets flustered when another side slips out.",
         "prereqs": [
           {
             "label": "Arc 2 Chapter 5",
@@ -2109,7 +2485,7 @@
         "type": "accomplish",
         "tier": "optional",
         "date": "2021-12-11",
-        "note": "Yozuru backstory.",
+        "note": "Yozuru revisits her earliest days as a magical girl and how she ended up under Livia.",
         "target": {
           "tab": "accomplish",
           "key": "420131"
@@ -2120,27 +2496,36 @@
         "type": "event",
         "tier": "optional",
         "date": "2021-12-20",
-        "note": "Christmas event exploring Mitama and Mikage family history.",
+        "note": "Nayuta and Mikage investigate a mystery Christmas chocolate as Mikage faces painful family memories.",
         "target": {
           "tab": "event",
           "key": "1153"
         }
       },
       {
-        "title": "Tokime Clan Tale",
+        "title": "Tokime Collective Tale ~Let's Go See the First Sunrise of the Year!~",
         "type": "event",
         "tier": "optional",
-        "note": "Shizuka New Year story.",
+        "note": "Shizuka and Kirimine Village prepare a ritual to ward off an approaching disaster.",
         "target": {
           "tab": "event",
           "key": "1154"
         }
       },
       {
-        "title": "Miyuri Yukari’s Current Training",
+        "title": "Nayuta & Mikage (Christmas) Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Nayuta and Mikage deliver Christmas treats around Kamihama while Nayuta ponders Rabi's feelings.",
+        "target": {
+          "route": "#/CharaQuest?chara=1137"
+        }
+      },
+      {
+        "title": "Miyuri Yukari's Current Training!",
         "type": "event",
         "tier": "skippable",
-        "note": "Miyuri training story.",
+        "note": "After creeping out Shigure and Neo-Magius, Miyuri vows to cure her leg obsession.",
         "prereqs": [
           {
             "label": "Dependence Blue",
@@ -2156,10 +2541,19 @@
         }
       },
       {
-        "title": "Homecoming",
+        "title": "Shizuka Tokime (First Sunrise) Magical Girl Story",
+        "type": "mgs",
+        "tier": "skippable",
+        "note": "Shizuka seeks help mending her Tokime New Year's outfit after Mikoshiba's passing.",
+        "target": {
+          "route": "#/CharaQuest?chara=1125"
+        }
+      },
+      {
+        "title": "Homecoming ~Three Days of Kyoko Sakura~",
         "type": "event",
         "tier": "unnecessary",
-        "note": "Kyoko side story featuring her Doppel.",
+        "note": "Kyoko side story tied to her Doppel.",
         "target": {
           "tab": "event",
           "key": "1157"
@@ -2173,21 +2567,40 @@
         "tier": "recommended",
         "target": {
           "route": "#/SubQuest?part=2&chapter=79"
+        },
+        "note": "Side perspective on the aftermath of the Folklore of Zero revelations."
+      },
+      {
+        "title": "Himena Aika Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Covers Himena's past and how she took the reins of Neo-Magius.",
+        "target": {
+          "route": "#/CharaQuest?chara=1028"
         }
       },
       {
-        "title": "My Only Salvation",
+        "title": "Kuroe Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Follows anime-continuity Kuroe's contract in Takarazaki and her journey toward Kamihama.",
+        "target": {
+          "route": "#/CharaQuest?chara=1043"
+        }
+      },
+      {
+        "title": "My Only Salvation ~Puella Magi Oriko☆Magica~",
         "type": "event",
         "tier": "optional",
         "date": "2022-11-05",
-        "note": "Oriko Magica crossover event with Mitama scenes.",
+        "note": "Oriko sees that Walpurgisnacht is already gone in Kamihama and follows a new prophecy.",
         "target": {
           "tab": "event",
           "key": "1165"
         }
       },
       {
-        "title": "The Inheritors of Our Souls",
+        "title": "The Inheritors of Her Feelings ~Puella Magi☆Tart Magica~",
         "type": "event",
         "tier": "skippable",
         "note": "Fifth Tart Magica crossover event featuring Kagome.",
@@ -2199,7 +2612,7 @@
             }
           },
           {
-            "label": "End of a Legend, the Limits of Light",
+            "label": "End of a Legend, the Limits of Light ~Puella Magi☆Tart Magica~",
             "target": {
               "tab": "event",
               "key": "1102"
@@ -2212,24 +2625,33 @@
         }
       },
       {
-        "title": "Little Bird’s Star",
+        "title": "Little Bird's Star",
         "type": "event",
         "tier": "skippable",
         "date": "2022-03-28",
-        "note": "Kuroe side story.",
+        "note": "Takarazaki magical girl Kuroe comes to Kamihama chasing a rumor that magical girls can be saved.",
         "target": {
           "tab": "event",
           "key": "1160"
         }
       },
       {
-        "title": "Kamihama Beach Spa Adventure",
+        "title": "Kamihama Spa Adventure: The Devil's Grudge Whirlpooling at the Beach",
         "type": "event",
         "tier": "unnecessary",
-        "note": "Non-canon April Fools comedy.",
+        "note": "Homura-chan tries to take Madoka-senpai to Hawaii, only for Iroha-chan and company to tag along.",
         "target": {
           "tab": "event",
           "key": "1161"
+        }
+      },
+      {
+        "title": "Devil Homura-chan Magical Girl Story",
+        "type": "mgs",
+        "tier": "unnecessary",
+        "note": "MagiRepo gag story tied to the Kamihama Spa Adventure event.",
+        "target": {
+          "route": "#/CharaQuest?chara=2201"
         }
       }
     ],
@@ -2240,6 +2662,16 @@
         "tier": "recommended",
         "target": {
           "route": "#/SubQuest?part=2&chapter=80"
+        },
+        "note": "Tracks the remaining factions ahead of the final battle against Mirror Witch."
+      },
+      {
+        "title": "Urara Yume Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Covers Urara leaving her Yukuni duo, confronting Kurara, and coaching diabolo.",
+        "target": {
+          "route": "#/CharaQuest?chara=1036"
         }
       },
       {
@@ -2247,64 +2679,67 @@
         "type": "accomplish",
         "tier": "optional",
         "date": "2022-05-23",
-        "note": "Sudachi backstory.",
+        "note": "Sudachi recalls meeting Livia for the first time and choosing to become a Coordinator.",
         "target": {
           "tab": "accomplish",
           "key": "420171"
         }
       },
       {
-        "title": "Urara, a Secret, and a Farewell Party",
+        "title": "Urara, Secrets, and a Farewell Party",
         "type": "event",
         "tier": "optional",
-        "note": "Follows Urara leaving Promised Blood.",
+        "note": "Sent by Sakuya to fetch a certificate from Yuna's house, Urara stumbles into a farewell party.",
         "target": {
           "tab": "event",
           "key": "1164"
         }
       },
       {
-        "title": "Romance is a Triangle, Love is Smooth",
+        "title": "Love is Triangular△, Love is Smooth●",
         "type": "event",
         "tier": "skippable",
-        "note": "Kamihama side characters event.",
+        "note": "Akari and Hotaru team up to stop Akari's crush from getting engaged.",
         "target": {
           "tab": "event",
           "key": "1167"
         }
       },
       {
-        "title": "Kanagi Izumi (Eternal Darkness) Magical Girl Story",
+        "title": "Akari Mai Magical Girl Story",
         "type": "mgs",
-        "tier": "mgs",
+        "tier": "skippable",
+        "note": "Akari tells Hotaru about wishing to look sixteen for her crush Haruto.",
         "target": {
-          "route": "#/CharaQuest?chara=1216"
-        }
-      },
-      {
-        "title": "Mitama Yakumo (Eternal Darkness) Magical Girl Story",
-        "type": "mgs",
-        "tier": "mgs",
-        "target": {
-          "route": "#/CharaQuest?chara=1217"
+          "route": "#/CharaQuest?chara=3057"
         }
       }
     ],
     "arc2-ch11-ch12": [
+      {
+        "title": "∞Iroha Magical Girl Story",
+        "type": "mgs",
+        "tier": "required",
+        "note": "Arc 2 finale aftermath as ∞Iroha, Ui, and Little Kyubey keep the future moving.",
+        "target": {
+          "route": "#/CharaQuest?chara=1601"
+        }
+      },
       {
         "title": "Arc 2 Another Story Chapter 11: Interwoven Reportage",
         "type": "sub",
         "tier": "recommended",
         "target": {
           "route": "#/SubQuest?part=2&chapter=81"
-        }
+        },
+        "note": "Kagome and side cast perspective leading into Arc 2's finale."
       },
       {
         "title": "Stardust Mirage",
         "type": "event",
         "tier": "recommended",
         "date": "2022-08-22",
-        "note": "5th Anniversary event.",
+        "note": "Explores what Kamihama would look like if magical girls had never contracted.",
         "target": {
           "tab": "event",
           "key": "1171"
@@ -2314,10 +2749,10 @@
         "title": "Farewell Storage",
         "type": "event",
         "tier": "recommended",
-        "note": "Mikoto backstory.",
+        "note": "After becoming a Witch, Mikoto dwells on her hatred until Hanna arrives with a plan.",
         "prereqs": [
           {
-            "label": "Scattered Flowers Melancholy Chapter",
+            "label": "The Flowers' Lament",
             "target": {
               "tab": "event",
               "key": "1060"
@@ -2336,10 +2771,28 @@
         }
       },
       {
-        "title": "Rainbow Colored Summer",
+        "title": "Rabi Himuro Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Covers Rabi's past, her wish, and her true feelings while serving Nayuta.",
+        "target": {
+          "route": "#/CharaQuest?chara=1033"
+        }
+      },
+      {
+        "title": "Kuroe (Swimsuit) Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Kuroe struggles to fit in across Kamihama during summer before meeting Iroha.",
+        "target": {
+          "route": "#/CharaQuest?chara=1143"
+        }
+      },
+      {
+        "title": "Rainbow Colored Summer ~Everyday Lives Recorded in a Notebook~",
         "type": "event",
         "tier": "skippable",
-        "note": "Short summer side stories.",
+        "note": "Short summer notebook stories featuring most of the cast.",
         "target": {
           "tab": "event",
           "key": "1170"
@@ -2356,31 +2809,32 @@
         }
       },
       {
-        "title": "Closing and Opening Symposium",
+        "title": "Closing and Opening Symposium ~Summarizing Arc 2~",
         "type": "event",
         "tier": "skippable",
         "date": "2022-05-09",
-        "note": "Arc 2 recap event.",
+        "note": "Recap of Arc 2 narrated by AI versions of the cast.",
         "target": {
           "tab": "event",
           "key": "1172"
         }
       },
       {
-        "title": "Rabi Himuro (Kimochi) Magical Girl Story",
+        "title": "Infinite Iroha-chan Magical Girl Story",
         "type": "mgs",
-        "tier": "mgs",
+        "tier": "unnecessary",
+        "note": "MagiRepo gag story about Infinite Iroha-chan testing her gacha luck.",
         "target": {
-          "route": "#/CharaQuest?chara=1133"
+          "route": "#/CharaQuest?chara=1701"
         }
       }
     ],
     "arc2-intermission": [
       {
-        "title": "Dark Halloween is the Color of Love?!",
+        "title": "Dark Halloween is The Color of Love!? ~Connect: The East-West Frontline of Love!~",
         "type": "event",
         "tier": "recommended",
-        "note": "Follow-up on Mitama and Kanagi.",
+        "note": "Halloween follow-up focusing on Mitama and Kanagi after Arc 2.",
         "prereqs": [
           {
             "label": "Arc 2 Chapter 12",
@@ -2407,7 +2861,7 @@
             }
           },
           {
-            "label": "Winter Collection Part 1",
+            "label": "Winter Recollection ~From We Who Are Still Transparent~ An Ancient Tale Part 1",
             "target": {
               "tab": "event",
               "key": "1179"
@@ -2430,21 +2884,66 @@
         }
       },
       {
+        "title": "Kanagi Izumi (Eternal Darkness) Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Follows Kanagi confronting her past desires after Arc 2's finale.",
+        "target": {
+          "route": "#/CharaQuest?chara=1216"
+        }
+      },
+      {
+        "title": "Mitama Yakumo (Eternal Darkness) Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Follows Mitama confronting what might have happened in Arc 2's finale.",
+        "target": {
+          "route": "#/CharaQuest?chara=1217"
+        }
+      },
+      {
+        "title": "Rabi Himuro (Kimochi) Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Follows Rabi's reflections on her ideal world after connecting with Iroha.",
+        "target": {
+          "route": "#/CharaQuest?chara=1133"
+        }
+      },
+      {
+        "title": "Kagome Satori Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Covers Kagome's childhood with Hibari and Al-chan during an Arc 2 Kamihama rescue.",
+        "target": {
+          "route": "#/CharaQuest?chara=1020"
+        }
+      },
+      {
+        "title": "Mikoto Sena Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Covers Mikoto's life with Hanna and her transformation into the Mirror Witch.",
+        "target": {
+          "route": "#/CharaQuest?chara=1044"
+        }
+      },
+      {
         "title": "Battle Museum – Kanagi",
         "type": "accomplish",
         "tier": "optional",
         "date": "2022-11-14",
-        "note": "Follow-up on Kanagi.",
+        "note": "Kanagi looks back on her memories inside the Memory Museum.",
         "target": {
           "tab": "accomplish",
           "key": "420221"
         }
       },
       {
-        "title": "Mish-Mash?! Aru-chan Alert!",
+        "title": "Mixed Up!? Aru-chan Warning!",
         "type": "event",
         "tier": "skippable",
-        "note": "Kagome side event.",
+        "note": "Kagome side event centered on Aru-chan.",
         "prereqs": [
           {
             "label": "Arc 2 Chapter 11",
@@ -2459,23 +2958,23 @@
         }
       },
       {
-        "title": "Winter Collection Part 1",
+        "title": "Winter Recollection ~From We Who Are Still Transparent~ An Ancient Tale Part 1",
         "type": "event",
         "tier": "skippable",
-        "note": "Mifuyu side event.",
+        "note": "Mifuyu side event leading into Winter Collection Part 2.",
         "target": {
           "tab": "event",
           "key": "1179"
         }
       },
       {
-        "title": "Winter Collection Part 2",
+        "title": "Winter Recollection ~From We Who Are Still Transparent~ A Phantom Tale Part 2",
         "type": "event",
         "tier": "skippable",
-        "note": "Direct continuation of Winter Collection Part 1.",
+        "note": "Second half of Mifuyu's Winter Collection event.",
         "prereqs": [
           {
-            "label": "Winter Collection Part 1",
+            "label": "Winter Recollection ~From We Who Are Still Transparent~ An Ancient Tale Part 1",
             "target": {
               "tab": "event",
               "key": "1179"
@@ -2488,10 +2987,10 @@
         }
       },
       {
-        "title": "New Year's First Dream of the Year Scramble",
+        "title": "New Year's☆First Dream of the Year Scramble",
         "type": "event",
         "tier": "unnecessary",
-        "note": "Homura New Year story.",
+        "note": "Homura New Year event.",
         "target": {
           "tab": "event",
           "key": "1181"
@@ -2500,10 +2999,28 @@
     ],
     "ph-era1-era2": [
       {
-        "title": "Valentine's Day Message",
+        "title": "Tsuyu Mizuna Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Follows Tsuyu's contract to save Mizuna's sacred tree and her bond with Chizuru.",
+        "target": {
+          "route": "#/CharaQuest?chara=1045"
+        }
+      },
+      {
+        "title": "Chizuru Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Follows Chizuru's contract at Suitoku Temple and her partnership with Tsuyu Mizuna.",
+        "target": {
+          "route": "#/CharaQuest?chara=1046"
+        }
+      },
+      {
+        "title": "Valentine's Message ~Memories are Pale Black~",
         "type": "event",
         "tier": "optional",
-        "note": "Sudachi event and Puella Care follow-up.",
+        "note": "Sudachi Valentine event and Puella Care follow-up.",
         "prereqs": [
           {
             "label": "Arc 2 Chapter 12",
@@ -2516,11 +3033,38 @@
           "tab": "event",
           "key": "1184"
         }
+      },
+      {
+        "title": "Sudachi Sawa (Valentine) Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Sudachi makes Valentine chocolates with Mikage and confronts her survivor's guilt back home.",
+        "target": {
+          "route": "#/CharaQuest?chara=1139"
+        }
+      },
+      {
+        "title": "Kuro Magical Girl Story",
+        "type": "mgs",
+        "tier": "skippable",
+        "note": "Standalone story of a solo magical girl learning from Iroha in Takarazaki.",
+        "target": {
+          "route": "#/CharaQuest?chara=1047"
+        }
       }
     ],
     "ph-era2-era3": [
       {
-        "title": "Kamihama Multiverse Detective",
+        "title": "Ebony Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Covers Ebony's Met Clan contract and forced service under Queen Cleopatra in Alexandria.",
+        "target": {
+          "route": "#/CharaQuest?chara=1048"
+        }
+      },
+      {
+        "title": "Kamihama MVD: The Tamaki Iroha Case Files",
         "type": "event",
         "tier": "unnecessary",
         "note": "Non-canon New Year mystery comedy.",
@@ -2532,11 +3076,29 @@
     ],
     "ph-era3-era4": [
       {
+        "title": "Olga Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Follows Olga and Gunhild surviving thralldom in Isvik (mentions Valkyrie of Vik's ending).",
+        "target": {
+          "route": "#/CharaQuest?chara=1049"
+        }
+      },
+      {
+        "title": "Gunhild Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Covers Gunhild's contract to free Olga and her effort to keep her human.",
+        "target": {
+          "route": "#/CharaQuest?chara=1050"
+        }
+      },
+      {
         "title": "Battle Museum – Ren",
         "type": "accomplish",
         "tier": "skippable",
         "date": "2023-08-05",
-        "note": "Follow-up on Ren.",
+        "note": "Ren looks back on her memories inside the Memory Museum.",
         "target": {
           "tab": "accomplish",
           "key": "420271"
@@ -2545,7 +3107,16 @@
     ],
     "ph-era4-era5": [
       {
-        "title": "A Bouquet for Tomorrow’s Happiness",
+        "title": "Heruka Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Heruka's letter to Dolma recounting their nunnery days and the Mongol invasion.",
+        "target": {
+          "route": "#/CharaQuest?chara=1051"
+        }
+      },
+      {
+        "title": "A Bouquet for Tomorrow's Happiness",
         "type": "event",
         "tier": "skippable",
         "date": "2023-06-09",
@@ -2554,14 +3125,32 @@
           "tab": "event",
           "key": "1193"
         }
+      },
+      {
+        "title": "Masara & Kokoro (Bride) Magical Girl Story",
+        "type": "mgs",
+        "tier": "skippable",
+        "note": "Ashley films a reality show testing bonds among Kamihama pairs.",
+        "target": {
+          "route": "#/CharaQuest?chara=3504"
+        }
       }
     ],
     "ph-era5-era6": [
       {
-        "title": "Summer Pop Festival",
+        "title": "Toyo Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Follows Toyo bonding with Himiko and Slurpy during and after the Yamatai arc.",
+        "target": {
+          "route": "#/CharaQuest?chara=1052"
+        }
+      },
+      {
+        "title": "Summer Pop Festival! ~Nagisa's HOT Summer Break~",
         "type": "event",
         "tier": "unnecessary",
-        "note": "Nagisa summer event.",
+        "note": "Nagisa summer music event.",
         "target": {
           "tab": "event",
           "key": "1195"
@@ -2570,10 +3159,19 @@
     ],
     "ph-era6-pillar": [
       {
-        "title": "Kagome’s Hundred Monsters",
+        "title": "Amaryllis Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Amaryllis and the Pompeii time-travel team avert a smartphone paradox before Vesuvius.",
+        "target": {
+          "route": "#/CharaQuest?chara=1053"
+        }
+      },
+      {
+        "title": "Kagome's Hundred Monsters ~Scorching Summer Party~",
         "type": "event",
         "tier": "skippable",
-        "note": "Kagome summer event.",
+        "note": "Kagome summer ghost-story event.",
         "prereqs": [
           {
             "label": "Arc 2 Chapter 11",
@@ -2586,14 +3184,23 @@
           "tab": "event",
           "key": "1197"
         }
+      },
+      {
+        "title": "Kagome Satori (Demon Parade) Magical Girl Story",
+        "type": "mgs",
+        "tier": "skippable",
+        "note": "Kagome dreams of Kamihama factions staging Seven Wonders during a summer festival.",
+        "target": {
+          "route": "#/CharaQuest?chara=1120"
+        }
       }
     ],
     "ph-post-pillar": [
       {
-        "title": "Paradise Shift",
+        "title": "Paradise Shift ~A Homecoming Tale~",
         "type": "event",
         "tier": "required",
-        "note": "Follow-up to the ending of Puella Historia.",
+        "note": "Tsuruno and Felicia investigate strange rumors around Iroha and Ui after Puella Historia.",
         "target": {
           "tab": "event",
           "key": "1199"
@@ -2604,7 +3211,7 @@
         "type": "event",
         "tier": "required",
         "date": "2023-12-18",
-        "note": "Follow-up on Mikoto.",
+        "note": "Mikoto tries spending Christmas with Mikazuki Villa after years of avoiding it.",
         "prereqs": [
           {
             "label": "Puella Historia: Pillar of Tomorrow",
@@ -2626,7 +3233,7 @@
         }
       },
       {
-        "title": "Alina’s Atelier: Factor of Despair Part 1",
+        "title": "Alina's Atelier ~Factor of Despair~ Part 1",
         "type": "event",
         "tier": "required",
         "note": "Opening with Touka and Nemu connects to the finale; the Witch-sketching segments are optional.",
@@ -2636,7 +3243,7 @@
         }
       },
       {
-        "title": "Alina’s Atelier: Factor of Despair Part 2",
+        "title": "Alina's Atelier ~Factor of Despair~ Part 2",
         "type": "event",
         "tier": "required",
         "note": "Opening connects to the finale; the rest is optional.",
@@ -2659,14 +3266,14 @@
         "title": "Connecting Threads: For a Fun Evening",
         "type": "special",
         "tier": "required",
-        "note": "Final login series: the last pajama party.",
+        "note": "Final login series: the cast's last pajama party.",
         "target": {
           "tab": "special",
           "key": "1452"
         }
       },
       {
-        "title": "Alina’s Atelier: Factor of Despair Part 3",
+        "title": "Alina's Atelier ~Factor of Despair~ Part 3",
         "type": "event",
         "tier": "required",
         "note": "Opening connects to the finale; the rest is optional.",
@@ -2689,6 +3296,7 @@
         "title": "Last Story: The Heart Goes On Forever",
         "type": "special",
         "tier": "required",
+        "note": "After Iroha and Ui depart for the Magia Record, Mikazuki works to keep their promises.",
         "prereqs": [
           {
             "label": "Nemu Hiiragi Magical Girl Story",
@@ -2717,14 +3325,14 @@
             }
           },
           {
-            "label": "Momoe Nagisa's Wish Was Granted",
+            "label": "Nagisa's Wish",
             "target": {
               "tab": "event",
               "key": "1040"
             }
           },
           {
-            "label": "Mikazuki's Summer Vacation",
+            "label": "Summer with Mikazuki Villa",
             "target": {
               "tab": "event",
               "key": "1032"
@@ -2743,7 +3351,34 @@
         }
       },
       {
-        "title": "Brethren Come Back to Life on Halloween",
+        "title": "Uwasa Mikoto Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Follows Uwasa Mikoto and revived Hanna on the run during Endless Mirrors.",
+        "target": {
+          "route": "#/CharaQuest?chara=1144"
+        }
+      },
+      {
+        "title": "Iroha & Kuroe Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "After returning from the Magia Record, Iroha reconnects with Kuroe in Takarazaki.",
+        "target": {
+          "route": "#/CharaQuest?chara=1801"
+        }
+      },
+      {
+        "title": "Mabayu Aki Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Mabayu experiences mysterious time-stops and recovers repressed memories of her fortune-teller mother.",
+        "target": {
+          "route": "#/CharaQuest?chara=2009"
+        }
+      },
+      {
+        "title": "Brethren Come Back To Life On Halloween",
         "type": "event",
         "tier": "optional",
         "date": "2023-10-23",
@@ -2762,10 +3397,46 @@
         }
       },
       {
-        "title": "Mitsuru Inami Wants to be Normal",
+        "title": "Yuna & Juri (Vampire) Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Yuna and Juri do Futatsugi community work post-Arc 2, mentoring a shy girl.",
+        "target": {
+          "route": "#/CharaQuest?chara=1121"
+        }
+      },
+      {
+        "title": "Mitsuru Inami Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "31-year-old Futatsugi magical girl relives past turf wars and gets hired by Yuna.",
+        "target": {
+          "route": "#/CharaQuest?chara=3022"
+        }
+      },
+      {
+        "title": "Yu Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Nagisa watches over Yu, who hunts people from Shii's list and cannot remember her wish.",
+        "target": {
+          "route": "#/CharaQuest?chara=3901"
+        }
+      },
+      {
+        "title": "Shi Magical Girl Story",
+        "type": "mgs",
+        "tier": "optional",
+        "note": "Explores Shii's nightmare-sharing curse, Yuu's list, and her warped view of justice.",
+        "target": {
+          "route": "#/CharaQuest?chara=3902"
+        }
+      },
+      {
+        "title": "Mitsuru Inami Wants to Be \"Normal\"",
         "type": "event",
         "tier": "skippable",
-        "note": "Promised Blood side story.",
+        "note": "Overworked Yuna hires a new housekeeper who starts acting suspicious over the months.",
         "prereqs": [
           {
             "label": "Arc 2 Chapter 10",
@@ -2784,20 +3455,20 @@
         "type": "event",
         "tier": "skippable",
         "date": "2024-01-01",
-        "note": "Asuka New Year story.",
+        "note": "Asuka New Year event.",
         "target": {
           "tab": "event",
           "key": "1206"
         }
       },
       {
-        "title": "From There To You",
+        "title": "From There To You ~Twilight at the Kamihama Daito Housing Complex~",
         "type": "event",
         "tier": "skippable",
         "note": "Apartment trio event with a brief nod to the main story at the end.",
         "prereqs": [
           {
-            "label": "Bye Bye, See You Tomorrow",
+            "label": "See You Tomorrow",
             "target": {
               "tab": "event",
               "key": "1017"
@@ -2813,14 +3484,32 @@
         "title": "Battle Museum – Nanaka",
         "type": "accomplish",
         "tier": "skippable",
-        "note": "Follow-up on Nanaka.",
+        "note": "Nanaka looks back on her memories inside the Memory Museum.",
         "target": {
           "tab": "accomplish",
           "key": "420371"
         }
       },
       {
-        "title": "Agent Magica",
+        "title": "Devil Homura Magical Girl Story",
+        "type": "mgs",
+        "tier": "skippable",
+        "note": "Standalone retelling of the Rebellion movie outside Magia Record's timeline.",
+        "target": {
+          "route": "#/CharaQuest?chara=2202"
+        }
+      },
+      {
+        "title": "Leila & Seika Magical Girl Story",
+        "type": "mgs",
+        "tier": "skippable",
+        "note": "Apartment trio revives a monthly festival to save the complex from redevelopment.",
+        "target": {
+          "route": "#/CharaQuest?chara=3505"
+        }
+      },
+      {
+        "title": "Agent Magica ~Magia Record × Lycoris Recoil~",
         "type": "event",
         "tier": "unnecessary",
         "note": "Lycoris Recoil crossover event.",
@@ -2833,7 +3522,7 @@
         "title": "scene0",
         "type": "special",
         "tier": "unnecessary",
-        "note": "Standalone prequel to the original anime.",
+        "note": "Standalone anime prequel following Mabayu Aki through Homura's time loops.",
         "target": {
           "route": "#/Scene0Top"
         }
@@ -2843,10 +3532,19 @@
         "type": "event",
         "tier": "unnecessary",
         "date": "2024-08-04",
-        "note": "Non-canon April Fools comedy.",
+        "note": "Non-canon April Fools sports day comedy.",
         "target": {
           "tab": "event",
           "key": "1212"
+        }
+      },
+      {
+        "title": "Madoka-senpai & Iroha-chan Magical Girl Story",
+        "type": "mgs",
+        "tier": "unnecessary",
+        "note": "MagiRepo gag story where the duo visits the main Kamihama timeline.",
+        "target": {
+          "route": "#/CharaQuest?chara=2107"
         }
       }
     ],
@@ -2861,26 +3559,10 @@
         }
       },
       {
-        "title": "Kanoko Yayoi Magical Girl Story",
-        "type": "mgs",
-        "tier": "recommended",
-        "target": {
-          "route": "#/CharaQuest?chara=3001"
-        }
-      },
-      {
-        "title": "Shizuku Hozumi Magical Girl Story",
-        "type": "mgs",
-        "tier": "recommended",
-        "note": "Prelude to Whereabouts of the Feather.",
-        "target": {
-          "route": "#/CharaQuest?chara=3007"
-        }
-      },
-      {
         "title": "Rika Ayano Magical Girl Story",
         "type": "mgs",
-        "tier": "recommended",
+        "tier": "skippable",
+        "note": "Personal story about Rika's wish, crush, and friendship with Emiri.",
         "target": {
           "route": "#/CharaQuest?chara=3031"
         }

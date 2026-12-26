@@ -308,7 +308,7 @@ const MANUAL_TARGETS = new Map([
     ['happy new years first festival', { tab: 'event', key: '1082' }],
     ['training emiri', { tab: 'event', key: '1084' }],
     ['i ll keep waving at you', { tab: 'event', key: '1085' }],
-    ['ranka s mgs', { tab: 'chara', key: '3034' }],
+    ['ranka s mgs', { tab: 'chara', key: '3044' }],
     ['the mirror world chocolatier', { tab: 'event', key: '1087' }],
     ['kamifest', { tab: 'event', key: '1093' }],
     ['tracks of cherry blossom', { tab: 'event', key: '1092' }],
@@ -939,13 +939,72 @@ function main() {
 
     const addedMgsKeys = new Set(); // `${slotId}:${charaId}:${epLabel}`
     // Record Ranka MGS already added by Story Map
-    addedMgsKeys.add('arc2-ch1-ch2:3034:');
+    addedMgsKeys.add('arc2-ch1-ch2:3044:');
+
+    // Verified JP release-date slot & main-story relevance overrides for gated / Story Videos MGS.
+    // Prevents duplicates across gatedByChara + KEY_UNGATED_MGS and replaces Raz's character-quality
+    // ratings with strict main-story relevance.
+    const MGS_OVERRIDES = new Map([
+        // Launch / early Arc 1 (keep Iroha & Yachiyo multi-ep gates split where they actually unlocked)
+        ['1001', { tier: 'recommended', multiEp: true }],
+        ['1002', { tier: 'recommended', multiEp: true }],
+        ['1004', { tier: 'recommended', slot: 'arc1-ch5-ch6' }], // Sana Futaba (2017-10-23, gated Ch. 5 Ep. 5)
+        ['1005', { tier: 'recommended', slot: 'arc1-ch4-ch5' }], // Felicia Mitsuki (2017-09-04, gated Ch. 4 Ep. 2)
+        ['1009', { tier: 'optional', slot: 'arc1-ch2-ch3' }], // Rena Minami (2017-08-22)
+        ['1010', { tier: 'optional', slot: 'arc1-ch2-ch3' }], // Momoko Togame (2017-08-22)
+        ['1011', { tier: 'optional', slot: 'arc1-ch2-ch3' }], // Kaede Akino (2017-08-22)
+        ['1013', { tier: 'optional', slot: 'arc1-ch4-ch5' }], // Asuka Tatsuki (2017-08-22, gated Ch. 4 Ep. 2)
+        ['3001', { tier: 'skippable', slot: 'arc1-ch2-ch3' }], // Kanoko Yayoi (2017-08-22, comedy/fashion)
+        ['3002', { tier: 'skippable', slot: 'arc1-ch2-ch3' }], // Natsuki Utsuho (2017-08-22)
+        ['3007', { tier: 'optional', slot: 'arc1-ch5-ch6', note: 'Prelude to Whereabouts of the Feather.' }], // Shizuku Hozumi (2017-08-22, gated Ch. 5 Ep. 5)
+        ['3009', { tier: 'skippable', slot: 'arc1-ch5-ch6' }], // Manaka Kurumi (2017-08-22, gated Ch. 5 Ep. 5)
+        ['3025', { tier: 'optional', slot: 'arc1-ch4-ch5', note: 'Precedes A Diary to Write With You.' }], // Ren Isuzu (2017-09-15)
+        ['3026', { tier: 'optional', slot: 'arc1-ch4-ch5', note: 'Azalea trio backstory.' }], // Konoha Shizumi (2017-10-10)
+        ['3030', { tier: 'skippable', slot: 'arc1-ch2-ch3' }], // Konomi Haruna (2017-08-22)
+        ['3031', { tier: 'skippable', slot: 'arc1-pre-ch1' }], // Rika Ayano (2017-08-22, personal story, unrelated to main plot)
+        ['1012', { tier: 'optional', slot: 'arc1-ch5-ch6', note: 'Precedes Magical Halloween Theater.' }], // Karin Misono (2017-10-30)
+        ['2500', { tier: 'optional', slot: 'arc1-ch5-ch6' }], // Holy Mami (2017-12-15)
+        ['1008', { tier: 'recommended', slot: 'arc1-ch6-ch7', note: 'Alina Gray backstory.' }], // Alina Gray (2018-03-02)
+        ['1017', { tier: 'recommended', slot: 'arc1-ch6-ch7', note: 'Mitama backstory.' }], // Mitama Yakumo (2018-04-13)
+        ['1103', { tier: 'skippable', slot: 'arc1-ch7-ch8', note: 'Mostly recaps main story events.' }], // Uwasa Tsuruno (2018-06-01)
+        ['1006', { tier: 'recommended', slot: 'arc1-ch7-ch8' }], // Mifuyu Azusa (2018-06-08)
+        ['1016', { tier: 'optional', slot: 'arc1-ch8-ch9' }], // Kanagi Izumi (2018-06-25)
+        ['2101', { tier: 'recommended', slot: 'arc1-ch8-ch9', note: 'Magia Record core lore (Ep. 2-3).' }], // Ultimate Madoka (2018-08-21)
+        ['2007', { tier: 'optional', slot: 'arc1-ch9-ch10' }], // Nagisa Momoe (2018-10-29)
+        ['1108', { tier: 'optional', slot: 'arc1-ch9-ch10', note: 'Precedes Alina Is Coming to Town.' }], // Holy Alina (2018-12-11)
+        ['1007', { tier: 'recommended', slot: 'arc1-ch9-ch10' }], // Touka Satomi (2019-03-05)
+        ['1014', { tier: 'recommended', slot: 'arc1-intermission' }], // Nemu Hiiragi (2019-03-15)
+        ['3043', { tier: 'optional', slot: 'arc1-intermission' }], // Eternal Sakura (2019-03-25)
+        ['1015', { tier: 'skippable', slot: 'arc1-intermission' }], // Ui Tamaki (2019-04-26)
+        ['3018', { tier: 'optional', slot: 'arc1-intermission', note: 'Prerequisite for Scattered Flowers Melancholy Chapter and Farewell Storage.' }], // Hanna Sarasa (2019-05-24)
+
+        // Arc 2 (all mapped to verified JP release dates)
+        ['3021', { tier: 'optional', slot: 'arc2-ch1-ch2' }], // Sakuya Suzuka (2020-01-27)
+        ['3058', { tier: 'optional', slot: 'arc2-ch1-ch2' }], // Ryoko Natsu (2020-01-27)
+        ['1039', { tier: 'optional', slot: 'arc2-ch2-ch3' }], // Sudachi Sawa (2020-07-06)
+        ['3047', { tier: 'optional', slot: 'arc2-ch2-ch3' }], // Chika Aoba (2020-07-06)
+        ['1042', { tier: 'optional', slot: 'arc2-ch2-ch3', note: 'Touka, Nemu, and Ui look into Lil Kyubey.' }], // Lil Kyubey (2020-08-21)
+        ['1025', { tier: 'recommended', slot: 'arc2-ch3-ch4' }], // Shizuka Tokime (2020-09-18)
+        ['1102', { tier: 'optional', slot: 'arc2-ch3-ch4', note: 'Flashback to Yachiyo, Mifuyu, and Kanae.' }], // Yachiyo & Mifuyu (Origin) (2020-10-12)
+        ['1104', { tier: 'skippable', slot: 'arc2-ch4-ch5', note: 'Sana writes a picture book with Ui and Nemu.' }], // Uwasa Sana (2021-02-12)
+        ['1037', { tier: 'recommended', slot: 'arc2-ch5-ch6' }], // Nayuta Satomi (2021-06-11)
+        ['1031', { tier: 'recommended', slot: 'arc2-ch7-ch8' }], // San Kagura (2021-11-12)
+        ['1032', { tier: 'recommended', slot: 'arc2-ch8-ch9' }], // Miyuri Yukari (2021-11-19)
+        ['1034', { tier: 'recommended', slot: 'arc2-ch8-ch9' }], // Asahi Miura (2022-01-28)
+        ['1028', { tier: 'recommended', slot: 'arc2-ch9-ch10' }], // Himena Aika (2022-05-23)
+        ['1216', { tier: 'recommended', slot: 'arc2-intermission' }], // Kanagi Izumi (Eternal Darkness) (2022-10-03)
+        ['1217', { tier: 'recommended', slot: 'arc2-intermission' }], // Mitama Yakumo (Eternal Darkness) (2022-10-24)
+        ['1133', { tier: 'recommended', slot: 'arc2-intermission' }] // Rabi Himuro (Kimochi) (2022-11-14)
+    ]);
 
     for (const [cid, gates] of gatedByChara.entries()) {
         if (!storyCharaIds.has(cid)) continue;
+        const ov = MGS_OVERRIDES.get(cid);
+        // Non-multiEp overrides are added once in their verified JP release slot below
+        if (ov && !ov.multiEp) continue;
         const name = charaNameById.get(cid) || `Chara ${cid}`;
         const raz = findRazRating(name);
-        const tier = raz ? razRatingToTier(raz.rating) : 'mgs';
+        const tier = ov?.tier || (raz ? razRatingToTier(raz.rating) : 'mgs');
 
         // Group consecutive episodes that share the same reqChapterId
         const byReqCh = new Map();
@@ -981,24 +1040,17 @@ function main() {
         }
     }
 
-    // Add key un-gated "Very important" MGS from Story Videos (verified against assets/charaList.json)
+    // Add single-slot override MGS + Iroha Ep. 1 (verified JP release dates & main-story relevance)
     const KEY_UNGATED_MGS = [
-        { cid: '1001', slot: 'arc1-pre-ch1', epLabel: 'Ep. 1', tier: 'recommended', note: 'Ep. 2 unlocks after Chapter 4; Ep. 3 after Chapter 5.' },
-        { cid: '3001', slot: 'arc1-pre-ch1', tier: 'recommended' }, // Kanoko Yayoi
-        { cid: '3007', slot: 'arc1-pre-ch1', tier: 'recommended', note: 'Prelude to Whereabouts of the Feather.' }, // Shizuku Hozumi
-        { cid: '3031', slot: 'arc1-pre-ch1', tier: 'recommended' }, // Rika Ayano
-        { cid: '3025', slot: 'arc1-ch4-ch5', tier: 'recommended', note: 'Precedes A Diary to Write With You.' }, // Ren Isuzu
-        { cid: '3026', slot: 'arc1-ch4-ch5', tier: 'recommended', note: 'Azalea trio backstory.' }, // Konoha Shizumi
-        { cid: '1012', slot: 'arc1-ch5-ch6', tier: 'recommended', note: 'Precedes Magical Halloween Theater.' }, // Karin Misono
-        { cid: '1008', slot: 'arc1-ch6-ch7', tier: 'recommended', note: 'Alina Gray backstory.' }, // Alina Gray
-        { cid: '1017', slot: 'arc1-ch6-ch7', tier: 'recommended', note: 'Mitama backstory.' }, // Mitama Yakumo
-        { cid: '2101', slot: 'arc1-ch8-ch9', tier: 'recommended', note: 'Magia Record core lore (Ep. 2-3).' }, // Ultimate Madoka
-        { cid: '1108', slot: 'arc1-ch9-ch10', tier: 'recommended', note: 'Precedes Alina Is Coming to Town.' }, // Holy Alina
-        { cid: '3018', slot: 'arc1-intermission', tier: 'recommended', note: 'Prerequisite for Scattered Flowers Melancholy Chapter and Farewell Storage.' } // Hanna Sarasa
+        { cid: '1001', slot: 'arc1-pre-ch1', epLabel: 'Ep. 1', tier: 'recommended', note: 'Ep. 2 unlocks after Chapter 4; Ep. 3 after Chapter 5.' }
     ];
+    for (const [cid, ov] of MGS_OVERRIDES.entries()) {
+        if (ov.multiEp || !ov.slot) continue;
+        KEY_UNGATED_MGS.push({ cid, slot: ov.slot, tier: ov.tier, note: ov.note });
+    }
     for (const m of KEY_UNGATED_MGS) {
         if (!storyCharaIds.has(m.cid)) continue;
-        // Skip if already added to this slot via gate
+        // Skip if already added to this slot via gate or Story Map
         const hasInSlot = (slots[m.slot] || []).some(x => x.target?.route === `#/CharaQuest?chara=${m.cid}`);
         if (hasInSlot) continue;
         const name = charaNameById.get(m.cid) || `Chara ${m.cid}`;
@@ -1009,6 +1061,106 @@ function main() {
             note: m.note || undefined,
             target: { route: `#/CharaQuest?chara=${m.cid}` }
         });
+    }
+
+    // Add AI-rated un-gated Magical Girl Stories from scripts/mgs-guide-ratings.json
+    const MGS_RATINGS_PATH = path.join(__dirname, 'mgs-guide-ratings.json');
+    if (fs.existsSync(MGS_RATINGS_PATH)) {
+        const mgsRatings = JSON.parse(fs.readFileSync(MGS_RATINGS_PATH, 'utf8'));
+        const existingMgsIds = new Set();
+        for (const list of Object.values(slots)) {
+            for (const item of list) {
+                const m = item.type === 'mgs' && item.target?.route
+                    ? /chara=(\d+)/.exec(item.target.route)
+                    : null;
+                if (m) existingMgsIds.add(m[1]);
+            }
+        }
+        for (const [cid, info] of Object.entries(mgsRatings)) {
+            if (!storyCharaIds.has(cid) || existingMgsIds.has(cid)) continue;
+            if (!info || !info.tier || !info.slot) continue;
+            const name = charaNameById.get(cid) || `Chara ${cid}`;
+            ensureSlot(info.slot).push({
+                title: `${name} Magical Girl Story`,
+                type: 'mgs',
+                tier: info.tier,
+                note: info.note || undefined,
+                target: { route: `#/CharaQuest?chara=${cid}` }
+            });
+            existingMgsIds.add(cid);
+        }
+    }
+
+    // Apply curated one-line synopses from scripts/story-guide-notes.json
+    const GUIDE_NOTES_PATH = path.join(__dirname, 'story-guide-notes.json');
+    if (fs.existsSync(GUIDE_NOTES_PATH)) {
+        const guideNotes = JSON.parse(fs.readFileSync(GUIDE_NOTES_PATH, 'utf8'));
+        const byTitle = guideNotes.byTitle || {};
+        const byCharaId = guideNotes.byCharaId || {};
+        for (const list of Object.values(slots)) {
+            for (const item of list) {
+                if (byTitle[item.title]) {
+                    item.note = byTitle[item.title];
+                    continue;
+                }
+                if (item.type === 'mgs' && item.target?.route) {
+                    const m = /chara=(\d+)/.exec(item.target.route);
+                    if (!m) continue;
+                    const cid = m[1];
+                    const epMatch = /(Ep\.\s*\d+(?:-\d+)?)/.exec(item.title);
+                    const specificKey = epMatch ? `${cid}:${epMatch[1]}` : cid;
+                    const syn = byCharaId[specificKey] || byCharaId[cid];
+                    if (syn && !item.note) {
+                        item.note = syn;
+                    } else if (syn && /^(Alina Gray backstory\.|Mitama backstory\.|Azalea trio backstory\.|Prelude to Whereabouts of the Feather\.|Mostly recaps main story events\.|Precedes Alina Is Coming to Town\.|Touka, Nemu, and Ui look into Lil Kyubey\.|Flashback to Yachiyo, Mifuyu, and Kanae\.|Sana writes a picture book with Ui and Nemu\.)$/.test(item.note)) {
+                        item.note = syn;
+                    } else if (syn && /^Unlocks after /.test(item.note)) {
+                        item.note = `${syn} (${item.note.replace(/\.$/, '')})`;
+                    }
+                }
+            }
+        }
+    }
+
+    // Sync event/special display titles (and prereq labels) to storyCatalog.json's Archive EN names
+    const eventNameByKey = new Map();
+    for (const e of storyCatalog.event || []) {
+        if (!e.eventName) continue;
+        const cleanName = String(e.eventName).replace(/\u200e/g, '').replace(/\u3000/g, ' ').trim();
+        if (e.isRegular) eventNameByKey.set(`regular:${e.id}`, cleanName);
+        else eventNameByKey.set(`${e.id}`, cleanName);
+    }
+    const specialNameByKey = new Map();
+    for (const s of storyCatalog.special || []) {
+        const raw = s.eventName || s.title || s.name;
+        if (!raw) continue;
+        specialNameByKey.set(`${s.id}`, String(raw).replace(/\u200e/g, '').replace(/\u3000/g, ' ').trim());
+    }
+    function resolveCatalogTitle(target, currentTitle) {
+        if (!target || !target.tab || target.key == null) return currentTitle;
+        const k = String(target.key);
+        let catName = null;
+        if (target.tab === 'event') catName = eventNameByKey.get(k) || null;
+        else if (target.tab === 'special') catName = specialNameByKey.get(k) || null;
+        if (!catName) return currentTitle;
+        // Preserve "Part N" suffix when multiple entries share the same Archive eventName (e.g. Alina's Atelier)
+        const partMatch = /\b(Part\s+\d+)\s*$/i.exec(currentTitle || '');
+        if (partMatch && !new RegExp(`\\b${partMatch[1].replace(/\s+/, '\\s+')}\\b`, 'i').test(catName)) {
+            return `${catName} ${partMatch[1]}`;
+        }
+        return catName;
+    }
+    for (const list of Object.values(slots)) {
+        for (const item of list) {
+            item.title = resolveCatalogTitle(item.target, item.title);
+            if (Array.isArray(item.prereqs)) {
+                for (const p of item.prereqs) {
+                    if (p.target && (p.target.tab === 'event' || p.target.tab === 'special')) {
+                        p.label = resolveCatalogTitle(p.target, p.label);
+                    }
+                }
+            }
+        }
     }
 
     // Sort items within each slot by tier order, then release date / original order
