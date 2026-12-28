@@ -1,0 +1,442 @@
+/* MemoriaSetEquip.css — ported from official NA EN MagiRecoStatic/magica/css/memoria/MemoriaSetEquip.css */
+
+#MemoriaSetEquip,
+#MemoriaSetEquip * {
+  box-sizing: border-box;
+}
+
+#MemoriaSetEquip {
+  width: 1024px;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  font-weight: 600;
+  color: #5b5b5b;
+  overflow: hidden;
+}
+
+#MemoriaSetEquip p {
+  margin: 0;
+  padding: 0;
+}
+
+#MemoriaSetEquip .ts_pink {
+  color: #ffffff;
+  text-shadow: -1px -1px 2px #ff5e7c, 1px -1px 2px #ff5e7c, -1px 1px 2px #ff5e7c, 1px 1px 2px #ff5e7c;
+}
+#MemoriaSetEquip .ts_gold {
+  color: #ffffff;
+  text-shadow: -1px -1px 2px #8a6429, 1px -1px 2px #8a6429, -1px 1px 2px #8a6429, 1px 1px 2px #8a6429;
+}
+
+#MemoriaSetEquip .memoriaWrap .memoria,
+#MemoriaSetEquip .memoriaWrap > div {
+  width: 88px;
+  height: 88px;
+  margin-right: 8px;
+  background: url("../../resource/image_web/common/memoria/bg_memoria_none.png") left top no-repeat;
+  background-size: 88px 88px;
+  position: relative;
+}
+#MemoriaSetEquip .memoriaWrap .memoria .memoriaImg,
+#MemoriaSetEquip .memoriaWrap > div .memoriaImg {
+  width: 88px;
+  height: 88px;
+  display: block;
+}
+#MemoriaSetEquip .memoriaWrap .memoria .lv,
+#MemoriaSetEquip .memoriaWrap > div .lv {
+  position: absolute;
+  bottom: -2px;
+  left: 4px;
+  color: #ffffff;
+  font-size: 16px;
+  text-align: left;
+  text-shadow: -1px -1px 2px #61554e, 1px -1px 2px #61554e, -1px 1px 2px #61554e, 1px 1px 2px #61554e, 0 0 4px #61554e;
+  z-index: 10;
+}
+
+#MemoriaSetEquip.typeSet #equipDetailWrap #mainBtn {
+  background: url("../../resource/image_web/page/memoria/equip/btn_set_cancel.png") left top no-repeat;
+}
+#MemoriaSetEquip.typeSet #equipDetailWrap .nameWrap {
+  display: none;
+}
+#MemoriaSetEquip.typeSet #equipDetailWrap .setCaution {
+  display: block;
+}
+#MemoriaSetEquip.typeSet #setListWrap .setWrap .memoriaSetEquipBtn {
+  display: none;
+}
+#MemoriaSetEquip.typeSet #setListWrap .setWrap .memoriaSetBtn {
+  display: block;
+}
+
+#MemoriaSetEquip .equipMemoriaStatus {
+  width: 118px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+#MemoriaSetEquip .equipMemoriaStatus .dtElm,
+#MemoriaSetEquip .equipMemoriaStatus .ddElm {
+  height: 20px;
+  margin-bottom: 4px;
+  font-size: 18px;
+  line-height: 20px;
+}
+#MemoriaSetEquip .equipMemoriaStatus .dtElm:nth-child(5),
+#MemoriaSetEquip .equipMemoriaStatus .dtElm:nth-child(6),
+#MemoriaSetEquip .equipMemoriaStatus .ddElm:nth-child(5),
+#MemoriaSetEquip .equipMemoriaStatus .ddElm:nth-child(6) {
+  margin-bottom: 0;
+}
+#MemoriaSetEquip .equipMemoriaStatus .dtElm {
+  width: 52px;
+  background: #b28750;
+  color: #ffffff;
+  font-size: 14px;
+  text-align: center;
+  border-radius: 5px 0 0 5px;
+}
+#MemoriaSetEquip .equipMemoriaStatus .ddElm {
+  min-width: 58px;
+  text-align: left;
+}
+
+#MemoriaSetEquip #equipDetailWrap {
+  width: 812px;
+  height: 148px;
+  background: url("../../resource/image_web/page/memoria/equip/bg_set.png") left top no-repeat;
+  position: absolute;
+  top: 0;
+  left: 106px;
+  overflow: hidden;
+  z-index: 20;
+}
+#MemoriaSetEquip #equipDetailWrap .setCaution {
+  padding-left: 16px;
+  background: linear-gradient(to right, #6c47bf 0%, #ce8ef7 50%, rgba(255, 176, 148, 0) 100%);
+  display: none;
+  color: #ffffff;
+  font-size: 20px;
+  line-height: 34px;
+  text-shadow: -1px -1px 2px #915bda, 1px -1px 2px #915bda, -1px 1px 2px #915bda, 1px 1px 2px #915bda;
+}
+#MemoriaSetEquip #equipDetailWrap .nameWrap {
+  width: 686px;
+  height: 44px;
+  padding: 2px 0 0 55px;
+  background: url("../../resource/image_web/page/memoria/equip/bg_chara_name.png") left top no-repeat;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+#MemoriaSetEquip #equipDetailWrap .nameWrap .attribute {
+  width: 36px;
+  height: 36px;
+  position: absolute;
+  top: 4px;
+  left: 6px;
+}
+#MemoriaSetEquip #equipDetailWrap .nameWrap .attribute > div {
+  width: 36px;
+  height: 36px;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+#MemoriaSetEquip .FIRE.type_f   { background-image: url("../../resource/image_web/common/chara/att_fire_f.png"); }
+#MemoriaSetEquip .WATER.type_f  { background-image: url("../../resource/image_web/common/chara/att_water_f.png"); }
+#MemoriaSetEquip .TIMBER.type_f { background-image: url("../../resource/image_web/common/chara/att_timber_f.png"); }
+#MemoriaSetEquip .LIGHT.type_f  { background-image: url("../../resource/image_web/common/chara/att_light_f.png"); }
+#MemoriaSetEquip .DARK.type_f   { background-image: url("../../resource/image_web/common/chara/att_dark_f.png"); }
+#MemoriaSetEquip .VOID.type_f   { background-image: url("../../resource/image_web/common/chara/att_void_f.png"); }
+
+#MemoriaSetEquip #equipDetailWrap .nameWrap .name {
+  font-size: 20px;
+  line-height: 38px;
+}
+#MemoriaSetEquip #equipDetailWrap .memoriaWrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  position: absolute;
+  top: 47px;
+  left: 40px;
+}
+#MemoriaSetEquip #equipDetailWrap .memoriaWrap > div.canSet {
+  background: url("../../resource/image_web/common/memoria/btn_memoria_equip.png") left top no-repeat;
+  background-size: 88px 88px;
+}
+#MemoriaSetEquip #equipDetailWrap .equipMemoriaStatus {
+  position: absolute;
+  top: 57px;
+  left: 428px;
+}
+#MemoriaSetEquip #equipDetailWrap #mainBtn {
+  width: 174px;
+  height: 64px;
+  background: url("../../resource/image_web/page/memoria/equip/btn_set_current.png") left top no-repeat;
+  position: absolute;
+  right: 46px;
+  bottom: 25px;
+  cursor: pointer;
+}
+
+#MemoriaSetEquip #setListWrap {
+  width: 836px;
+  height: calc(100% - 142px);
+  position: absolute;
+  top: 158px;
+  left: calc(50% - 418px);
+}
+#MemoriaSetEquip #setListWrap h2 {
+  width: 810px;
+  height: 32px;
+  padding-left: 36px;
+  background-image: url("../../resource/image_web/page/memoria/memoria_wrap_header_a.png");
+  background-size: auto auto;
+  overflow: hidden;
+  color: #a47122;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 32px;
+  text-shadow: none;
+}
+#MemoriaSetEquip #setListWrap #scrollOuter {
+  width: 780px;
+  height: calc(100% - 60px);
+  position: absolute;
+  top: 46px;
+  left: 36px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+#MemoriaSetEquip #setListWrap #scrollOuter::-webkit-scrollbar {
+  display: none;
+}
+#MemoriaSetEquip #setListWrap #scrollOuter .scrollInner {
+  width: 764px;
+  height: auto;
+  min-height: 100%;
+  padding-top: 8px;
+  padding-bottom: 24px;
+}
+#MemoriaSetEquip #setListWrap .setWrap {
+  position: relative;
+  margin-bottom: 16px;
+  margin-left: 40px;
+  padding: 39px 0 7px 18px;
+  min-height: 140px;
+}
+#MemoriaSetEquip #setListWrap .setWrap .nameWrap {
+  width: 662px;
+  height: 50px;
+  background: url("../../resource/image_web/page/memoria/equip/bg_set_header.png") left top no-repeat;
+  position: absolute;
+  top: -4px;
+  left: -42px;
+  z-index: 10;
+}
+#MemoriaSetEquip #setListWrap .setWrap .nameWrap .name {
+  padding-left: 68px;
+  font-size: 20px;
+  line-height: 34px;
+}
+#MemoriaSetEquip #setListWrap .setWrap .nameWrap .setNum {
+  position: absolute;
+  top: 24px;
+  left: 12px;
+  font-size: 16px;
+}
+#MemoriaSetEquip #setListWrap .setWrap .nameWrap .nameChangeBtn {
+  width: 102px;
+  height: 22px;
+  background: url("../../resource/image_web/page/memoria/equip/btn_set_rename.png") left top no-repeat;
+  position: absolute;
+  top: 6px;
+  right: 112px;
+  cursor: pointer;
+}
+#MemoriaSetEquip #setListWrap .setWrap .memoriaWrap {
+  display: flex;
+}
+#MemoriaSetEquip #setListWrap .setWrap .memoriaWrap .memoria.cantEquipChara:before {
+  width: 100%;
+  height: 100%;
+  background: url("../../resource/image_web/common/memoria/memoria_unable_chara.png") left top no-repeat;
+  background-size: contain;
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  content: "";
+  z-index: 18;
+}
+#MemoriaSetEquip #setListWrap .setWrap .memoriaSetBtn,
+#MemoriaSetEquip #setListWrap .setWrap .memoriaSetEquipBtn {
+  min-width: 152px;
+  height: 64px;
+  padding: 0 32px;
+  position: absolute;
+  right: 20px;
+  bottom: 19px;
+  isolation: isolate;
+  font-size: 18px;
+  line-height: 60px;
+  text-align: center;
+  cursor: pointer;
+}
+#MemoriaSetEquip #setListWrap .setWrap .memoriaSetBtn {
+  display: none;
+}
+#MemoriaSetEquip #setListWrap .setWrap .btn:before,
+#MemoriaSetEquip #setListWrap .setWrap .btn:after {
+  width: 35px;
+  height: 64px;
+  display: block;
+  position: absolute;
+  top: 0;
+  z-index: -1;
+  content: "";
+}
+#MemoriaSetEquip #setListWrap .setWrap .btn:before { left: 0; }
+#MemoriaSetEquip #setListWrap .setWrap .btn:after { right: 0; }
+#MemoriaSetEquip #setListWrap .setWrap .b_pink {
+  background: url("../../resource/image_web/common/btn/btn_pink_c.png") center top no-repeat;
+  background-size: calc(100% - 64px) 64px;
+  color: #ffffff;
+  text-shadow: -1px -1px 2px #ff5e7c, 1px -1px 2px #ff5e7c, -1px 1px 2px #ff5e7c, 1px 1px 2px #ff5e7c;
+}
+#MemoriaSetEquip #setListWrap .setWrap .b_pink:before { background: url("../../resource/image_web/common/btn/btn_pink_l.png") left top no-repeat; }
+#MemoriaSetEquip #setListWrap .setWrap .b_pink:after  { background: url("../../resource/image_web/common/btn/btn_pink_r.png") left top no-repeat; }
+#MemoriaSetEquip #setListWrap .setWrap .b_purple {
+  background: url("../../resource/image_web/common/btn/btn_purple_c.png") center top no-repeat;
+  background-size: calc(100% - 64px) 64px;
+  color: #ffffff;
+  text-shadow: -1px -1px 2px #915bda, 1px -1px 2px #915bda, -1px 1px 2px #915bda, 1px 1px 2px #915bda;
+}
+#MemoriaSetEquip #setListWrap .setWrap .b_purple:before { background: url("../../resource/image_web/common/btn/btn_purple_l.png") left top no-repeat; }
+#MemoriaSetEquip #setListWrap .setWrap .b_purple:after  { background: url("../../resource/image_web/common/btn/btn_purple_r.png") left top no-repeat; }
+#MemoriaSetEquip #setListWrap .setWrap .equipMemoriaStatus {
+  position: absolute;
+  right: 194px;
+  bottom: 17px;
+}
+
+/* Official SetNameChangeTemp popup (#popupArea .setNameChangePop) */
+#popupArea .setNameChangePop,
+#popupArea .setNameChangePop * {
+  box-sizing: border-box;
+}
+#popupArea .setNameChangePop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 902;
+  pointer-events: none;
+  font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  font-weight: 600;
+  color: #5b5b5b;
+}
+#popupArea .setNameChangePop .popupInner {
+  width: 840px;
+  height: 450px;
+  top: auto;
+  left: auto;
+  position: relative;
+  pointer-events: auto;
+}
+#popupArea .setNameChangePop #popupInfoDetailTitle {
+  margin-bottom: 24px;
+}
+#popupArea .setNameChangePop .popupTextArea {
+  width: 100%;
+  height: 320px;
+  display: block;
+  position: relative;
+  text-align: center;
+}
+#popupArea .setNameChangePop .text {
+  font-size: 22px;
+  margin: 0;
+}
+#popupArea .setNameChangePop .inputWrap {
+  position: relative;
+}
+#popupArea .setNameChangePop .commonInput {
+  width: 480px;
+  height: 58px;
+  margin: 28px auto 36px;
+  padding: 0 20px;
+  font-size: 22px;
+  font-family: inherit;
+  font-weight: 600;
+  color: #5b5b5b;
+  line-height: 54px;
+  border: 2px solid #c9b595;
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1) inset;
+  outline: none;
+  display: block;
+}
+#popupArea .setNameChangePop #defaultNameBtn {
+  width: 126px;
+  height: 34px;
+  padding: 0 10px;
+  background: url("../../resource/image_web/common/btn/btn_s_gold_02_c.png") center top no-repeat;
+  background-size: calc(100% - 14px) 34px;
+  position: absolute;
+  top: 40px;
+  right: 26px;
+  isolation: isolate;
+  color: #a47122;
+  font-size: 14px;
+  line-height: 34px;
+  text-align: center;
+  cursor: pointer;
+}
+#popupArea .setNameChangePop #defaultNameBtn:before,
+#popupArea .setNameChangePop #defaultNameBtn:after {
+  width: 10px;
+  height: 34px;
+  display: block;
+  position: absolute;
+  top: 0;
+  z-index: -1;
+  content: "";
+}
+#popupArea .setNameChangePop #defaultNameBtn:before {
+  background: url("../../resource/image_web/common/btn/btn_s_gold_02_l.png") left top no-repeat;
+  left: 0;
+}
+#popupArea .setNameChangePop #defaultNameBtn:after {
+  background: url("../../resource/image_web/common/btn/btn_s_gold_02_r.png") left top no-repeat;
+  right: 0;
+}
+#popupArea .setNameChangePop .textCount {
+  position: absolute;
+  top: 92px;
+  right: 168px;
+  font-size: 16px;
+  color: #a47122;
+}
+#popupArea .setNameChangePop .commentNotis {
+  margin: 0 0 24px;
+  font-size: 18px;
+  color: #ff3b81;
+}
+#popupArea .setNameChangePop #commentDecide {
+  min-width: 190px;
+  cursor: pointer;
+}

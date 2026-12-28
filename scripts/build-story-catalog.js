@@ -81,6 +81,56 @@ const PILLAR_OF_TOMORROW_STORIES = {
     ],
 };
 
+// Special campaign banners bake their EN title/subtitle into
+// campaign/story/<campaignId>/story_collection_title.png. Campaign IDs are a
+// separate namespace from event IDs (eventStoryMap.json), so don't look these
+// up by eventId. Keep in sync with the copied banner artwork.
+const SPECIAL_CAMPAIGN_INFO = {
+    1005: { title: 'The Kamihama Joy Delivery Service', subtitle: 'Christmas 2017' },
+    1008: { title: 'Please! God of Mizuna!', subtitle: 'New Year\'s 2017' },
+    1011: { title: 'A Valentine\'s Cheer', subtitle: 'Valentine\'s Day 2018' },
+    1017: { title: 'I\'m the Star of This Show!', subtitle: 'Ria Ami Release Celebration' },
+    1019: { title: 'A Peaceful Day', subtitle: '300 Days Since Release (2018)' },
+    1032: { title: 'The Goddess and the Mysterious Record', subtitle: '1st Anniversary (2018)' },
+    1043: { title: 'We Invite You to a Delightful Halloween!', subtitle: 'Halloween 2018' },
+    1046: { title: 'Twin Santa\'s Illusion', subtitle: 'Christmas 2018' },
+    1049: { title: 'Lucky New Year Dreams', subtitle: 'New Year 2019' },
+    1051: { title: 'Don\'t Go Valentine', subtitle: 'Valentine\'s Day 2019' },
+    1061: { title: 'Holiday Nyaprise!', subtitle: 'Golden Week 2019' },
+    1062: { title: 'Ichi Curry and 10 Spices Crisis', subtitle: 'CoCo ICHIBANYA Collaboration (2019)' },
+    1072: { title: 'Ring Around Kamihama', subtitle: '2nd Anniversary (2019)' },
+    1084: { title: 'Will You Smile? Halloween Live Show!', subtitle: 'Halloween 2019' },
+    1091: { title: 'Dyeing a Brush for This Year\'s Resolution!', subtitle: 'New Year\'s 2020' },
+    1107: { title: 'The 14th Day Where I Can\'t Be Honest', subtitle: 'Valentine\'s Day 2020' },
+    1112: { title: 'Warming Valentine', subtitle: 'Valentine\'s 2020' },
+    1126: { title: 'Fun Handmade Hinamatsuri', subtitle: 'Hinamatsuri 2020' },
+    1132: { title: 'Mirrors Interview' },
+    1157: { title: 'The Warmest Day of This Year', subtitle: '3rd Anniversary (2020)' },
+    1168: { title: 'Sentimental Gaze', subtitle: 'Limited Time Missions' },
+    1175: { title: 'Deliver Smiles! Reindeer Santa!', subtitle: 'Christmas 2020' },
+    1184: { title: 'Every Lucky Bag a Dream', subtitle: 'New Year\'s 2021' },
+    1189: { title: 'Kamihama Chocolate Girls', subtitle: 'Valentine\'s Day 2021' },
+    1196: { title: 'Kamihama Kawaii Collection' },
+    1236: { title: 'The Sea is a Link Through Time' },
+    1244: { title: 'The Goddess and the Record She Watches Over', subtitle: '4th Anniversary (2021)' },
+    1251: { title: 'Moon Viewing Pajama Party', subtitle: 'Limited Time Missions' },
+    1264: { title: 'San Kagura Wants to be Honest', subtitle: 'Limited Time Missions' },
+    1266: { title: 'A Merry Christmas in Everyone\'s Hands', subtitle: 'Christmas 2021' },
+    1275: { title: 'The Great Springy Stretchy Mochi Gathering!', subtitle: 'New Year\'s 2022' },
+    1281: { title: 'Wrap Your Feelings Up for Valentine\'s', subtitle: 'Valentine\'s Day 2022' },
+    1319: { title: 'Vibrant Miracle', subtitle: '5th Anniversary (2022)' },
+    1341: { title: 'Don\'t Show Tears to Santa Claus', subtitle: 'Christmas 2022' },
+    1347: { title: 'Feeling the Winds of a New Year', subtitle: 'New Year\'s 2023' },
+    1354: { title: 'Doki Doki! Valentine Days', subtitle: 'Valentine\'s 2023' },
+    1412: { title: 'Blessings to Those Who Resist', subtitle: 'Christmas 2023' },
+    1418: { title: 'Terrible Luck is a Premonition of Melting Snow', subtitle: 'New Year\'s 2024' },
+    1426: { title: 'Conveying a Little "Thank You"', subtitle: 'Valentine\'s Day 2024' },
+    1444: { title: 'Connecting Threads to the Future', subtitle: 'Current Status with Big Sister' },
+    1452: { title: 'Connecting Threads to the Future', subtitle: 'For A Fun Evening' },
+    1460: { title: 'Connecting Threads to the Future', subtitle: 'Storytelling Through Drawings' },
+    1463: { title: 'The Heart Goes On Forever' },
+};
+
 function readJson(filePath, fallback = null) {
     if (!fs.existsSync(filePath)) return fallback;
     const raw = fs.readFileSync(filePath, 'utf8').replace(/^\uFEFF/, '');
@@ -807,9 +857,11 @@ function buildStoryCatalog() {
                 storyIds: String(st.storyIds || ''),
             };
         });
+        const campaignInfo = SPECIAL_CAMPAIGN_INFO[cid];
         special.push({
             campaignId: cid,
-            eventName: enEventById.get(String(cid)) || `Special ${cid}`,
+            eventName: campaignInfo?.title || `Special ${cid}`,
+            subtitle: campaignInfo?.subtitle || '',
             banner: `campaign/story/${cid}/story_collection_title.png`,
             storyList,
         });

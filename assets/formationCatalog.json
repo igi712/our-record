@@ -1,0 +1,789 @@
+[
+  {
+    "id": 111,
+    "name": "Brave Echelon",
+    "description": "Boosts Center",
+    "sheetType": 6,
+    "posArr": [
+      1,
+      3,
+      5,
+      7,
+      9
+    ],
+    "places": {
+      "5": {
+        "skillId": 1,
+        "groupId": 1085,
+        "viewAttributeId": "ALL",
+        "shortDescription": "ATK UP [I] / DEF UP [I]",
+        "legacyIcons": [
+          "attack_up1",
+          "defense_up1"
+        ]
+      }
+    }
+  },
+  {
+    "id": 121,
+    "name": "Bright Phalanx",
+    "description": "Boosts Front Center + Rear",
+    "sheetType": 2,
+    "posArr": [
+      1,
+      2,
+      3,
+      5,
+      8
+    ],
+    "places": {
+      "2": {
+        "skillId": 4,
+        "groupId": 1086,
+        "viewAttributeId": "ALL",
+        "shortDescription": "DEF UP [I]",
+        "legacyIcons": [
+          "defense_up1"
+        ]
+      },
+      "8": {
+        "skillId": 3,
+        "groupId": 1085,
+        "viewAttributeId": "ALL",
+        "shortDescription": "ATK UP [I]",
+        "legacyIcons": [
+          "attack_up1"
+        ]
+      }
+    }
+  },
+  {
+    "id": 131,
+    "name": "Mighty Cross",
+    "description": "Boosts Front Center + Rear",
+    "sheetType": 1,
+    "posArr": [
+      2,
+      4,
+      5,
+      6,
+      8
+    ],
+    "places": {
+      "2": {
+        "skillId": 5,
+        "groupId": 1086,
+        "viewAttributeId": "ALL",
+        "shortDescription": "DEF UP [I] / ATK DOWN [I]",
+        "legacyIcons": [
+          "defense_up1",
+          "attack_down1"
+        ]
+      },
+      "8": {
+        "skillId": 6,
+        "groupId": 1085,
+        "viewAttributeId": "ALL",
+        "shortDescription": "ATK UP [I]",
+        "legacyIcons": [
+          "attack_up1"
+        ]
+      }
+    }
+  },
+  {
+    "id": 141,
+    "name": "Attribute Delta (Flame)",
+    "description": "Boosts Front Center + Rear Top/Bottom (Flame)",
+    "sheetType": 3,
+    "posArr": [
+      2,
+      5,
+      7,
+      8,
+      9
+    ],
+    "places": {
+      "2": {
+        "skillId": 7,
+        "groupId": 1085,
+        "viewAttributeId": "FIRE",
+        "shortDescription": "Flame ATK UP [II]",
+        "legacyIcons": [
+          "attack_up2"
+        ]
+      },
+      "7": {
+        "skillId": 7,
+        "groupId": 1085,
+        "viewAttributeId": "FIRE",
+        "shortDescription": "Flame ATK UP [II]",
+        "legacyIcons": [
+          "attack_up2"
+        ]
+      },
+      "9": {
+        "skillId": 7,
+        "groupId": 1085,
+        "viewAttributeId": "FIRE",
+        "shortDescription": "Flame ATK UP [II]",
+        "legacyIcons": [
+          "attack_up2"
+        ]
+      }
+    }
+  },
+  {
+    "id": 151,
+    "name": "Attribute Delta (Aqua)",
+    "description": "Boosts Front Center + Rear Top/Bottom (Aqua)",
+    "sheetType": 3,
+    "posArr": [
+      2,
+      5,
+      7,
+      8,
+      9
+    ],
+    "places": {
+      "2": {
+        "skillId": 8,
+        "groupId": 1085,
+        "viewAttributeId": "WATER",
+        "shortDescription": "Aqua ATK UP [II]",
+        "legacyIcons": [
+          "attack_up2"
+        ]
+      },
+      "7": {
+        "skillId": 8,
+        "groupId": 1085,
+        "viewAttributeId": "WATER",
+        "shortDescription": "Aqua ATK UP [II]",
+        "legacyIcons": [
+          "attack_up2"
+        ]
+      },
+      "9": {
+        "skillId": 8,
+        "groupId": 1085,
+        "viewAttributeId": "WATER",
+        "shortDescription": "Aqua ATK UP [II]",
+        "legacyIcons": [
+          "attack_up2"
+        ]
+      }
+    }
+  },
+  {
+    "id": 161,
+    "name": "Attribute Delta (Forest)",
+    "description": "Boosts Front Center + Rear Top/Bottom (Forest)",
+    "sheetType": 3,
+    "posArr": [
+      2,
+      5,
+      7,
+      8,
+      9
+    ],
+    "places": {
+      "2": {
+        "skillId": 9,
+        "groupId": 1085,
+        "viewAttributeId": "TIMBER",
+        "shortDescription": "Forest ATK UP [II]",
+        "legacyIcons": [
+          "attack_up2"
+        ]
+      },
+      "7": {
+        "skillId": 9,
+        "groupId": 1085,
+        "viewAttributeId": "TIMBER",
+        "shortDescription": "Forest ATK UP [II]",
+        "legacyIcons": [
+          "attack_up2"
+        ]
+      },
+      "9": {
+        "skillId": 9,
+        "groupId": 1085,
+        "viewAttributeId": "TIMBER",
+        "shortDescription": "Forest ATK UP [II]",
+        "legacyIcons": [
+          "attack_up2"
+        ]
+      }
+    }
+  },
+  {
+    "id": 171,
+    "name": "Attribute Delta (Light)",
+    "description": "Boosts Front Center + Rear Top/Bottom (Light)",
+    "sheetType": 3,
+    "posArr": [
+      2,
+      5,
+      7,
+      8,
+      9
+    ],
+    "places": {
+      "2": {
+        "skillId": 10,
+        "groupId": 1085,
+        "viewAttributeId": "LIGHT",
+        "shortDescription": "Light ATK UP [II]",
+        "legacyIcons": [
+          "attack_up2"
+        ]
+      },
+      "7": {
+        "skillId": 10,
+        "groupId": 1085,
+        "viewAttributeId": "LIGHT",
+        "shortDescription": "Light ATK UP [II]",
+        "legacyIcons": [
+          "attack_up2"
+        ]
+      },
+      "9": {
+        "skillId": 10,
+        "groupId": 1085,
+        "viewAttributeId": "LIGHT",
+        "shortDescription": "Light ATK UP [II]",
+        "legacyIcons": [
+          "attack_up2"
+        ]
+      }
+    }
+  },
+  {
+    "id": 181,
+    "name": "Attribute Delta (Dark)",
+    "description": "Boosts Front Center + Rear Top/Bottom (Dark)",
+    "sheetType": 3,
+    "posArr": [
+      2,
+      5,
+      7,
+      8,
+      9
+    ],
+    "places": {
+      "2": {
+        "skillId": 11,
+        "groupId": 1085,
+        "viewAttributeId": "DARK",
+        "shortDescription": "Dark ATK UP [II]",
+        "legacyIcons": [
+          "attack_up2"
+        ]
+      },
+      "7": {
+        "skillId": 11,
+        "groupId": 1085,
+        "viewAttributeId": "DARK",
+        "shortDescription": "Dark ATK UP [II]",
+        "legacyIcons": [
+          "attack_up2"
+        ]
+      },
+      "9": {
+        "skillId": 11,
+        "groupId": 1085,
+        "viewAttributeId": "DARK",
+        "shortDescription": "Dark ATK UP [II]",
+        "legacyIcons": [
+          "attack_up2"
+        ]
+      }
+    }
+  },
+  {
+    "id": 191,
+    "name": "Union Assault",
+    "description": "Boosts the Magical Girls from Kamihama",
+    "sheetType": 2,
+    "posArr": [
+      1,
+      2,
+      3,
+      5,
+      8
+    ],
+    "places": {
+      "1": {
+        "skillId": 12,
+        "groupId": 1085,
+        "viewAttributeId": "FIRE",
+        "shortDescription": "Flame ATK UP [II]",
+        "legacyIcons": [
+          "attack_up2"
+        ]
+      },
+      "2": {
+        "skillId": 13,
+        "groupId": 1086,
+        "viewAttributeId": "TIMBER",
+        "shortDescription": "Forest DEF UP [II]",
+        "legacyIcons": [
+          "defense_up2"
+        ]
+      },
+      "3": {
+        "skillId": 14,
+        "groupId": 1085,
+        "viewAttributeId": "DARK",
+        "shortDescription": "Dark ATK UP [II]",
+        "legacyIcons": [
+          "attack_up2"
+        ]
+      },
+      "5": {
+        "skillId": 15,
+        "groupId": 1085,
+        "viewAttributeId": "WATER",
+        "shortDescription": "Aqua ATK UP [I] / DEF UP [I]",
+        "legacyIcons": [
+          "attack_up1",
+          "defense_up1"
+        ]
+      },
+      "8": {
+        "skillId": 16,
+        "groupId": 1086,
+        "viewAttributeId": "LIGHT",
+        "shortDescription": "Light DEF UP [II]",
+        "legacyIcons": [
+          "defense_up2"
+        ]
+      }
+    }
+  },
+  {
+    "id": 201,
+    "name": "Tricolor Raid",
+    "description": "Boosts Front Top (Flame) + Center (Aqua) + Front Bottom (Forest)",
+    "sheetType": 6,
+    "posArr": [
+      1,
+      3,
+      5,
+      7,
+      9
+    ],
+    "places": {
+      "1": {
+        "skillId": 17,
+        "groupId": 1085,
+        "viewAttributeId": "TIMBER",
+        "shortDescription": "Forest ATK UP [II]",
+        "legacyIcons": [
+          "attack_up2"
+        ]
+      },
+      "3": {
+        "skillId": 18,
+        "groupId": 1085,
+        "viewAttributeId": "FIRE",
+        "shortDescription": "Flame ATK UP [II]",
+        "legacyIcons": [
+          "attack_up2"
+        ]
+      },
+      "5": {
+        "skillId": 19,
+        "groupId": 1086,
+        "viewAttributeId": "WATER",
+        "shortDescription": "Aqua DEF UP [II] / ATK UP [I]",
+        "legacyIcons": [
+          "defense_up2",
+          "attack_up1"
+        ]
+      }
+    }
+  },
+  {
+    "id": 211,
+    "name": "Duo Resonance",
+    "description": "Boosts Front Center (Aqua) + Center (Flame)",
+    "sheetType": 2,
+    "posArr": [
+      1,
+      2,
+      3,
+      5,
+      8
+    ],
+    "places": {
+      "2": {
+        "skillId": 20,
+        "groupId": 1086,
+        "viewAttributeId": "WATER",
+        "shortDescription": "Aqua DEF UP [III] / Magia Damage UP [I]",
+        "legacyIcons": [
+          "defense_up3"
+        ]
+      },
+      "5": {
+        "skillId": 21,
+        "groupId": 1085,
+        "viewAttributeId": "FIRE",
+        "shortDescription": "Flame ATK UP [I] / Blast Damage UP [I]",
+        "legacyIcons": [
+          "attack_up1"
+        ]
+      }
+    }
+  },
+  {
+    "id": 221,
+    "name": "Brave Cross",
+    "description": "Boosts Center",
+    "sheetType": 1,
+    "posArr": [
+      2,
+      4,
+      5,
+      6,
+      8
+    ],
+    "places": {
+      "5": {
+        "skillId": 22,
+        "groupId": 1086,
+        "viewAttributeId": "ALL",
+        "shortDescription": "DEF UP [III] / Status Ailment Resistance UP [II] / Blast Damage UP [I]",
+        "legacyIcons": [
+          "defense_up3"
+        ]
+      }
+    }
+  },
+  {
+    "id": 231,
+    "name": "Prominence Vanguard",
+    "description": "Boosts Front Center + Rear Top/Bottom (Flame)",
+    "sheetType": 3,
+    "posArr": [
+      2,
+      5,
+      7,
+      8,
+      9
+    ],
+    "places": {
+      "2": {
+        "skillId": 32,
+        "groupId": 1129,
+        "viewAttributeId": "FIRE",
+        "shortDescription": "Flame HP Regen [III] / DEF UP [III]",
+        "legacyIcons": [
+          "defense_up3"
+        ]
+      },
+      "7": {
+        "skillId": 33,
+        "groupId": 1085,
+        "viewAttributeId": "FIRE",
+        "shortDescription": "Flame ATK UP [I] / Blast Damage UP [I]",
+        "legacyIcons": [
+          "attack_up1"
+        ]
+      },
+      "9": {
+        "skillId": 33,
+        "groupId": 1085,
+        "viewAttributeId": "FIRE",
+        "shortDescription": "Flame ATK UP [I] / Blast Damage UP [I]",
+        "legacyIcons": [
+          "attack_up1"
+        ]
+      }
+    }
+  },
+  {
+    "id": 234,
+    "name": "Lucent Vanguard",
+    "description": "Boosts Front Center + Rear Top/Bottom (Light)",
+    "sheetType": 3,
+    "posArr": [
+      2,
+      5,
+      7,
+      8,
+      9
+    ],
+    "places": {
+      "2": {
+        "skillId": 25,
+        "groupId": 1129,
+        "viewAttributeId": "LIGHT",
+        "shortDescription": "Light HP Regen [III] / DEF UP [III]",
+        "legacyIcons": [
+          "defense_up3"
+        ]
+      },
+      "7": {
+        "skillId": 26,
+        "groupId": 1085,
+        "viewAttributeId": "LIGHT",
+        "shortDescription": "Light ATK UP [I] / Blast Damage UP [I]",
+        "legacyIcons": [
+          "attack_up1"
+        ]
+      },
+      "9": {
+        "skillId": 26,
+        "groupId": 1085,
+        "viewAttributeId": "LIGHT",
+        "shortDescription": "Light ATK UP [I] / Blast Damage UP [I]",
+        "legacyIcons": [
+          "attack_up1"
+        ]
+      }
+    }
+  },
+  {
+    "id": 235,
+    "name": "Eclipse Vanguard",
+    "description": "Boosts Front Center + Rear Top/Bottom (Dark)",
+    "sheetType": 3,
+    "posArr": [
+      2,
+      5,
+      7,
+      8,
+      9
+    ],
+    "places": {
+      "2": {
+        "skillId": 23,
+        "groupId": 1129,
+        "viewAttributeId": "DARK",
+        "shortDescription": "Dark HP Regen [III] / DEF UP [III]",
+        "legacyIcons": [
+          "defense_up3"
+        ]
+      },
+      "7": {
+        "skillId": 24,
+        "groupId": 1085,
+        "viewAttributeId": "DARK",
+        "shortDescription": "Dark ATK UP [I] / Blast Damage UP [I]",
+        "legacyIcons": [
+          "attack_up1"
+        ]
+      },
+      "9": {
+        "skillId": 24,
+        "groupId": 1085,
+        "viewAttributeId": "DARK",
+        "shortDescription": "Dark ATK UP [I] / Blast Damage UP [I]",
+        "legacyIcons": [
+          "attack_up1"
+        ]
+      }
+    }
+  },
+  {
+    "id": 241,
+    "name": "Mermaid Duet",
+    "description": "Boosts Front Center + Rear Center (Aqua)",
+    "sheetType": 3,
+    "posArr": [
+      2,
+      5,
+      7,
+      8,
+      9
+    ],
+    "places": {
+      "2": {
+        "skillId": 27,
+        "groupId": 1129,
+        "viewAttributeId": "WATER",
+        "shortDescription": "Aqua HP Regen [III] / Damage Cut [II]",
+        "legacyIcons": []
+      },
+      "8": {
+        "skillId": 28,
+        "groupId": 1202,
+        "viewAttributeId": "WATER",
+        "shortDescription": "Aqua Blast Damage Cut [IV] / HP Regen [III] / Magia Damage UP [III]",
+        "legacyIcons": []
+      }
+    }
+  },
+  {
+    "id": 253,
+    "name": "Grandir Strike",
+    "description": "Boosts Front Top/Bottom + Rear Center (Forest)",
+    "sheetType": 2,
+    "posArr": [
+      1,
+      2,
+      3,
+      5,
+      8
+    ],
+    "places": {
+      "1": {
+        "skillId": 29,
+        "groupId": 1088,
+        "viewAttributeId": "TIMBER",
+        "shortDescription": "Forest Magia Damage UP [II] / ATK UP [I]",
+        "legacyIcons": [
+          "attack_up1"
+        ]
+      },
+      "3": {
+        "skillId": 29,
+        "groupId": 1088,
+        "viewAttributeId": "TIMBER",
+        "shortDescription": "Forest Magia Damage UP [II] / ATK UP [I]",
+        "legacyIcons": [
+          "attack_up1"
+        ]
+      },
+      "8": {
+        "skillId": 29,
+        "groupId": 1088,
+        "viewAttributeId": "TIMBER",
+        "shortDescription": "Forest Magia Damage UP [II] / ATK UP [I]",
+        "legacyIcons": [
+          "attack_up1"
+        ]
+      }
+    }
+  },
+  {
+    "id": 261,
+    "name": "Guardian Force",
+    "description": "Boosts Front Top/Bottom + Rear Top/Bottom",
+    "sheetType": 6,
+    "posArr": [
+      1,
+      3,
+      5,
+      7,
+      9
+    ],
+    "places": {
+      "1": {
+        "skillId": 30,
+        "groupId": 1129,
+        "viewAttributeId": "ALL",
+        "shortDescription": "HP Regen [II] / DEF UP [I]",
+        "legacyIcons": [
+          "defense_up1"
+        ]
+      },
+      "3": {
+        "skillId": 30,
+        "groupId": 1129,
+        "viewAttributeId": "ALL",
+        "shortDescription": "HP Regen [II] / DEF UP [I]",
+        "legacyIcons": [
+          "defense_up1"
+        ]
+      },
+      "7": {
+        "skillId": 30,
+        "groupId": 1129,
+        "viewAttributeId": "ALL",
+        "shortDescription": "HP Regen [II] / DEF UP [I]",
+        "legacyIcons": [
+          "defense_up1"
+        ]
+      },
+      "9": {
+        "skillId": 30,
+        "groupId": 1129,
+        "viewAttributeId": "ALL",
+        "shortDescription": "HP Regen [II] / DEF UP [I]",
+        "legacyIcons": [
+          "defense_up1"
+        ]
+      }
+    }
+  },
+  {
+    "id": 271,
+    "name": "Mighty Echelon",
+    "description": "Boosts Center",
+    "sheetType": 6,
+    "posArr": [
+      1,
+      3,
+      5,
+      7,
+      9
+    ],
+    "places": {
+      "5": {
+        "skillId": 31,
+        "groupId": 1085,
+        "viewAttributeId": "ALL",
+        "shortDescription": "ATK UP [I] / Damage Cut [I]",
+        "legacyIcons": [
+          "attack_up1"
+        ]
+      }
+    }
+  },
+  {
+    "id": 283,
+    "name": "Wald Paradiso",
+    "description": "Boosts All (Forest)",
+    "sheetType": 6,
+    "posArr": [
+      1,
+      3,
+      5,
+      7,
+      9
+    ],
+    "places": {
+      "1": {
+        "skillId": 35,
+        "groupId": 1129,
+        "viewAttributeId": "TIMBER",
+        "shortDescription": "Forest HP Regen [III] / Status Ailment Resistance UP [II]",
+        "legacyIcons": []
+      },
+      "3": {
+        "skillId": 35,
+        "groupId": 1129,
+        "viewAttributeId": "TIMBER",
+        "shortDescription": "Forest HP Regen [III] / Status Ailment Resistance UP [II]",
+        "legacyIcons": []
+      },
+      "5": {
+        "skillId": 34,
+        "groupId": 1085,
+        "viewAttributeId": "TIMBER",
+        "shortDescription": "Forest ATK UP [III] / Magia Damage UP [II]",
+        "legacyIcons": [
+          "attack_up3"
+        ]
+      },
+      "7": {
+        "skillId": 35,
+        "groupId": 1129,
+        "viewAttributeId": "TIMBER",
+        "shortDescription": "Forest HP Regen [III] / Status Ailment Resistance UP [II]",
+        "legacyIcons": []
+      },
+      "9": {
+        "skillId": 35,
+        "groupId": 1129,
+        "viewAttributeId": "TIMBER",
+        "shortDescription": "Forest HP Regen [III] / Status Ailment Resistance UP [II]",
+        "legacyIcons": []
+      }
+    }
+  }
+]

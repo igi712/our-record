@@ -390,7 +390,7 @@ function parseMassParticleData(bytes, view, start, end) {
         crCt: 1, crIv: 1, life: 30, lifR: 0,
         tcdu: 1, tcdv: 1, tcai: 0,
         crPT: 0, crDT: 0, dTyp: 2, uvTp: 0, crMd: -1,
-        bScL: false, bIfL: 0, bTAO: false, bTRU: false, bTRV: false, bTAK: false, bTAR: false,
+        bScL: false, bIfL: false, bORD: false, bTAO: false, bTRU: false, bTRV: false, bTAK: false, bTAR: false,
         bIPR: false, bIUR: false,
         bOPT: false, bFPL: false, bISV: true, bLSC: false, bPLS: false,
         coF: [0, 10, 20, 30],
@@ -436,7 +436,8 @@ function parseMassParticleData(bytes, view, start, end) {
             case 'UVTp': mp.uvTp = u32; break;
             case 'CrMd': mp.crMd = i32; break;
             case 'bScL': mp.bScL = u32 !== 0; break;
-            case 'bIfL': mp.bIfL = u32; break;
+            case 'bIfL': mp.bIfL = u32 !== 0; break;
+            case 'bORD': mp.bORD = u32 !== 0; break;
             case 'bTAO': mp.bTAO = u32 !== 0; break;
             case 'bTRU': mp.bTRU = u32 !== 0; break;
             case 'bTRV': mp.bTRV = u32 !== 0; break;
@@ -989,11 +990,13 @@ export function parseVfxb(arrayBuffer) {
     const units = [];
     const timelines = [];
     const models = [];
+    // Package-level pivot transform & color (SPFXCore::Runtime::Package::DataConstruction @ 0x00f18b30)
+    const pivot = { sx: 1, sy: 1, sz: 1, rx: 0, ry: 0, rz: 0, px: 0, py: 0, pz: 0, cr: 1, cg: 1, cb: 1, ca: 1 };
     // SchT chunks (0..31) explicitly map each 1-based trigger to its timeline index (TlNo),
     // which is NOT guaranteed to match sequential trigMask bit order (SPFXCore::Runtime::Package::LoadVfxbBinary @ 0x00f15ef0).
     const schTMap = new Map();
     let schTIdx = 0;
-    iterChunks(innerBytes, innerView, 0, innerBytes.length, (tag, s, e) => {
+    iterChunks(innerBytes, innerView, 0, innerBytes.length, (tag, s, e, sz) => {
         if (tag === 'Unit') units.push(parseUnit(innerBytes, innerView, s, e));
         else if (tag === 'Tmln') timelines.push(parseTimeline(innerBytes, innerView, s, e));
         else if (tag === 'Mdl') models.push(parseBuiltInModelMesh(innerBytes, innerView, s, e));
@@ -1004,6 +1007,23 @@ export function parseVfxb(arrayBuffer) {
             });
             if (tlNo >= 0) schTMap.set(schTIdx + 1, tlNo);
             schTIdx++;
+        } else if (sz >= 4 && tag.length === 4 && tag.startsWith('Pv')) {
+            const v = readF32(innerView, s);
+            switch (tag) {
+                case 'PvSx': pivot.sx = v; break;
+                case 'PvSy': pivot.sy = v; break;
+                case 'PvSz': pivot.sz = v; break;
+                case 'PvRx': pivot.rx = v; break;
+                case 'PvRy': pivot.ry = v; break;
+                case 'PvRz': pivot.rz = v; break;
+                case 'PvPx': pivot.px = v; break;
+                case 'PvPy': pivot.py = v; break;
+                case 'PvPz': pivot.pz = v; break;
+                case 'PvCr': pivot.cr = v; break;
+                case 'PvCg': pivot.cg = v; break;
+                case 'PvCb': pivot.cb = v; break;
+                case 'PvCa': pivot.ca = v; break;
+            }
         }
     });
 
@@ -1025,7 +1045,7 @@ export function parseVfxb(arrayBuffer) {
         }
     }
 
-    return { name, life, trigMask, triggerLives, triggerToTimeline, units, timelines, models };
+    return { name, life, trigMask, triggerLives, triggerToTimeline, units, timelines, models, pivot };
 }
 
 // --- .mobile.vfxt Texture Decoder (DDS L8/BGRA32 + KTX RGBA8_ETC2_EAC) ---

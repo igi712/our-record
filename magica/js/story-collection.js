@@ -47,14 +47,9 @@ function captureStoryCollectionUiState() {
     for (const tabKey of renderedTabs) {
         const tabEl = root.querySelector(`#${tabKey}`);
         if (!tabEl) continue;
-        const openKeys = [];
-        tabEl.querySelectorAll('.chapterTitleWrap[data-chapter]').forEach((hdr) => {
-            const key = hdr.dataset.chapter;
-            if (!key) return;
-            const sec = tabEl.getElementsByClassName(`chapterId${key}`)[0];
-            if (sec?.classList.contains('on')) openKeys.push(key);
-        });
-        openChaptersByTab[tabKey] = openKeys;
+        openChaptersByTab[tabKey] = storySearchTouchedTabs.has(tabKey)
+            ? storySearchTouchedTabs.get(tabKey)
+            : captureTabOpenChapterKeys(tabEl);
         const wrap = root.querySelector(`#${tabKey}HiddenWrap`);
         if (wrap) scrollTopByTab[tabKey] = wrap.scrollTop;
     }
@@ -113,6 +108,13 @@ let storyCollectionToken = 0;
 let activeTab = 'main';
 let continuousPlay = false;
 let renderedTabs = new Set();
+let storySearchTouchedTabs = new Map();
+
+// Search UX: wait for a typing pause before filtering/expanding, and only auto-expand
+// when the query is specific enough (not a 1-char prefix and not dozens of matches).
+const STORY_SEARCH_DEBOUNCE_MS = 250;
+const STORY_SEARCH_MIN_AUTO_EXPAND_CHARS = 2;
+const STORY_SEARCH_MAX_AUTO_EXPAND_CHAPTERS = 6;
 
 async function loadStoryCatalog() {
     if (catalogCache) return catalogCache;
@@ -497,6 +499,7 @@ function createBannerPillsWrap(item, chapterKey, startBtnClass, tabKey) {
 
     const titleWrap = createEl('div', 'chapterTitleWrap commonFrame4 se_tabs');
     titleWrap.dataset.chapter = chapterKey;
+    titleWrap.dataset.search = [item.eventName, item.subtitle].filter(Boolean).join(' ');
     const titleDiv = createEl('div', 'chapterTitle');
     titleDiv.appendChild(createBannerImage(item.banner, item.eventName));
     titleWrap.appendChild(titleDiv);
@@ -541,6 +544,7 @@ function createBranchOrWitchWrap(item, chapterKey) {
 
     const titleWrap = createEl('div', 'chapterTitleWrap commonFrame4 se_tabs');
     titleWrap.dataset.chapter = chapterKey;
+    titleWrap.dataset.search = [item.eventName, item.subtitle].filter(Boolean).join(' ');
     const titleDiv = createEl('div', 'chapterTitle');
     titleDiv.appendChild(createBannerImage(item.banner, item.eventName));
     titleWrap.appendChild(titleDiv);
@@ -551,6 +555,7 @@ function createBranchOrWitchWrap(item, chapterKey) {
 
     (item.storyList || []).forEach((st, idx) => {
         const row = createEl('div', 'commonFrame3 storyWrap');
+        row.dataset.search = [st.storyTitle, st.pointTitle].filter(Boolean).join(' ');
 
         const charaBox = createEl('div', 'branchStoryChara');
         const label = isWitch ? (st.storyTitle || '') : (st.pointTitle || '');
@@ -669,6 +674,151 @@ function renderTabContent(tabKey, catalog) {
     container.appendChild(frag);
 }
 
+// --- Story search ---
+
+function captureTabOpenChapterKeys(tabEl) {
+    const keys = [];
+    tabEl.querySelectorAll('.chapterTitleWrap[data-chapter]').forEach((hdr) => {
+        const key = hdr.dataset.chapter;
+        if (!key) return;
+        const sec = tabEl.getElementsByClassName(`chapterId${key}`)[0];
+        if (sec?.classList.contains('on')) keys.push(key);
+    });
+    return keys;
+}
+
+function applyTabChapterOpenState(root, tabKey, openKeys) {
+    const tabEl = root.querySelector(`#${tabKey}`);
+    if (!tabEl) return;
+    const openSet = new Set(openKeys || []);
+    tabEl.querySelectorAll('.chapterTitleWrap[data-chapter]').forEach((hdr) => {
+        const key = hdr.dataset.chapter;
+        if (!key) return;
+        const isOpen = openSet.has(key);
+        const sec = tabEl.getElementsByClassName(`chapterId${key}`)[0];
+        const arrow = tabEl.getElementsByClassName(`chapterIdPan${key}`)[0];
+        const gallery = tabEl.getElementsByClassName(`chapterGallery${key}`)[0];
+        sec?.classList.toggle('on', isOpen);
+        arrow?.classList.toggle('on', isOpen);
+        gallery?.classList.toggle('on', isOpen);
+    });
+}
+
+function getChapterSearchText(wrap) {
+    const titleWrap = wrap.querySelector('.chapterTitleWrap');
+    if (!titleWrap) return (wrap.dataset.search || '').toLowerCase();
+    return `${titleWrap.dataset.search || ''} ${titleWrap.textContent || ''}`.toLowerCase();
+}
+
+function getSectionItemSearchText(item) {
+    const parts = [item.dataset.search || ''];
+    if (item.classList.contains('sectionWrap')) {
+        parts.push(item.querySelector('.sectionTitle')?.textContent || '');
+        parts.push(item.querySelector('.sectionNumber')?.textContent || '');
+    } else if (item.classList.contains('storyWrap')) {
+        parts.push(item.querySelector('.branchStoryTitle')?.textContent || '');
+        parts.push(item.querySelector('.charaTxt')?.textContent || '');
+    } else if (item.classList.contains('btnWrap')) {
+        parts.push(item.querySelector('.mb_white')?.textContent || '');
+    } else {
+        parts.push(item.textContent || '');
+    }
+    return parts.join(' ').toLowerCase();
+}
+
+// 1-2 char ASCII tokens must start a word so short names like "Ui" don't match
+// "cuisine" / "swimsuit" / "Yui"; longer tokens and JP text keep substring matching.
+function textMatchesSearchToken(text, token) {
+    if (!token) return true;
+    if (token.length >= 3 || /[^\x00-\x7f]/.test(token)) return text.includes(token);
+    let idx = text.indexOf(token);
+    while (idx !== -1) {
+        const prev = idx > 0 ? text[idx - 1] : '';
+        if (!prev || !/[a-z0-9]/.test(prev)) return true;
+        idx = text.indexOf(token, idx + 1);
+    }
+    return false;
+}
+
+function clearStorySearchFilter(root = document.getElementById('StoryCollection')) {
+    if (!root) return;
+    root.querySelectorAll('#listWrap .search-hidden').forEach((el) => el.classList.remove('search-hidden'));
+    root.querySelectorAll('#listWrap .storySearchEmpty').forEach((el) => el.remove());
+    for (const [tabKey, openKeys] of storySearchTouchedTabs) {
+        applyTabChapterOpenState(root, tabKey, openKeys);
+    }
+    storySearchTouchedTabs.clear();
+}
+
+function applyStorySearchFilter() {
+    const root = document.getElementById('StoryCollection');
+    if (!root) return;
+    const input = root.querySelector('#storySearchInput');
+    const tokens = (input?.value || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
+    if (tokens.length === 0) {
+        clearStorySearchFilter(root);
+        return;
+    }
+
+    const tabEl = root.querySelector(`#${activeTab}`);
+    if (!tabEl) return;
+    if (!storySearchTouchedTabs.has(activeTab)) {
+        storySearchTouchedTabs.set(activeTab, captureTabOpenChapterKeys(tabEl));
+    }
+    // Re-derive open chapters from the pre-search snapshot for every query so earlier
+    // keystrokes' expansions don't stick around.
+    applyTabChapterOpenState(root, activeTab, storySearchTouchedTabs.get(activeTab));
+    tabEl.querySelectorAll('.search-hidden').forEach((el) => el.classList.remove('search-hidden'));
+    tabEl.querySelectorAll('.storySearchEmpty').forEach((el) => el.remove());
+
+    const scrollInner = tabEl.querySelector('.scrollInner');
+    if (!scrollInner) return;
+    const wraps = [...scrollInner.children].filter((el) => el.classList.contains('wrap'));
+    const visibleWraps = [];
+    let visibleCount = 0;
+
+    for (const wrap of wraps) {
+        const chapterText = getChapterSearchText(wrap);
+        const chapterMatches = tokens.every((t) => textMatchesSearchToken(chapterText, t));
+        const sectionList = wrap.querySelector('.sectionListWrap');
+        const items = sectionList
+            ? [...sectionList.querySelectorAll('.sectionWrap, .storyWrap, .eventMultiStory > .btnWrap')]
+            : [];
+        let anyItemMatches = false;
+
+        for (const item of items) {
+            const itemText = getSectionItemSearchText(item);
+            const itemMatches = chapterMatches || tokens.every((t) => textMatchesSearchToken(itemText, t));
+            item.classList.toggle('search-hidden', !itemMatches);
+            if (itemMatches) anyItemMatches = true;
+        }
+
+        const showWrap = chapterMatches || anyItemMatches;
+        wrap.classList.toggle('search-hidden', !showWrap);
+        if (!showWrap) continue;
+        visibleCount += 1;
+        visibleWraps.push(wrap);
+    }
+
+    const queryChars = tokens.join('').length;
+    const shouldAutoExpand =
+        queryChars >= STORY_SEARCH_MIN_AUTO_EXPAND_CHARS &&
+        visibleCount <= STORY_SEARCH_MAX_AUTO_EXPAND_CHAPTERS;
+    if (shouldAutoExpand) {
+        for (const wrap of visibleWraps) {
+            const sectionList = wrap.querySelector('.sectionListWrap');
+            if (!sectionList) continue;
+            sectionList.classList.add('on');
+            wrap.querySelector('.panArrow')?.classList.add('on');
+            wrap.querySelector('.popupGalleryBtn')?.classList.add('on');
+        }
+    }
+
+    if (visibleCount === 0) {
+        scrollInner.appendChild(createEl('p', 'storyCautionText ts_white storySearchEmpty', 'No stories found.'));
+    }
+}
+
 // --- Drag-to-scroll helper ---
 
 function attachDragScroll(scrollEl, signal) {
@@ -718,6 +868,10 @@ function setupStoryCollectionView(catalog, { restoreUiState = false } = {}) {
     const root = document.getElementById('StoryCollection');
     if (!root) return null;
 
+    const searchInput = root.querySelector('#storySearchInput');
+    if (searchInput) searchInput.value = '';
+    clearStorySearchFilter(root);
+
     try {
         continuousPlay = localStorage.getItem(STORAGE_CONTINUOUS_KEY) === '1';
     } catch {
@@ -727,7 +881,7 @@ function setupStoryCollectionView(catalog, { restoreUiState = false } = {}) {
     const contBtn = root.querySelector('#continuousPlayBtn');
     const midBtn = root.querySelector('#middlePlayBtn');
     const listWrap = root.querySelector('#listWrap');
-    const listTitle = root.querySelector('#listTitle');
+    const listTitleText = root.querySelector('#listTitle .headerTitle');
     const tabBtns = root.querySelectorAll('#tabBtn .btn');
 
     contBtn?.classList.toggle('on', continuousPlay);
@@ -759,9 +913,10 @@ function setupStoryCollectionView(catalog, { restoreUiState = false } = {}) {
             if (lbl) activeTabLabel = lbl;
         }
     });
-    if (listTitle) listTitle.textContent = activeTabLabel;
+    if (listTitleText) listTitleText.textContent = activeTabLabel;
 
     renderTabContent(activeTab, catalog);
+    applyStorySearchFilter();
 
     let deepLinkChapterKey = null;
     if (queryOpen) {
@@ -814,6 +969,38 @@ function setupStoryCollectionView(catalog, { restoreUiState = false } = {}) {
     };
     window.addEventListener('pointerup', clearTouch, { signal });
     window.addEventListener('pointercancel', clearTouch, { signal });
+
+    // Story search: debounce while typing so chapters don't flash open on every keystroke
+    let storySearchTimer = 0;
+    const runStorySearch = () => {
+        if (storySearchTimer) {
+            clearTimeout(storySearchTimer);
+            storySearchTimer = 0;
+        }
+        applyStorySearchFilter();
+        const hiddenWrap = root.querySelector(`#${activeTab}HiddenWrap`);
+        if (hiddenWrap) hiddenWrap.scrollTop = 0;
+    };
+    searchInput?.addEventListener('input', () => {
+        if (!searchInput.value.trim()) {
+            runStorySearch();
+            return;
+        }
+        if (storySearchTimer) clearTimeout(storySearchTimer);
+        storySearchTimer = setTimeout(() => {
+            storySearchTimer = 0;
+            runStorySearch();
+        }, STORY_SEARCH_DEBOUNCE_MS);
+    }, { signal });
+    searchInput?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.isComposing) {
+            e.preventDefault();
+            runStorySearch();
+        }
+    }, { signal });
+    signal.addEventListener('abort', () => {
+        if (storySearchTimer) clearTimeout(storySearchTimer);
+    }, { once: true });
 
     // Top-right buttons
     contBtn?.addEventListener('click', (e) => {
@@ -872,13 +1059,12 @@ function setupStoryCollectionView(catalog, { restoreUiState = false } = {}) {
             listWrap.classList.add(nextWrap);
         }
         const label = btn.querySelector('span')?.textContent?.trim();
-        if (listTitle && label) listTitle.textContent = label;
+        if (listTitleText && label) listTitleText.textContent = label;
 
         activeTab = nextWrap;
         renderTabContent(activeTab, catalog);
+        runStorySearch();
 
-        const hiddenWrap = root.querySelector(`#${activeTab}HiddenWrap`);
-        if (hiddenWrap) hiddenWrap.scrollTop = 0;
         captureStoryCollectionUiState();
     }, { signal });
 

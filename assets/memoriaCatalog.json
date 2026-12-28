@@ -1256,6 +1256,9 @@
       "shortDescription": "Heal [X]",
       "intervalTurn": 7
     },
+    "charaIds": [
+      1001
+    ],
     "charaNames": [
       "Iroha Tamaki"
     ],
@@ -1278,6 +1281,9 @@
       "shortDescription": "Blast Damage UP [X] (Self/1 Turn)",
       "intervalTurn": 7
     },
+    "charaIds": [
+      1002
+    ],
     "charaNames": [
       "Yachiyo Nanami"
     ],
@@ -1300,6 +1306,9 @@
       "shortDescription": "Magia Damage UP [X] (Self/1 Turn)",
       "intervalTurn": 7
     },
+    "charaIds": [
+      1003
+    ],
     "charaNames": [
       "Tsuruno Yui"
     ],
@@ -1322,6 +1331,9 @@
       "shortDescription": "MP Gain UP [X] (Self/1 Turn)",
       "intervalTurn": 7
     },
+    "charaIds": [
+      1009
+    ],
     "charaNames": [
       "Rena Minami"
     ],
@@ -1344,6 +1356,9 @@
       "shortDescription": "Draw Charge Disks",
       "intervalTurn": 13
     },
+    "charaIds": [
+      1010
+    ],
     "charaNames": [
       "Momoko Togame"
     ],
@@ -1366,6 +1381,9 @@
       "shortDescription": "Draw Matching Element Disks",
       "intervalTurn": 13
     },
+    "charaIds": [
+      1011
+    ],
     "charaNames": [
       "Kaede Akino"
     ],
@@ -1388,6 +1406,9 @@
       "shortDescription": "Endure (Self/3 Turns)",
       "intervalTurn": 7
     },
+    "charaIds": [
+      1013
+    ],
     "charaNames": [
       "Asuka Tatsuki"
     ],
@@ -1410,6 +1431,9 @@
       "shortDescription": "Draw Accele Disks",
       "intervalTurn": 13
     },
+    "charaIds": [
+      2001
+    ],
     "charaNames": [
       "Madoka Kaname"
     ],
@@ -1432,6 +1456,9 @@
       "shortDescription": "Skill Surge (Self/3 Turns)",
       "intervalTurn": 13
     },
+    "charaIds": [
+      2003
+    ],
     "charaNames": [
       "Homura Akemi"
     ],
@@ -1454,6 +1481,9 @@
       "shortDescription": "Draw this Magical Girl's Disks",
       "intervalTurn": 13
     },
+    "charaIds": [
+      2005
+    ],
     "charaNames": [
       "Mami Tomoe"
     ],
@@ -1476,6 +1506,9 @@
       "shortDescription": "Charm [X] (All Foes/1 Turn)",
       "intervalTurn": 13
     },
+    "charaIds": [
+      3001
+    ],
     "charaNames": [
       "Kanoko Yayoi"
     ],
@@ -1498,6 +1531,9 @@
       "shortDescription": "Draw this Magical Girl's Disks",
       "intervalTurn": 13
     },
+    "charaIds": [
+      3002
+    ],
     "charaNames": [
       "Natsuki Utsuho"
     ],
@@ -1520,6 +1556,9 @@
       "shortDescription": "Guaranteed Poison (All Foes/1 Turn)",
       "intervalTurn": 7
     },
+    "charaIds": [
+      3003
+    ],
     "charaNames": [
       "Hinano Miyako"
     ],
@@ -1542,6 +1581,9 @@
       "shortDescription": "Endure (Self/3 Turns)",
       "intervalTurn": 13
     },
+    "charaIds": [
+      3004
+    ],
     "charaNames": [
       "Sasara Minagi"
     ],
@@ -1564,6 +1606,9 @@
       "shortDescription": "Draw Blast Disks",
       "intervalTurn": 13
     },
+    "charaIds": [
+      3005
+    ],
     "charaNames": [
       "Nanaka Tokiwa"
     ],
@@ -1586,6 +1631,9 @@
       "shortDescription": "Burn [X] (All Foes/1 Turn)",
       "intervalTurn": 13
     },
+    "charaIds": [
+      3006
+    ],
     "charaNames": [
       "Emiri Kisaki"
     ],
@@ -1608,6 +1656,9 @@
       "shortDescription": "Guaranteed Critical Hit (Self/1 Turn)",
       "intervalTurn": 13
     },
+    "charaIds": [
+      3007
+    ],
     "charaNames": [
       "Shizuku Hozumi"
     ],
@@ -1630,6 +1681,9 @@
       "shortDescription": "Draw Charge Disks",
       "intervalTurn": 13
     },
+    "charaIds": [
+      3008
+    ],
     "charaNames": [
       "Akira Shinobu"
     ],
@@ -1652,6 +1706,9 @@
       "shortDescription": "Magia Damage UP [X] (Self/1 Turn)",
       "intervalTurn": 13
     },
+    "charaIds": [
+      3009
+    ],
     "charaNames": [
       "Manaka Kurumi"
     ],
@@ -1674,6 +1731,9 @@
       "shortDescription": "Draw Accele Disks",
       "intervalTurn": 13
     },
+    "charaIds": [
+      3011
+    ],
     "charaNames": [
       "Kako Natsume"
     ],
@@ -1696,6 +1756,9 @@
       "shortDescription": "Draw Charge Disks",
       "intervalTurn": 13
     },
+    "charaIds": [
+      3012
+    ],
     "charaNames": [
       "Meiyui Chun"
     ],
@@ -1718,6 +1781,9 @@
       "shortDescription": "Draw Blast Disks",
       "intervalTurn": 13
     },
+    "charaIds": [
+      3019
+    ],
     "charaNames": [
       "Ayaka Mariko"
     ],
@@ -1740,6 +1806,9 @@
       "shortDescription": "Guaranteed Critical Hit (Self/1 Turn)",
       "intervalTurn": 13
     },
+    "charaIds": [
+      3029
+    ],
     "charaNames": [
       "Masara Kagami"
     ],
@@ -1762,6 +1831,9 @@
       "shortDescription": "Draw this Magical Girl's Disks",
       "intervalTurn": 13
     },
+    "charaIds": [
+      3030
+    ],
     "charaNames": [
       "Konomi Haruna"
     ],
@@ -1784,6 +1856,9 @@
       "shortDescription": "Draw this Magical Girl's Disks",
       "intervalTurn": 13
     },
+    "charaIds": [
+      3031
+    ],
     "charaNames": [
       "Rika Ayano"
     ],
@@ -1806,6 +1881,9 @@
       "shortDescription": "Draw this Magical Girl's Disks",
       "intervalTurn": 13
     },
+    "charaIds": [
+      4001
+    ],
     "charaNames": [
       "Oriko Mikuni"
     ],
@@ -1828,6 +1906,9 @@
       "shortDescription": "Guaranteed Counter (Self/1 Turn)",
       "intervalTurn": 13
     },
+    "charaIds": [
+      4002
+    ],
     "charaNames": [
       "Kirika Kure"
     ],
@@ -1850,6 +1931,9 @@
       "shortDescription": "Draw Blast Disks",
       "intervalTurn": 13
     },
+    "charaIds": [
+      4003
+    ],
     "charaNames": [
       "Yuma Chitose"
     ],
@@ -1890,6 +1974,9 @@
       "shortDescription": "Negate Counter (Self/3 Turns) / ATK UP [IX] (Self/1 Turn)",
       "intervalTurn": 7
     },
+    "charaIds": [
+      1005
+    ],
     "charaNames": [
       "Felicia Mitsuki"
     ],
@@ -1967,6 +2054,9 @@
       "shortDescription": "Guaranteed Follow Up Attack (Self/1 Turn) / Magia Damage UP [IX]",
       "intervalTurn": 6
     },
+    "charaIds": [
+      3025
+    ],
     "charaNames": [
       "Ren Isuzu"
     ],
@@ -1988,6 +2078,9 @@
       "name": "Covering Adept [II]",
       "shortDescription": "Ally Guard Chance [II]"
     },
+    "charaIds": [
+      3025
+    ],
     "charaNames": [
       "Ren Isuzu"
     ],
@@ -2029,6 +2122,9 @@
       "shortDescription": "Endure (Self/3 Turns)",
       "intervalTurn": 13
     },
+    "charaIds": [
+      2006
+    ],
     "charaNames": [
       "Kyoko Sakura"
     ],
@@ -2088,6 +2184,9 @@
       "shortDescription": "MP Gain UP [X] (Self/1 Turn)",
       "intervalTurn": 7
     },
+    "charaIds": [
+      3026
+    ],
     "charaNames": [
       "Konoha Shizumi"
     ],
@@ -2129,6 +2228,9 @@
       "shortDescription": "Skill Surge (Self/3 Turns)",
       "intervalTurn": 13
     },
+    "charaIds": [
+      3027
+    ],
     "charaNames": [
       "Hazuki Yusa"
     ],
@@ -2169,6 +2271,9 @@
       "shortDescription": "Guaranteed Critical Hit (Self/1 Turn)",
       "intervalTurn": 13
     },
+    "charaIds": [
+      3028
+    ],
     "charaNames": [
       "Ayame Mikuri"
     ],
@@ -2265,6 +2370,9 @@
       "shortDescription": "Guaranteed Ignore Defense (Self/1 Turn)",
       "intervalTurn": 7
     },
+    "charaIds": [
+      3023
+    ],
     "charaNames": [
       "Aimi Eri"
     ],
@@ -2305,6 +2413,9 @@
       "shortDescription": "Guaranteed Guard for Ally (1 Turn)",
       "intervalTurn": 7
     },
+    "charaIds": [
+      1004
+    ],
     "charaNames": [
       "Sana Futaba"
     ],
@@ -2383,6 +2494,9 @@
       "shortDescription": "Negate Evade (Self/3 Turns)",
       "intervalTurn": 4
     },
+    "charaIds": [
+      1012
+    ],
     "charaNames": [
       "Karin Misono"
     ],
@@ -2498,6 +2612,9 @@
       "shortDescription": "Reduce Damage [VIII] (Self/1 Turn)",
       "intervalTurn": 7
     },
+    "charaIds": [
+      3016
+    ],
     "charaNames": [
       "Kokoro Awane"
     ],
@@ -2575,6 +2692,9 @@
       "shortDescription": "Damage Inflicted DOWN [X] (Target/1 Turn)",
       "intervalTurn": 5
     },
+    "charaIds": [
+      4011
+    ],
     "charaNames": [
       "Kazumi"
     ],
@@ -2615,6 +2735,9 @@
       "shortDescription": "DEF DOWN [X] / Status Ailment Resistance DOWN [IX] (Target/1 Turn)",
       "intervalTurn": 5
     },
+    "charaIds": [
+      4012
+    ],
     "charaNames": [
       "Umika Misaki"
     ],
@@ -2656,6 +2779,9 @@
       "shortDescription": "ATK UP [VII] (Self/3 Turns)",
       "intervalTurn": 5
     },
+    "charaIds": [
+      4013
+    ],
     "charaNames": [
       "Kaoru Maki"
     ],
@@ -2769,6 +2895,9 @@
       "shortDescription": "Draw this Magical Girl's Disks",
       "intervalTurn": 4
     },
+    "charaIds": [
+      1018
+    ],
     "charaNames": [
       "Tsukuyo Amane"
     ],
@@ -2791,6 +2920,9 @@
       "shortDescription": "MP Gain UP [X] (Self/1 Turn)",
       "intervalTurn": 7
     },
+    "charaIds": [
+      1019
+    ],
     "charaNames": [
       "Tsukasa Amane"
     ],
@@ -2850,6 +2982,9 @@
       "shortDescription": "Burn [X] (All Foes/1 Turn)",
       "intervalTurn": 6
     },
+    "charaIds": [
+      2500
+    ],
     "charaNames": [
       "Holy Mami"
     ],
@@ -2945,6 +3080,9 @@
       "shortDescription": "Endure / HP Regen [II] (Self/3 Turns)",
       "intervalTurn": 7
     },
+    "charaIds": [
+      2100
+    ],
     "charaNames": [
       "Madoka Kaname"
     ],
@@ -3059,6 +3197,9 @@
       "shortDescription": "Draw this Magical Girl's Disks",
       "intervalTurn": 6
     },
+    "charaIds": [
+      2004
+    ],
     "charaNames": [
       "Sayaka Miki"
     ],
@@ -3155,6 +3296,9 @@
       "shortDescription": "Guaranteed Guard for Ally (1 Turn)",
       "intervalTurn": 7
     },
+    "charaIds": [
+      4021
+    ],
     "charaNames": [
       "Tart"
     ],
@@ -3195,6 +3339,9 @@
       "shortDescription": "Negate Evade / Accele MP UP [IX] (Self/1 Turn)",
       "intervalTurn": 5
     },
+    "charaIds": [
+      4022
+    ],
     "charaNames": [
       "Riz"
     ],
@@ -3253,6 +3400,9 @@
       "name": "Hope and Despair",
       "shortDescription": "MP Gain UP [V] / Magia Damage UP [IX] & Bonus During the Final Battle of \"The Maiden of Hope\"..."
     },
+    "charaIds": [
+      4023
+    ],
     "charaNames": [
       "Melissa"
     ],
@@ -3312,6 +3462,9 @@
       "shortDescription": "Draw this Magical Girl's Disks",
       "intervalTurn": 13
     },
+    "charaIds": [
+      1008
+    ],
     "charaNames": [
       "Alina Gray"
     ],
@@ -3408,6 +3561,9 @@
       "shortDescription": "MP Gain UP [X] (Self/1 Turn)",
       "intervalTurn": 6
     },
+    "charaIds": [
+      3013
+    ],
     "charaNames": [
       "Leila Ibuki"
     ],
@@ -3430,6 +3586,9 @@
       "shortDescription": "Draw Matching Element Disks",
       "intervalTurn": 7
     },
+    "charaIds": [
+      3014
+    ],
     "charaNames": [
       "Seika Kumi"
     ],
@@ -3452,6 +3611,9 @@
       "shortDescription": "Guaranteed Follow Up Attack (Self/1 Turn) / Magia Damage UP [IX]",
       "intervalTurn": 6
     },
+    "charaIds": [
+      3015
+    ],
     "charaNames": [
       "Mito Aino"
     ],
@@ -3567,6 +3729,9 @@
       "shortDescription": "Guaranteed Charm (Target/1 Turn)",
       "intervalTurn": 7
     },
+    "charaIds": [
+      3032
+    ],
     "charaNames": [
       "Mayu Kozue"
     ],
@@ -3625,6 +3790,9 @@
       "name": "Curse Chip Adept [II]",
       "shortDescription": "Earn more Curse Chips (CC) [II] (Affects CC dropped in Quests, no effect when equipped as Support)"
     },
+    "charaIds": [
+      3020
+    ],
     "charaNames": [
       "Himika Mao"
     ],
@@ -3701,6 +3869,9 @@
       "name": "Quick Mana UP",
       "shortDescription": "Start Battle with 15% of Magia Gauge Filled"
     },
+    "charaIds": [
+      1017
+    ],
     "charaNames": [
       "Mitama Yakumo"
     ],
@@ -3759,6 +3930,9 @@
       "name": "Anti-Fascinate",
       "shortDescription": "Negate Charm / Negate Bewitch"
     },
+    "charaIds": [
+      3010
+    ],
     "charaNames": [
       "Ria Ami"
     ],
@@ -3818,6 +3992,9 @@
       "shortDescription": "Guaranteed Critical Hit (Self/1 Turn)",
       "intervalTurn": 5
     },
+    "charaIds": [
+      4031
+    ],
     "charaNames": [
       "Suzune Amano"
     ],
@@ -3840,6 +4017,9 @@
       "shortDescription": "ATK UP [V] / DEF UP [IV] (Self/3 Turns)",
       "intervalTurn": 5
     },
+    "charaIds": [
+      4033
+    ],
     "charaNames": [
       "Arisa Narumi"
     ],
@@ -3861,6 +4041,9 @@
       "name": "Jamming Edge [VI]",
       "shortDescription": "Skill Seal (1 Turn) Chance upon Attack [VI]"
     },
+    "charaIds": [
+      4034
+    ],
     "charaNames": [
       "Chisato Shion"
     ],
@@ -3956,6 +4139,9 @@
       "shortDescription": "Status Ailment Resistance DOWN [III] (All Foes/1 Turn)",
       "intervalTurn": 5
     },
+    "charaIds": [
+      3037
+    ],
     "charaNames": [
       "Mel Anna"
     ],
@@ -3978,6 +4164,9 @@
       "shortDescription": "Remove Debuffs / Remove Status Ailments (Self)",
       "intervalTurn": 2
     },
+    "charaIds": [
+      3049
+    ],
     "charaNames": [
       "Kanae Yukino"
     ],
@@ -4055,6 +4244,9 @@
       "name": "Astral Adept [IV]",
       "shortDescription": "Accele MP UP [IV] / Magia Damage UP [III]"
     },
+    "charaIds": [
+      1103
+    ],
     "charaNames": [
       "Uwasa Tsuruno"
     ],
@@ -4114,6 +4306,9 @@
       "shortDescription": "Re-Draw Disks",
       "intervalTurn": 7
     },
+    "charaIds": [
+      1006
+    ],
     "charaNames": [
       "Mifuyu Azusa"
     ],
@@ -4265,6 +4460,9 @@
       "shortDescription": "Negate Evade / Negate Counter (Self/1 Turn)",
       "intervalTurn": 5
     },
+    "charaIds": [
+      1016
+    ],
     "charaNames": [
       "Kanagi Izumi"
     ],
@@ -4360,6 +4558,9 @@
       "shortDescription": "Draw this Magical Girl's Disks",
       "intervalTurn": 8
     },
+    "charaIds": [
+      2300
+    ],
     "charaNames": [
       "Homura Akemi"
     ],
@@ -4456,6 +4657,9 @@
       "shortDescription": "Heal [IV] / Charges MP [I] (Self)",
       "intervalTurn": 8
     },
+    "charaIds": [
+      1101
+    ],
     "charaNames": [
       "Iroha Tamaki"
     ],
@@ -4571,6 +4775,9 @@
       "shortDescription": "Remove Debuffs (Self)",
       "intervalTurn": 6
     },
+    "charaIds": [
+      2101
+    ],
     "charaNames": [
       "Ultimate Madoka"
     ],
@@ -4779,6 +4986,9 @@
       "shortDescription": "Damage UP [VIII] (Self/1 Turn)",
       "intervalTurn": 5
     },
+    "charaIds": [
+      4041
+    ],
     "charaNames": [
       "Hitagi Senjougahara"
     ],
@@ -4800,6 +5010,9 @@
       "name": "Snake Vision",
       "shortDescription": "Negate Fog / Negate Blind / Negate Charm"
     },
+    "charaIds": [
+      4044
+    ],
     "charaNames": [
       "Nadeko Sengoku"
     ],
@@ -4897,6 +5110,9 @@
       "shortDescription": "Draw this Magical Girl's Disks",
       "intervalTurn": 4
     },
+    "charaIds": [
+      3035
+    ],
     "charaNames": [
       "Riko Chiaki"
     ],
@@ -5011,6 +5227,9 @@
       "name": "Escape Artist",
       "shortDescription": "Negate Bind / Negate Burn / Endure"
     },
+    "charaIds": [
+      2007
+    ],
     "charaNames": [
       "Nagisa Momoe"
     ],
@@ -5126,6 +5345,9 @@
       "shortDescription": "Remove Status Ailments (Self)",
       "intervalTurn": 6
     },
+    "charaIds": [
+      3053
+    ],
     "charaNames": [
       "Ikumi Makino"
     ],
@@ -5147,6 +5369,9 @@
       "name": "Glitter Adept [III]",
       "shortDescription": "ATK UP [III] / MP Gain UP [II]"
     },
+    "charaIds": [
+      3046
+    ],
     "charaNames": [
       "Ryo Midori"
     ],
@@ -5243,6 +5468,9 @@
       "shortDescription": "Evade (Self/1 Turn)",
       "intervalTurn": 8
     },
+    "charaIds": [
+      4042
+    ],
     "charaNames": [
       "Mayoi Hachikuji"
     ],
@@ -5264,6 +5492,9 @@
       "name": "Clever Adept [III]",
       "shortDescription": "MP Gain UP [III] / Get More MP when Hit by Weak Element [I]"
     },
+    "charaIds": [
+      4045
+    ],
     "charaNames": [
       "Tsubasa Hanekawa"
     ],
@@ -5360,6 +5591,9 @@
       "shortDescription": "Status Ailment Resistance DOWN [IV] (Target/3 Turns)",
       "intervalTurn": 7
     },
+    "charaIds": [
+      1108
+    ],
     "charaNames": [
       "Holy Alina"
     ],
@@ -5456,6 +5690,9 @@
       "shortDescription": "Draw Accele Disks",
       "intervalTurn": 13
     },
+    "charaIds": [
+      1117
+    ],
     "charaNames": [
       "Mitama Yakumo"
     ],
@@ -5571,6 +5808,9 @@
       "shortDescription": "Evade / Follow Up Attack Chance [X] (Self/1 Turn)",
       "intervalTurn": 10
     },
+    "charaIds": [
+      2002
+    ],
     "charaNames": [
       "Homura Akemi"
     ],
@@ -5740,6 +5980,9 @@
       "shortDescription": "Damage After Using Charge UP [V] / Accele MP UP [III] (Self/1 Turn)",
       "intervalTurn": 6
     },
+    "charaIds": [
+      4043
+    ],
     "charaNames": [
       "Suruga Kanbaru"
     ],
@@ -5818,6 +6061,9 @@
       "shortDescription": "ATK DOWN [V] / DEF DOWN [V] (Target/1 Turn) / HP Regen [IV] (Self/3 Turns)",
       "intervalTurn": 6
     },
+    "charaIds": [
+      4046
+    ],
     "charaNames": [
       "Shinobu Oshino"
     ],
@@ -5857,6 +6103,9 @@
       "name": "Silent Protection [IV]",
       "shortDescription": "Activate ATK UP [IV] / DEF UP [IV] (Team/2 Turns) Upon Defeat"
     },
+    "charaIds": [
+      3900
+    ],
     "charaNames": [
       "Kuro"
     ],
@@ -5879,6 +6128,9 @@
       "shortDescription": "MP Damage [I] (Target) / Charges MP [I] (Self)",
       "intervalTurn": 8
     },
+    "charaIds": [
+      1007
+    ],
     "charaNames": [
       "Touka Satomi"
     ],
@@ -5957,6 +6209,9 @@
       "shortDescription": "Remove Buffs (Target/Doesn't affect Abilities)",
       "intervalTurn": 13
     },
+    "charaIds": [
+      1014
+    ],
     "charaNames": [
       "Nemu Hiiragi"
     ],
@@ -6072,6 +6327,9 @@
       "shortDescription": "Guaranteed Critical Hit (Self/1 Turn)",
       "intervalTurn": 6
     },
+    "charaIds": [
+      3043
+    ],
     "charaNames": [
       "Eternal Sakura"
     ],
@@ -6316,6 +6574,9 @@
       "shortDescription": "MP Gain DOWN [IX] (All Foes/3 Turns) / MP Gain UP [III] (Self/3 Turns)",
       "intervalTurn": 7
     },
+    "charaIds": [
+      1015
+    ],
     "charaNames": [
       "Ui Tamaki"
     ],
@@ -6431,6 +6692,9 @@
       "shortDescription": "Bind Chance [V] / DEF DOWN [VI] (Target/1 Turn)",
       "intervalTurn": 8
     },
+    "charaIds": [
+      3018
+    ],
     "charaNames": [
       "Hanna Sarasa"
     ],
@@ -6583,6 +6847,9 @@
       "shortDescription": "HP Regen [IV] (Self/3 Turns) / Remove Debuffs (Self)",
       "intervalTurn": 9
     },
+    "charaIds": [
+      3033
+    ],
     "charaNames": [
       "Sayuki Fumino"
     ],
@@ -6660,6 +6927,9 @@
       "shortDescription": "Reduce Damage [VIII] / Chance to Ignore Reduce Damage [VII] (Self/1 Turn)",
       "intervalTurn": 6
     },
+    "charaIds": [
+      4051
+    ],
     "charaNames": [
       "Nanoha Takamachi"
     ],
@@ -6682,6 +6952,9 @@
       "shortDescription": "Evade (Self/1 Turn)",
       "intervalTurn": 8
     },
+    "charaIds": [
+      4052
+    ],
     "charaNames": [
       "Fate"
     ],
@@ -6703,6 +6976,9 @@
       "name": "A Lone Treasure [V]",
       "shortDescription": "Magia Damage UP [V] / Reduce Damage [III]"
     },
+    "charaIds": [
+      4053
+    ],
     "charaNames": [
       "Hayate Yagami"
     ],
@@ -6854,6 +7130,9 @@
       "name": "Anti-Nightmare",
       "shortDescription": "Negate Bewitch / Negate Blind"
     },
+    "charaIds": [
+      1118
+    ],
     "charaNames": [
       "Amane Sisters"
     ],
@@ -6968,6 +7247,9 @@
       "shortDescription": "ATK UP [V] / DEF UP [VI] / Taunt [VIII] (Self/1 Turn)",
       "intervalTurn": 9
     },
+    "charaIds": [
+      4026
+    ],
     "charaNames": [
       "Elisa"
     ],
@@ -6990,6 +7272,9 @@
       "shortDescription": "MP Gain DOWN [VIII] (All Foes/1 Turn) / HP Regen [IV] (Self/3 Turns)",
       "intervalTurn": 7
     },
+    "charaIds": [
+      4025
+    ],
     "charaNames": [
       "Corbeau"
     ],
@@ -7123,6 +7408,9 @@
       "shortDescription": "Blast Damage UP [III] / MP Gain UP [V] (Self/3 Turns)",
       "intervalTurn": 6
     },
+    "charaIds": [
+      2600
+    ],
     "charaNames": [
       "Kyoko Sakura"
     ],
@@ -7219,6 +7507,9 @@
       "shortDescription": "DEF DOWN [VIII] (Target/1 Turn) / Remove Status Ailments (Self)",
       "intervalTurn": 9
     },
+    "charaIds": [
+      1026
+    ],
     "charaNames": [
       "Chiharu Hiroe"
     ],
@@ -7295,6 +7586,9 @@
       "name": "Clever Adept [III]",
       "shortDescription": "MP Gain UP [III] / Get More MP when Hit by Weak Element [I]"
     },
+    "charaIds": [
+      1301
+    ],
     "charaNames": [
       "Iroha & Yachiyo"
     ],
@@ -7539,6 +7833,9 @@
       "shortDescription": "Re-Draw Disks",
       "intervalTurn": 7
     },
+    "charaIds": [
+      3017
+    ],
     "charaNames": [
       "Yukika Nanase"
     ],
@@ -7654,6 +7951,9 @@
       "shortDescription": "Magia Damage DOWN [VIII] / ATK DOWN [VI] (Target/1 Turn)",
       "intervalTurn": 5
     },
+    "charaIds": [
+      1022
+    ],
     "charaNames": [
       "Hikaru Kirari"
     ],
@@ -7732,6 +8032,10 @@
       "shortDescription": "MP Restore [II] (Self)",
       "intervalTurn": 5
     },
+    "charaIds": [
+      1001,
+      1015
+    ],
     "charaNames": [
       "Iroha Tamaki",
       "Ui Tamaki"
@@ -7774,6 +8078,9 @@
       "shortDescription": "Blind Chance [VI] (All Foes/1 Turn)",
       "intervalTurn": 7
     },
+    "charaIds": [
+      4032
+    ],
     "charaNames": [
       "Matsuri Hinata"
     ],
@@ -7795,6 +8102,9 @@
       "name": "Crisis Shield [II]",
       "shortDescription": "DEF UP when near-fainting [II] / DEF UP [III] / Reduce Damage [II]"
     },
+    "charaIds": [
+      4035
+    ],
     "charaNames": [
       "Haruka Kanade"
     ],
@@ -7910,6 +8220,9 @@
       "shortDescription": "Critical Hit Chance [IV] / ATK UP [VI] (Self/1 Turn)",
       "intervalTurn": 8
     },
+    "charaIds": [
+      1027
+    ],
     "charaNames": [
       "Sunao Toki"
     ],
@@ -7969,6 +8282,9 @@
       "shortDescription": "Draw this Magical Girl's Disks",
       "intervalTurn": 13
     },
+    "charaIds": [
+      3038
+    ],
     "charaNames": [
       "Mikura Komachi"
     ],
@@ -7990,6 +8306,9 @@
       "name": "Curse Chip Adept [II]",
       "shortDescription": "Earn more Curse Chips (CC) [II] (Affects CC dropped in Quests, no effect when equipped as Support)"
     },
+    "charaIds": [
+      3039
+    ],
     "charaNames": [
       "Seira Mihono"
     ],
@@ -8012,6 +8331,9 @@
       "shortDescription": "Remove Buffs (Target/Doesn't affect Abilities)",
       "intervalTurn": 13
     },
+    "charaIds": [
+      3040
+    ],
     "charaNames": [
       "Temari Kira"
     ],
@@ -8127,6 +8449,9 @@
       "shortDescription": "Evade (Self/1 Turn)",
       "intervalTurn": 8
     },
+    "charaIds": [
+      1029
+    ],
     "charaNames": [
       "Shigure Miyabi"
     ],
@@ -8186,6 +8511,9 @@
       "shortDescription": "Remove Debuffs (Self)",
       "intervalTurn": 6
     },
+    "charaIds": [
+      3501
+    ],
     "charaNames": [
       "Rika & Ren"
     ],
@@ -8301,6 +8629,9 @@
       "shortDescription": "Guaranteed Guard for Ally (1 Turn)",
       "intervalTurn": 7
     },
+    "charaIds": [
+      2400
+    ],
     "charaNames": [
       "Sayaka Miki"
     ],
@@ -8397,6 +8728,9 @@
       "shortDescription": "Reduce Damage [IV] / Magia Damage UP [IV] (Self/3 Turns)",
       "intervalTurn": 6
     },
+    "charaIds": [
+      1041
+    ],
     "charaNames": [
       "Livia Medeiros"
     ],
@@ -8419,6 +8753,9 @@
       "shortDescription": "Evade Chance [IV] / HP Regen [IV] (Self/3 Turns)",
       "intervalTurn": 8
     },
+    "charaIds": [
+      3044
+    ],
     "charaNames": [
       "Ranka Chizu"
     ],
@@ -8478,6 +8815,9 @@
       "shortDescription": "Re-Draw Disks",
       "intervalTurn": 7
     },
+    "charaIds": [
+      3021
+    ],
     "charaNames": [
       "Sakuya Suzuka"
     ],
@@ -8500,6 +8840,9 @@
       "shortDescription": "Reduce Damage [IV] / Damage After Using Charge UP [III] (Self/3 Turns)",
       "intervalTurn": 6
     },
+    "charaIds": [
+      3058
+    ],
     "charaNames": [
       "Ryoko Natsu"
     ],
@@ -8633,6 +8976,9 @@
       "shortDescription": "Damage Inflicted DOWN [III] (All Foes/1 Turn) / Magia Damage UP [VI] (Self/1 Turn)",
       "intervalTurn": 5
     },
+    "charaIds": [
+      2700
+    ],
     "charaNames": [
       "Nagisa Momoe"
     ],
@@ -8711,6 +9057,9 @@
       "shortDescription": "Draw Charge Disks",
       "intervalTurn": 7
     },
+    "charaIds": [
+      1030
+    ],
     "charaNames": [
       "Hagumu Azumi"
     ],
@@ -8733,6 +9082,9 @@
       "shortDescription": "Charge Combo: Charge Count +2 / Reduce Damage [IV] (Self/3 Turns)",
       "intervalTurn": 5
     },
+    "charaIds": [
+      3034
+    ],
     "charaNames": [
       "Moka Megumi"
     ],
@@ -8809,6 +9161,10 @@
       "name": "Rumor of the Magical Girl",
       "shortDescription": "ATK UP [II] / Blast Damage UP [III] / HP Regen [III]"
     },
+    "charaIds": [
+      1001,
+      1002
+    ],
     "charaNames": [
       "Iroha Tamaki",
       "Yachiyo Nanami"
@@ -8849,6 +9205,9 @@
       "name": "Istinto Combattere [X]",
       "shortDescription": "Blast Damage UP [X] / ATK UP [VII]"
     },
+    "charaIds": [
+      1040
+    ],
     "charaNames": [
       "Yozuru Sasame"
     ],
@@ -8871,6 +9230,9 @@
       "shortDescription": "Blast Damage UP [II] / Magia Damage UP [II] (Team/1 Turn) & ATK DOWN (Self/2 Turns)",
       "intervalTurn": 7
     },
+    "charaIds": [
+      3042
+    ],
     "charaNames": [
       "Meguru Hibiki"
     ],
@@ -9040,6 +9402,9 @@
       "name": "Just Like the Old Days",
       "shortDescription": "Blast Damage UP [III] / Gain MP on Blast Attack [IV]"
     },
+    "charaIds": [
+      1003
+    ],
     "charaNames": [
       "Tsuruno Yui"
     ],
@@ -9117,6 +9482,9 @@
       "shortDescription": "Draw Matching Element Disks",
       "intervalTurn": 8
     },
+    "charaIds": [
+      1023
+    ],
     "charaNames": [
       "Ao Kasane"
     ],
@@ -9139,6 +9507,9 @@
       "shortDescription": "HP Regen [IV] / Reduce Damage [IV] (Self/3 Turns)",
       "intervalTurn": 5
     },
+    "charaIds": [
+      3036
+    ],
     "charaNames": [
       "Maria Yuki"
     ],
@@ -9198,6 +9569,9 @@
       "shortDescription": "ATK UP [IV] / MP Gain UP [II] (Self/3 Turns)",
       "intervalTurn": 8
     },
+    "charaIds": [
+      3056
+    ],
     "charaNames": [
       "Rui Mizuki"
     ],
@@ -9294,6 +9668,9 @@
       "shortDescription": "Reduce Damage [IV] / Status Ailment Resistance UP [III] (Self/3 Turns)",
       "intervalTurn": 6
     },
+    "charaIds": [
+      3024
+    ],
     "charaNames": [
       "Tsumugi Wakana"
     ],
@@ -9390,6 +9767,9 @@
       "shortDescription": "ATK UP [VIII] / DEF UP [VII] (Self/1 Turn)",
       "intervalTurn": 6
     },
+    "charaIds": [
+      3041
+    ],
     "charaNames": [
       "Hotori Yuzuki"
     ],
@@ -9411,6 +9791,9 @@
       "name": "Intent Adept [IV]",
       "shortDescription": "Accele MP UP [IV] / Negate Charm"
     },
+    "charaIds": [
+      3045
+    ],
     "charaNames": [
       "Rion Yuzuki"
     ],
@@ -9433,6 +9816,9 @@
       "shortDescription": "Fog Chance [XV] (Target/3 Turns) / ATK DOWN [IV] (Target/3 Turns)",
       "intervalTurn": 9
     },
+    "charaIds": [
+      3050
+    ],
     "charaNames": [
       "Yuuna Kaharu"
     ],
@@ -9546,6 +9932,9 @@
       "name": "I'll Do Anything",
       "shortDescription": "Skill Seal (1 Turn) Chance upon Attack [VI] / ATK UP [III] / Damage After Using Charge UP [III]"
     },
+    "charaIds": [
+      1005
+    ],
     "charaNames": [
       "Felicia Mitsuki"
     ],
@@ -9568,6 +9957,9 @@
       "shortDescription": "Endure (Self/1 Turn) / Evade Chance [V]",
       "intervalTurn": 7
     },
+    "charaIds": [
+      4027
+    ],
     "charaNames": [
       "Lapin"
     ],
@@ -9590,6 +9982,9 @@
       "shortDescription": "Draw Blast Disks",
       "intervalTurn": 13
     },
+    "charaIds": [
+      4028
+    ],
     "charaNames": [
       "Tart"
     ],
@@ -9685,6 +10080,9 @@
       "name": "Morale Shield Adept [III]",
       "shortDescription": "Reduce Damage [III] / MP Gain UP [III]"
     },
+    "charaIds": [
+      1039
+    ],
     "charaNames": [
       "Sudachi Sawa"
     ],
@@ -9707,6 +10105,9 @@
       "shortDescription": "ATK UP [IV] / MP Gain UP [II] (Self/3 Turns)",
       "intervalTurn": 8
     },
+    "charaIds": [
+      3047
+    ],
     "charaNames": [
       "Chika Aoba"
     ],
@@ -9785,6 +10186,9 @@
       "shortDescription": "ATK UP [IV] / Guaranteed Ignore Damage Cut (Self/1 Turn)",
       "intervalTurn": 9
     },
+    "charaIds": [
+      1209
+    ],
     "charaNames": [
       "Rena & Kaede"
     ],
@@ -9881,6 +10285,9 @@
       "shortDescription": "ATK UP [IV] / Damage UP on Enemies with Status Ailments [IV] (Self/1 Turn)",
       "intervalTurn": 10
     },
+    "charaIds": [
+      2501
+    ],
     "charaNames": [
       "Mami Tomoe"
     ],
@@ -9958,6 +10365,9 @@
       "shortDescription": "Guaranteed Guard for Ally / Reduce Damage [VII] (Self/1 Turn)",
       "intervalTurn": 5
     },
+    "charaIds": [
+      1004
+    ],
     "charaNames": [
       "Sana Futaba"
     ],
@@ -9980,6 +10390,9 @@
       "shortDescription": "ATK UP [VI] (Team/1 Turn)",
       "intervalTurn": 10
     },
+    "charaIds": [
+      3502
+    ],
     "charaNames": [
       "Eternal Sakura"
     ],
@@ -10076,6 +10489,9 @@
       "shortDescription": "ATK UP [IV] / Chance to Ignore Defense [IV] (Self/1 Turn)",
       "intervalTurn": 9
     },
+    "charaIds": [
+      1042
+    ],
     "charaNames": [
       "Kyubert"
     ],
@@ -10190,6 +10606,10 @@
       "shortDescription": "ATK UP [V] (Self/3 Turns) / Heal [II] / MP Restore [II] (Self) ",
       "intervalTurn": 7
     },
+    "charaIds": [
+      1001,
+      1002
+    ],
     "charaNames": [
       "Iroha Tamaki",
       "Yachiyo Nanami"
@@ -10212,6 +10632,9 @@
       "name": "Uplift Adept [V]",
       "shortDescription": "ATK UP [V] / Status Ailment Resistance UP [III]"
     },
+    "charaIds": [
+      1025
+    ],
     "charaNames": [
       "Shizuka Tokime"
     ],
@@ -10289,6 +10712,9 @@
       "shortDescription": "Draw this Magical Girl's Disks",
       "intervalTurn": 4
     },
+    "charaIds": [
+      3051
+    ],
     "charaNames": [
       "Jun Kazari"
     ],
@@ -10384,6 +10810,9 @@
       "name": "Morale Blast Adept [V]",
       "shortDescription": "Blast Damage UP [V] / Gain MP on Blast Attack [III]"
     },
+    "charaIds": [
+      1102
+    ],
     "charaNames": [
       "Yachiyo & Mifuyu"
     ],
@@ -10480,6 +10909,9 @@
       "shortDescription": "Remove Debuffs / Remove Status Ailments (Self)",
       "intervalTurn": 2
     },
+    "charaIds": [
+      1116
+    ],
     "charaNames": [
       "Kanagi Izumi"
     ],
@@ -10595,6 +11027,9 @@
       "shortDescription": "HP Regen [III] / MP Regen [I] (Team/3 Turns)",
       "intervalTurn": 9
     },
+    "charaIds": [
+      1110
+    ],
     "charaNames": [
       "Momoko Togame"
     ],
@@ -10654,6 +11089,9 @@
       "shortDescription": "Draw Accele Disks",
       "intervalTurn": 4
     },
+    "charaIds": [
+      1038
+    ],
     "charaNames": [
       "Mikage Yakumo"
     ],
@@ -10732,6 +11170,9 @@
       "shortDescription": "Magia Damage UP [IX] (Self/1 Turn)",
       "intervalTurn": 6
     },
+    "charaIds": [
+      1203
+    ],
     "charaNames": [
       "Tsuruno & Felicia"
     ],
@@ -10846,6 +11287,9 @@
       "shortDescription": "MP Damage [I] (Target) / Charges MP [I] (Self)",
       "intervalTurn": 8
     },
+    "charaIds": [
+      1107
+    ],
     "charaNames": [
       "Touka & Nemu"
     ],
@@ -10998,6 +11442,9 @@
       "shortDescription": "Re-Draw Disks",
       "intervalTurn": 5
     },
+    "charaIds": [
+      1401
+    ],
     "charaNames": [
       "Iroha & Ui"
     ],
@@ -11093,6 +11540,9 @@
       "name": "Ignore Burn [IV]",
       "shortDescription": "ATK UP [IV] / Negate Burn"
     },
+    "charaIds": [
+      1024
+    ],
     "charaNames": [
       "Juri Oba"
     ],
@@ -11152,6 +11602,9 @@
       "shortDescription": "Flame Element ATK UP [V] (Team/1 Turn)",
       "intervalTurn": 8
     },
+    "charaIds": [
+      4036
+    ],
     "charaNames": [
       "Tsubaki Mikoto"
     ],
@@ -11321,6 +11774,9 @@
       "name": "Uplift Adept [III]",
       "shortDescription": "ATK UP [III] / Status Ailment Resistance UP [III]"
     },
+    "charaIds": [
+      1104
+    ],
     "charaNames": [
       "Uwasa Sana"
     ],
@@ -11417,6 +11873,9 @@
       "shortDescription": "Damage UP [V] / ATK UP [V] (Self/3 Turns)",
       "intervalTurn": 8
     },
+    "charaIds": [
+      3052
+    ],
     "charaNames": [
       "Ashley Taylor"
     ],
@@ -11512,6 +11971,9 @@
       "name": "Charge Expert [IV]",
       "shortDescription": "Damage After Using Charge UP [III] / Charge Disc Damage UP [IV]"
     },
+    "charaIds": [
+      3054
+    ],
     "charaNames": [
       "Mitsune Miwa"
     ],
@@ -11644,6 +12106,9 @@
       "name": "Meditation Adept [VIII]",
       "shortDescription": "Negate Skill Seal Chance [VIII] / MP Gain UP [IV]"
     },
+    "charaIds": [
+      1035
+    ],
     "charaNames": [
       "Alexandra Kurusu"
     ],
@@ -11703,6 +12168,9 @@
       "shortDescription": "Magia Damage UP [VI] / Accele MP UP [V] (Self/3 Turns)",
       "intervalTurn": 8
     },
+    "charaIds": [
+      3503
+    ],
     "charaNames": [
       "Konoha & Hazuki"
     ],
@@ -11781,6 +12249,9 @@
       "shortDescription": "Charm [XI] (All Foes/1 Turn)",
       "intervalTurn": 9
     },
+    "charaIds": [
+      4024
+    ],
     "charaNames": [
       "Minou"
     ],
@@ -11802,6 +12273,9 @@
       "name": "Regenerate Blast [V]",
       "shortDescription": "Blast Damage UP [V] / HP Regen [II]"
     },
+    "charaIds": [
+      4121
+    ],
     "charaNames": [
       "Isabeau"
     ],
@@ -11897,6 +12371,9 @@
       "shortDescription": "Re-Draw Disks",
       "intervalTurn": 6
     },
+    "charaIds": [
+      3055
+    ],
     "charaNames": [
       "Sae Kirino"
     ],
@@ -11993,6 +12470,9 @@
       "shortDescription": "ATK DOWN [VI] / Damage Inflicted DOWN [VI] (Target/1 Turn)",
       "intervalTurn": 7
     },
+    "charaIds": [
+      1037
+    ],
     "charaNames": [
       "Nayuta Satomi"
     ],
@@ -12088,6 +12568,9 @@
       "name": "Bloom Adept [IV]",
       "shortDescription": "ATK UP [IV] / DEF UP [IV]"
     },
+    "charaIds": [
+      1202
+    ],
     "charaNames": [
       "Yachiyo Nanami"
     ],
@@ -12202,6 +12685,9 @@
       "shortDescription": "Damage Inflicted UP [III] (Self/3 Turns) / Skill Surge (Self/1 Turn)",
       "intervalTurn": 10
     },
+    "charaIds": [
+      1210
+    ],
     "charaNames": [
       "Momoko & Mitama"
     ],
@@ -12297,6 +12783,9 @@
       "name": "Guard Appeal [V]",
       "shortDescription": "Taunt [V] / DEF UP [V]"
     },
+    "charaIds": [
+      2401
+    ],
     "charaNames": [
       "Sayaka Miki"
     ],
@@ -12392,6 +12881,9 @@
       "name": "Persist Crisis [VII]",
       "shortDescription": "ATK UP when near-fainting [VII] / DEF UP when near-fainting [IV] / Anti-Taunt Chance [V]"
     },
+    "charaIds": [
+      1021
+    ],
     "charaNames": [
       "Yuna Kureha"
     ],
@@ -12468,6 +12960,9 @@
       "name": "Glow Adept [IV]",
       "shortDescription": "ATK UP [IV] / DEF UP [IV] / Status Ailment Resistance UP [III]"
     },
+    "charaIds": [
+      2104
+    ],
     "charaNames": [
       "Madoka & Iroha"
     ],
@@ -12638,6 +13133,9 @@
       "shortDescription": "ATK UP [IV] (Self/3 Turns) / Negate Debuff (2 Times) (Self/∞)",
       "intervalTurn": 8
     },
+    "charaIds": [
+      3048
+    ],
     "charaNames": [
       "Hotaru Yura"
     ],
@@ -12734,6 +13232,9 @@
       "shortDescription": "Magia Damage UP [V] (Team/1 Turn)",
       "intervalTurn": 7
     },
+    "charaIds": [
+      3059
+    ],
     "charaNames": [
       "Kushu Irina"
     ],
@@ -12884,6 +13385,9 @@
       "name": "Glitter Adept [IV]",
       "shortDescription": "ATK UP [IV] / MP Gain UP [III]"
     },
+    "charaIds": [
+      4014
+    ],
     "charaNames": [
       "Kazumi Subaru"
     ],
@@ -12980,6 +13484,9 @@
       "shortDescription": "Magia Damage UP [VI] / Accele MP UP [V] (Self/3 Turns)",
       "intervalTurn": 8
     },
+    "charaIds": [
+      1112
+    ],
     "charaNames": [
       "Karin & Alina"
     ],
@@ -13076,6 +13583,9 @@
       "shortDescription": "Heal [V] (Team)",
       "intervalTurn": 8
     },
+    "charaIds": [
+      1031
+    ],
     "charaNames": [
       "San Kagura"
     ],
@@ -13172,6 +13682,9 @@
       "shortDescription": "Draw this Magical Girl's Disks",
       "intervalTurn": 4
     },
+    "charaIds": [
+      1032
+    ],
     "charaNames": [
       "Miyuri Yukari"
     ],
@@ -13268,6 +13781,10 @@
       "shortDescription": "Negate Status Ailment (1 Time) (Team/3 Turns) / Remove Status Ailments (Team)",
       "intervalTurn": 12
     },
+    "charaIds": [
+      1001,
+      2001
+    ],
     "charaNames": [
       "Iroha Tamaki",
       "Madoka Kaname"
@@ -13290,6 +13807,9 @@
       "name": "Morale Weapon Adept [IV]",
       "shortDescription": "Damage UP [IV] / MP Gain UP [III]"
     },
+    "charaIds": [
+      2502
+    ],
     "charaNames": [
       "Holy Mami"
     ],
@@ -13366,6 +13886,9 @@
       "shortDescription": "Draw Accele Disks",
       "intervalTurn": 4
     },
+    "charaIds": [
+      1137
+    ],
     "charaNames": [
       "Nayuta & Mikage"
     ],
@@ -13462,6 +13985,10 @@
       "shortDescription": "Magia Damage UP [X] / Accele MP UP [VI] (Self/3 Turns)",
       "intervalTurn": 8
     },
+    "charaIds": [
+      1009,
+      1011
+    ],
     "charaNames": [
       "Rena Minami",
       "Kaede Akino"
@@ -13485,6 +14012,9 @@
       "shortDescription": "Blast Damage UP [III] / Magia Damage UP [IV] (Team/5 Turns)",
       "intervalTurn": 10
     },
+    "charaIds": [
+      1125
+    ],
     "charaNames": [
       "Shizuka Tokime"
     ],
@@ -13616,6 +14146,9 @@
       "name": "Weapon Blast Adept [V]",
       "shortDescription": "Damage UP [V] / Blast Damage UP [IV]"
     },
+    "charaIds": [
+      1302
+    ],
     "charaNames": [
       "Yachiyo Nanami"
     ],
@@ -13675,6 +14208,11 @@
       "shortDescription": "Guaranteed Poison / Curse (Target/1 Turn) / Damage UP on Enemies with Status Ailments [V] (Self/1 Turn)",
       "intervalTurn": 5
     },
+    "charaIds": [
+      1008,
+      2500,
+      2502
+    ],
     "charaNames": [
       "Alina Gray",
       "Holy Mami",
@@ -13698,6 +14236,9 @@
       "name": "Noble Spirit [II]",
       "shortDescription": "Accele MP UP [II] / MP Gain UP [II] / DEF UP [II]"
     },
+    "charaIds": [
+      1034
+    ],
     "charaNames": [
       "Asahi Miura"
     ],
@@ -13794,6 +14335,9 @@
       "shortDescription": "Flame Element ATK UP [V] / ATK UP [V] (Self/3 Turns)",
       "intervalTurn": 8
     },
+    "charaIds": [
+      2602
+    ],
     "charaNames": [
       "Kyoko Sakura"
     ],
@@ -13906,6 +14450,9 @@
       "name": "Regenerate Aura [IV]",
       "shortDescription": "ATK UP [IV] / Reduce Damage [III] / HP Regen [III]"
     },
+    "charaIds": [
+      4122
+    ],
     "charaNames": [
       "Isabeau"
     ],
@@ -13928,6 +14475,9 @@
       "shortDescription": "Guaranteed Taunt / Reduce Damage [IX] (Self/1 Turn)",
       "intervalTurn": 5
     },
+    "charaIds": [
+      4029
+    ],
     "charaNames": [
       "Pernelle"
     ],
@@ -14042,6 +14592,9 @@
       "shortDescription": "MP Restore [II] (Team)",
       "intervalTurn": 10
     },
+    "charaIds": [
+      1043
+    ],
     "charaNames": [
       "Kuroe"
     ],
@@ -14249,6 +14802,9 @@
       "name": "Mana Expert [V]",
       "shortDescription": "Start Battle with 15% of Magia Gauge Filled / Accele MP UP [V]"
     },
+    "charaIds": [
+      1501
+    ],
     "charaNames": [
       "Iroha Tamaki"
     ],
@@ -14326,6 +14882,9 @@
       "shortDescription": "Guaranteed Taunt / HP Regen [IX] (Self/1 Turn)",
       "intervalTurn": 10
     },
+    "charaIds": [
+      1036
+    ],
     "charaNames": [
       "Urara Yume"
     ],
@@ -14422,6 +14981,9 @@
       "shortDescription": "Draw this Magical Girl's Disks",
       "intervalTurn": 4
     },
+    "charaIds": [
+      4004
+    ],
     "charaNames": [
       "Oriko Mikuni"
     ],
@@ -14517,6 +15079,9 @@
       "name": "Quick Mana UP",
       "shortDescription": "Start Battle with 15% of Magia Gauge Filled"
     },
+    "charaIds": [
+      1028
+    ],
     "charaNames": [
       "Himena Aika"
     ],
@@ -14576,6 +15141,10 @@
       "name": "Girls Who Shall Soon Vanish",
       "shortDescription": "Accele MP UP [VI] / Charge Disc Damage UP [IV] / ATK UP [IV]"
     },
+    "charaIds": [
+      1006,
+      1010
+    ],
     "charaNames": [
       "Mifuyu Azusa",
       "Momoko Togame"
@@ -14599,6 +15168,9 @@
       "shortDescription": "Accele MP UP [V] / MP Gain UP [III] (Self/3 Turns)",
       "intervalTurn": 9
     },
+    "charaIds": [
+      1309
+    ],
     "charaNames": [
       "Rena Minami"
     ],
@@ -14656,6 +15228,9 @@
       "name": "Morale Blast Adept [V]",
       "shortDescription": "Blast Damage UP [V] / Gain MP on Blast Attack [III]"
     },
+    "charaIds": [
+      3057
+    ],
     "charaNames": [
       "Akari Mai"
     ],
@@ -14768,6 +15343,10 @@
       "name": "We Failed",
       "shortDescription": "ATK UP [IV] / Magia Damage UP [IV] / Status Ailment Resistance UP [III]"
     },
+    "charaIds": [
+      1007,
+      1014
+    ],
     "charaNames": [
       "Touka Satomi",
       "Nemu Hiiragi"
@@ -14790,6 +15369,10 @@
       "name": "No One Knows Our Record",
       "shortDescription": "MP Gain UP [IV] / Reduce Damage [III] / HP Regen [III]"
     },
+    "charaIds": [
+      1001,
+      1015
+    ],
     "charaNames": [
       "Iroha Tamaki",
       "Ui Tamaki"
@@ -14830,6 +15413,9 @@
       "name": "Elimination Adept [VI]",
       "shortDescription": "Blast Damage UP [VI] / Magia Damage UP [VII]"
     },
+    "charaIds": [
+      1033
+    ],
     "charaNames": [
       "Rabi Himuro"
     ],
@@ -14907,6 +15493,9 @@
       "name": "Astral Adept [IV]",
       "shortDescription": "Accele MP UP [IV] / Magia Damage UP [VII]"
     },
+    "charaIds": [
+      1303
+    ],
     "charaNames": [
       "Uwasa Tsuruno"
     ],
@@ -14966,6 +15555,9 @@
       "shortDescription": "Blast Damage UP [VI] / Magia Damage UP [VI] (Self/3 Turns)",
       "intervalTurn": 10
     },
+    "charaIds": [
+      1143
+    ],
     "charaNames": [
       "Kuroe"
     ],
@@ -15061,6 +15653,9 @@
       "name": "C-Combo Plus Guard [III]",
       "shortDescription": "Charge Combo: Charge Count +2 / DEF UP [III]"
     },
+    "charaIds": [
+      2106
+    ],
     "charaNames": [
       "Madoka Kaname"
     ],
@@ -15157,6 +15752,9 @@
       "shortDescription": "Draw Accele Disks",
       "intervalTurn": 4
     },
+    "charaIds": [
+      1601
+    ],
     "charaNames": [
       "∞Iroha"
     ],
@@ -15326,6 +15924,9 @@
       "name": "Mana Expert [V]",
       "shortDescription": "Start Battle with 15% of Magia Gauge Filled / Accele MP UP [V]"
     },
+    "charaIds": [
+      1044
+    ],
     "charaNames": [
       "Mikoto Sena"
     ],
@@ -15457,6 +16058,9 @@
       "name": "Desperate Attack [VII]",
       "shortDescription": "Blast Damage UP [VII] / Gain MP on Blast Attack [V] / DEF DOWN [III]"
     },
+    "charaIds": [
+      1216
+    ],
     "charaNames": [
       "Kanagi Izumi"
     ],
@@ -15535,6 +16139,9 @@
       "name": "Mana Expert [V]",
       "shortDescription": "Start Battle with 20% of Magia Gauge Filled / Accele MP UP [V]"
     },
+    "charaIds": [
+      1217
+    ],
     "charaNames": [
       "Mitama Yakumo"
     ],
@@ -15668,6 +16275,9 @@
       "name": "Regenerate Bloom [IV]",
       "shortDescription": "ATK UP [IV] / DEF UP [IV] / HP Regen [III]"
     },
+    "charaIds": [
+      1133
+    ],
     "charaNames": [
       "Rabi Himuro"
     ],
@@ -15727,6 +16337,9 @@
       "shortDescription": "Draw Accele Disks",
       "intervalTurn": 4
     },
+    "charaIds": [
+      1020
+    ],
     "charaNames": [
       "Kagome Satori"
     ],
@@ -15822,6 +16435,9 @@
       "shortDescription": "Flame Element ATK UP [III] / Blast Damage UP [I] (Team/3 Turns)",
       "intervalTurn": 10
     },
+    "charaIds": [
+      1106
+    ],
     "charaNames": [
       "Mifuyu Azusa"
     ],
@@ -15918,6 +16534,9 @@
       "shortDescription": "Magia Damage UP [VII] / Doppel Damage UP [VI] (Self/1 Turn)",
       "intervalTurn": 8
     },
+    "charaIds": [
+      1402
+    ],
     "charaNames": [
       "Yachiyo Nanami"
     ],
@@ -16032,6 +16651,9 @@
       "name": "Thrust Adept [V]",
       "shortDescription": "ATK UP [V] / Accele MP UP [IV]"
     },
+    "charaIds": [
+      2203
+    ],
     "charaNames": [
       "Homura Akemi"
     ],
@@ -16182,6 +16804,9 @@
       "shortDescription": "Draw Accele Disks",
       "intervalTurn": 4
     },
+    "charaIds": [
+      1045
+    ],
     "charaNames": [
       "Tsuyu Mizuna"
     ],
@@ -16240,6 +16865,9 @@
       "name": "Full Swing Adept [VII]",
       "shortDescription": "Damage After Using Charge UP [VII] / Blast Damage UP [IV]"
     },
+    "charaIds": [
+      1046
+    ],
     "charaNames": [
       "Chizuru"
     ],
@@ -16335,6 +16963,9 @@
       "name": "Morale Shield Adept [V]",
       "shortDescription": "Reduce Damage [V] / MP Gain UP [III]"
     },
+    "charaIds": [
+      1139
+    ],
     "charaNames": [
       "Sudachi Sawa"
     ],
@@ -16430,6 +17061,9 @@
       "shortDescription": "MP Gain UP [II] (Team/3 Turns)",
       "intervalTurn": 9
     },
+    "charaIds": [
+      1047
+    ],
     "charaNames": [
       "Kuro"
     ],
@@ -16526,6 +17160,9 @@
       "shortDescription": "Draw Accele Disks",
       "intervalTurn": 4
     },
+    "charaIds": [
+      1048
+    ],
     "charaNames": [
       "Ebony"
     ],
@@ -16805,6 +17442,9 @@
       "name": "A-Morale Blast Adept [III]",
       "shortDescription": "Blast Damage UP [III] / Aqua Element ATK UP [III] / Gain MP on Blast Attack [III]"
     },
+    "charaIds": [
+      1049
+    ],
     "charaNames": [
       "Olga"
     ],
@@ -16864,6 +17504,9 @@
       "shortDescription": "Draw Accele Disks",
       "intervalTurn": 4
     },
+    "charaIds": [
+      1050
+    ],
     "charaNames": [
       "Gunhild"
     ],
@@ -16996,6 +17639,9 @@
       "shortDescription": "Draw Accele Disks",
       "intervalTurn": 4
     },
+    "charaIds": [
+      1051
+    ],
     "charaNames": [
       "Heruka"
     ],
@@ -17165,6 +17811,9 @@
       "shortDescription": "MP Restore [II] (Team)",
       "intervalTurn": 10
     },
+    "charaIds": [
+      3504
+    ],
     "charaNames": [
       "Masara & Kokoro"
     ],
@@ -17279,6 +17928,9 @@
       "shortDescription": "Draw Accele Disks",
       "intervalTurn": 4
     },
+    "charaIds": [
+      1052
+    ],
     "charaNames": [
       "Toyo"
     ],
@@ -17392,6 +18044,9 @@
       "name": "C-Combo Plus Morale [III]",
       "shortDescription": "Charge Combo: Charge Count +2 / MP Gain UP [III]"
     },
+    "charaIds": [
+      2701
+    ],
     "charaNames": [
       "Nagisa Momoe"
     ],
@@ -17488,6 +18143,9 @@
       "shortDescription": "MP Restore [V] (Self)",
       "intervalTurn": 4
     },
+    "charaIds": [
+      1053
+    ],
     "charaNames": [
       "Amaryllis"
     ],
@@ -17602,6 +18260,9 @@
       "name": "Noble Adept [V]",
       "shortDescription": "ATK UP [V] / MP Regen [V]"
     },
+    "charaIds": [
+      1120
+    ],
     "charaNames": [
       "Kagome Satori"
     ],
@@ -17698,6 +18359,9 @@
       "shortDescription": "Draw this Magical Girl's Disks",
       "intervalTurn": 4
     },
+    "charaIds": [
+      1502
+    ],
     "charaNames": [
       "Yachiyo Nanami"
     ],
@@ -17794,6 +18458,9 @@
       "shortDescription": "Remove Buffs (All Foes)",
       "intervalTurn": 13
     },
+    "charaIds": [
+      2202
+    ],
     "charaNames": [
       "Devil Homura"
     ],
@@ -17927,6 +18594,9 @@
       "shortDescription": "Draw Charge Disks",
       "intervalTurn": 4
     },
+    "charaIds": [
+      3022
+    ],
     "charaNames": [
       "Mitsuru Inami"
     ],
@@ -18060,6 +18730,9 @@
       "name": "Brave Spirit [VI]",
       "shortDescription": "Accele MP UP [VI] / MP Gain UP [V] / ATK UP [II]"
     },
+    "charaIds": [
+      4061
+    ],
     "charaNames": [
       "Chisato Nishikigi"
     ],
@@ -18117,6 +18790,9 @@
       "name": "Morale Blast Adept [VI]",
       "shortDescription": "Blast Damage UP [VI] / Gain MP on Blast Attack [IV]"
     },
+    "charaIds": [
+      4062
+    ],
     "charaNames": [
       "Takina Inoue"
     ],
@@ -18268,6 +18944,9 @@
       "name": "Diligence Adept [VI]",
       "shortDescription": "DEF UP [VI] / MP Gain UP [IV]"
     },
+    "charaIds": [
+      2105
+    ],
     "charaNames": [
       "Madoka Kaname"
     ],
@@ -18327,6 +19006,9 @@
       "shortDescription": "Remove Buffs (Target/Doesn't affect Abilities)",
       "intervalTurn": 13
     },
+    "charaIds": [
+      2009
+    ],
     "charaNames": [
       "Mabayu Aki"
     ],
@@ -18404,6 +19086,9 @@
       "name": "Penetrate Crisis [VII]",
       "shortDescription": "ATK UP when near-fainting [VII] / DEF UP when near-fainting [IV] / Chance to Ignore Defense [VII]"
     },
+    "charaIds": [
+      1121
+    ],
     "charaNames": [
       "Yuna & Juri"
     ],
@@ -18556,6 +19241,9 @@
       "shortDescription": "Extend Buff Duration (Team/1 Turn) / Extend Debuff Duration (Target/1 Turn)",
       "intervalTurn": 15
     },
+    "charaIds": [
+      2301
+    ],
     "charaNames": [
       "Homura Akemi"
     ],
@@ -18616,6 +19304,9 @@
       "shortDescription": "Remove Debuffs / Remove Status Ailments (Self)",
       "intervalTurn": 2
     },
+    "charaIds": [
+      2601
+    ],
     "charaNames": [
       "Kyoko Sakura"
     ],
@@ -18712,6 +19403,9 @@
       "name": "Full Gauge Heal Shield [V]",
       "shortDescription": "DEF UP when at Max HP [V] / DEF UP [IV] / HP Regen [III]"
     },
+    "charaIds": [
+      2402
+    ],
     "charaNames": [
       "Sayaka Miki"
     ],
@@ -18807,6 +19501,9 @@
       "name": "Mana Expert [V]",
       "shortDescription": "Start Battle with 15% of Magia Gauge Filled / Accele MP UP [V]"
     },
+    "charaIds": [
+      1144
+    ],
     "charaNames": [
       "Uwasa Mikoto"
     ],
@@ -18939,6 +19636,9 @@
       "name": "Crisis Strike [VII]",
       "shortDescription": "ATK UP when near-fainting [VII] / DEF UP when near-fainting [IV] / Blast Damage UP [VI]"
     },
+    "charaIds": [
+      1113
+    ],
     "charaNames": [
       "Asuka Tatsuki"
     ],
@@ -19072,6 +19772,9 @@
       "shortDescription": "Draw Accele Disks",
       "intervalTurn": 4
     },
+    "charaIds": [
+      2503
+    ],
     "charaNames": [
       "Mami Tomoe"
     ],
@@ -19186,6 +19889,9 @@
       "shortDescription": "Draw Charge Disks",
       "intervalTurn": 4
     },
+    "charaIds": [
+      3505
+    ],
     "charaNames": [
       "Leila & Seika"
     ],
@@ -19301,6 +20007,9 @@
       "shortDescription": "Magia Damage UP [IX] (Self/1 Turn) / MP Restore [XX] (Self) / Self Damage (80% of Current HP)",
       "intervalTurn": 7
     },
+    "charaIds": [
+      3025
+    ],
     "charaNames": [
       "Ren Isuzu"
     ],
@@ -19322,6 +20031,9 @@
       "name": "Eyes On Me",
       "shortDescription": "Charm (2 Turns) Chance upon Attack [III] / Accele MP UP [VI] / MP Gain UP [V]"
     },
+    "charaIds": [
+      3006
+    ],
     "charaNames": [
       "Emiri Kisaki"
     ],
@@ -19344,6 +20056,9 @@
       "shortDescription": "Guaranteed Poison / Guaranteed Burn / Guaranteed Bewitch (All Foes/3 Turns)",
       "intervalTurn": 9
     },
+    "charaIds": [
+      3003
+    ],
     "charaNames": [
       "Hinano Miyako"
     ],
@@ -19365,6 +20080,9 @@
       "name": "Weapon Strike Adept [VIII]",
       "shortDescription": "Damage UP [VIII] / Critical Hit Chance [IX]"
     },
+    "charaIds": [
+      3007
+    ],
     "charaNames": [
       "Shizuku Hozumi"
     ],
@@ -19387,6 +20105,9 @@
       "shortDescription": "Guaranteed Taunt / Reduce Damage [X] / MP UP when Damaged [V] (Self/1 Turn)",
       "intervalTurn": 5
     },
+    "charaIds": [
+      3004
+    ],
     "charaNames": [
       "Sasara Minagi"
     ],
@@ -19408,6 +20129,9 @@
       "name": "Yell Adept [VII]",
       "shortDescription": "DEF UP [VII] / MP Regen [V] / MP Gain UP [IV]"
     },
+    "charaIds": [
+      3002
+    ],
     "charaNames": [
       "Natsuki Utsuho"
     ],
@@ -19523,6 +20247,9 @@
       "shortDescription": "Draw this Magical Girl's Disks",
       "intervalTurn": 4
     },
+    "charaIds": [
+      3901
+    ],
     "charaNames": [
       "Yu"
     ],
@@ -19581,6 +20308,9 @@
       "name": "Feign Form",
       "shortDescription": "Accele MP UP [VI] / MP Regen [VI] / Doppel Damage UP [VI]"
     },
+    "charaIds": [
+      1009
+    ],
     "charaNames": [
       "Rena Minami"
     ],
@@ -19602,6 +20332,9 @@
       "name": "Limit Break",
       "shortDescription": "Charge Conservation / Guaranteed Ignore Defense"
     },
+    "charaIds": [
+      1010
+    ],
     "charaNames": [
       "Momoko Togame"
     ],
@@ -19624,6 +20357,9 @@
       "shortDescription": "Magia Damage UP [VIII] / Doppel Damage UP [VIII] / Forest Element ATK UP [XI] (Self/1 Turn)",
       "intervalTurn": 6
     },
+    "charaIds": [
+      1011
+    ],
     "charaNames": [
       "Kaede Akino"
     ],
@@ -19645,6 +20381,9 @@
       "name": "A-Morale Blast Adept [V]",
       "shortDescription": "Gain MP on Blast Attack [V] / Aqua Element ATK UP [XI]"
     },
+    "charaIds": [
+      3005
+    ],
     "charaNames": [
       "Nanaka Tokiwa"
     ],
@@ -19666,6 +20405,9 @@
       "name": "Conviction",
       "shortDescription": "Accele MP UP [VII] / DEF UP [VI] / MP Regen [V]"
     },
+    "charaIds": [
+      3011
+    ],
     "charaNames": [
       "Kako Natsume"
     ],
@@ -19687,6 +20429,9 @@
       "name": "Charge Step Adept [VII]",
       "shortDescription": "Evade Chance [VII] / Charge Disc Damage UP [VI] / Charge Combo: Charge Count +3"
     },
+    "charaIds": [
+      3012
+    ],
     "charaNames": [
       "Meiyui Chun"
     ],
@@ -19709,6 +20454,9 @@
       "shortDescription": "MP Regen [XX] (Self/1 Turn) / DEF UP [VIII] (Self/3 Turns)",
       "intervalTurn": 5
     },
+    "charaIds": [
+      3030
+    ],
     "charaNames": [
       "Konomi Haruna"
     ],
@@ -19731,6 +20479,9 @@
       "shortDescription": "MP Restore [XX] (Self)",
       "intervalTurn": 7
     },
+    "charaIds": [
+      1801
+    ],
     "charaNames": [
       "Iroha & Kuroe"
     ],
@@ -19826,6 +20577,9 @@
       "name": "Clear Spirit [IV]",
       "shortDescription": "Accele MP UP [IV] / MP Gain UP [IV] / Damage Inflicted UP [IV]"
     },
+    "charaIds": [
+      3902
+    ],
     "charaNames": [
       "Shi"
     ],
@@ -19904,6 +20658,9 @@
       "shortDescription": "Accele MP UP [IX] / MP Gain UP [IV] / MP Regen [IX] (Self/3 Turns)",
       "intervalTurn": 5
     },
+    "charaIds": [
+      1006
+    ],
     "charaNames": [
       "Mifuyu Azusa"
     ],
@@ -19926,6 +20683,9 @@
       "shortDescription": "MP Damage [IV] (All Foes) / MP Gain UP [X] (Self/1 Turn) / MP Restore [XV] (Self)",
       "intervalTurn": 6
     },
+    "charaIds": [
+      1007
+    ],
     "charaNames": [
       "Touka Satomi"
     ],
@@ -19947,6 +20707,9 @@
       "name": "Venom Slayer [V]",
       "shortDescription": "Enhanced Poison (3 Turns) Chance upon Attack [V] / Damage UP [V] / Damage UP on Enemies with Status Ailments [VII]"
     },
+    "charaIds": [
+      1008
+    ],
     "charaNames": [
       "Alina Gray"
     ],
@@ -19968,6 +20731,9 @@
       "name": "Mana Creation [V]",
       "shortDescription": "Accele MP UP [V] / MP Gain UP [V] / Anti-Magia Seal"
     },
+    "charaIds": [
+      1014
+    ],
     "charaNames": [
       "Nemu Hiiragi"
     ],
@@ -19990,6 +20756,9 @@
       "shortDescription": "Flame Element ATK UP [V] (Team/3 Turns) / Heal [V] (Team) / MP Restore [V] (Self)",
       "intervalTurn": 7
     },
+    "charaIds": [
+      3009
+    ],
     "charaNames": [
       "Manaka Kurumi"
     ],
@@ -20011,6 +20780,9 @@
       "name": "Glutton Knight [V]",
       "shortDescription": "Guard Chance [V] / Status Ailment Resistance UP [V] / HP Regen [V] / MP UP when Damaged [V]"
     },
+    "charaIds": [
+      3024
+    ],
     "charaNames": [
       "Tsumugi Wakana"
     ],

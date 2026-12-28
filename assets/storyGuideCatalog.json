@@ -2809,15 +2809,6 @@
     ],
     "arc2-ch11-ch12": [
       {
-        "title": "∞Iroha Magical Girl Story",
-        "type": "mgs",
-        "tier": "required",
-        "note": "Arc 2 finale aftermath as ∞Iroha, Ui, and Little Kyubey keep the future moving.",
-        "target": {
-          "route": "#/CharaQuest?chara=1601"
-        }
-      },
-      {
         "title": "Arc 2 Another Story Chapter 11: Interwoven Reportage",
         "type": "sub",
         "tier": "recommended",
@@ -2875,6 +2866,15 @@
         "note": "Covers Rabi's past, her wish, and her true feelings while serving Nayuta.",
         "target": {
           "route": "#/CharaQuest?chara=1033"
+        }
+      },
+      {
+        "title": "∞Iroha Magical Girl Story",
+        "type": "mgs",
+        "tier": "recommended",
+        "note": "Iroha and Ui experience an ideal future shaped by the Kimochi and resolve to keep moving forward in reality.",
+        "target": {
+          "route": "#/CharaQuest?chara=1601"
         }
       },
       {

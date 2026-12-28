@@ -1,0 +1,64 @@
+<div id="DeckFormation" class="questWrap">
+	<div id="bonusTextWrap"></div>
+
+	<div class="deckViewWrap charaStatusMode" id="deckViewWrap"></div>
+
+	<div id="formationSheetListWrap">
+		<div id="formationSheetListOuter">
+			<div class="formationSheetListInner" id="formationSheetListInner"></div>
+		</div>
+		<div id="formationDetail" class="commonFrame1"></div>
+		<div class="deckCaution fsFooter">Select a Magical Formation.</div>
+	</div>
+
+	<div id="deckSelectWrap" class="noneDisp">
+		<div id="deckCancelBtn" class="se_cancel TE"></div>
+		<div class="copyTitle"><span class="c_purple">Import Team</span></div>
+		<div class="deckSelectInner" id="deckSelectList"></div>
+		<div class="deckCaution deckFooter">Tap the Team you'd like to edit.</div>
+		<div class="copyCaution deckFooter">Tap the team you'd like to import.</div>
+	</div>
+
+	<div id="deckFooter">
+		<div class="attBox">
+			<img class="arrow" src="resource/image_web/page/formation/enemy_element_arrow_a.png" alt="">
+			<div class="att fire"></div>
+			<div class="att water"></div>
+			<div class="att timber"></div>
+			<div class="att dark"></div>
+			<div class="att light"></div>
+			<div class="att void"></div>
+		</div>
+		<div class="btns flexBox default">
+			<div id="pieceEquipBtn" class="footerBtn se_tabs TE c_gold"></div>
+			<div id="formationSheetChangeBtn" class="footerBtn se_decide TE c_gold"></div>
+			<div id="dispModeChangeBtn" class="footerBtn se_tabs TE c_gold"></div>
+			<div id="deckCopyModeBtn" class="footerBtn se_tabs TE c_gold"></div>
+			<div id="deckRemovePopBtn" class="footerBtn se_decide TE c_gold"></div>
+			<div id="mainBtn" class="off">OK</div>
+		</div>
+		<div class="btns flexBox preview noneDisp">
+			<div class="deckCaution previewFooter">A preview of your current Team.</div>
+			<div id="previewCloseBtn" class="footerBtn se_decide TE c_gold"></div>
+		</div>
+		<div class="btns flexBox fs noneDisp">
+			<div id="formationDetailBtn" class="btn b_pink se_tabs TE">Formation Details</div>
+			<div id="formationSheetDecideBtn" class="footerBtn se_decide">OK</div>
+		</div>
+		<div class="bg1"></div>
+		<div class="bg2"></div>
+		<div class="bg3"></div>
+	</div>
+
+	<div id="DeckFormationCharaList" class="formation">
+		<span class="orderBtn se_tabs TE desc" data-id="desc"></span>
+		<span id="deckCharaSortBtn" class="se_tabs TE c_gold" data-id="rank">Rarity</span>
+		<span id="deckCharaFilterBtn" class="se_tabs TE c_gold">Filter</span>
+		<div id="deckCharaList">
+			<p class="charaListCaution ts_white hide">No Applicable Magical Girls</p>
+			<div id="deckCharaListScrollWrap">
+				<ul id="deckCharaListElms" class="list sortRank"></ul>
+			</div>
+		</div>
+	</div>
+</div>

@@ -403,7 +403,7 @@ function destroyMiniCharacterOnly() {
     activeMiniCharaNo = null;
 }
 
-async function getMiniAssets(miniCharaNo) {
+export async function getMiniAssets(miniCharaNo) {
     const key = String(miniCharaNo);
     if (miniAssetCache.has(key)) {
         const cached = miniAssetCache.get(key);

@@ -369,8 +369,10 @@ function buildMemoriaCatalog() {
             }
         }
 
+        let charaIds = null;
         let charaNames = null;
         if (Array.isArray(p.charaList) && p.charaList.length > 0) {
+            charaIds = p.charaList.map((c) => Number(c.charaId)).filter(Number.isFinite);
             charaNames = p.charaList.map((c) => {
                 const cid = Number(c.charaId);
                 return enCharaNameById.get(cid) || c.name || '';
@@ -393,6 +395,7 @@ function buildMemoriaCatalog() {
             illustrator: (en && en.illustrator) || p.illustrator || '―',
         };
         if (skill) entry.skill = skill;
+        if (charaIds && charaIds.length > 0) entry.charaIds = charaIds;
         if (charaNames && charaNames.length > 0) entry.charaNames = charaNames;
         if (enCardImg) entry.enCardImg = true;
         out.push(entry);

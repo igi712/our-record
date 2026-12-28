@@ -15,6 +15,9 @@ import { enterCameraTop, leaveCameraTop } from './camera-top.js';
 import { enterConfigTop, leaveConfigTop } from './config-top.js';
 import { enterItemListTop, leaveItemListTop } from './item-list-top.js';
 import { enterShopTop, leaveShopTop } from './shop-top.js';
+import { enterFormationTop, leaveFormationTop } from './formation/formation-top.js';
+import { enterDeckFormation, leaveDeckFormation, handleDeckFormationBack } from './formation/deck-formation.js';
+import { enterMemoriaEquip, leaveMemoriaEquip, getMemoriaEquipBackHash, enterMemoriaSetEquip, leaveMemoriaSetEquip, getMemoriaSetEquipBackHash } from './formation/memoria-equip.js';
 import { enterGachaTop, leaveGachaTop } from './gacha/gacha-top.js';
 import { enterGachaAnimation, leaveGachaAnimation } from './gacha/gacha-animation.js';
 import { enterGachaResult, leaveGachaResult } from './gacha/gacha-result.js';
@@ -127,6 +130,10 @@ function resolveRouteKey(hash) {
     if (hash.startsWith('#/ConfigTop')) return 'ConfigTop';
     if (hash.startsWith('#/ItemListTop')) return 'ItemListTop';
     if (hash.startsWith('#/ShopTop')) return 'ShopTop';
+    if (hash.startsWith('#/FormationTop')) return 'FormationTop';
+    if (hash.startsWith('#/DeckFormation')) return 'DeckFormation';
+    if (hash.startsWith('#/MemoriaSetEquip')) return 'MemoriaSetEquip';
+    if (hash.startsWith('#/MemoriaEquip')) return 'MemoriaEquip';
     if (hash.startsWith('#/SelectableGachaCharaSelect')) return 'SelectableGachaCharaSelect';
     if (hash.startsWith('#/GachaHistory')) return 'GachaHistory';
     if (hash.startsWith('#/PresentList') || hash.startsWith('#/PresentHistory')) return 'PresentList';
@@ -243,6 +250,15 @@ function setupBackBtn() {
             window.location.hash = '#/MyPage';
         } else if (currentHash.startsWith('#/CollectionTop')) {
             window.location.hash = '#/MyPage';
+        } else if (currentHash.startsWith('#/MemoriaSetEquip')) {
+            window.location.hash = getMemoriaSetEquipBackHash();
+        } else if (currentHash.startsWith('#/MemoriaEquip')) {
+            window.location.hash = getMemoriaEquipBackHash();
+        } else if (currentHash.startsWith('#/DeckFormation')) {
+            if (handleDeckFormationBack()) return;
+            window.location.hash = '#/FormationTop';
+        } else if (currentHash.startsWith('#/FormationTop')) {
+            window.location.hash = '#/MyPage';
         } else if (currentHash.startsWith('#/ConfigTop') || currentHash.startsWith('#/ItemListTop') || currentHash.startsWith('#/ShopTop') || currentHash.startsWith('#/GachaTop') || currentHash.startsWith('#/PresentList') || currentHash.startsWith('#/PresentHistory')) {
             window.location.hash = '#/MyPage';
         } else if (currentHash.startsWith('#/GachaResult') || currentHash.startsWith('#/SelectableGachaCharaSelect') || currentHash.startsWith('#/GachaHistory')) {
@@ -264,7 +280,7 @@ function setupBackBtn() {
 }
 
 function hideAllViews() {
-    const ids = ['CharaCollection', 'StoryCollection', 'MagiRepo', 'MagiRepoDetail', 'MemoriaCollection', 'DoppelCollection', 'EnemyCollection', 'CollectionTop', 'ConfigTop', 'userItemList', 'ShopTop', 'GachaTop', 'GachaResult', 'GachaHistory', 'PresentScreen', 'SelectableGachaCharaSelect', 'cardDetail', 'MyPage', 'BackgroundSet', 'CharaTop', 'CameraTop', 'QuestMap', 'SubQuest', 'CharaQuest', 'EventQuest', 'PuellaHistoriaTop', 'PuellaHistoriaSingleRaid', 'MainQuestBranch', 'MainQuestSingleRaid', 'QuestBattleSelect', 'Scene0Top', 'Scene0StorySelectBeforeFilm1', 'Scene0StorySelectAfterFilm1', 'Scene0SideStorySelect', 'Scene0BattleSelect'];
+    const ids = ['CharaCollection', 'StoryCollection', 'MagiRepo', 'MagiRepoDetail', 'MemoriaCollection', 'DoppelCollection', 'EnemyCollection', 'CollectionTop', 'ConfigTop', 'userItemList', 'ShopTop', 'FormationTop', 'DeckFormation', 'MemoriaEquip', 'MemoriaSetEquip', 'GachaTop', 'GachaResult', 'GachaHistory', 'PresentScreen', 'SelectableGachaCharaSelect', 'cardDetail', 'MyPage', 'BackgroundSet', 'CharaTop', 'CameraTop', 'QuestMap', 'SubQuest', 'CharaQuest', 'EventQuest', 'PuellaHistoriaTop', 'PuellaHistoriaSingleRaid', 'MainQuestBranch', 'MainQuestSingleRaid', 'QuestBattleSelect', 'Scene0Top', 'Scene0StorySelectBeforeFilm1', 'Scene0StorySelectAfterFilm1', 'Scene0SideStorySelect', 'Scene0BattleSelect'];
     for (const id of ids) {
         const el = document.getElementById(id);
         if (el) {
@@ -296,6 +312,18 @@ function leaveRouteByKey(leavingRouteKey, nextRouteKey) {
             break;
         case 'ShopTop':
             leaveShopTop({ keepStage: false });
+            break;
+        case 'FormationTop':
+            leaveFormationTop();
+            break;
+        case 'DeckFormation':
+            leaveDeckFormation();
+            break;
+        case 'MemoriaEquip':
+            leaveMemoriaEquip();
+            break;
+        case 'MemoriaSetEquip':
+            leaveMemoriaSetEquip();
             break;
         case 'GachaTop':
             leaveGachaTop();
@@ -1260,6 +1288,124 @@ export async function handleRoute() {
             };
 
             await cfg.enter({ onReveal });
+        } else if (nextRouteKey === 'FormationTop') {
+            if (!document.getElementById('globalMenu')) {
+                if (!await loadRouteTemplate('template/base/GlobalMenu.html', generation, 'globalMenu', 'sideMenu')) return;
+            }
+            if (!document.getElementById('FormationTop')) {
+                if (!await loadRouteTemplate('template/formation/FormationTop.html', generation, 'FormationTop')) return;
+            }
+
+            await enterFormationTop({
+                onReadyChrome: () => {
+                    if (generation !== routeGeneration) return;
+                    const homeMenuEl = document.getElementById('globalMenu');
+                    const globalBackBtn = document.getElementById('globalBackBtn');
+                    if (homeMenuEl) homeMenuEl.style.display = 'block';
+                    initGlobalMenuForPage({ showHelp: true });
+                    if (globalBackBtn) globalBackBtn.style.display = 'block';
+                    setupBackBtn();
+                },
+                onBeforeReveal: async () => {
+                    if (generation !== routeGeneration) return;
+                    const el = document.getElementById('FormationTop');
+                    setGlobalBackDisabled(true);
+                    await playPageFadeIn(el, generation);
+                    if (generation !== routeGeneration) return;
+                    uiLayer.classList.remove('route-transitioning');
+                    setGlobalBackDisabled(false);
+                },
+            });
+        } else if (nextRouteKey === 'DeckFormation') {
+            if (!document.getElementById('globalMenu')) {
+                if (!await loadRouteTemplate('template/base/GlobalMenu.html', generation, 'globalMenu', 'sideMenu')) return;
+            }
+            if (!document.getElementById('DeckFormation')) {
+                if (!await loadRouteTemplate('template/formation/DeckFormation.html', generation, 'DeckFormation')) return;
+            }
+
+            const catMatch = hash.match(/^#\/DeckFormation\/([a-zA-Z0-9_-]+)/);
+            const category = (catMatch?.[1] || 'quest').toLowerCase();
+
+            await enterDeckFormation({
+                category,
+                onReadyChrome: () => {
+                    if (generation !== routeGeneration) return;
+                    const homeMenuEl = document.getElementById('globalMenu');
+                    const globalBackBtn = document.getElementById('globalBackBtn');
+                    if (homeMenuEl) homeMenuEl.style.display = 'block';
+                    initGlobalMenuForPage({ showHelp: true });
+                    // Matches GlobalMenuView.pagePerHandler: hide #status on DeckFormation
+                    document.querySelector('#globalMenu #status')?.classList.add('noneDisp');
+                    if (globalBackBtn) globalBackBtn.style.display = 'block';
+                    setupBackBtn();
+                },
+                onBeforeReveal: async () => {
+                    if (generation !== routeGeneration) return;
+                    const el = document.getElementById('DeckFormation');
+                    setGlobalBackDisabled(true);
+                    await playPageFadeIn(el, generation);
+                    if (generation !== routeGeneration) return;
+                    uiLayer.classList.remove('route-transitioning');
+                    setGlobalBackDisabled(false);
+                },
+            });
+        } else if (nextRouteKey === 'MemoriaEquip') {
+            if (!document.getElementById('globalMenu')) {
+                if (!await loadRouteTemplate('template/base/GlobalMenu.html', generation, 'globalMenu', 'sideMenu')) return;
+            }
+            if (!document.getElementById('MemoriaEquip')) {
+                if (!await loadRouteTemplate('template/formation/MemoriaEquip.html', generation, 'MemoriaEquip')) return;
+            }
+
+            await enterMemoriaEquip({
+                onReadyChrome: () => {
+                    if (generation !== routeGeneration) return;
+                    const homeMenuEl = document.getElementById('globalMenu');
+                    const globalBackBtn = document.getElementById('globalBackBtn');
+                    if (homeMenuEl) homeMenuEl.style.display = 'block';
+                    initGlobalMenuForPage({ showHelp: false });
+                    if (globalBackBtn) globalBackBtn.style.display = 'block';
+                    setupBackBtn();
+                },
+                onBeforeReveal: async () => {
+                    if (generation !== routeGeneration) return;
+                    const el = document.getElementById('MemoriaEquip');
+                    setGlobalBackDisabled(true);
+                    await playPageFadeIn(el, generation);
+                    if (generation !== routeGeneration) return;
+                    uiLayer.classList.remove('route-transitioning');
+                    setGlobalBackDisabled(false);
+                },
+            });
+        } else if (nextRouteKey === 'MemoriaSetEquip') {
+            if (!document.getElementById('globalMenu')) {
+                if (!await loadRouteTemplate('template/base/GlobalMenu.html', generation, 'globalMenu', 'sideMenu')) return;
+            }
+            if (!document.getElementById('MemoriaSetEquip')) {
+                if (!await loadRouteTemplate('template/formation/MemoriaSetEquip.html', generation, 'MemoriaSetEquip')) return;
+            }
+
+            await enterMemoriaSetEquip({
+                onReadyChrome: () => {
+                    if (generation !== routeGeneration) return;
+                    const homeMenuEl = document.getElementById('globalMenu');
+                    const globalBackBtn = document.getElementById('globalBackBtn');
+                    if (homeMenuEl) homeMenuEl.style.display = 'block';
+                    initGlobalMenuForPage({ showHelp: false });
+                    if (globalBackBtn) globalBackBtn.style.display = 'block';
+                    setupBackBtn();
+                },
+                onBeforeReveal: async () => {
+                    if (generation !== routeGeneration) return;
+                    const el = document.getElementById('MemoriaSetEquip');
+                    setGlobalBackDisabled(true);
+                    await playPageFadeIn(el, generation);
+                    if (generation !== routeGeneration) return;
+                    uiLayer.classList.remove('route-transitioning');
+                    setGlobalBackDisabled(false);
+                },
+            });
         } else if (nextRouteKey === 'MagiRepo') {
             if (!document.getElementById('globalMenu')) {
                 if (!await loadRouteTemplate('template/base/GlobalMenu.html', generation, 'globalMenu', 'sideMenu')) return;

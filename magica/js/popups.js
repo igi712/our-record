@@ -1623,6 +1623,42 @@ export function openScreenHelpPopup(hash = '') {
                 body: 'Browse official shop categories on the left and select any item to view details or simulate purchases.'
             }
         ];
+    } else if (h.startsWith('#/FormationTop') || h.startsWith('#/DeckFormation')) {
+        popupTitle = 'Teams';
+        rows = [
+            {
+                title: 'Teams',
+                body: '■Choose the Magical Girls you want to use for Quests.<br /><br />There are three different types of teams.<br /><br />・Quest Teams<br />You can choose up to four Magical Girls for your Quest Teams.<br />You can create up to nine Quest teams to choose from before setting out for a Quest.<br />Quest battles are fought with the four Magical Girls from your chosen Quest Team and one Support Magical Girl.<br /><br />・Support Team<br />You can set Magical Girls to be used by other users as Support.<br />You can set one Magical Girl per Element.<br /><br />・Mirrors Team<br />You can select up to five Magical Girls for your Mirrors Team.'
+            },
+            {
+                title: 'Edit Teams',
+                body: '■Tap [Team] &gt; [Quest Team] or [Mirrors Team] to switch out your Magical Girls.<br />Tap a slot on the Team screen to choose the Magical Girl to put in that slot.<br />To remove a Team member, simply tap the Team member you want to remove and tap [Remove].<br />You can select up to four Magical Girls for a Quest Team, and five for a Mirrors Team.'
+            },
+            {
+                title: 'Magical Formations',
+                body: '■When you edit a Team you will also edit the team\'s Magical Formation.<br />There are different types of Magical Formations, and depending on their positions in a given Formation, Magical Girls’ stats increase/decrease.<br />You can get new Magical Formations as Event Rewards and from the Shop.'
+            },
+            {
+                title: 'Leader',
+                body: '■You can choose a Leader for each team of your teams.<br />The Leader receives an Episode Pt bonus and her disks are more likely to appear in Quest battles.'
+            },
+            {
+                title: 'Support',
+                body: '■You can choose one Magical Girl per Element for your Support Team.<br />Magical Girls in your Support Team participate in other players\' Quests as a Support Magical Girl.<br />You get 30 Support Pts when you select an NPC or a Support from a mutual Follower, and 10 pts when you select a Support from players who are not mutual Followers.'
+            },
+            {
+                title: 'Memoria',
+                body: '■Memoria can be equipped to a Magical Girl on one of your Teams.<br />A single Memoria can be equipped to multiple Teams.<br />For example, even if you only have 1 Memoria, that same Memoria can be equipped to 1 Magical Girl on each of your Teams.'
+            },
+            {
+                title: 'Auto Team',
+                body: '■Use Auto Team to create a Team, and its Memoria, instantly.<br />You can choose what kind of Team you\'d like to have created for you.<br />Ability Memoria will be chosen before Skill Memoria.<br />※Memoria with higher stats will also be chosen first.'
+            },
+            {
+                title: 'Import Team',
+                body: '■You can now import Magical Girls, Memoria, and Formations from another Team into the Team you are currently editing.<br />※The Team will not be saved until you hit the confirm button.<br />※The Team name will not be imported.'
+            }
+        ];
     } else if (h.startsWith('#/MainQuest') || h.startsWith('#/SubQuest') || h.startsWith('#/CharaQuest') || h.startsWith('#/EventQuest') || h.startsWith('#/PuellaHistoria')) {
         popupTitle = 'Quests';
         rows = [
@@ -1661,12 +1697,12 @@ export function openScreenHelpPopup(hash = '') {
         <div id="HelpPopup">
             <div class="hiddenWrap" id="helpPopScrollOuter">
                 <div class="scrollInner">
-                    <div class="helpRows">
-                        ${rows.map((r, idx) => `
-                            <div class="colLow se_tabs commonFrame4${idx === 0 ? ' open' : ''}">${r.title}<span class="panArrow"></span></div>
-                            <div class="colText"${idx === 0 ? ' style="display:block;"' : ''}>${r.body}</div>
-                        `).join('')}
-                    </div>
+                    ${rows.map((r) => `
+                        <div class="helpRows">
+                            <div class="colLow se_tabs commonFrame4">${r.title}<span class="panArrow"></span></div>
+                            <div class="colText">${r.body}</div>
+                        </div>
+                    `).join('')}
                 </div>
             </div>
         </div>`;

@@ -1214,3 +1214,82 @@
   object-fit: contain;
   user-select: none;
 }
+
+/* ===== Story Search (deliberate deviation from original UI, mirrors #CharaCollection #charaWrap h2) ===== */
+#StoryCollection #listWrap #listTitle {
+  position: absolute !important;
+  top: 5px !important;
+  left: 5px !important;
+  width: calc(100% - 10px) !important;
+  height: 32px !important;
+  padding: 0 12px 0 20px !important;
+  margin: 0 !important;
+  background: url("../../resource/image_web/common/frame/frame_title.png") left top no-repeat !important;
+  background-size: 100% 32px !important;
+  color: #ffffff !important;
+  font-family: 'Open Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif !important;
+  font-weight: 600 !important;
+  font-size: 18px !important;
+  line-height: 32px !important;
+  border-radius: 16px 16px 0 0 !important;
+  text-shadow: -1px -1px 2px #ff4f92, 1px -1px 2px #ff4f92, -1px 1px 2px #ff4f92, 1px 1px 2px #ff4f92, -1px -1px 2px #ff4f92, 1px -1px 2px #ff4f92, -1px 1px 2px #ff4f92, 1px 1px 2px #ff4f92 !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  z-index: 5 !important;
+}
+
+#StoryCollection #listTitle .headerTitle {
+  min-width: 0;
+  margin-right: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#storySearchInput {
+  height: 24px !important;
+  width: 170px !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
+  font-family: 'Open Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif !important;
+  font-weight: 600 !important;
+  color: #4c2d18 !important;
+  background: #ffffff !important;
+  border: 2px solid #c6a882 !important;
+  border-radius: 6px !important;
+  box-shadow: inset 0 0 0 1px #e1d5c5, inset 0 1px 2px rgba(90, 60, 30, 0.15), 0 1px 2px rgba(0, 0, 0, 0.15) !important;
+  outline: none !important;
+  text-shadow: none !important;
+  pointer-events: auto !important;
+  box-sizing: border-box !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  flex: 0 0 auto !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+#storySearchInput::placeholder {
+  color: #bfa58a !important;
+  opacity: 0.9 !important;
+  font-weight: 600 !important;
+}
+
+#storySearchInput:focus {
+  border-color: #ff3b81 !important;
+  box-shadow: inset 0 0 0 1px #ffb3ce, inset 0 1px 2px rgba(90, 60, 30, 0.1), 0 0 4px rgba(255, 59, 129, 0.5) !important;
+}
+
+#StoryCollection #listWrap #unlockItems {
+  z-index: 6;
+}
+
+#StoryCollection #listWrap.event #unlockItems,
+#StoryCollection #listWrap.special #unlockItems {
+  right: 196px;
+}
+
+#StoryCollection #listWrap .search-hidden {
+  display: none !important;
+}

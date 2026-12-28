@@ -935,8 +935,10 @@ class MassParticleSim {
             if (it.state !== 2) continue;
 
             it.age += df;
-            if (it.age >= it.life) {
-                if (!killEmission && mp.bIfL) {
+            // Matches SPFXCore::MassItemControl::Update_RunImpl<bIfL, bTAK, bORD> (0x01103640..0x01103868):
+            // bIfL = infinite particle life (never expires); bORD = respawn particle when age >= life.
+            if (!mp.bIfL && it.age >= it.life) {
+                if (!killEmission && mp.bORD) {
                     this.initItem(it, worldMat);
                 } else {
                     it.state = 3;
@@ -2129,6 +2131,8 @@ class UnitInstance {
 
 // --- SPFXInstance (PIXI.Container representing one SPFXNode) ---
 
+const _tmpBoneMat = new Float32Array(16);
+
 export class SPFXInstance extends PIXI.Container {
     constructor(pkg, textures) {
         super();
@@ -2137,8 +2141,21 @@ export class SPFXInstance extends PIXI.Container {
         this.textures = textures;
         this.playing = false;
         this.activeTrigger = 0;
-        this.rootMat = mat4Identity(new Float32Array(16));
-        this.modColor = new Float32Array([1, 1, 1, 1]);
+        const pv = pkg?.pivot;
+        this.pivotMat = mat4Identity(new Float32Array(16));
+        this.hasPivotMat = Boolean(
+            pv && (
+                pv.sx !== 1 || pv.sy !== 1 || pv.sz !== 1 ||
+                pv.rx !== 0 || pv.ry !== 0 || pv.rz !== 0 ||
+                pv.px !== 0 || pv.py !== 0 || pv.pz !== 0
+            )
+        );
+        if (this.hasPivotMat) {
+            // Matches SPFXCore::Runtime::Package::DataConstruction (0x00f18b30..0x00f18d04)
+            buildLocalMat(pv.sx, pv.sy, pv.sz, pv.rx, pv.ry, pv.rz, pv.px, pv.py, pv.pz, 4, 0, this.pivotMat);
+        }
+        this.rootMat = new Float32Array(this.pivotMat);
+        this.modColor = new Float32Array(pv ? [pv.cr, pv.cg, pv.cb, pv.ca] : [1, 1, 1, 1]);
         this.activeUnits = [];
         this.activeTimelines = [];
     }
@@ -2150,13 +2167,13 @@ export class SPFXInstance extends PIXI.Container {
 
     setRootFromBone(bone) {
         if (!bone) {
-            mat4Identity(this.rootMat);
+            this.rootMat.set(this.pivotMat);
             return;
         }
         // CocosStudioArmature flatBones computes bone.matA..matD and bone.worldX/worldY
         // directly in Cocos Y-up armature space — exact match for SparkGear row-vector Mat4
         // after scaling translation by 1 / PX_PER_UNIT (SPFXEngine_Viewport2D.param = 100.0f).
-        const m = this.rootMat;
+        const m = this.hasPivotMat ? _tmpBoneMat : this.rootMat;
         m[0] = bone.matA ?? 1;  m[1] = bone.matB ?? 0;  m[2] = 0; m[3] = 0;
         m[4] = bone.matC ?? 0;  m[5] = bone.matD ?? 1;  m[6] = 0; m[7] = 0;
         m[8] = 0;               m[9] = 0;               m[10] = 1; m[11] = 0;
@@ -2164,6 +2181,9 @@ export class SPFXInstance extends PIXI.Container {
         m[13] = (bone.worldY ?? 0) / PX_PER_UNIT;
         m[14] = 0;
         m[15] = 1;
+        if (this.hasPivotMat) {
+            mat4Mul(this.pivotMat, _tmpBoneMat, this.rootMat);
+        }
     }
 
     play(trigger) {
