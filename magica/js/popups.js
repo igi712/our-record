@@ -1679,6 +1679,18 @@ export function openScreenHelpPopup(hash = '') {
                 body: '■You can now import Magical Girls, Memoria, and Formations from another Team into the Team you are currently editing.<br />※The Team will not be saved until you hit the confirm button.<br />※The Team name will not be imported.'
             }
         ];
+    } else if (h.startsWith('#/MissionTop') || h.startsWith('#/DoppelMissionTop') || h.startsWith('#/PanelMissionTop')) {
+        popupTitle = 'Missions';
+        rows = [
+            {
+                title: 'About Missions',
+                body: 'Clear Missions to earn Magia Stones, Fate Weave Tickets, Curse Chips, Awakening Materials, Memoria, and more.<br><br>・<strong>Daily</strong>: Resets every day at 0:00.<br>・<strong>Lifetime</strong>: Cumulative progression milestones that unlock the next tier as you claim them.<br>・<strong>Growth Support &amp; scene0</strong>: Special support and story missions (tap the info icon on set rewards to inspect Set Contents).<br>・<strong>Unleash Doppel Stage</strong>: Character-specific challenges leading up to unlocking each Magical Girl\'s Doppel.<br>・<strong>Stamp Card</strong>: Clear all 9 panel missions on a Stamp Card to claim the Complete Reward and unlock the next card.'
+            },
+            {
+                title: 'Receiving Rewards',
+                body: 'Tap <strong>Receive</strong> on any cleared Mission or <strong>Receive All</strong> at the top right to claim rewards directly to your inventory (Magical Girls are delivered to your Present Box).'
+            }
+        ];
     } else if (h.startsWith('#/MainQuest') || h.startsWith('#/SubQuest') || h.startsWith('#/CharaQuest') || h.startsWith('#/EventQuest') || h.startsWith('#/PuellaHistoria')) {
         popupTitle = 'Quests';
         rows = [

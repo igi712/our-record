@@ -40,6 +40,7 @@ import {
 } from './main-quest.js';
 import { loadSubQuestCatalog } from './sub-quest.js';
 import { loadCharaQuestCatalog } from './chara-quest.js';
+import { recordMissionProgress } from './mission/mission-store.js';
 import {
     loadPuellaHistoriaCatalog,
     isPuellaHistoriaSectionId,
@@ -786,6 +787,16 @@ export async function enterQuestBattleSelect({ sectionId, fromRoute = null, rele
             });
             if (token !== routeToken) return;
             markBattleCleared(battleId);
+            try {
+                const qt = section.sectionType === 'SUB'
+                    ? 'SUB'
+                    : section.sectionType === 'CHARA'
+                        ? 'CHARA'
+                        : section.sectionType === 'EVENT'
+                            ? 'EVENT'
+                            : 'MAIN';
+                recordMissionProgress('CLEAR_QUEST', 1, { questType: qt });
+            } catch {}
             const updatedCleared = getClearedBattleIds();
             const curScroll = scrollWrap ? scrollWrap.scrollTop : 0;
             renderBattleList(listEl, activeSection, battles, catalog.missions || [], updatedCleared, { isPh: isPhSection, isPhCommon });

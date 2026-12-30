@@ -29,6 +29,9 @@ import { enterGachaResult, leaveGachaResult } from './gacha/gacha-result.js';
 import { enterSelectableGachaCharaSelect, leaveSelectableGachaCharaSelect } from './gacha/selectable-gacha-chara-select.js';
 import { enterGachaHistory, leaveGachaHistory } from './gacha/gacha-history.js';
 import { enterPresentList, leavePresentList } from './present-list.js';
+import { enterMissionTop, leaveMissionTop } from './mission/mission-top.js';
+import { enterDoppelMissionTop, leaveDoppelMissionTop } from './mission/doppel-mission-top.js';
+import { enterPanelMissionTop, leavePanelMissionTop } from './mission/panel-mission-top.js';
 import { enterCollectionTop, leaveCollectionTop } from './collection-top.js';
 import { enterStoryCollection, leaveStoryCollection } from './story-collection.js';
 import { enterDoppelCollection, leaveDoppelCollection } from './doppel-collection.js';
@@ -147,6 +150,9 @@ function resolveRouteKey(hash) {
     if (hash.startsWith('#/SelectableGachaCharaSelect')) return 'SelectableGachaCharaSelect';
     if (hash.startsWith('#/GachaHistory')) return 'GachaHistory';
     if (hash.startsWith('#/PresentList') || hash.startsWith('#/PresentHistory')) return 'PresentList';
+    if (hash.startsWith('#/DoppelMissionTop')) return 'DoppelMissionTop';
+    if (hash.startsWith('#/PanelMissionTop')) return 'PanelMissionTop';
+    if (hash.startsWith('#/MissionTop')) return 'MissionTop';
     if (hash.startsWith('#/GachaAnimation')) return 'GachaAnimation';
     if (hash.startsWith('#/GachaResult')) return 'GachaResult';
     if (hash.startsWith('#/GachaTop')) return 'GachaTop';
@@ -277,6 +283,12 @@ function setupBackBtn() {
             window.location.hash = getPieceArchiveBackHash();
         } else if (currentHash.startsWith('#/MemoriaList') || currentHash.startsWith('#/MemoriaSetList')) {
             window.location.hash = '#/MemoriaTop';
+        } else if (currentHash.startsWith('#/DoppelMissionTop')) {
+            window.location.hash = '#/MissionTop/DOPPELMISSION';
+        } else if (currentHash.startsWith('#/PanelMissionTop')) {
+            window.location.hash = '#/MissionTop/PANELMISSION';
+        } else if (currentHash.startsWith('#/MissionTop')) {
+            window.location.hash = '#/MyPage';
         } else if (currentHash.startsWith('#/ConfigTop') || currentHash.startsWith('#/ItemListTop') || currentHash.startsWith('#/ShopTop') || currentHash.startsWith('#/GachaTop') || currentHash.startsWith('#/PresentList') || currentHash.startsWith('#/PresentHistory')) {
             window.location.hash = '#/MyPage';
         } else if (currentHash.startsWith('#/GachaResult') || currentHash.startsWith('#/SelectableGachaCharaSelect') || currentHash.startsWith('#/GachaHistory')) {
@@ -298,7 +310,7 @@ function setupBackBtn() {
 }
 
 function hideAllViews() {
-    const ids = ['CharaCollection', 'StoryCollection', 'MagiRepo', 'MagiRepoDetail', 'MemoriaCollection', 'DoppelCollection', 'EnemyCollection', 'CollectionTop', 'ConfigTop', 'userItemList', 'ShopTop', 'FormationTop', 'DeckFormation', 'MemoriaEquip', 'MemoriaSetEquip', 'MemoriaTop', 'UserMemoriaList', 'PieceArchive', 'MemoriaSetList', 'MemoriaComposeTop', 'GachaTop', 'GachaResult', 'GachaHistory', 'PresentScreen', 'SelectableGachaCharaSelect', 'cardDetail', 'MyPage', 'BackgroundSet', 'CharaTop', 'CameraTop', 'QuestMap', 'SubQuest', 'CharaQuest', 'EventQuest', 'PuellaHistoriaTop', 'PuellaHistoriaSingleRaid', 'MainQuestBranch', 'MainQuestSingleRaid', 'QuestBattleSelect', 'Scene0Top', 'Scene0StorySelectBeforeFilm1', 'Scene0StorySelectAfterFilm1', 'Scene0SideStorySelect', 'Scene0BattleSelect'];
+    const ids = ['CharaCollection', 'StoryCollection', 'MagiRepo', 'MagiRepoDetail', 'MemoriaCollection', 'DoppelCollection', 'EnemyCollection', 'CollectionTop', 'ConfigTop', 'userItemList', 'ShopTop', 'FormationTop', 'DeckFormation', 'MemoriaEquip', 'MemoriaSetEquip', 'MemoriaTop', 'UserMemoriaList', 'PieceArchive', 'MemoriaSetList', 'MemoriaComposeTop', 'GachaTop', 'GachaResult', 'GachaHistory', 'PresentScreen', 'MissionList', 'DoppelMissionTop', 'panelMissionTop', 'SelectableGachaCharaSelect', 'cardDetail', 'MyPage', 'BackgroundSet', 'CharaTop', 'CameraTop', 'QuestMap', 'SubQuest', 'CharaQuest', 'EventQuest', 'PuellaHistoriaTop', 'PuellaHistoriaSingleRaid', 'MainQuestBranch', 'MainQuestSingleRaid', 'QuestBattleSelect', 'Scene0Top', 'Scene0StorySelectBeforeFilm1', 'Scene0StorySelectAfterFilm1', 'Scene0SideStorySelect', 'Scene0BattleSelect'];
     for (const id of ids) {
         const el = document.getElementById(id);
         if (el) {
@@ -375,6 +387,15 @@ function leaveRouteByKey(leavingRouteKey, nextRouteKey) {
             break;
         case 'PresentList':
             leavePresentList();
+            break;
+        case 'MissionTop':
+            leaveMissionTop();
+            break;
+        case 'DoppelMissionTop':
+            leaveDoppelMissionTop();
+            break;
+        case 'PanelMissionTop':
+            leavePanelMissionTop();
             break;
         case 'CollectionTop':
             leaveCollectionTop({ keepStage: true });
@@ -1643,6 +1664,95 @@ export async function handleRoute() {
                     if (detailEl) detailEl.style.display = 'block';
                     if (globalBackBtn) globalBackBtn.style.display = 'block';
                     setupBackBtn();
+                    uiLayer.classList.remove('route-transitioning');
+                }
+            });
+        } else if (nextRouteKey === 'MissionTop') {
+            if (!document.getElementById('globalMenu')) {
+                if (!await loadRouteTemplate('template/base/GlobalMenu.html', generation, 'globalMenu', 'sideMenu')) return;
+            }
+            if (!document.getElementById('MissionList')) {
+                if (!await loadRouteTemplate('template/mission/MissionTop.html', generation, 'MissionList')) return;
+            }
+
+            const dispMatch = hash.match(/^#\/MissionTop\/([^?#]+)/);
+            const dispId = dispMatch ? decodeURIComponent(dispMatch[1]) : null;
+
+            await enterMissionTop({
+                dispId,
+                onReadyChrome: () => {
+                    if (generation !== routeGeneration) return;
+                    const homeMenuEl = document.getElementById('globalMenu');
+                    const globalBackBtn = document.getElementById('globalBackBtn');
+                    if (homeMenuEl) homeMenuEl.style.display = 'block';
+                    initGlobalMenuForPage({ showHelp: true });
+                    if (globalBackBtn) globalBackBtn.style.display = 'block';
+                    setupBackBtn();
+                },
+                onBeforeReveal: () => {
+                    if (generation !== routeGeneration) return;
+                    document.body.classList.remove('connecting');
+                    const missionEl = document.getElementById('MissionList');
+                    if (missionEl) playPageFadeIn(missionEl, generation);
+                    uiLayer.classList.remove('route-transitioning');
+                }
+            });
+        } else if (nextRouteKey === 'DoppelMissionTop') {
+            if (!document.getElementById('globalMenu')) {
+                if (!await loadRouteTemplate('template/base/GlobalMenu.html', generation, 'globalMenu', 'sideMenu')) return;
+            }
+            if (!document.getElementById('DoppelMissionTop')) {
+                if (!await loadRouteTemplate('template/mission/DoppelMissionTop.html', generation, 'DoppelMissionTop')) return;
+            }
+
+            const charaMatch = hash.match(/^#\/DoppelMissionTop\/(\d+)/);
+            const charaId = Number(charaMatch?.[1] || 1001);
+
+            await enterDoppelMissionTop({
+                charaId,
+                onReadyChrome: () => {
+                    if (generation !== routeGeneration) return;
+                    const homeMenuEl = document.getElementById('globalMenu');
+                    const globalBackBtn = document.getElementById('globalBackBtn');
+                    if (homeMenuEl) homeMenuEl.style.display = 'block';
+                    initGlobalMenuForPage({ showHelp: true });
+                    if (globalBackBtn) globalBackBtn.style.display = 'block';
+                    setupBackBtn();
+                },
+                onBeforeReveal: () => {
+                    if (generation !== routeGeneration) return;
+                    document.body.classList.remove('connecting');
+                    const doppelEl = document.getElementById('DoppelMissionTop');
+                    if (doppelEl) playPageFadeIn(doppelEl, generation);
+                    uiLayer.classList.remove('route-transitioning');
+                }
+            });
+        } else if (nextRouteKey === 'PanelMissionTop') {
+            if (!document.getElementById('globalMenu')) {
+                if (!await loadRouteTemplate('template/base/GlobalMenu.html', generation, 'globalMenu', 'sideMenu')) return;
+            }
+            if (!document.getElementById('panelMissionTop')) {
+                if (!await loadRouteTemplate('template/mission/PanelMissionTop.html', generation, 'panelMissionTop')) return;
+            }
+
+            const panelMatch = hash.match(/^#\/PanelMissionTop\/(\d+)/);
+            const panelId = Number(panelMatch?.[1] || 68);
+
+            await enterPanelMissionTop({
+                panelId,
+                onReadyChrome: () => {
+                    if (generation !== routeGeneration) return;
+                    const homeMenuEl = document.getElementById('globalMenu');
+                    const globalBackBtn = document.getElementById('globalBackBtn');
+                    if (homeMenuEl) homeMenuEl.style.display = 'block';
+                    initGlobalMenuForPage({ showHelp: true });
+                    if (globalBackBtn) globalBackBtn.style.display = 'block';
+                    setupBackBtn();
+                },
+                onBeforeReveal: () => {
+                    if (generation !== routeGeneration) return;
+                    const panelEl = document.getElementById('panelMissionTop');
+                    if (panelEl) playPageFadeIn(panelEl, generation);
                     uiLayer.classList.remove('route-transitioning');
                 }
             });

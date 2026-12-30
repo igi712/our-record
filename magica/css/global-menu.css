@@ -379,12 +379,16 @@
   top: 2px;
   right: 2px;
   color: #ffffff;
+  font-family: 'Open Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+  font-weight: 600;
   font-size: 14px;
   line-height: 23px;
   text-align: center;
   border: 2px solid #ffffff;
   border-radius: 12px;
   text-shadow: none;
+  box-sizing: border-box;
+  pointer-events: none;
 }
 
 /* open state */

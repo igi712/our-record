@@ -7,6 +7,7 @@ import { clearStageModels } from '../engine/l2d-stage.js';
 import { hideMiniChara } from '../engine/mini-chara.js';
 import { isDragScrollActive, markDragScroll } from '../engine/common-events.js';
 import { openMemoriaDetail } from '../memoria-collection.js';
+import { recordMissionProgress } from '../mission/mission-store.js';
 import { EN_DOWNLOAD_RESOURCE_BASE } from '../story/story-loader.js';
 import { MEMORIA_BG, getSettingBgm } from './memoria-top.js';
 import {
@@ -586,6 +587,9 @@ function runComposeFlow() {
             if (!res.ok) {
                 busyAnimating = false;
                 return;
+            }
+            if (!isLb) {
+                try { recordMissionProgress('COMPOSE_PIECE', 1); } catch {}
             }
             selectedMaterialIds = [];
             draftMaterialIds = [];

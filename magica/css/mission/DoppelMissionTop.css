@@ -1,0 +1,405 @@
+@charset "UTF-8";
+
+#DoppelMissionTop,
+#DoppelMissionTop * {
+  box-sizing: border-box;
+}
+
+#DoppelMissionTop {
+  width: 1024px;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  font-weight: 600;
+  color: #5b5b5b;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#DoppelMissionTop .charaImg {
+  width: 178px;
+  height: 178px;
+  position: absolute;
+  top: -60px;
+  left: 625px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+#DoppelMissionTop .titleWrap {
+  width: 486px;
+  height: 162px;
+  position: absolute;
+  top: 12px;
+  left: 174px;
+  background-position: left top;
+  background-repeat: no-repeat;
+  z-index: 10;
+  pointer-events: none;
+}
+
+#DoppelMissionTop .gaugeWrap {
+  width: 364px;
+  height: 84px;
+  background: url("../../resource/image_web/page/mission/doppelMission/common/bg_progress_a.png") left top no-repeat;
+  position: absolute;
+  top: 76px;
+  right: 0;
+  z-index: 10;
+}
+
+#DoppelMissionTop .gaugeWrap .gaugeOuter {
+  width: 314px;
+  height: 16px;
+  position: absolute;
+  top: 46px;
+  right: 16px;
+}
+
+#DoppelMissionTop .gaugeWrap .gaugeOuter .gaugeInner {
+  height: 100%;
+  overflow: hidden;
+  transition: width 300ms 0s ease-in;
+  transform: translateZ(0);
+}
+
+#DoppelMissionTop .gaugeWrap .gaugeOuter .gaugeInner .bg {
+  width: 314px;
+  height: 100%;
+  background: url("../../resource/image_web/page/mission/doppelMission/common/progress_gauge_l.png") left top no-repeat,
+              url("../../resource/image_web/page/mission/doppelMission/common/progress_gauge_r.png") right top no-repeat,
+              url("../../resource/image_web/page/mission/doppelMission/common/progress_gauge_c.png") left top repeat-x;
+}
+
+#DoppelMissionTop .gaugeWrap .cntWrap {
+  position: absolute;
+  top: 22px;
+  right: 18px;
+  color: #ffffff;
+  font-size: 18px;
+  line-height: 1;
+  z-index: 10;
+}
+
+#DoppelMissionTop #scrollWrap {
+  width: 743px;
+  height: calc(100% - 166px);
+  position: absolute;
+  top: 166px;
+  right: 15px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  z-index: 100;
+}
+
+#DoppelMissionTop #scrollWrap::-webkit-scrollbar {
+  display: none;
+}
+
+#DoppelMissionTop #scrollWrap .scrollInner {
+  width: 100%;
+  height: auto;
+  min-height: 100%;
+  padding-bottom: 120px;
+  position: relative;
+}
+
+#DoppelMissionTop #scrollWrap .scrollInner .noMission {
+  width: 430px;
+  height: 36px;
+  margin: 0;
+  background: rgba(0, 0, 0, 0.8);
+  position: absolute;
+  top: 157px;
+  left: 152px;
+  color: #ffffff;
+  font-size: 22px;
+  line-height: 36px;
+  text-align: center;
+  border-radius: 18px;
+}
+
+#DoppelMissionTop #scrollWrap .scrollInner .challenge {
+  width: 728px;
+  height: 114px;
+  margin-bottom: 6px;
+  background: url("../../resource/image_web/page/mission/doppelMission/common/bg_doppel_mission_list.png") left top no-repeat;
+  position: relative;
+}
+
+#DoppelMissionTop #scrollWrap .scrollInner .challenge .clearIcon {
+  width: 66px;
+  height: 68px;
+  background: url("../../resource/image_web/page/mission/mission_clear.png") left top no-repeat;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+#DoppelMissionTop #scrollWrap .scrollInner .challenge .commonItemImgWrap {
+  width: 82px;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 25px;
+  display: flex;
+  flex-flow: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  z-index: 5;
+}
+
+#DoppelMissionTop #scrollWrap .scrollInner .challenge .commonItemImgWrap .commonItemImg {
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+}
+
+#DoppelMissionTop #scrollWrap .scrollInner .challenge .commonItemImgWrap .quantity {
+  margin: 0;
+  position: absolute;
+  font-size: 18px;
+  right: -2px;
+  bottom: 6px;
+  color: #ffffff;
+  text-shadow: -1px -1px 1px #8a5f29, 1px -1px 1px #8a5f29, -1px 1px 1px #8a5f29, 1px 1px 1px #8a5f29, -1px -1px 2px #8a5f29, 1px -1px 2px #8a5f29, -1px 1px 2px #8a5f29, 1px 1px 2px #8a5f29;
+}
+
+#DoppelMissionTop #scrollWrap .scrollInner .challenge .textWrap {
+  width: 416px;
+  position: absolute;
+  top: 50%;
+  left: 120px;
+  transform: translateY(-50%);
+}
+
+#DoppelMissionTop #scrollWrap .scrollInner .challenge .textWrap p {
+  margin: 0;
+  color: #904953;
+  font-size: 20px;
+  line-height: 28px;
+}
+
+/* Action buttons (3-slice .b_pink / .b_white, NA width 166px) */
+#DoppelMissionTop #scrollWrap .scrollInner .challenge .btn {
+  width: 166px;
+  min-width: 150px;
+  height: 55px;
+  position: absolute;
+  top: 28px;
+  right: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  isolation: isolate;
+  cursor: pointer;
+}
+
+#DoppelMissionTop #scrollWrap .scrollInner .challenge .btn.b_pink {
+  background: url("../../resource/image_web/common/btn/btn_pink_c.png") center top no-repeat;
+  background-size: calc(100% - 42px) 100%;
+  color: #ffffff;
+  text-shadow: -1px -1px 2px #ff5e7c, 1px -1px 2px #ff5e7c, -1px 1px 2px #ff5e7c, 1px 1px 2px #ff5e7c;
+}
+
+#DoppelMissionTop #scrollWrap .scrollInner .challenge .btn.b_white {
+  background: url("../../resource/image_web/common/btn/btn_white_c.png") center top no-repeat;
+  background-size: calc(100% - 42px) 100%;
+  color: #5b5b5b;
+  text-shadow: none;
+}
+
+#DoppelMissionTop #scrollWrap .scrollInner .challenge .btn:before,
+#DoppelMissionTop #scrollWrap .scrollInner .challenge .btn:after {
+  content: "";
+  width: 24px;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  z-index: -1;
+}
+
+#DoppelMissionTop #scrollWrap .scrollInner .challenge .btn.b_pink:before {
+  left: 0;
+  background: url("../../resource/image_web/common/btn/btn_pink_l.png") left top no-repeat;
+  background-size: 100% 100%;
+}
+
+#DoppelMissionTop #scrollWrap .scrollInner .challenge .btn.b_pink:after {
+  right: 0;
+  background: url("../../resource/image_web/common/btn/btn_pink_r.png") right top no-repeat;
+  background-size: 100% 100%;
+}
+
+#DoppelMissionTop #scrollWrap .scrollInner .challenge .btn.b_white:before {
+  left: 0;
+  background: url("../../resource/image_web/common/btn/btn_white_l.png") left top no-repeat;
+  background-size: 100% 100%;
+}
+
+#DoppelMissionTop #scrollWrap .scrollInner .challenge .btn.b_white:after {
+  right: 0;
+  background: url("../../resource/image_web/common/btn/btn_white_r.png") right top no-repeat;
+  background-size: 100% 100%;
+}
+
+#DoppelMissionTop #scrollWrap .scrollInner .challenge .btn .b_screen {
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.4);
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: 10px;
+}
+
+#DoppelMissionTop #scrollWrap .scrollInner .challenge .btn:active {
+  transform: scale(0.95) translateZ(0);
+}
+
+#DoppelMissionTop #scrollWrap .scrollInner .challenge .btn:active .b_screen {
+  opacity: 1;
+}
+
+/* ===== Doppel Mission Complete Celebration Overlay (scoped inside active viewport) ===== */
+#DoppelMissionTop .doppelMissionAnimationDom {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2000;
+  cursor: pointer;
+}
+
+#DoppelMissionTop .doppelMissionAnimationDom.allAnimationFadeOut .animDoms {
+  animation: 0.4s doppelAllAnimationFadeOut 0s linear 1 normal forwards;
+}
+
+#DoppelMissionTop .doppelMissionAnimationDom .animDoms {
+  width: 1024px;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 1;
+  z-index: 3;
+}
+
+#DoppelMissionTop .doppelMissionAnimationDom .animDoms .animTitle {
+  width: 564px;
+  height: 82px;
+  background: url("../../resource/image_web/page/mission/doppelMission/common/anim_title.png") left top no-repeat;
+  position: absolute;
+  top: calc(50% - 72px);
+  left: 230px;
+  animation: 0.25s doppelMissionTitle ease-in-out 0.167s 1 normal both;
+  z-index: 5;
+}
+
+#DoppelMissionTop .doppelMissionAnimationDom .animDoms .animComplete {
+  width: 332px;
+  height: 60px;
+  background: url("../../resource/image_web/page/mission/doppelMission/common/anim_complete.png") left top no-repeat;
+  position: absolute;
+  top: calc(50% + 32px);
+  left: 346px;
+  animation: 0.25s doppelComplete ease-in-out 0.167s 1 normal both;
+  z-index: 4;
+}
+
+#DoppelMissionTop .doppelMissionAnimationDom .animDoms .animMarks {
+  opacity: 1;
+  z-index: 3;
+}
+
+#DoppelMissionTop .doppelMissionAnimationDom .animDoms .animMarks .animMark,
+#DoppelMissionTop .doppelMissionAnimationDom .animDoms .animMarks .animMarkBase {
+  width: 396px;
+  height: 396px;
+  background: url("../../resource/image_web/page/mission/doppelMission/common/anim_doppel_mark.png") left top no-repeat;
+  position: absolute;
+  top: calc(50% - 198px);
+  left: 314px;
+  opacity: 0;
+}
+
+#DoppelMissionTop .doppelMissionAnimationDom .animDoms .animMarks .animMark {
+  animation: 0.4s doppelMark 0.417s ease-out 1 normal both;
+  z-index: 2;
+}
+
+#DoppelMissionTop .doppelMissionAnimationDom .animDoms .animMarks .animMarkBase {
+  animation: 0.167s doppelAnimMarkBase linear 0s 1 normal both;
+  z-index: 1;
+}
+
+#DoppelMissionTop .doppelMissionAnimationDom #missionClearBg {
+  width: 100%;
+  height: 100%;
+  background: url("../../resource/image_web/page/quest/animation/clear_mask.png") center center no-repeat;
+  background-size: 100% 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  animation: 0.167s doppelClearMaskFadeIn linear 0s 1 normal both;
+  z-index: 2;
+}
+
+#DoppelMissionTop .doppelMissionAnimationDom #missionClearMaskBg {
+  width: 100%;
+  height: 100%;
+  background: #000000;
+  position: absolute;
+  top: 0;
+  left: 0;
+  animation: 0.167s doppelClearBgMaskFadeIn linear 0s 1 normal both;
+  z-index: 1;
+}
+
+@keyframes doppelMissionTitle {
+  0% { transform: translateY(-40px) translateZ(0); opacity: 0; }
+  100% { transform: translateY(0) translateZ(0); opacity: 1; }
+}
+
+@keyframes doppelComplete {
+  0% { transform: translateY(40px) translateZ(0); opacity: 0; }
+  100% { transform: translateY(0) translateZ(0); opacity: 1; }
+}
+
+@keyframes doppelMark {
+  0% { transform: scale(1); opacity: 0.8; }
+  75% { transform: scale(1.4); opacity: 0.2; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+
+@keyframes doppelAllAnimationFadeOut {
+  0% { transform: scaleY(1); opacity: 1; }
+  60%, 100% { transform: scaleY(0); opacity: 0; }
+}
+
+@keyframes doppelAnimMarkBase {
+  0% { opacity: 0; }
+  100% { opacity: 0.2; }
+}
+
+@keyframes doppelClearMaskFadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes doppelClearBgMaskFadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 0.6; }
+}

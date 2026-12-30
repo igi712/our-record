@@ -8,6 +8,7 @@ import { hideMiniChara } from '../engine/mini-chara.js';
 import { isDragScrollActive, markDragScroll } from '../engine/common-events.js';
 import { openCharaDetailPopup } from '../chara-detail-view.js';
 import { openMemoriaDetailById } from '../memoria-collection.js';
+import { recordMissionProgress } from '../mission/mission-store.js';
 import {
     loadMemoriaCatalogData,
     resolveMemoriaRef,
@@ -1119,6 +1120,11 @@ function saveCurrentDeck() {
         formationState.activeQuestDeckType = workingDeck.deckType;
     }
     saveFormationState(formationState);
+    try {
+        if (deckCatType === 'support') recordMissionProgress('SAVE_SUPPORT_DECK', 1);
+        const hasEquip = Object.values(workingDeck.slots || {}).some((s) => Array.isArray(s?.memoria) && s.memoria.some(Boolean));
+        if (hasEquip) recordMissionProgress('EQUIPMENT_PIECE', 1);
+    } catch {}
     savedDeck = cloneDeck(workingDeck);
     renderDeckView();
     return true;

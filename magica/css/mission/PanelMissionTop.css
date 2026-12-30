@@ -1,0 +1,486 @@
+@charset "UTF-8";
+
+#panelMissionTop,
+#panelMissionTop * {
+  box-sizing: border-box;
+}
+
+#panelMissionTop {
+  width: 1024px;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  font-weight: 600;
+  color: #5b5b5b;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#panelMissionTop #titleImage {
+  width: 316px;
+  height: 140px;
+  position: absolute;
+  left: 0;
+  bottom: 86px;
+  pointer-events: auto;
+}
+
+#panelMissionTop #titleImage img,
+#panelMissionTop #titleInfo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+#panelMissionTop #titleInfo {
+  width: 316px;
+  height: 80px;
+  position: absolute;
+  left: 0;
+  bottom: 6px;
+  pointer-events: auto;
+}
+
+#panelMissionTop #titleInfo.hide {
+  display: none;
+}
+
+#panelMissionTop #lastMision {
+  width: 316px;
+  height: 80px;
+  position: absolute;
+  left: 0;
+  bottom: 6px;
+  display: none;
+  pointer-events: auto;
+}
+
+#panelMissionTop #lastMision.clear {
+  display: block;
+}
+
+#panelMissionTop #lastMision .missionBtn {
+  width: 316px;
+  height: 80px;
+  position: relative;
+  background: url("../../resource/image_web/page/mission/panelMission/common/btn_get_comp.png") left top no-repeat;
+  color: #ffffff;
+  font-size: 20px;
+  text-align: center;
+  line-height: 76px;
+  cursor: pointer;
+  text-shadow: 2px 0 2px #ff5e7c, -2px 0 2px #ff5e7c, 0 2px 2px #ff5e7c, 0 -2px 2px #ff5e7c, 2px 2px 2px #ff5e7c, -2px 2px 2px #ff5e7c, 2px -2px 2px #ff5e7c, -2px -2px 2px #ff5e7c;
+}
+
+#panelMissionTop #lastMision .missionBtn.received,
+#panelMissionTop #lastMision .missionBtn.disable {
+  pointer-events: none;
+  filter: grayscale(100%);
+}
+
+#panelMissionTop #lastMision .missionWrap .commonItemImgWrap {
+  display: none;
+}
+
+/* ===== 3x3 Stamp Card Panel Board ===== */
+#panelMissionTop #panelWrap {
+  width: 690px;
+  height: 500px;
+  position: absolute;
+  top: calc(50% - 250px + 26px);
+  right: 18px;
+  padding-top: 44px;
+  padding-left: 20px;
+  background-repeat: no-repeat;
+  background-size: 100% 36px, 100% 84px, 100% 432px;
+  pointer-events: auto;
+}
+
+#panelMissionTop #panelWrap #panelWrapInner {
+  width: 650px;
+  height: 445px;
+  position: relative;
+  display: flex;
+  flex-flow: wrap;
+  justify-content: space-between;
+  align-content: flex-start;
+}
+
+#panelMissionTop #panelWrap #panelWrapInner .missionWrap {
+  width: 210px;
+  height: 140px;
+  background: rgba(225, 231, 239, 0.7);
+  border-radius: 5px;
+  margin-bottom: 8px;
+  position: relative;
+}
+
+#panelMissionTop #panelWrap #panelWrapInner .missionWrap.complete:before {
+  width: 132px;
+  height: 132px;
+  z-index: 100;
+  background: url("../../resource/image_web/page/mission/panelMission/common/icon_panelmission_clear.png") left top no-repeat;
+  position: absolute;
+  top: 4px;
+  left: 39px;
+  content: "";
+  pointer-events: none;
+}
+
+#panelMissionTop #panelWrap #panelWrapInner .missionWrap .missionText {
+  width: 190px;
+  font-size: 16px;
+  line-height: 20px;
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  overflow: hidden;
+  display: block;
+  text-align: left;
+  color: #5b5b5b;
+}
+
+#panelMissionTop #panelWrap #panelWrapInner .missionWrap .commonItemImgWrap {
+  width: 60px;
+  height: 60px;
+  position: absolute;
+  bottom: 13px;
+  left: 15px;
+  display: flex;
+  flex-flow: wrap;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+#panelMissionTop #panelWrap #panelWrapInner .missionWrap .commonItemImgWrap .commonItemImg {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+}
+
+#panelMissionTop #panelWrap #panelWrapInner .missionWrap .commonItemImgWrap .userCharaIcon {
+  width: 60px;
+  height: 60px;
+  position: relative;
+}
+
+#panelMissionTop #panelWrap #panelWrapInner .missionWrap .commonItemImgWrap .userCharaIcon .att,
+#panelMissionTop #panelWrap #panelWrapInner .missionWrap .commonItemImgWrap .userCharaIcon .star,
+#panelMissionTop #panelWrap #panelWrapInner .missionWrap .commonItemImgWrap .userCharaIcon .rank,
+#panelMissionTop #panelWrap #panelWrapInner .missionWrap .commonItemImgWrap .userCharaIcon .bg {
+  width: 60px;
+  height: 60px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  background-size: 60px 60px;
+  background-repeat: no-repeat;
+}
+
+#panelMissionTop #panelWrap #panelWrapInner .missionWrap .commonItemImgWrap .userCharaIcon .bg { z-index: 1; }
+#panelMissionTop #panelWrap #panelWrapInner .missionWrap .commonItemImgWrap .userCharaIcon img {
+  width: 56px;
+  height: 56px;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  z-index: 5;
+}
+#panelMissionTop #panelWrap #panelWrapInner .missionWrap .commonItemImgWrap .userCharaIcon .rank { z-index: 8; }
+#panelMissionTop #panelWrap #panelWrapInner .missionWrap .commonItemImgWrap .userCharaIcon .att { z-index: 9; }
+#panelMissionTop #panelWrap #panelWrapInner .missionWrap .commonItemImgWrap .userCharaIcon .star { z-index: 10; }
+
+#panelMissionTop #panelWrap #panelWrapInner .missionWrap .commonItemImgWrap .quantity {
+  margin: 0;
+  position: absolute;
+  font-size: 14px;
+  right: -5px;
+  bottom: -8px;
+  color: #ffffff;
+  text-shadow: -1px -1px 1px #8a5f29, 1px -1px 1px #8a5f29, -1px 1px 1px #8a5f29, 1px 1px 1px #8a5f29, -1px -1px 2px #8a5f29, 1px -1px 2px #8a5f29, -1px 1px 2px #8a5f29, 1px 1px 2px #8a5f29;
+  z-index: 12;
+}
+
+#panelMissionTop #panelWrap #panelWrapInner .missionWrap .missionBtn {
+  width: 110px;
+  height: 34px;
+  position: absolute;
+  right: 12px;
+  bottom: 25px;
+  cursor: pointer;
+  background: url("../../resource/image_web/page/mission/panelMission/common/btn_challenge.png") left top no-repeat;
+}
+
+#panelMissionTop #panelWrap #panelWrapInner .missionWrap .missionBtn.clear {
+  background: url("../../resource/image_web/page/mission/panelMission/common/btn_get.png") left top no-repeat;
+}
+
+#panelMissionTop #panelWrap #panelWrapInner .missionWrap .missionBtn.received {
+  background: url("../../resource/image_web/page/mission/panelMission/common/btn_get_gray.png") left top no-repeat;
+  pointer-events: none;
+}
+
+#panelMissionTop #panelWrap #panelWrapInner .missionWrap .missionBtn.disable {
+  pointer-events: none;
+  filter: grayscale(100%);
+}
+
+/* ===== Complete Reward Celebration Overlay (clipped cleanly to active 1024 x viewH viewport) ===== */
+#panelMissionTop #campaignAnimationWrap {
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  z-index: 2000;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+#panelMissionTop #campaignAnimationWrap .animationBaseWrap {
+  width: 1024px;
+  height: 576px;
+  position: absolute;
+  top: calc(50% - 288px);
+  left: 0;
+}
+
+#panelMissionTop #campaignAnimationWrap .animationBaseWrap .animItemWrap {
+  width: 244px;
+  height: 114px;
+  display: flex;
+  position: absolute;
+  top: 242px;
+  left: 386px;
+  flex-flow: wrap;
+  justify-content: space-around;
+  align-content: space-around;
+}
+
+#panelMissionTop #campaignAnimationWrap .animationBaseWrap .animItemWrap.card {
+  top: 234px;
+  left: 390px;
+}
+
+#panelMissionTop #campaignAnimationWrap .animationBaseWrap .animItemWrap.card .animItemBox {
+  width: 130px;
+  height: 130px;
+  padding: 9px;
+  background: url("../../resource/image_web/page/mission/panelMission/common/mission_comp_ef.png") left top no-repeat;
+}
+
+#panelMissionTop #campaignAnimationWrap .animationBaseWrap .animItemWrap .animItemBox {
+  width: 114px;
+  height: 114px;
+  padding: 7px;
+  background: url("../../resource/image_web/page/quest/animation/square_light.png") left top no-repeat;
+  opacity: 0;
+  z-index: 5;
+  position: relative;
+}
+
+#panelMissionTop #campaignAnimationWrap .animationBaseWrap .animItemWrap .animItemBox > img {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+}
+
+#panelMissionTop #campaignAnimationWrap .animationBaseWrap .animItemWrap .animItemBox .campaignQuantity {
+  position: absolute;
+  top: 88px;
+  right: 6px;
+  font-size: 20px;
+  z-index: 10;
+}
+
+#panelMissionTop #campaignAnimationWrap .animationBaseWrap .animItemWrap .animItemBox .userCharaIcon {
+  width: 112px;
+  height: 112px;
+  position: relative;
+}
+
+#panelMissionTop #campaignAnimationWrap .animationBaseWrap .animItemWrap .animItemBox .userCharaIcon .att,
+#panelMissionTop #campaignAnimationWrap .animationBaseWrap .animItemWrap .animItemBox .userCharaIcon .star,
+#panelMissionTop #campaignAnimationWrap .animationBaseWrap .animItemWrap .animItemBox .userCharaIcon .rank,
+#panelMissionTop #campaignAnimationWrap .animationBaseWrap .animItemWrap .animItemBox .userCharaIcon .bg {
+  width: 112px;
+  height: 112px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  background-size: 112px 112px;
+  background-repeat: no-repeat;
+}
+
+#panelMissionTop #campaignAnimationWrap .animationBaseWrap .animItemWrap .animItemBox .userCharaIcon .bg { z-index: 1; }
+#panelMissionTop #campaignAnimationWrap .animationBaseWrap .animItemWrap .animItemBox .userCharaIcon img {
+  width: 100px;
+  height: 100px;
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  z-index: 5;
+}
+#panelMissionTop #campaignAnimationWrap .animationBaseWrap .animItemWrap .animItemBox .userCharaIcon .rank { z-index: 8; }
+#panelMissionTop #campaignAnimationWrap .animationBaseWrap .animItemWrap .animItemBox .userCharaIcon .att { z-index: 9; }
+#panelMissionTop #campaignAnimationWrap .animationBaseWrap .animItemWrap .animItemBox .userCharaIcon .star { z-index: 10; }
+
+#panelMissionTop #campaignAnimationWrap .animationBaseWrap .animRolingLight {
+  width: 414px;
+  height: 417px;
+  background: url("../../resource/image_web/page/quest/animation/light.png") left top no-repeat;
+  position: absolute;
+  top: 94px;
+  left: 305px;
+  opacity: 0;
+}
+
+#panelMissionTop #campaignAnimationWrap .animationBaseWrap .animEf01 {
+  width: 389px;
+  height: 389px;
+  background: url("../../resource/image_web/page/quest/animation/story_clear_magic_team.png") left top no-repeat;
+  background-size: 100% 100%;
+  position: absolute;
+  top: 91px;
+  left: 317px;
+  opacity: 0;
+}
+
+#panelMissionTop #campaignAnimationWrap .animationBaseWrap .animEf02 {
+  width: 558px;
+  height: 558px;
+  background: url("../../resource/image_web/page/quest/animation/section_clear_petal.png") center center no-repeat;
+  position: absolute;
+  top: 6px;
+  left: 224px;
+  opacity: 0;
+}
+
+#panelMissionTop #campaignAnimationWrap .animationBaseWrap .animRibon {
+  width: 295px;
+  height: 189px;
+  background: url("../../resource/image_web/campaign/login_bonus/common/campaign_result_ribon.png") left top no-repeat;
+  position: absolute;
+  top: 57px;
+  left: 358px;
+  opacity: 0;
+}
+
+#panelMissionTop #campaignAnimationWrap .animationBaseWrap .itemPetal1 {
+  width: 314px;
+  height: 139px;
+  background: url("../../resource/image_web/page/quest/animation/section_clear_petal.png") left top no-repeat;
+  position: absolute;
+  top: 218px;
+  left: 355px;
+  opacity: 0;
+  z-index: 8;
+}
+
+#panelMissionTop #campaignAnimationWrap .animationBaseWrap .itemPetal2 {
+  width: 314px;
+  height: 139px;
+  background: url("../../resource/image_web/page/quest/animation/section_clear_petal.png") left top no-repeat;
+  position: absolute;
+  top: 218px;
+  left: 355px;
+  opacity: 0;
+  z-index: 9;
+}
+
+#panelMissionTop #campaignAnimationWrap .animationBaseWrap .animTx {
+  width: 453px;
+  height: 174px;
+  background: url("../../resource/image_web/page/mission/panelMission/common/mission_complete_b.png") center center no-repeat,
+              url("../../resource/image_web/page/mission/panelMission/common/mission_complete_s.png") center 122px no-repeat;
+  position: absolute;
+  top: 66px;
+  left: 283px;
+  opacity: 0;
+  z-index: 10;
+}
+
+#panelMissionTop #campaignAnimationWrap.anim {
+  display: block;
+  animation: 0.6s panelSimpleFadeIn ease 0s 1 normal both;
+}
+
+#panelMissionTop #campaignAnimationWrap.anim.fadeOut {
+  animation: 0.167s panelSimpleFadeOut ease-in-out 0s 1 normal both;
+}
+
+#panelMissionTop #campaignAnimationWrap.anim .animationBaseWrap .animRolingLight {
+  animation: 0.167s panelSimpleFadeIn ease-in-out 1.2s 1 normal both,
+             2.03s panelItemLightScale linear 1.2s 1 normal both,
+             33.33s panelItemLightRotate linear 1.2s infinite normal;
+}
+
+#panelMissionTop #campaignAnimationWrap.anim .animationBaseWrap .itemPetal1 {
+  animation: 0.73s panelPetalFirst linear 1.2s 1 normal both,
+             0.73s panelPetalFadeInOut ease-in-out 1.2s 1 normal both;
+}
+
+#panelMissionTop #campaignAnimationWrap.anim .animationBaseWrap .itemPetal2 {
+  animation: 0.73s panelPetalSecond linear 1.2s 1 normal both,
+             0.73s panelPetalFadeInOut ease-in-out 1.2s 1 normal both;
+}
+
+#panelMissionTop #campaignAnimationWrap.anim .animationBaseWrap .animItemBox {
+  animation: 0.167s panelSimpleFadeIn ease-in-out 1.2s 1 normal both;
+}
+
+#panelMissionTop #campaignAnimationWrap.anim .animationBaseWrap .animEf01 {
+  animation: 0.167s panelSimpleFadeIn ease 0.667s 1 normal both;
+}
+
+#panelMissionTop #campaignAnimationWrap.anim .animationBaseWrap .animEf02 {
+  animation: 0.167s panelSimpleFadeIn ease 1.2s 1 normal both;
+}
+
+#panelMissionTop #campaignAnimationWrap.anim .animationBaseWrap .animTx {
+  animation: 0.167s panelSimpleFadeIn ease 0.867s 1 normal both;
+}
+
+@keyframes panelSimpleFadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes panelSimpleFadeOut {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes panelItemLightScale {
+  0% { transform: scale(1.5); }
+  63% { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+
+@keyframes panelItemLightRotate {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes panelPetalFadeInOut {
+  0%, 100% { opacity: 0; filter: brightness(100%); }
+  11% { opacity: 1; filter: brightness(400%); }
+}
+
+@keyframes panelPetalFirst {
+  0% { transform: rotate(0deg) scale(0); }
+  100% { transform: rotate(240deg) scale(1.7); }
+}
+
+@keyframes panelPetalSecond {
+  0% { transform: rotate(90deg) scale(0); }
+  100% { transform: rotate(360deg) scale(1.4); }
+}

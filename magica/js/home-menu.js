@@ -18,6 +18,7 @@
 import { resetMyPage, mypageMenuShow, mypageMenuHide, onMyPageMenuChoreography } from './mypage.js';
 import { magicaUrl } from './paths.js';
 import { loadGachaState } from './gacha/gacha-store.js';
+import { loadMissionCatalog, getMissionCatalogSync, getClaimableMissionCount } from './mission/mission-store.js';
 
 // Static demo values for the top-left player status bar.
 export const HOME_STATUS_DEMO = {
@@ -69,6 +70,32 @@ function fillStatusDemo() {
     const maxAcpEl = document.querySelector('#ap .MAX_ACP');
     if (acpEl) acpEl.textContent = HOME_STATUS_DEMO.acp;
     if (maxAcpEl) maxAcpEl.textContent = HOME_STATUS_DEMO.maxAcp;
+
+    refreshMissionBadge();
+}
+
+function applyMissionBadgeCount(count) {
+    const badge = document.getElementById('missionBadge');
+    if (!badge) return;
+    const n = Number(count) || 0;
+    if (n > 0) {
+        badge.textContent = n > 99 ? '99+' : String(n);
+        badge.classList.add('on');
+    } else {
+        badge.textContent = '';
+        badge.classList.remove('on');
+    }
+}
+
+function refreshMissionBadge() {
+    const cached = getMissionCatalogSync();
+    if (cached) {
+        applyMissionBadgeCount(getClaimableMissionCount(cached));
+        return;
+    }
+    loadMissionCatalog()
+        .then((cat) => applyMissionBadgeCount(getClaimableMissionCount(cat)))
+        .catch(() => {});
 }
 
 function setMenuOpen(open, { chrome = true } = {}) {
@@ -213,7 +240,7 @@ function onClick(e) {
     e.stopPropagation();
 
     const href = link.dataset.href;
-    if (href === '#/CharaListTop' || href === '#/MyPage' || href === '#/MainQuest' || href === '#/Scene0Top' || href === '#/ShopTop' || href === '#/GachaTop' || href === '#/FormationTop' || href === '#/MemoriaTop') {
+    if (href === '#/CharaListTop' || href === '#/MyPage' || href === '#/MainQuest' || href === '#/Scene0Top' || href === '#/ShopTop' || href === '#/GachaTop' || href === '#/FormationTop' || href === '#/MemoriaTop' || href === '#/MissionTop') {
         if (pendingNavTimer) return;
         const curHash = window.location.hash || '#/MyPage';
         if (curHash === href) return;
@@ -230,8 +257,15 @@ function onClick(e) {
             window.location.hash = href;
         }
     }
-    // All other routes (#/MemoriaTop, #/FormationTop, #/GachaTop, #/MissionTop,
-    // #/PatrolTop) are no-ops.
+    // All other routes (#/PatrolTop) are no-ops.
+}
+
+function onMissionStateChange(e) {
+    if (typeof e?.detail?.count === 'number') {
+        applyMissionBadgeCount(e.detail.count);
+    } else {
+        refreshMissionBadge();
+    }
 }
 
 function onGachaStateChange(e) {
@@ -251,6 +285,7 @@ function bindEvents() {
     document.addEventListener('pointercancel', onPointerUp, true);
     document.addEventListener('click', onClick);
     window.addEventListener('mrv2:gachaStateChange', onGachaStateChange);
+    window.addEventListener('mrv2:missionStateChange', onMissionStateChange);
 }
 
 export function initHomeMenu() {

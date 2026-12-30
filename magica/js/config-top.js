@@ -41,6 +41,10 @@ import {
     getShopProgressSummary,
     resetShopState
 } from './shop-top.js';
+import {
+    getMissionProgressSummary,
+    resetMissionState
+} from './mission/mission-store.js';
 import { ramFolderCache } from './viewer/model-assets.js';
 import { scenarioCache, voiceCache } from './viewer/scenario-sequence.js';
 
@@ -384,7 +388,8 @@ function setupConfigTopView() {
             story: getStoryProgressSummary(),
             quest: getQuestProgressSummary(),
             scene0: getScene0ProgressSummary(),
-            shop: getShopProgressSummary()
+            shop: getShopProgressSummary(),
+            mission: getMissionProgressSummary()
         };
         for (const [key, info] of Object.entries(summaries)) {
             const statusEl = resetProgressWrap.querySelector(`[data-status="${key}"]`);
@@ -623,6 +628,17 @@ function setupConfigTopView() {
                     resetShopState();
                     renderProgressRows();
                     openConfigNoticePopup('Manage Data', 'Shop balances and purchases have been reset.', 'OK');
+                }
+            });
+        } else if (kind === 'mission') {
+            openConfigConfirmPopup({
+                title: 'Reset Mission Progress',
+                message: 'Reset all claimed Missions, Doppel Challenges, and Stamp Cards back to their default state?',
+                confirmLabel: 'Reset',
+                onConfirm: () => {
+                    resetMissionState();
+                    renderProgressRows();
+                    openConfigNoticePopup('Manage Data', 'Mission progress has been reset.', 'OK');
                 }
             });
         }

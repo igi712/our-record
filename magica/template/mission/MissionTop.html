@@ -1,0 +1,40 @@
+<div id="MissionList" class="mission1">
+
+	<!-- Tabs -->
+	<div id="tabBtn" class="commonFrame2">
+		<div class="hiddenWrap" id="tabScroll">
+			<ul class="common_tab t_gold ml_tab">
+				<li class="btn TE se_tabs mission1 current" data-wrap="mission1" data-mission-name="Daily">
+					<span>Daily</span>
+					<div id="dailyBatch" class="batch"></div>
+				</li>
+				<li class="btn TE se_tabs mission2" data-wrap="mission2" data-mission-name="Lifetime">
+					<span>Lifetime</span>
+					<div id="totalBatch" class="batch"></div>
+				</li>
+			</ul>
+		</div>
+	</div>
+
+	<!-- Mission List -->
+	<div id="listWrap" class="commonFrame2">
+		<h2 id="listTitle">Daily</h2>
+
+		<!-- Daily Remaining Time -->
+		<span id="dailyTime" class="c_gold"><br>Remaining: <span id="dailyTimeNum" class="c_gold"></span></span>
+
+		<!-- Event Mission Remaining Time -->
+		<span id="eventTime" class="c_gold">Items Expire:<br><span id="eventTimeNum" class="c_gold"></span></span>
+
+		<!-- Mission Scroll Wrap -->
+		<div id="missionScrollWrap">
+			<div id="mission1" class="dailyList"></div>
+			<div id="mission2" class="totalList"></div>
+			<div id="doppelMission" class="doppelList"></div>
+			<div id="panelMission" class="panelList"></div>
+		</div>
+	</div>
+
+	<!-- Receive All Button -->
+	<div class="mb_pink off se_decide TE" id="allReserve"><span class="b_screen"></span>Receive All</div>
+</div>
