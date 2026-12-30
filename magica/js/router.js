@@ -17,7 +17,12 @@ import { enterItemListTop, leaveItemListTop } from './item-list-top.js';
 import { enterShopTop, leaveShopTop } from './shop-top.js';
 import { enterFormationTop, leaveFormationTop } from './formation/formation-top.js';
 import { enterDeckFormation, leaveDeckFormation, handleDeckFormationBack } from './formation/deck-formation.js';
-import { enterMemoriaEquip, leaveMemoriaEquip, getMemoriaEquipBackHash, enterMemoriaSetEquip, leaveMemoriaSetEquip, getMemoriaSetEquipBackHash } from './formation/memoria-equip.js';
+import { enterMemoriaEquip, leaveMemoriaEquip, handleMemoriaEquipBack, getMemoriaEquipBackHash, enterMemoriaSetEquip, leaveMemoriaSetEquip, getMemoriaSetEquipBackHash } from './formation/memoria-equip.js';
+import { enterMemoriaTop, leaveMemoriaTop } from './memoria/memoria-top.js';
+import { enterMemoriaList, leaveMemoriaList } from './memoria/memoria-list.js';
+import { enterPieceArchive, leavePieceArchive, getPieceArchiveBackHash } from './memoria/piece-archive.js';
+import { enterMemoriaSetList, leaveMemoriaSetList } from './memoria/memoria-set-list.js';
+import { enterMemoriaCompose, leaveMemoriaCompose, handleMemoriaComposeBack, getMemoriaComposeBackHash } from './memoria/memoria-compose.js';
 import { enterGachaTop, leaveGachaTop } from './gacha/gacha-top.js';
 import { enterGachaAnimation, leaveGachaAnimation } from './gacha/gacha-animation.js';
 import { enterGachaResult, leaveGachaResult } from './gacha/gacha-result.js';
@@ -133,7 +138,12 @@ function resolveRouteKey(hash) {
     if (hash.startsWith('#/FormationTop')) return 'FormationTop';
     if (hash.startsWith('#/DeckFormation')) return 'DeckFormation';
     if (hash.startsWith('#/MemoriaSetEquip')) return 'MemoriaSetEquip';
+    if (hash.startsWith('#/MemoriaSetList')) return 'MemoriaSetList';
     if (hash.startsWith('#/MemoriaEquip')) return 'MemoriaEquip';
+    if (hash.startsWith('#/MemoriaCompose')) return 'MemoriaCompose';
+    if (hash.startsWith('#/MemoriaList')) return 'MemoriaList';
+    if (hash.startsWith('#/PieceArchive')) return 'PieceArchive';
+    if (hash.startsWith('#/MemoriaTop')) return 'MemoriaTop';
     if (hash.startsWith('#/SelectableGachaCharaSelect')) return 'SelectableGachaCharaSelect';
     if (hash.startsWith('#/GachaHistory')) return 'GachaHistory';
     if (hash.startsWith('#/PresentList') || hash.startsWith('#/PresentHistory')) return 'PresentList';
@@ -253,12 +263,20 @@ function setupBackBtn() {
         } else if (currentHash.startsWith('#/MemoriaSetEquip')) {
             window.location.hash = getMemoriaSetEquipBackHash();
         } else if (currentHash.startsWith('#/MemoriaEquip')) {
+            if (handleMemoriaEquipBack()) return;
             window.location.hash = getMemoriaEquipBackHash();
         } else if (currentHash.startsWith('#/DeckFormation')) {
             if (handleDeckFormationBack()) return;
             window.location.hash = '#/FormationTop';
-        } else if (currentHash.startsWith('#/FormationTop')) {
+        } else if (currentHash.startsWith('#/FormationTop') || currentHash.startsWith('#/MemoriaTop')) {
             window.location.hash = '#/MyPage';
+        } else if (currentHash.startsWith('#/MemoriaCompose')) {
+            if (handleMemoriaComposeBack()) return;
+            window.location.hash = getMemoriaComposeBackHash();
+        } else if (currentHash.startsWith('#/PieceArchive')) {
+            window.location.hash = getPieceArchiveBackHash();
+        } else if (currentHash.startsWith('#/MemoriaList') || currentHash.startsWith('#/MemoriaSetList')) {
+            window.location.hash = '#/MemoriaTop';
         } else if (currentHash.startsWith('#/ConfigTop') || currentHash.startsWith('#/ItemListTop') || currentHash.startsWith('#/ShopTop') || currentHash.startsWith('#/GachaTop') || currentHash.startsWith('#/PresentList') || currentHash.startsWith('#/PresentHistory')) {
             window.location.hash = '#/MyPage';
         } else if (currentHash.startsWith('#/GachaResult') || currentHash.startsWith('#/SelectableGachaCharaSelect') || currentHash.startsWith('#/GachaHistory')) {
@@ -280,7 +298,7 @@ function setupBackBtn() {
 }
 
 function hideAllViews() {
-    const ids = ['CharaCollection', 'StoryCollection', 'MagiRepo', 'MagiRepoDetail', 'MemoriaCollection', 'DoppelCollection', 'EnemyCollection', 'CollectionTop', 'ConfigTop', 'userItemList', 'ShopTop', 'FormationTop', 'DeckFormation', 'MemoriaEquip', 'MemoriaSetEquip', 'GachaTop', 'GachaResult', 'GachaHistory', 'PresentScreen', 'SelectableGachaCharaSelect', 'cardDetail', 'MyPage', 'BackgroundSet', 'CharaTop', 'CameraTop', 'QuestMap', 'SubQuest', 'CharaQuest', 'EventQuest', 'PuellaHistoriaTop', 'PuellaHistoriaSingleRaid', 'MainQuestBranch', 'MainQuestSingleRaid', 'QuestBattleSelect', 'Scene0Top', 'Scene0StorySelectBeforeFilm1', 'Scene0StorySelectAfterFilm1', 'Scene0SideStorySelect', 'Scene0BattleSelect'];
+    const ids = ['CharaCollection', 'StoryCollection', 'MagiRepo', 'MagiRepoDetail', 'MemoriaCollection', 'DoppelCollection', 'EnemyCollection', 'CollectionTop', 'ConfigTop', 'userItemList', 'ShopTop', 'FormationTop', 'DeckFormation', 'MemoriaEquip', 'MemoriaSetEquip', 'MemoriaTop', 'UserMemoriaList', 'PieceArchive', 'MemoriaSetList', 'MemoriaComposeTop', 'GachaTop', 'GachaResult', 'GachaHistory', 'PresentScreen', 'SelectableGachaCharaSelect', 'cardDetail', 'MyPage', 'BackgroundSet', 'CharaTop', 'CameraTop', 'QuestMap', 'SubQuest', 'CharaQuest', 'EventQuest', 'PuellaHistoriaTop', 'PuellaHistoriaSingleRaid', 'MainQuestBranch', 'MainQuestSingleRaid', 'QuestBattleSelect', 'Scene0Top', 'Scene0StorySelectBeforeFilm1', 'Scene0StorySelectAfterFilm1', 'Scene0SideStorySelect', 'Scene0BattleSelect'];
     for (const id of ids) {
         const el = document.getElementById(id);
         if (el) {
@@ -324,6 +342,21 @@ function leaveRouteByKey(leavingRouteKey, nextRouteKey) {
             break;
         case 'MemoriaSetEquip':
             leaveMemoriaSetEquip();
+            break;
+        case 'MemoriaTop':
+            leaveMemoriaTop();
+            break;
+        case 'MemoriaList':
+            leaveMemoriaList();
+            break;
+        case 'PieceArchive':
+            leavePieceArchive();
+            break;
+        case 'MemoriaSetList':
+            leaveMemoriaSetList();
+            break;
+        case 'MemoriaCompose':
+            leaveMemoriaCompose();
             break;
         case 'GachaTop':
             leaveGachaTop();
@@ -1399,6 +1432,158 @@ export async function handleRoute() {
                 onBeforeReveal: async () => {
                     if (generation !== routeGeneration) return;
                     const el = document.getElementById('MemoriaSetEquip');
+                    setGlobalBackDisabled(true);
+                    await playPageFadeIn(el, generation);
+                    if (generation !== routeGeneration) return;
+                    uiLayer.classList.remove('route-transitioning');
+                    setGlobalBackDisabled(false);
+                },
+            });
+        } else if (nextRouteKey === 'MemoriaTop') {
+            if (!document.getElementById('globalMenu')) {
+                if (!await loadRouteTemplate('template/base/GlobalMenu.html', generation, 'globalMenu', 'sideMenu')) return;
+            }
+            if (!document.getElementById('MemoriaTop')) {
+                if (!await loadRouteTemplate('template/memoria/MemoriaTop.html', generation, 'MemoriaTop')) return;
+            }
+
+            await enterMemoriaTop({
+                onReadyChrome: () => {
+                    if (generation !== routeGeneration) return;
+                    const homeMenuEl = document.getElementById('globalMenu');
+                    const globalBackBtn = document.getElementById('globalBackBtn');
+                    if (homeMenuEl) homeMenuEl.style.display = 'block';
+                    initGlobalMenuForPage({ showHelp: true });
+                    if (globalBackBtn) globalBackBtn.style.display = 'block';
+                    setupBackBtn();
+                },
+                onBeforeReveal: async () => {
+                    if (generation !== routeGeneration) return;
+                    const el = document.getElementById('MemoriaTop');
+                    setGlobalBackDisabled(true);
+                    await playPageFadeIn(el, generation);
+                    if (generation !== routeGeneration) return;
+                    uiLayer.classList.remove('route-transitioning');
+                    setGlobalBackDisabled(false);
+                },
+            });
+        } else if (nextRouteKey === 'MemoriaList') {
+            if (!document.getElementById('globalMenu')) {
+                if (!await loadRouteTemplate('template/base/GlobalMenu.html', generation, 'globalMenu', 'sideMenu')) return;
+            }
+            if (!document.getElementById('UserMemoriaList')) {
+                if (!await loadRouteTemplate('template/memoria/UserMemoriaList.html', generation, 'UserMemoriaList')) return;
+            }
+
+            const modeMatch = hash.match(/^#\/MemoriaList\/([a-zA-Z0-9_-]+)/);
+            const listMode = modeMatch?.[1] || 'list';
+
+            await enterMemoriaList({
+                mode: listMode,
+                onReadyChrome: () => {
+                    if (generation !== routeGeneration) return;
+                    const homeMenuEl = document.getElementById('globalMenu');
+                    const globalBackBtn = document.getElementById('globalBackBtn');
+                    if (homeMenuEl) homeMenuEl.style.display = 'block';
+                    initGlobalMenuForPage({ showHelp: true });
+                    if (globalBackBtn) globalBackBtn.style.display = 'block';
+                    setupBackBtn();
+                },
+                onBeforeReveal: async () => {
+                    if (generation !== routeGeneration) return;
+                    const el = document.getElementById('UserMemoriaList');
+                    setGlobalBackDisabled(true);
+                    await playPageFadeIn(el, generation);
+                    if (generation !== routeGeneration) return;
+                    uiLayer.classList.remove('route-transitioning');
+                    setGlobalBackDisabled(false);
+                },
+            });
+        } else if (nextRouteKey === 'PieceArchive') {
+            if (!document.getElementById('globalMenu')) {
+                if (!await loadRouteTemplate('template/base/GlobalMenu.html', generation, 'globalMenu', 'sideMenu')) return;
+            }
+            if (!document.getElementById('PieceArchive')) {
+                if (!await loadRouteTemplate('template/memoria/PieceArchive.html', generation, 'PieceArchive')) return;
+            }
+
+            const archMatch = hash.match(/^#\/PieceArchive\/([a-zA-Z0-9_-]+)/);
+            const archMode = archMatch?.[1] || 'normal';
+
+            await enterPieceArchive({
+                mode: archMode,
+                onReadyChrome: () => {
+                    if (generation !== routeGeneration) return;
+                    const homeMenuEl = document.getElementById('globalMenu');
+                    const globalBackBtn = document.getElementById('globalBackBtn');
+                    if (homeMenuEl) homeMenuEl.style.display = 'block';
+                    initGlobalMenuForPage({ showHelp: true });
+                    if (globalBackBtn) globalBackBtn.style.display = 'block';
+                    setupBackBtn();
+                },
+                onBeforeReveal: async () => {
+                    if (generation !== routeGeneration) return;
+                    const el = document.getElementById('PieceArchive');
+                    setGlobalBackDisabled(true);
+                    await playPageFadeIn(el, generation);
+                    if (generation !== routeGeneration) return;
+                    uiLayer.classList.remove('route-transitioning');
+                    setGlobalBackDisabled(false);
+                },
+            });
+        } else if (nextRouteKey === 'MemoriaSetList') {
+            if (!document.getElementById('globalMenu')) {
+                if (!await loadRouteTemplate('template/base/GlobalMenu.html', generation, 'globalMenu', 'sideMenu')) return;
+            }
+            if (!document.getElementById('MemoriaSetList')) {
+                if (!await loadRouteTemplate('template/memoria/MemoriaSetList.html', generation, 'MemoriaSetList')) return;
+            }
+
+            await enterMemoriaSetList({
+                onReadyChrome: () => {
+                    if (generation !== routeGeneration) return;
+                    const homeMenuEl = document.getElementById('globalMenu');
+                    const globalBackBtn = document.getElementById('globalBackBtn');
+                    if (homeMenuEl) homeMenuEl.style.display = 'block';
+                    initGlobalMenuForPage({ showHelp: true });
+                    if (globalBackBtn) globalBackBtn.style.display = 'block';
+                    setupBackBtn();
+                },
+                onBeforeReveal: async () => {
+                    if (generation !== routeGeneration) return;
+                    const el = document.getElementById('MemoriaSetList');
+                    setGlobalBackDisabled(true);
+                    await playPageFadeIn(el, generation);
+                    if (generation !== routeGeneration) return;
+                    uiLayer.classList.remove('route-transitioning');
+                    setGlobalBackDisabled(false);
+                },
+            });
+        } else if (nextRouteKey === 'MemoriaCompose') {
+            if (!document.getElementById('globalMenu')) {
+                if (!await loadRouteTemplate('template/base/GlobalMenu.html', generation, 'globalMenu', 'sideMenu')) return;
+            }
+            if (!document.getElementById('MemoriaComposeTop')) {
+                if (!await loadRouteTemplate('template/memoria/MemoriaComposeTop.html', generation, 'MemoriaComposeTop')) return;
+            }
+
+            const compMatch = hash.match(/^#\/MemoriaCompose\/([a-zA-Z0-9_-]+)/);
+            const compMode = (compMatch?.[1] || 'compose').toLowerCase();
+
+            await enterMemoriaCompose({
+                mode: compMode,
+                onReadyChrome: () => {
+                    if (generation !== routeGeneration) return;
+                    const homeMenuEl = document.getElementById('globalMenu');
+                    const globalBackBtn = document.getElementById('globalBackBtn');
+                    if (homeMenuEl) homeMenuEl.style.display = 'block';
+                    initGlobalMenuForPage({ showHelp: true });
+                    if (globalBackBtn) globalBackBtn.style.display = 'block';
+                    setupBackBtn();
+                },
+                onBeforeReveal: async () => {
+                    if (generation !== routeGeneration) return;
+                    const el = document.getElementById('MemoriaComposeTop');
                     setGlobalBackDisabled(true);
                     await playPageFadeIn(el, generation);
                     if (generation !== routeGeneration) return;

@@ -1,0 +1,1158 @@
+/* MemoriaComposeTop.css — ported from official NA EN MagiRecoStatic/magica/css/memoria/MemoriaComposeTop.css */
+
+#MemoriaComposeTop {
+  width: 1024px;
+  height: 100%;
+  position: relative;
+  pointer-events: auto;
+  user-select: none;
+  box-sizing: border-box;
+  font-weight: 600;
+  color: #5b5b5b;
+}
+
+#MemoriaComposeTop *,
+#MemoriaComposeTop *:before,
+#MemoriaComposeTop *:after {
+  box-sizing: border-box;
+}
+
+#MemoriaComposeTop ul,
+#MemoriaComposeTop li,
+#MemoriaComposeTop p {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#MemoriaComposeTop .c_gold { color: #a47122; }
+#MemoriaComposeTop .c_purple { color: #5b3072; }
+#MemoriaComposeTop .c_red { color: #ff403b !important; }
+
+/* --- Frames & Buttons --- */
+/* .commonFrame1 and .commonFrame2 inherit verbatim from shared.css */
+
+#MemoriaComposeTop .commonFrame3 {
+  background: #ffffff;
+  border: 2px solid #c6a882;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+}
+
+#MemoriaComposeTop .pointFrame {
+  height: 24px;
+  line-height: 24px;
+  padding: 0 10px;
+  background: #b28750;
+  color: #ffffff;
+  font-size: 14px;
+  border-radius: 12px;
+  text-shadow: none;
+}
+
+#MemoriaComposeTop .sb_gold_02 {
+  min-width: 94px;
+  height: 34px;
+  padding: 0 10px;
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  background: url("../../resource/image_web/common/btn/btn_s_gold_02_c.png") center top no-repeat;
+  background-size: calc(100% - 14px) 34px;
+  color: #a47122;
+  font-size: 14px;
+  line-height: 34px;
+  text-align: center;
+  cursor: pointer;
+}
+#MemoriaComposeTop .sb_gold_02:before {
+  content: "";
+  width: 10px;
+  height: 34px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: url("../../resource/image_web/common/btn/btn_s_gold_02_l.png") left top no-repeat;
+  z-index: -1;
+}
+#MemoriaComposeTop .sb_gold_02:after {
+  content: "";
+  width: 10px;
+  height: 34px;
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: url("../../resource/image_web/common/btn/btn_s_gold_02_r.png") right top no-repeat;
+  z-index: -1;
+}
+
+#MemoriaComposeTop .btn {
+  min-width: 120px;
+  height: 64px;
+  padding: 0 24px;
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  font-size: 18px;
+  line-height: 60px;
+  text-align: center;
+  cursor: pointer;
+}
+#MemoriaComposeTop .btn.b_white {
+  background: url("../../resource/image_web/common/btn/btn_white_c.png") center top no-repeat;
+  background-size: calc(100% - 64px) 64px;
+  color: #a47122;
+}
+#MemoriaComposeTop .btn.b_white:before {
+  content: "";
+  width: 35px;
+  height: 64px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: url("../../resource/image_web/common/btn/btn_white_l.png") left top no-repeat;
+  z-index: -1;
+}
+#MemoriaComposeTop .btn.b_white:after {
+  content: "";
+  width: 35px;
+  height: 64px;
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: url("../../resource/image_web/common/btn/btn_white_r.png") right top no-repeat;
+  z-index: -1;
+}
+#MemoriaComposeTop .btn.b_pink {
+  background: url("../../resource/image_web/common/btn/btn_pink_c.png") center top no-repeat;
+  background-size: calc(100% - 64px) 64px;
+  color: #ffffff;
+  text-shadow: -1px -1px 2px #ff5e7c, 1px -1px 2px #ff5e7c, -1px 1px 2px #ff5e7c, 1px 1px 2px #ff5e7c;
+}
+#MemoriaComposeTop .btn.b_pink:before {
+  content: "";
+  width: 35px;
+  height: 64px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: url("../../resource/image_web/common/btn/btn_pink_l.png") left top no-repeat;
+  z-index: -1;
+}
+#MemoriaComposeTop .btn.b_pink:after {
+  content: "";
+  width: 35px;
+  height: 64px;
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: url("../../resource/image_web/common/btn/btn_pink_r.png") right top no-repeat;
+  z-index: -1;
+}
+
+/* ==========================================================================
+   Main Compose Screen (#mainWrap)
+   ========================================================================== */
+#MemoriaComposeTop #mainWrap {
+  width: 100%;
+  height: calc(100% - 68px);
+  position: absolute;
+  top: 68px;
+  left: 0;
+}
+
+#MemoriaComposeTop #mainWrap #targetCard {
+  width: 371px;
+  height: 97%;
+  display: flex;
+  position: absolute;
+  top: -6px;
+  right: 635px;
+  flex-flow: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  cursor: pointer;
+}
+
+#MemoriaComposeTop #mainWrap #targetCard .targetMemoria {
+  max-width: 371px;
+  max-height: min(564px, 100%);
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+#MemoriaComposeTop #mainWrap #statusWrap {
+  width: 604px;
+  height: 228px;
+  position: absolute;
+  top: calc(50% - 260px);
+  right: 15px;
+  text-align: left;
+}
+
+/* Uses standard .commonFrame1 h2 pink banner from shared.css (matches original client) */
+#MemoriaComposeTop #mainWrap #statusWrap h2.statusTitle {
+  font-weight: 600;
+}
+
+#MemoriaComposeTop #mainWrap #statusWrap #statusArrow {
+  width: 67px;
+  height: 84px;
+  background: url("../../resource/image_web/page/memoria/memoria_compose_arrow.png") left top no-repeat;
+  display: block;
+  position: absolute;
+  top: 98px;
+  left: 240px;
+  z-index: 3;
+}
+
+#MemoriaComposeTop #mainWrap #statusWrap #beforeStatus {
+  width: 223px;
+  height: 200px;
+  position: absolute;
+  top: 32px;
+  left: 30px;
+  z-index: 3;
+}
+
+#MemoriaComposeTop #mainWrap #statusWrap #afterStatus {
+  width: 223px;
+  height: 200px;
+  position: absolute;
+  top: 32px;
+  right: 46px;
+  z-index: 3;
+}
+
+#MemoriaComposeTop #mainWrap #statusWrap #afterStatus .statusLvupIcon {
+  width: 49px;
+  height: 50px;
+  background: url("../../resource/image_web/page/memoria/memoria_lvup.png") left top no-repeat;
+  display: none;
+  position: absolute;
+  top: 13px;
+  right: -23px;
+}
+#MemoriaComposeTop #mainWrap #statusWrap #afterStatus .statusLvupIcon.show {
+  display: block;
+}
+
+#MemoriaComposeTop #statusWrap .lvWrap {
+  padding-left: 34px;
+  position: absolute;
+  top: 3px;
+  left: 8px;
+  font-size: 20px;
+}
+#MemoriaComposeTop #statusWrap .lvWrap:before {
+  position: absolute;
+  bottom: 4px;
+  left: 0;
+  font-size: 15px;
+  content: "Lvl.";
+}
+#MemoriaComposeTop #statusWrap .lvWrap .lv {
+  font-size: 24px;
+  color: #5b3072;
+}
+
+#MemoriaComposeTop #statusWrap .expWrap {
+  width: 192px;
+  height: 18px;
+  padding: 4px 9px;
+  background: url("../../resource/image_web/page/memoria/memoria_compose_guage_wrap.png") left top no-repeat;
+  display: block;
+  position: absolute;
+  top: 32px;
+  left: -2px;
+}
+#MemoriaComposeTop #statusWrap .expWrap .exp {
+  max-width: 174px;
+  height: 10px;
+  background: url("../../resource/image_web/page/memoria/memoria_compose_guage.png") left top no-repeat;
+  display: block;
+}
+
+#MemoriaComposeTop #statusWrap .nextLvWrap {
+  width: 160px;
+  position: absolute;
+  top: 50px;
+  left: 10px;
+  font-size: 14px;
+}
+
+#MemoriaComposeTop #statusWrap .lbCount_3 {
+  width: 96px;
+  height: 20px;
+  display: flex;
+  position: absolute;
+  top: 68px;
+  left: 9px;
+}
+#MemoriaComposeTop #statusWrap .lbCount_3 li {
+  width: 20px;
+  height: 20px;
+  margin-right: 4px;
+  background: url("../../resource/image_web/page/memoria/memoria_limitbrake_frame.png") left top no-repeat;
+  background-size: contain;
+}
+#MemoriaComposeTop #statusWrap .lbCount_3.thisLb1 .statuslb1,
+#MemoriaComposeTop #statusWrap .lbCount_3.thisLb2 .statuslb1,
+#MemoriaComposeTop #statusWrap .lbCount_3.thisLb2 .statuslb2,
+#MemoriaComposeTop #statusWrap .lbCount_3.thisLb3 .statuslb1,
+#MemoriaComposeTop #statusWrap .lbCount_3.thisLb3 .statuslb2,
+#MemoriaComposeTop #statusWrap .lbCount_3.thisLb3 .statuslb3,
+#MemoriaComposeTop #statusWrap .lbCount_3.thisLb4 .statuslb1,
+#MemoriaComposeTop #statusWrap .lbCount_3.thisLb4 .statuslb2,
+#MemoriaComposeTop #statusWrap .lbCount_3.thisLb4 .statuslb3,
+#MemoriaComposeTop #statusWrap .lbCount_3.thisLb4 .statuslb4 {
+  background: url("../../resource/image_web/page/memoria/memoria_limitbreak_on.png") left top no-repeat;
+  background-size: contain;
+}
+
+#MemoriaComposeTop #statusWrap .HP,
+#MemoriaComposeTop #statusWrap .ATK,
+#MemoriaComposeTop #statusWrap .DEF {
+  width: 150px;
+  height: 18px;
+  position: absolute;
+  color: #666666;
+}
+#MemoriaComposeTop #statusWrap .HP { top: 93px; left: 4px; }
+#MemoriaComposeTop #statusWrap .ATK { top: 116px; left: 4px; }
+#MemoriaComposeTop #statusWrap .DEF { top: 139px; left: 4px; }
+#MemoriaComposeTop #statusWrap .HP .statusTitle,
+#MemoriaComposeTop #statusWrap .ATK .statusTitle,
+#MemoriaComposeTop #statusWrap .DEF .statusTitle {
+  width: 54px;
+  background-color: #b28750;
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 18px;
+  text-align: center;
+  border-radius: 5px 0 0 5px;
+}
+#MemoriaComposeTop #statusWrap .statusHP,
+#MemoriaComposeTop #statusWrap .statusATK,
+#MemoriaComposeTop #statusWrap .statusDEF {
+  position: absolute;
+  top: 0;
+  left: 64px;
+  font-size: 14px;
+  line-height: 18px;
+}
+#MemoriaComposeTop #statusWrap .skillImage {
+  width: 28px;
+  height: 28px;
+  position: absolute;
+  top: 162px;
+  left: -12px;
+  display: block;
+}
+#MemoriaComposeTop #statusWrap .skill {
+  width: 230px;
+  height: 22px;
+  line-height: 22px;
+  position: absolute;
+  top: 164px;
+  left: 20px;
+  font-size: 14px;
+  color: #5b5b5b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- Material Tabs (#itemTab) & Trays (.useItemWrap) --- */
+#MemoriaComposeTop #mainWrap #itemTab {
+  width: 427px;
+  height: 36px;
+  padding: 0;
+  display: flex;
+  position: absolute;
+  bottom: 225px;
+  right: 192px;
+  justify-content: center;
+  z-index: 4;
+}
+#MemoriaComposeTop #mainWrap #itemTab li {
+  min-width: 146px;
+  width: 146px;
+  height: 36px;
+  line-height: 36px;
+  margin-right: 4px;
+  position: relative;
+  isolation: isolate;
+  background-size: calc(100% - 24px) 100%;
+  font-size: 16px;
+  text-align: center;
+  cursor: pointer;
+}
+#MemoriaComposeTop #mainWrap #itemTab li:before,
+#MemoriaComposeTop #mainWrap #itemTab li:after {
+  width: 15px;
+  z-index: -1;
+}
+
+#MemoriaComposeTop #mainWrap .useItemWrap {
+  display: none;
+  width: 427px;
+  height: 205px;
+  position: absolute;
+  bottom: 20px;
+  right: 192px;
+}
+#MemoriaComposeTop #mainWrap .useItemWrap.current {
+  display: block;
+}
+
+#MemoriaComposeTop #mainWrap .useItemWrap .useItemText {
+  width: 416px;
+  height: 28px;
+  background: url("../../resource/image_web/page/memoria/memoria_compose_frame.png") left top no-repeat;
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  line-height: 28px;
+  text-align: center;
+  letter-spacing: 1px;
+  z-index: 1;
+}
+
+#MemoriaComposeTop #mainWrap .useItemWrap #useItem,
+#MemoriaComposeTop #mainWrap .useItemWrap #useItem2 {
+  width: 403px;
+  height: 170px;
+  position: absolute;
+  top: 36px;
+  left: 18px;
+  z-index: 3;
+}
+
+#MemoriaComposeTop #mainWrap .useItemWrap #useItem {
+  background: url("../../resource/image_web/page/memoria/memoria_compose_cols.png") left top no-repeat;
+  cursor: pointer;
+}
+
+#MemoriaComposeTop #mainWrap .useItemWrap #useItem li {
+  width: 71px;
+  height: 71px;
+  margin: 0 7.5px 15px 0;
+  float: left;
+  position: relative;
+}
+
+#MemoriaComposeTop #mainWrap .useItemWrap #useItem li .materialIcon {
+  width: 71px;
+  height: 71px;
+  display: block;
+}
+
+#MemoriaComposeTop #mainWrap .useItemWrap #useItem li .iconLbWrap {
+  width: 64px;
+  height: 16px;
+  position: absolute;
+  bottom: -4px;
+  left: 4px;
+  display: flex;
+}
+#MemoriaComposeTop #mainWrap .useItemWrap #useItem li .iconLbWrap span {
+  width: 16px;
+  height: 16px;
+  background: url("../../resource/image_web/page/memoria/memoria_limitbrake_frame.png") left top no-repeat;
+  background-size: 16px 16px;
+  display: inline-block;
+}
+#MemoriaComposeTop #mainWrap .useItemWrap #useItem li .iconLbWrap.iconLbCount1 .lb1,
+#MemoriaComposeTop #mainWrap .useItemWrap #useItem li .iconLbWrap.iconLbCount2 .lb1,
+#MemoriaComposeTop #mainWrap .useItemWrap #useItem li .iconLbWrap.iconLbCount2 .lb2,
+#MemoriaComposeTop #mainWrap .useItemWrap #useItem li .iconLbWrap.iconLbCount3 .lb1,
+#MemoriaComposeTop #mainWrap .useItemWrap #useItem li .iconLbWrap.iconLbCount3 .lb2,
+#MemoriaComposeTop #mainWrap .useItemWrap #useItem li .iconLbWrap.iconLbCount3 .lb3,
+#MemoriaComposeTop #mainWrap .useItemWrap #useItem li .iconLbWrap.iconLbCount4 .lb1,
+#MemoriaComposeTop #mainWrap .useItemWrap #useItem li .iconLbWrap.iconLbCount4 .lb2,
+#MemoriaComposeTop #mainWrap .useItemWrap #useItem li .iconLbWrap.iconLbCount4 .lb3,
+#MemoriaComposeTop #mainWrap .useItemWrap #useItem li .iconLbWrap.iconLbCount4 .lb4 {
+  background: url("../../resource/image_web/page/memoria/memoria_limitbreak_on.png") left top no-repeat;
+  background-size: 16px 16px;
+}
+
+/* --- Item Enhancement / Ascension Controls (#useItem2) --- */
+#MemoriaComposeTop #mainWrap #useItem2 .item {
+  position: relative;
+  height: 80px;
+}
+#MemoriaComposeTop #mainWrap #useItem2 .item .itemImg {
+  width: 50px;
+  height: 50px;
+  position: absolute;
+  left: 10px;
+  top: calc(50% - 25px);
+}
+#MemoriaComposeTop #mainWrap #useItem2 .item .amountNums {
+  width: 100%;
+  position: absolute;
+  top: calc(50% - 14px);
+  left: 0;
+  font-size: 19px;
+  text-align: center;
+  z-index: 3;
+  pointer-events: none;
+}
+#MemoriaComposeTop #mainWrap #useItem2 .item .amountNums span {
+  font-size: 18px;
+}
+#MemoriaComposeTop #mainWrap #useItem2 .item .minusBtn {
+  width: 42px;
+  height: 42px;
+  background: url("../../resource/image_web/page/shop/btn_minus.png") left top no-repeat;
+  position: absolute;
+  top: calc(50% - 21px);
+  left: 98px;
+  z-index: 5;
+  cursor: pointer;
+}
+#MemoriaComposeTop #mainWrap #useItem2 .item .plusBtn {
+  width: 42px;
+  height: 42px;
+  background: url("../../resource/image_web/page/shop/btn_plus.png") left top no-repeat;
+  position: absolute;
+  top: calc(50% - 21px);
+  right: 112px;
+  z-index: 5;
+  cursor: pointer;
+}
+#MemoriaComposeTop #mainWrap #useItem2 .item .maxBtn {
+  position: absolute;
+  top: calc(50% - 17px);
+  right: 6px;
+  min-width: 82px;
+  height: 34px;
+  line-height: 34px;
+  padding: 0 10px;
+  z-index: 6;
+}
+#MemoriaComposeTop #mainWrap #useItem2 .item .minusBtn.off,
+#MemoriaComposeTop #mainWrap #useItem2 .item .plusBtn.off,
+#MemoriaComposeTop #mainWrap #useItem2 .item .maxBtn.off {
+  pointer-events: none;
+  filter: grayscale(100%);
+  opacity: 0.7;
+}
+
+/* --- Glow Overlay & Cost box & Run Button --- */
+#MemoriaComposeTop #mainWrap #memoriaComposePopupCurtain {
+  width: 2024px;
+  height: calc(100% + 200px);
+  background: rgba(0, 0, 0, 0.4);
+  display: none;
+  position: fixed;
+  top: 0;
+  left: -512px;
+  z-index: 950;
+  pointer-events: none;
+}
+#MemoriaComposeTop #mainWrap #memoriaComposePopupCurtain.on {
+  display: block;
+}
+#MemoriaComposeTop #mainWrap #memoriaComposeGlowArea {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+#MemoriaComposeTop #mainWrap #memoriaComposeGlowArea.on {
+  z-index: 960;
+}
+#MemoriaComposeTop #mainWrap #costBgWrap {
+  width: 160px;
+  height: 108px;
+  display: block;
+  position: absolute;
+  right: 15px;
+  bottom: 137px;
+  z-index: 2;
+}
+#MemoriaComposeTop #mainWrap #costRiche,
+#MemoriaComposeTop #mainWrap #hasRicheTop {
+  width: 197px;
+  height: 50px;
+  padding: 3px 10px;
+  display: block;
+  position: absolute;
+  right: 12px;
+  z-index: 3;
+}
+#MemoriaComposeTop #mainWrap #costRiche { bottom: 192px; }
+#MemoriaComposeTop #mainWrap #hasRicheTop { bottom: 135px; }
+#MemoriaComposeTop #mainWrap #costRiche .countTitle,
+#MemoriaComposeTop #mainWrap #hasRicheTop .countTitle {
+  width: 130px;
+  display: block;
+  position: absolute;
+  top: -12px;
+  left: 22px;
+  text-align: center;
+}
+#MemoriaComposeTop #mainWrap #costRiche .riche,
+#MemoriaComposeTop #mainWrap #hasRicheTop #info_hasRicheTop {
+  width: 140px;
+  position: absolute;
+  right: 16px;
+  bottom: 8px;
+  color: #444444;
+  font-size: 16px;
+  text-align: right;
+}
+#MemoriaComposeTop #mainWrap #costRiche .riche:before,
+#MemoriaComposeTop #mainWrap #hasRicheTop #info_hasRicheTop:before {
+  width: 21px;
+  height: 20px;
+  background: url("../../resource/image_web/common/icon/icon_cursechip.png") left top no-repeat;
+  background-size: contain;
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 2px;
+  content: "";
+}
+
+#MemoriaComposeTop #mainWrap #runBtn {
+  width: 104px;
+  height: 108px;
+  background: url("../../resource/image_web/page/memoria/memoria_compose_run.png") left top no-repeat;
+  position: absolute;
+  right: 45px;
+  bottom: 20px;
+  border-radius: 100%;
+  cursor: pointer;
+  z-index: 4;
+}
+
+/* --- Ascend (Limit Break) Mode Overrides --- */
+#MemoriaComposeTop.limitbreakMode #mainWrap #runBtn {
+  background: url("../../resource/image_web/page/memoria/memoria_limitbreak_run.png") left top no-repeat;
+}
+#MemoriaComposeTop.limitbreakMode #mainWrap .useItemWrap #useItem {
+  width: 324px;
+  background: url("../../resource/image_web/page/memoria/memoria_limitbreak_cols.png") left top no-repeat;
+  top: 80px;
+  left: 56px;
+}
+#MemoriaComposeTop.limitbreakMode #mainWrap .useItemWrap #useItem li {
+  margin: 0 10px 0 0;
+}
+#MemoriaComposeTop.limitbreakMode #mainWrap .useItemWrap #useItem li.no_lb,
+#MemoriaComposeTop.limitbreakMode #mainWrap .useItemWrap #useItem li:nth-child(n+5) {
+  display: none;
+}
+#MemoriaComposeTop.limitbreakMode #cardListWrap #selectCommonBtn {
+  display: none;
+}
+#MemoriaComposeTop.limitbreakMode #cardListWrap #getExp,
+#MemoriaComposeTop.limitbreakMode #cardListWrap #needExp {
+  display: none;
+}
+#MemoriaComposeTop.limitbreakMode #cardListWrap #getLimitBreak {
+  display: block;
+}
+#MemoriaComposeTop.limitbreakMode #cardListWrap #sortPanel #sortPopupMemoria {
+  display: none;
+}
+
+/* ==========================================================================
+   Material Selection Screen (#cardListWrap)
+   ========================================================================== */
+#MemoriaComposeTop #cardListWrap {
+  width: 1024px;
+  height: 100%;
+  display: none;
+  position: relative;
+}
+
+#MemoriaComposeTop #cardListWrap #memoriaListHeader {
+  width: 802px;
+  height: 44px;
+  background: url("../../resource/image_web/page/memoria/memoria_headerpanel.png") left top no-repeat;
+  position: absolute;
+  top: 61px;
+  left: 43px;
+  z-index: 5;
+}
+
+#MemoriaComposeTop #cardListWrap ul#memoriaListInfo {
+  height: 44px;
+  margin: 0 0 0 7px;
+  display: flex;
+  align-items: center;
+}
+#MemoriaComposeTop #cardListWrap ul#memoriaListInfo .listIcon {
+  display: inline-block;
+  margin: 0 0 0 -12px;
+  width: 132px;
+  height: 48px;
+  flex-shrink: 0;
+  background: url("../../resource/image_web/page/memoria/icon_memoria_storage_01.png") left top no-repeat;
+}
+#MemoriaComposeTop #cardListWrap ul#memoriaListInfo .cardCount_2,
+#MemoriaComposeTop #cardListWrap ul#memoriaListInfo .cardCount_3 {
+  padding-right: 10px;
+  display: inline-block;
+  color: #ffffff;
+  text-align: right;
+  line-height: 24px;
+  position: relative;
+}
+#MemoriaComposeTop #cardListWrap ul#memoriaListInfo span {
+  color: #ffffff;
+  font-size: 18px;
+}
+#MemoriaComposeTop #cardListWrap ul#memoriaListInfo .cardCount_2 {
+  width: 182px;
+  height: 24px;
+  margin-left: 4px;
+}
+#MemoriaComposeTop #cardListWrap ul#memoriaListInfo .cardCount_2:before {
+  height: 24px;
+  padding: 0 10px;
+  background-color: #ffffff;
+  display: inline-block;
+  position: absolute;
+  top: 0;
+  left: 8px;
+  color: #ff5491;
+  font-size: 14px;
+  line-height: 24px;
+  content: "Owned";
+  border-radius: 5px 0 0 5px;
+}
+#MemoriaComposeTop #cardListWrap ul#memoriaListInfo .cardCount_3 {
+  width: 136px;
+  height: 24px;
+}
+#MemoriaComposeTop #cardListWrap ul#memoriaListInfo .cardCount_3:before {
+  height: 24px;
+  padding: 0 8px;
+  background-color: #ffffff;
+  display: inline-block;
+  position: absolute;
+  top: 0;
+  left: 4px;
+  color: #ff5491;
+  font-size: 14px;
+  line-height: 24px;
+  content: "Selected";
+  border-radius: 5px 0 0 5px;
+}
+
+#MemoriaComposeTop #cardListWrap #sortPanel {
+  position: absolute;
+  top: 5px;
+  right: 115px;
+  display: flex;
+  gap: 8px;
+}
+#MemoriaComposeTop #cardListWrap #sortPanel #sortBtn { width: 110px; }
+#MemoriaComposeTop #cardListWrap #sortPanel #sortPopupMemoria { width: 102px; }
+#MemoriaComposeTop #cardListWrap #sortPanel #sortPopupMemoria #filterTypes {
+  width: 34px;
+  height: 18px;
+  display: block;
+  position: absolute;
+  top: -10px;
+  right: 0;
+  z-index: 20;
+}
+#MemoriaComposeTop #cardListWrap #sortPanel #sortPopupMemoria.on #filterTypes {
+  background: url("../../resource/image_web/common/filter/icon_filter_on.png") left top no-repeat;
+  background-size: 34px 18px;
+}
+#MemoriaComposeTop #cardListWrap #sortPanel #sortPopupMemoria.off #filterTypes {
+  background: url("../../resource/image_web/common/filter/icon_filter_off.png") left top no-repeat;
+  background-size: 34px 18px;
+}
+
+#MemoriaComposeTop #cardListWrap #ascPanelMemoria {
+  width: 80px;
+  height: 24px;
+  position: absolute;
+  top: 10px;
+  right: 28px;
+}
+#MemoriaComposeTop #cardListWrap #ascPanelMemoria li {
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+#MemoriaComposeTop #cardListWrap #ascPanelMemoria li.none { display: none; }
+#MemoriaComposeTop #cardListWrap #ascPanelMemoria li#ascMemoria {
+  background: url("../../resource/image_web/common/filter/btn_memoria_ascending.png") left top no-repeat;
+}
+#MemoriaComposeTop #cardListWrap #ascPanelMemoria li#descMemoria {
+  background: url("../../resource/image_web/common/filter/btn_memoria_descending.png") left top no-repeat;
+}
+
+#MemoriaComposeTop #cardListWrap #useMaterialResetBtn {
+  width: 168px;
+  min-width: 168px;
+  position: absolute;
+  top: 53px;
+  right: -162px;
+}
+#MemoriaComposeTop #cardListWrap #selectCommonBtn {
+  width: 168px;
+  min-width: 168px;
+  position: absolute;
+  top: 118px;
+  right: -162px;
+  font-size: 15px;
+  padding: 0 8px;
+}
+
+#MemoriaComposeTop #cardListWrap #cardWrapFrame {
+  width: 758px;
+  height: calc(100% - 124px);
+  position: absolute;
+  top: 112px;
+  left: 64px;
+  z-index: 3;
+}
+#MemoriaComposeTop #cardListWrap #cardWrapFrame #scrollMain {
+  width: 716px;
+  height: calc(100% - 28px);
+  position: absolute;
+  top: 14px;
+  left: 24px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+#MemoriaComposeTop #cardListWrap #cardWrapFrame #scrollMain::-webkit-scrollbar {
+  display: none;
+}
+#MemoriaComposeTop #cardListWrap #cardWrapFrame.smaller #scrollMain { width: 668px; left: 56px; }
+#MemoriaComposeTop #cardListWrap #cardWrapFrame.smallest #scrollMain { width: 692px; left: 43px; }
+
+#MemoriaComposeTop #cardListWrap #cardWrap {
+  width: 100%;
+  height: auto;
+  min-height: 100%;
+  padding: 4px 0 18px 0;
+  display: flex;
+  flex-flow: wrap;
+  justify-content: flex-start;
+  align-content: flex-start;
+  position: relative;
+}
+
+/* Material icons */
+#MemoriaComposeTop #cardListWrap .userMemoriaIcon {
+  width: 126px;
+  height: 126px;
+  margin: 10px 8px 12px 8px;
+  position: relative;
+  text-align: center;
+  cursor: pointer;
+}
+#MemoriaComposeTop #cardListWrap #cardWrapFrame.smaller .userMemoriaIcon {
+  width: 100px;
+  height: 100px;
+  margin: 8px 4px 10px 4px;
+}
+#MemoriaComposeTop #cardListWrap #cardWrapFrame.smallest .userMemoriaIcon {
+  width: 88px;
+  height: 88px;
+  margin: 6px 4px 4px 4px;
+}
+#MemoriaComposeTop #cardListWrap .userMemoriaIcon .cardInner { width: 100%; height: 100%; position: relative; }
+#MemoriaComposeTop #cardListWrap .userMemoriaIcon img { width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 5; }
+#MemoriaComposeTop #cardListWrap .userMemoriaIcon .overWrap {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 18;
+  pointer-events: none;
+}
+#MemoriaComposeTop #cardListWrap .userMemoriaIcon .dispPrm,
+#MemoriaComposeTop #cardListWrap .userMemoriaIcon .lv,
+#MemoriaComposeTop #cardListWrap .userMemoriaIcon .limitBreak {
+  display: none;
+  position: absolute;
+  bottom: -2px;
+  left: 4px;
+  color: #ffffff;
+  font-size: 16px;
+  text-shadow: -1px -1px 2px #61554e, 1px -1px 2px #61554e, -1px 1px 2px #61554e, 1px 1px 2px #61554e, 0 0 4px #61554e;
+  z-index: 10;
+  pointer-events: none;
+}
+#MemoriaComposeTop #cardListWrap #cardWrap.level .lv,
+#MemoriaComposeTop #cardListWrap #cardWrap.rank .lv { display: block; }
+#MemoriaComposeTop #cardListWrap #cardWrap.hp .dispPrm,
+#MemoriaComposeTop #cardListWrap #cardWrap.atk .dispPrm,
+#MemoriaComposeTop #cardListWrap #cardWrap.def .dispPrm,
+#MemoriaComposeTop #cardListWrap #cardWrap.get .dispPrm { display: block; }
+#MemoriaComposeTop #cardListWrap #cardWrap.lb .limitBreak {
+  display: flex;
+  min-width: 80px;
+  height: 20px;
+  bottom: 4px;
+  left: 4px;
+}
+#MemoriaComposeTop #cardListWrap .userMemoriaIcon .limitBreak span {
+  width: 20px;
+  height: 20px;
+  background: url("../../resource/image_web/page/memoria/memoria_limitbrake_frame.png") left top no-repeat;
+  background-size: contain;
+}
+#MemoriaComposeTop #cardListWrap .userMemoriaIcon .limitBreak.lbCount1 .lb1,
+#MemoriaComposeTop #cardListWrap .userMemoriaIcon .limitBreak.lbCount2 .lb1,
+#MemoriaComposeTop #cardListWrap .userMemoriaIcon .limitBreak.lbCount2 .lb2,
+#MemoriaComposeTop #cardListWrap .userMemoriaIcon .limitBreak.lbCount3 .lb1,
+#MemoriaComposeTop #cardListWrap .userMemoriaIcon .limitBreak.lbCount3 .lb2,
+#MemoriaComposeTop #cardListWrap .userMemoriaIcon .limitBreak.lbCount3 .lb3,
+#MemoriaComposeTop #cardListWrap .userMemoriaIcon .limitBreak.lbCount4 .lb1,
+#MemoriaComposeTop #cardListWrap .userMemoriaIcon .limitBreak.lbCount4 .lb2,
+#MemoriaComposeTop #cardListWrap .userMemoriaIcon .limitBreak.lbCount4 .lb3,
+#MemoriaComposeTop #cardListWrap .userMemoriaIcon .limitBreak.lbCount4 .lb4 {
+  background: url("../../resource/image_web/page/memoria/memoria_limitbreak_on.png") left top no-repeat;
+  background-size: contain;
+}
+#MemoriaComposeTop #cardListWrap .userMemoriaIcon.protected .lock {
+  width: 24px;
+  height: 27px;
+  background-image: url("../../resource/image_web/page/memoria/memoria_lock.png");
+  display: block;
+  position: absolute;
+  right: 0;
+  bottom: 24px;
+  z-index: 25;
+}
+#MemoriaComposeTop #cardListWrap .userMemoriaIcon.equiped .equip {
+  width: 69px;
+  height: 22px;
+  background: url("../../resource/image_web/page/memoria/memoria_equiped.png") left top no-repeat;
+  display: block;
+  position: absolute;
+  top: -12px;
+  right: 0;
+  z-index: 26;
+}
+#MemoriaComposeTop #cardListWrap .userMemoriaIcon.protected .overWrap,
+#MemoriaComposeTop #cardListWrap .userMemoriaIcon.equiped .overWrap,
+#MemoriaComposeTop #cardListWrap #cardWrap.reachMaxLevel .userMemoriaIcon:not(.materialSelect):not(.select) .overWrap {
+  background: url("../../resource/image_web/common/memoria/memoria_disable.png") left top no-repeat;
+  background-size: contain;
+}
+#MemoriaComposeTop #cardListWrap .userMemoriaIcon.select {
+  order: -9999;
+}
+#MemoriaComposeTop #cardListWrap .userMemoriaIcon.select .overWrap {
+  background: url("../../resource/image_web/common/memoria/memoria_disable.png") left top no-repeat;
+  background-size: contain;
+}
+#MemoriaComposeTop #cardListWrap .userMemoriaIcon.select .overWrap:before {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: #ffffff;
+  font-size: 18px;
+  line-height: 126px;
+  text-align: center;
+  content: "Base";
+  text-shadow: -2px -2px 2px #724a33, 2px -2px 2px #724a33, -2px 2px 2px #724a33, 2px 2px 2px #724a33;
+}
+#MemoriaComposeTop #cardListWrap #cardWrapFrame.smaller .userMemoriaIcon.select .overWrap:before { line-height: 100px; font-size: 16px; }
+#MemoriaComposeTop #cardListWrap #cardWrapFrame.smallest .userMemoriaIcon.select .overWrap:before { line-height: 88px; font-size: 14px; }
+
+#MemoriaComposeTop #cardListWrap .userMemoriaIcon.materialSelect .overWrap {
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  top: -4px;
+  left: -4px;
+  border: 4px solid #ff3b81;
+  border-radius: 22px 12px 12px 12px;
+  background: none;
+}
+
+#MemoriaComposeTop #cardListWrap #sizeChange {
+  width: 70px;
+  height: 66px;
+  background: url("../../resource/image_web/page/memoria/btn_memoria_l.png") left top no-repeat;
+  position: absolute;
+  bottom: 26px;
+  left: 0;
+  z-index: 8;
+  cursor: pointer;
+}
+#MemoriaComposeTop #cardListWrap #sizeChange.smaller { background-image: url("../../resource/image_web/page/memoria/btn_memoria_m.png"); }
+#MemoriaComposeTop #cardListWrap #sizeChange.smallest { background-image: url("../../resource/image_web/page/memoria/btn_memoria_s.png"); }
+
+/* Right-hand Material Info Column */
+#MemoriaComposeTop #cardListWrap .rightColumn {
+  width: 197px;
+  height: 46px;
+  padding: 3px 10px;
+  position: absolute;
+}
+#MemoriaComposeTop #cardListWrap #materialCostBgWrap {
+  width: 162px;
+  height: 102px;
+  position: absolute;
+  right: 20px;
+  bottom: 92px;
+  z-index: 2;
+}
+#MemoriaComposeTop #cardListWrap #needRiche { right: 17px; bottom: 147px; z-index: 5; }
+#MemoriaComposeTop #cardListWrap #hasRiche { right: 17px; bottom: 95px; z-index: 5; }
+#MemoriaComposeTop #cardListWrap #needRiche .countTitle,
+#MemoriaComposeTop #cardListWrap #hasRiche .countTitle {
+  width: 131px;
+  display: block;
+  position: absolute;
+  top: -12px;
+  left: 22px;
+  text-align: center;
+}
+#MemoriaComposeTop #cardListWrap .columnNum {
+  width: 150px;
+  position: absolute;
+  right: 16px;
+  bottom: 8px;
+  font-size: 16px;
+  text-align: right;
+}
+
+#MemoriaComposeTop #cardListWrap #getExp {
+  width: 164px;
+  height: 91px;
+  top: 256px;
+  right: 19px;
+  z-index: 3;
+}
+#MemoriaComposeTop #cardListWrap #getExp .getExpTitle {
+  position: absolute;
+  top: -14px;
+  left: -10px;
+}
+#MemoriaComposeTop #cardListWrap #info_getExp {
+  width: 140px;
+  right: 11px;
+  bottom: 38px;
+  color: #5f2194;
+  font-size: 20px;
+}
+
+#MemoriaComposeTop #cardListWrap #needExp {
+  width: 153px;
+  height: 31px;
+  padding: 5px 10px;
+  top: 314px;
+  right: 27px;
+  line-height: 20px;
+  z-index: 4;
+}
+#MemoriaComposeTop #cardListWrap #needExp .lvUpIcon {
+  width: 40px;
+  height: 42px;
+  background: url("../../resource/image_web/page/memoria/memoria_lvup.png") left top no-repeat;
+  background-size: contain;
+  display: none;
+  position: absolute;
+  top: -72px;
+  right: -10px;
+}
+#MemoriaComposeTop #cardListWrap #needExp .lvUpIcon.show { display: block; }
+#MemoriaComposeTop #cardListWrap #info_needExp { width: 100px; bottom: 5px; right: 6px; font-size: 15px; }
+
+#MemoriaComposeTop #cardListWrap #getLimitBreak {
+  width: 164px;
+  height: 100px;
+  display: none;
+  top: 214px;
+  right: 19px;
+  z-index: 4;
+}
+#MemoriaComposeTop #cardListWrap #getLimitBreak .getExpTitle {
+  position: absolute;
+  top: -14px;
+  left: -10px;
+}
+#MemoriaComposeTop #cardListWrap #getLimitBreak .lvUpIcon {
+  width: 51px;
+  height: 54px;
+  background: url("../../resource/image_web/page/memoria/memoria_lvup.png") left top no-repeat;
+  display: none;
+  position: absolute;
+  top: -26px;
+  right: -16px;
+}
+#MemoriaComposeTop #cardListWrap #getLimitBreak .lvUpIcon.show { display: block; }
+#MemoriaComposeTop #cardListWrap #getLimitBreak #miniLbWrap {
+  width: 96px;
+  height: 20px;
+  display: flex;
+  position: absolute;
+  top: 28px;
+  left: 34px;
+}
+#MemoriaComposeTop #cardListWrap #getLimitBreak #miniLbWrap li {
+  width: 20px;
+  height: 20px;
+  margin-right: 4px;
+  background: url("../../resource/image_web/page/memoria/memoria_limitbrake_frame.png") left top no-repeat;
+  background-size: contain;
+}
+#MemoriaComposeTop #cardListWrap #getLimitBreak #miniLbWrap.thisLb1 .statuslb1,
+#MemoriaComposeTop #cardListWrap #getLimitBreak #miniLbWrap.thisLb2 .statuslb1,
+#MemoriaComposeTop #cardListWrap #getLimitBreak #miniLbWrap.thisLb2 .statuslb2,
+#MemoriaComposeTop #cardListWrap #getLimitBreak #miniLbWrap.thisLb3 .statuslb1,
+#MemoriaComposeTop #cardListWrap #getLimitBreak #miniLbWrap.thisLb3 .statuslb2,
+#MemoriaComposeTop #cardListWrap #getLimitBreak #miniLbWrap.thisLb3 .statuslb3,
+#MemoriaComposeTop #cardListWrap #getLimitBreak #miniLbWrap.thisLb4 .statuslb1,
+#MemoriaComposeTop #cardListWrap #getLimitBreak #miniLbWrap.thisLb4 .statuslb2,
+#MemoriaComposeTop #cardListWrap #getLimitBreak #miniLbWrap.thisLb4 .statuslb3,
+#MemoriaComposeTop #cardListWrap #getLimitBreak #miniLbWrap.thisLb4 .statuslb4 {
+  background: url("../../resource/image_web/page/memoria/memoria_limitbreak_on.png") left top no-repeat;
+  background-size: contain;
+}
+#MemoriaComposeTop #cardListWrap #getLimitBreak #limitBreakLvWrap {
+  width: 150px;
+  height: 28px;
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  line-height: 24px;
+  text-align: right;
+  font-size: 16px;
+}
+
+#MemoriaComposeTop #cardListWrap #materialDecideBtn {
+  min-width: 160px;
+  position: absolute;
+  right: 22px;
+  bottom: 20px;
+  z-index: 5;
+}
+
+#MemoriaComposeTop .emptyNotice {
+  width: 100%;
+  padding: 60px 20px;
+  text-align: center;
+  color: #a47122;
+  font-size: 20px;
+}

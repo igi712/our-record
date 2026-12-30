@@ -4,7 +4,7 @@ import { repoUrl } from './paths.js';
 import { resolveMaReAssetsBase } from './viewer/model-assets.js';
 import { EN_DOWNLOAD_RESOURCE_BASE } from './story/story-loader.js';
 import { changeBg, preloadBg, setBgPortrait, setBgWebcamVideo } from './engine/bg.js';
-import { startBgm } from './engine/audio.js';
+import { startBgm, startSe } from './engine/audio.js';
 import {
     setStageContext,
     setStageXOffset,
@@ -12,6 +12,12 @@ import {
     clearStageModels
 } from './engine/l2d-stage.js';
 import { markDragScroll, isDragScrollActive } from './engine/common-events.js';
+import {
+    getPieceSkill,
+    getOwnedPieceCounts,
+    canMemoriaLimitBreak,
+    setPendingComposeTarget,
+} from './memoria/memoria-store.js';
 
 const CATALOG_URL = repoUrl('assets/memoriaCatalog.json');
 const COLLECTION_BG = 'bg/web/web_0015.ExportJson';
@@ -144,7 +150,7 @@ export function closeMemoriaDetail() {
     if (typeof cleanup === 'function') cleanup();
 }
 
-export async function openMemoriaDetailById(pieceId, { imgBase = '', onClose = null } = {}) {
+export async function openMemoriaDetailById(pieceId, { imgBase = '', onClose = null, userPiece = null, onToggleProtect = null } = {}) {
     if (!pieceId) return false;
     const [catalog, resolvedBase] = await Promise.all([
         loadMemoriaCatalog().catch(() => []),
@@ -160,7 +166,7 @@ export async function openMemoriaDetailById(pieceId, { imgBase = '', onClose = n
         popupArea.style.visibility = 'hidden';
     }
 
-    openMemoriaDetail(piece, resolvedBase);
+    openMemoriaDetail(piece, resolvedBase, { userPiece, onToggleProtect });
     detailCleanup = () => {
         if (hadVisiblePopupArea && popupArea) {
             popupArea.style.visibility = prevVis;
@@ -170,14 +176,29 @@ export async function openMemoriaDetailById(pieceId, { imgBase = '', onClose = n
     return true;
 }
 
-export function openMemoriaDetail(piece, imgBase) {
+const PAR_EX_ARR_DETAIL = [
+    0, 100, 110, 120, 130, 140, 160, 190, 230, 280,
+    340, 410, 480, 550, 620, 690, 760, 830, 900, 970,
+    1040, 1110, 1180, 1250, 1320, 1390, 1460, 1530, 1600, 1670,
+    1740, 1810, 1880, 1950, 2020, 2090, 2160, 2230, 2300, 2370,
+    2440, 2510, 2580, 2650, 2720, 2790, 2860, 2930, 3000, 3070,
+];
+
+export function openMemoriaDetail(piece, imgBase, options = {}) {
     closeMemoriaDetail();
     const uiLayer = document.getElementById('ui-layer');
     if (!uiLayer || !piece) return;
+    if (options?.playSe !== false) startSe(1002);
 
-    const lbCount = 4;
+    const userPiece = options?.userPiece || null;
+    const lbCount = userPiece ? Math.max(0, Math.min(4, Number(userPiece.lbCount) || 0)) : 4;
     const maxLevel = getMaxLevel(piece.rank, lbCount);
-    const level = maxLevel;
+    const level = userPiece ? Math.max(1, Math.min(maxLevel, Number(userPiece.level) || 1)) : maxLevel;
+    const experience = userPiece ? Math.max(0, Number(userPiece.experience) || 0) : 0;
+    const isMaxLv = level >= maxLevel;
+    const reqExp = PAR_EX_ARR_DETAIL[level] || 100;
+    const expPct = isMaxLv ? 100 : Math.min(100, Math.floor((experience / reqExp) * 100));
+    const nextExpText = isMaxLv ? 'MAX' : String(Math.max(0, reqExp - experience));
     const stats = getParam(piece, level);
     const pieceType = piece.pieceType === 'SKILL' ? 'SKILL' : 'ABILITY';
     const typeLabel = pieceType === 'SKILL' ? 'Skill Type' : 'Ability Type';
@@ -238,9 +259,13 @@ export function openMemoriaDetail(piece, imgBase) {
     cardImageWrap.appendChild(cardImg);
     body.appendChild(cardImageWrap);
 
+    const showActionButtons = Boolean(userPiece && options?.showActionButtons);
+    const hideHasNum = Boolean(options?.hideHasNum) || [1147, 1148, 1297, 1298].includes(Number(piece.pieceId));
+    const activeSkill = getPieceSkill(piece, lbCount);
+
     // Right info frame
     const detailWrap = document.createElement('div');
-    detailWrap.className = `popupDetailWrap commonFrame5 ${pieceType} btnHide`;
+    detailWrap.className = `popupDetailWrap commonFrame5 ${pieceType}${showActionButtons ? '' : ' btnHide'}`;
     detailWrap.id = 'memoriaPopScroll';
 
     const hideArea = document.createElement('div');
@@ -280,13 +305,13 @@ export function openMemoriaDetail(piece, imgBase) {
     expWrap.className = 'expWrap';
     const expBar = document.createElement('span');
     expBar.className = 'exp';
-    expBar.style.width = '100%';
+    expBar.style.width = `${expPct}%`;
     expWrap.appendChild(expBar);
     paramWrap.appendChild(expWrap);
 
     const expNum = document.createElement('p');
     expNum.className = 'expNum c_gold';
-    expNum.textContent = '100%';
+    expNum.textContent = `${expPct}%`;
     paramWrap.appendChild(expNum);
 
     const nextLvWrap = document.createElement('p');
@@ -296,7 +321,7 @@ export function openMemoriaDetail(piece, imgBase) {
     nextGold.textContent = 'NEXT';
     const nextExp = document.createElement('span');
     nextExp.className = 'nextExp';
-    nextExp.textContent = 'MAX';
+    nextExp.textContent = nextExpText;
     nextLvWrap.appendChild(nextGold);
     nextLvWrap.appendChild(document.createTextNode('\u00A0'));
     nextLvWrap.appendChild(nextExp);
@@ -319,6 +344,18 @@ export function openMemoriaDetail(piece, imgBase) {
 
     infoWrap.appendChild(paramWrap);
 
+    // Stock / Vault owned counts (JP MemoriaPopup `.hasNumWrap`)
+    if (!hideHasNum) {
+        const counts = getOwnedPieceCounts(piece.pieceId);
+        const hasNumWrap = document.createElement('div');
+        hasNumWrap.className = 'hasNumWrap';
+        hasNumWrap.innerHTML = `
+          <dl class="common_dl"><dt>Stock</dt><dd>${counts.stock}</dd></dl>
+          <dl class="rowWrap common_dl"><dt>Vault</dt><dd>${counts.vault}</dd></dl>
+        `;
+        infoWrap.appendChild(hasNumWrap);
+    }
+
     // Skill + Usable + Description block
     const effectiveWrap = document.createElement('div');
     effectiveWrap.className = 'effectiveWrap';
@@ -328,9 +365,9 @@ export function openMemoriaDetail(piece, imgBase) {
 
     const skillImageSpan = document.createElement('span');
     skillImageSpan.className = 'skillImage';
-    if (piece.skill && piece.skill.groupId != null) {
+    if (activeSkill && activeSkill.groupId != null) {
         const skImg = document.createElement('img');
-        skImg.src = `${imgBase}/art/icon_skill_${piece.skill.groupId}.png`;
+        skImg.src = `${imgBase}/art/icon_skill_${activeSkill.groupId}.png`;
         skImg.alt = '';
         skillImageSpan.appendChild(skImg);
     } else {
@@ -340,20 +377,20 @@ export function openMemoriaDetail(piece, imgBase) {
 
     const skillNameSpan = document.createElement('span');
     skillNameSpan.className = `skillName c_white ${pieceType}`;
-    skillNameSpan.textContent = piece.skill?.name || '-';
+    skillNameSpan.textContent = activeSkill?.name || '-';
     cardSkillWrap.appendChild(skillNameSpan);
 
     const skillDescSpan = document.createElement('span');
     skillDescSpan.className = 'skillDescription';
-    skillDescSpan.textContent = piece.skill?.shortDescription || '-';
+    skillDescSpan.textContent = activeSkill?.shortDescription || '-';
     cardSkillWrap.appendChild(skillDescSpan);
 
     effectiveWrap.appendChild(cardSkillWrap);
 
-    if (pieceType === 'SKILL' && piece.skill?.intervalTurn != null) {
+    if (pieceType === 'SKILL' && activeSkill?.intervalTurn != null) {
         const intervalDiv = document.createElement('div');
         intervalDiv.className = 'intervalTurn c_gold';
-        intervalDiv.textContent = `Turn(s) Until Available\u00A0${piece.skill.intervalTurn}`;
+        intervalDiv.textContent = `Turn(s) Until Available\u00A0${activeSkill.intervalTurn}`;
         effectiveWrap.appendChild(intervalDiv);
     }
 
@@ -395,7 +432,62 @@ export function openMemoriaDetail(piece, imgBase) {
 
     hideArea.appendChild(infoWrap);
     detailWrap.appendChild(hideArea);
+
+    if (showActionButtons) {
+        const enhanceBtn = document.createElement('div');
+        enhanceBtn.id = 'strengtheningBtn';
+        const isLvMax = level >= maxLevel;
+        enhanceBtn.className = `sb_pink01 TE se_decide${isLvMax ? ' off' : ''}`;
+        enhanceBtn.textContent = 'Enhance';
+        detailWrap.appendChild(enhanceBtn);
+
+        const ascendBtn = document.createElement('div');
+        ascendBtn.id = 'breakthroughBtn';
+        const canAscend = canMemoriaLimitBreak({ ...userPiece, piece });
+        ascendBtn.className = `sb_pink01 TE se_decide${canAscend ? '' : ' off'}`;
+        ascendBtn.textContent = 'Ascend';
+        detailWrap.appendChild(ascendBtn);
+
+        enhanceBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (isLvMax || isDragScrollActive()) return;
+            setPendingComposeTarget(userPiece.id);
+            closeMemoriaDetail();
+            window.location.hash = '#/MemoriaCompose/compose';
+        });
+        ascendBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!canAscend || isDragScrollActive()) return;
+            setPendingComposeTarget(userPiece.id);
+            closeMemoriaDetail();
+            window.location.hash = '#/MemoriaCompose/limitbreak';
+        });
+    }
+
     body.appendChild(detailWrap);
+
+    let protectBtn = null;
+    if (userPiece && typeof options?.onToggleProtect === 'function') {
+        let isProtected = Boolean(userPiece.protect);
+        protectBtn = document.createElement('span');
+        protectBtn.id = 'memoriaProtect';
+        protectBtn.className = `se_decide${isProtected ? ' protected' : ''}`;
+        protectBtn.textContent = isProtected ? 'Locked' : 'Lock';
+        body.appendChild(protectBtn);
+
+        protectBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (isDragScrollActive()) return;
+            isProtected = !isProtected;
+            protectBtn.classList.toggle('protected', isProtected);
+            protectBtn.textContent = isProtected ? 'Locked' : 'Lock';
+            options.onToggleProtect(isProtected);
+        });
+    }
+
     inner.appendChild(body);
     wrap.appendChild(inner);
 
@@ -557,7 +649,7 @@ function bindEvents(catalog, imgBase) {
             if (isDragScrollActive()) return;
             const idx = Number(tile.dataset.index);
             const piece = catalog[idx];
-            if (piece) openMemoriaDetail(piece, imgBase);
+            if (piece) openMemoriaDetail(piece, imgBase, { playSe: false });
         }
     }, { signal });
 }

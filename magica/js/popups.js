@@ -1623,6 +1623,26 @@ export function openScreenHelpPopup(hash = '') {
                 body: 'Browse official shop categories on the left and select any item to view details or simulate purchases.'
             }
         ];
+    } else if (h.startsWith('#/MemoriaTop') || h.startsWith('#/MemoriaList') || h.startsWith('#/MemoriaCompose') || h.startsWith('#/PieceArchive') || h.startsWith('#/MemoriaSetList')) {
+        popupTitle = 'About Memoria';
+        rows = [
+            {
+                title: 'Memoria',
+                body: '■Memoria can be equipped to Magical Girls to boost their HP, ATK, and DEF, and grant passive Abilities or active Skills in battle.<br /><br />Each Magical Girl can equip up to 2 Ability Memoria and 2 Skill Memoria (up to 4 total).'
+            },
+            {
+                title: 'Enhance & Ascend',
+                body: '■<strong>Enhance</strong> uses other Memoria as materials to raise a Memoria\'s Level and stats (with a chance of Great Success or Super Success).<br />■<strong>Ascend</strong> combines duplicate copies of the same Memoria (up to 4 times) to increase its max Level cap.'
+            },
+            {
+                title: 'Vault, Sell & Lock',
+                body: '■Move extra Memoria to the <strong>Vault</strong> to keep your Stock tidy, or <strong>Sell</strong> unwanted Memoria for Curse Chips (CC).<br />■Tap or long-press any Memoria to inspect it and toggle <strong>Lock</strong> so it cannot be accidentally sold or used as material.'
+            },
+            {
+                title: 'Memoria Sets',
+                body: '■Save up to 10 reusable 4-slot <strong>Memoria Sets</strong> that can be renamed and equipped directly onto any Magical Girl from Team Formation.'
+            }
+        ];
     } else if (h.startsWith('#/FormationTop') || h.startsWith('#/DeckFormation')) {
         popupTitle = 'Teams';
         rows = [

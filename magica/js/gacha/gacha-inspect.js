@@ -1,6 +1,7 @@
 // magica/js/gacha/gacha-inspect.js — Shared long-press & tap detail inspection for Gacha cards, Memoria, and Items
 
 import { repoUrl, magicaUrl } from '../paths.js';
+import { startSe } from '../engine/audio.js';
 import { isDragScrollActive } from '../engine/common-events.js';
 import { openCharaDetailPopup, closeCharaDetailPopup } from '../chara-detail-view.js';
 import { openMemoriaDetailById, closeMemoriaDetail } from '../memoria-collection.js';
@@ -131,6 +132,7 @@ async function openItemInspectPopup(item) {
 
     area.appendChild(pop);
     activeItemPopEl = pop;
+    startSe(1002);
 }
 
 export function closeInspectPopups() {

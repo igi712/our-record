@@ -213,7 +213,7 @@ function onClick(e) {
     e.stopPropagation();
 
     const href = link.dataset.href;
-    if (href === '#/CharaListTop' || href === '#/MyPage' || href === '#/MainQuest' || href === '#/Scene0Top' || href === '#/ShopTop' || href === '#/GachaTop' || href === '#/FormationTop') {
+    if (href === '#/CharaListTop' || href === '#/MyPage' || href === '#/MainQuest' || href === '#/Scene0Top' || href === '#/ShopTop' || href === '#/GachaTop' || href === '#/FormationTop' || href === '#/MemoriaTop') {
         if (pendingNavTimer) return;
         const curHash = window.location.hash || '#/MyPage';
         if (curHash === href) return;

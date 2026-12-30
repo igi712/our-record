@@ -5,7 +5,7 @@
 import { repoUrl, magicaUrl } from './paths.js';
 import { resolveMaReAssetsBase } from './viewer/model-assets.js';
 import { getScenarioPlayer, stopVoice } from './engine/l2d-stage.js';
-import { startBgm, stopBgm, getCurrentBgmFile } from './engine/audio.js';
+import { startBgm, stopBgm, getCurrentBgmFile, startSe } from './engine/audio.js';
 import { playUsmMovie, isUsmMoviePlaying } from './engine/usm-player.js';
 import { markDragScroll, isDragScrollActive } from './engine/common-events.js';
 import { openStoryNoticePopup } from './popups.js';
@@ -871,6 +871,7 @@ export async function openCharaDetailPopup(charaId, { cardId = null, nativeRoot 
         resolveImageNativeBase().catch(() => nativeRoot || ''),
     ]);
     if (!detailEntry || reqToken !== popupOverlayReqToken) return false;
+    startSe(1002);
 
     const popupArea = document.getElementById('popupArea');
     const prevPopupAreaVisibility = popupArea ? popupArea.style.visibility : '';
@@ -890,7 +891,7 @@ export async function openCharaDetailPopup(charaId, { cardId = null, nativeRoot 
     overlay.id = 'charaDetailPopupOverlay';
     overlay.className = 'cardDetailView charaDetailMode';
     overlay.innerHTML = `
-        <span class="collectionBack"><span class="se_cancel"></span></span>
+        <span class="collectionBack se_cancel"></span>
         <div class="detailCardName">
             <span class="attIcon"></span>
             <p class="charaName ts_pink"></p>

@@ -1,0 +1,50 @@
+<div id="PieceArchive" class="archive">
+	<!-- Header bar -->
+	<div id="memoriaListHeader">
+		<div id="nameChangeBtn"></div>
+		<!-- Info badge -->
+		<ul id="memoriaListInfo" class="memoriaInfo">
+			<li class="listIcon"><span id="archiveName">Stock</span></li>
+			<li class="hasMemoriaNum">
+				<span id="info_memoriaCount">0</span>/<span id="info_memoriaCapacity">500</span>
+			</li>
+		</ul>
+
+		<!-- Sort/Filter panel -->
+		<ul id="sortPanel">
+			<li id="sortPopupMemoria" class="se_tabs sb_gold_02 TE off"><span class="b_screen"></span>Filter<span id="filterTypes"></span></li>
+			<li id="sortBtn" class="se_tabs sb_gold_02 TE"><span class="b_screen"></span>Date</li>
+		</ul>
+
+		<!-- Asc/Desc toggle -->
+		<ul id="ascPanelMemoria">
+			<li id="ascMemoria" class="TE se_tabs none" data-ascId="asc"></li>
+			<li id="descMemoria" class="TE se_tabs" data-ascId="desc"></li>
+		</ul>
+	</div>
+
+	<!-- Right-side Vault Move controls (JP 4-Vault + Bulk Select) -->
+	<div id="archiveUtil">
+		<div id="selectResetBtn" class="btn TE se_cancel b_white"><span class="b_screen"></span>Deselect All</div>
+		<div id="bulkSelectBtn" class="btn TE se_decide b_white">
+			<span class="b_screen"></span>
+			<div class="btnText">Bulk Select</div>
+		</div>
+		<div id="selectCountWrap" class="countInfoWrap commonFrame3">
+			<div class="title pointFrame">Selected</div>
+			<div class="countWrap c_purple"><span id="selectCount" class="c_purple">0</span></div>
+		</div>
+		<div id="archiveBtn" class="btn se_decide b_pink off">Confirm</div>
+	</div>
+
+	<!-- Memoria List Frame -->
+	<div id="memoriaWrap" class="commonFrame2">
+		<h2 id="memoriaInfoWrap">Select Memoria to move, then tap Confirm to choose a destination.</h2>
+		<div class="memoriaScrollWrap" id="scrollSet">
+			<div id="memoriaWrapInner" class="scrollInner"></div>
+		</div>
+	</div>
+
+	<!-- Card Size Toggle Button -->
+	<div id="sizeChange" class="se_tabs TE" data-size="smaller"><span class="b_screen"></span></div>
+</div>

@@ -4,8 +4,20 @@ import { repoUrl } from '../paths.js';
 
 const STORAGE_KEY = 'mrFormationState';
 const MEMORIA_SETS_KEY = 'mrMemoriaSets';
-const MEMORIA_SET_COUNT = 10;
+const MEMORIA_SET_COUNT = 20;
 const DEFAULT_SHEET_ID = 111; // Brave Echelon
+
+function normalizePieceRef(val) {
+    if (val == null || val === '') return null;
+    if (typeof val === 'string') {
+        const s = val.trim();
+        if (!s) return null;
+        if (/^\d+$/.test(s)) return Number(s);
+        return s;
+    }
+    const n = Number(val);
+    return Number.isFinite(n) && n > 0 ? n : null;
+}
 
 export const SUPPORT_ATTRIBUTES = ['ALL', 'FIRE', 'WATER', 'TIMBER', 'LIGHT', 'DARK'];
 
@@ -147,7 +159,7 @@ function normalizeDeck(deck, fallbackDeck) {
     for (const [pos, entry] of Object.entries(rawSlots)) {
         if (!entry || !entry.charaId) continue;
         const pieces = Array.isArray(entry.pieces)
-            ? [0, 1, 2, 3].map((idx) => (entry.pieces[idx] ? Number(entry.pieces[idx]) : null))
+            ? [0, 1, 2, 3].map((idx) => normalizePieceRef(entry.pieces[idx]))
             : [null, null, null, null];
         base.slots[String(pos)] = {
             charaId: Number(entry.charaId),
@@ -209,7 +221,7 @@ export function loadMemoriaSets() {
                     ? item.name.slice(0, 14)
                     : `Memoria Set ${i + 1}`,
                 pieces: Array.isArray(item.pieces)
-                    ? [0, 1, 2, 3].map((idx) => (item.pieces[idx] ? Number(item.pieces[idx]) : null))
+                    ? [0, 1, 2, 3].map((idx) => normalizePieceRef(item.pieces[idx]))
                     : [null, null, null, null],
             };
         }
@@ -229,7 +241,7 @@ export function cloneDeck(deck) {
         if (!entry || !entry.charaId) continue;
         slots[String(pos)] = {
             charaId: Number(entry.charaId),
-            pieces: [0, 1, 2, 3].map((i) => (entry.pieces?.[i] ? Number(entry.pieces[i]) : null)),
+            pieces: [0, 1, 2, 3].map((i) => normalizePieceRef(entry.pieces?.[i])),
         };
     }
     return {
@@ -280,7 +292,7 @@ export function getActiveLeaderCard(data) {
     return data.cardMap.get(1001) || data.cards[0] || null;
 }
 
-export function computeSlotStats(card, pieceIds, memoriaMap) {
+export function computeSlotStats(card, pieceIds, memoriaMap, resolveRef = null) {
     const baseHp = (Number(card.hp) || 0) + (Number(card.addendHp) || 0);
     const baseAtk = (Number(card.attack) || 0) + (Number(card.addendAttack) || 0);
     const baseDef = (Number(card.defense) || 0) + (Number(card.addendDefense) || 0);
@@ -289,7 +301,7 @@ export function computeSlotStats(card, pieceIds, memoriaMap) {
     let memoriaDefense = 0;
     for (const pid of pieceIds || []) {
         if (!pid) continue;
-        const m = memoriaMap.get(Number(pid));
+        const m = typeof resolveRef === 'function' ? resolveRef(pid) : memoriaMap.get(Number(pid));
         if (!m) continue;
         memoriaHp += Number(m.hp) || 0;
         memoriaAttack += Number(m.attack) || 0;

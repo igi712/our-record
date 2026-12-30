@@ -6,7 +6,7 @@ import { loadCocosBackgroundAssets } from '../home-bg.js';
 import { preloadModelToRam } from '../viewer/model-assets.js';
 import { SPFXInstance, loadSpfxAsset } from '../engine/spfx-player.js';
 import { getImageNativeBase } from '../engine/bg.js';
-import { startBgm, stopBgm, startSe, stopSfx, resolveSoundNativeBase, getVoiceVolume, getHcaRuntime } from '../engine/audio.js';
+import { startBgm, stopBgm, startSe, stopSfx, resolveSoundNativeBase, getVoiceVolume, onVoiceVolumeChange, getHcaRuntime } from '../engine/audio.js';
 import { setTapEffectSuppressed } from '../engine/common-events.js';
 import { playUsmMovie, stopUsmMovie } from '../engine/usm-player.js';
 import { showStoryLoading, hideStoryLoading } from '../story/story-loading.js';
@@ -289,12 +289,17 @@ async function loadPlainTexture(url) {
 let activeVoiceCtx = null;
 let activeVoiceSource = null;
 let activeVoiceAnalyser = null;
+let activeVoiceGain = null;
+let voiceToken = 0;
+let unsubVoiceVol = null;
 
 function stopGachaVoice() {
+    voiceToken += 1;
     if (mitamaController) {
         try { mitamaController.setMic(false); } catch {}
     }
     if (activeVoiceSource) {
+        try { activeVoiceSource.onended = null; } catch {}
         try { activeVoiceSource.stop(); } catch {}
         try { activeVoiceSource.disconnect(); } catch {}
         activeVoiceSource = null;
@@ -303,23 +308,35 @@ function stopGachaVoice() {
         try { activeVoiceAnalyser.disconnect(); } catch {}
         activeVoiceAnalyser = null;
     }
+    if (activeVoiceGain) {
+        try { activeVoiceGain.disconnect(); } catch {}
+        activeVoiceGain = null;
+    }
 }
 
 async function playGachaVoice(relPath, { lipSync = false } = {}) {
     stopGachaVoice();
+    const myVoiceToken = voiceToken;
+    const mySessionToken = sessionToken;
+    const isStale = () => !running || myVoiceToken !== voiceToken || mySessionToken !== sessionToken;
+    if (isStale()) return;
+
     try {
         const base = await resolveSoundNativeBase();
+        if (isStale()) return;
         const resp = await fetch(`${base}/${relPath}`);
-        if (!resp.ok) return;
+        if (!resp.ok || isStale()) return;
         const rawBytes = new Uint8Array(await resp.arrayBuffer());
+        if (isStale()) return;
         const { worker, hcaModule } = await getHcaRuntime();
-        if (!worker || !hcaModule) return;
+        if (!worker || !hcaModule || isStale()) return;
         const info = new hcaModule.HCAInfo(rawBytes.slice(0));
         const decrypted = info.cipher === 0
             ? rawBytes
             : await worker.decrypt(rawBytes.slice(0), 0x01395C51, 0);
+        if (isStale()) return;
         const wav = await worker.decode(decrypted.slice(0), 16);
-        if (!wav) return;
+        if (!wav || isStale()) return;
         const wavBuffer = wav.buffer.slice(wav.byteOffset, wav.byteOffset + wav.byteLength);
         if (!activeVoiceCtx) {
             const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -327,8 +344,11 @@ async function playGachaVoice(relPath, { lipSync = false } = {}) {
         }
         if (activeVoiceCtx.state === 'suspended') {
             await activeVoiceCtx.resume().catch(() => {});
+            if (isStale()) return;
         }
         const audioBuf = await activeVoiceCtx.decodeAudioData(wavBuffer);
+        if (isStale()) return;
+
         const src = activeVoiceCtx.createBufferSource();
         const analyser = activeVoiceCtx.createAnalyser();
         analyser.fftSize = 1024;
@@ -341,6 +361,7 @@ async function playGachaVoice(relPath, { lipSync = false } = {}) {
         gain.connect(activeVoiceCtx.destination);
         activeVoiceSource = src;
         activeVoiceAnalyser = analyser;
+        activeVoiceGain = gain;
         if (lipSync && mitamaController && mitamaModel && !mitamaModel.destroyed) {
             mitamaController.setMic(true, analyser, new Uint8Array(analyser.fftSize), 1.8);
         }
@@ -349,10 +370,14 @@ async function playGachaVoice(relPath, { lipSync = false } = {}) {
             if (activeVoiceSource === src) {
                 activeVoiceSource = null;
                 activeVoiceAnalyser = null;
+                activeVoiceGain = null;
                 if (mitamaController) {
                     try { mitamaController.setMic(false); } catch {}
                 }
             }
+            try { src.disconnect(); } catch {}
+            try { analyser.disconnect(); } catch {}
+            try { gain.disconnect(); } catch {}
         };
     } catch {
         // Missing voice files fail softly per AGENTS.md
@@ -362,6 +387,7 @@ async function playGachaVoice(relPath, { lipSync = false } = {}) {
 // --- Controller state ---
 let running = false;
 let sessionToken = 0;
+let stateToken = 0;
 let gachaPixiRoot = null;
 let overlayEl = null;
 let skipBtnEl = null;
@@ -695,6 +721,7 @@ function triggerMitamaDetailMotion() {
 // --- State 3: WaitingForStart ---
 async function enterWaitingForStart(token, preloadedMitama = null) {
     currentStateId = 3;
+    const st = ++stateToken;
     waitingTapReady = false;
     startBgm(GACHA_BGM, { autoplay: true, crossfadeMs: 400 }).catch(() => {});
 
@@ -704,11 +731,11 @@ async function enterWaitingForStart(token, preloadedMitama = null) {
     }
 
     mainArmature.onFrameEvent = (evt) => {
-        if (!running || token !== sessionToken || currentStateId !== 3) return;
+        if (!running || token !== sessionToken || st !== stateToken) return;
         dispatchGachaFrameEvent(mainArmature, evt);
     };
     mainArmature.onMovementEvent = (type, movName) => {
-        if (!running || token !== sessionToken || currentStateId !== 3) return;
+        if (!running || token !== sessionToken || st !== stateToken) return;
         if (type === 'complete' && movName === 'GachaIN') {
             waitingTapReady = true;
             mainArmature.play('GachaINLoop', true);
@@ -728,6 +755,7 @@ async function enterWaitingForStart(token, preloadedMitama = null) {
 // --- State 4: ExpectationDirection ---
 async function enterExpectationDirection(token) {
     currentStateId = 4;
+    const st = ++stateToken;
     stopGachaVoice();
     triggerMitamaDetailMotion();
     if (dialogEl) dialogEl.classList.remove('is-visible');
@@ -748,7 +776,7 @@ async function enterExpectationDirection(token) {
         fetchDownPngTexture(vfxDirUrl, mem11File),
         fetchVfxj(vfxDirUrl, 'Gacha_ef10.vfxj'),
     ]);
-    if (!running || token !== sessionToken || currentStateId !== 4) return;
+    if (!running || token !== sessionToken || st !== stateToken) return;
 
     if (tex20) mainArmature.setBoneDisplayTexture('memory20', tex20, 1);
     if (tex16) mainArmature.setBoneDisplayTexture('memory16', tex16, 1);
@@ -756,11 +784,11 @@ async function enterExpectationDirection(token) {
     if (vfx10) mainArmature.attachVfxConfig(vfx10, vfxDirUrl);
 
     mainArmature.onFrameEvent = (evt) => {
-        if (!running || token !== sessionToken || currentStateId !== 4) return;
+        if (!running || token !== sessionToken || st !== stateToken) return;
         dispatchGachaFrameEvent(mainArmature, evt);
     };
     mainArmature.onMovementEvent = (type, movName) => {
-        if (!running || token !== sessionToken || currentStateId !== 4) return;
+        if (!running || token !== sessionToken || st !== stateToken) return;
         if (type === 'complete' && movName === 'Gacha') {
             enterCardExpectation(token);
         }
@@ -772,6 +800,7 @@ async function enterExpectationDirection(token) {
 // --- State 5: CardExpectationDirection ---
 async function enterCardExpectation(token) {
     currentStateId = 5;
+    const st = ++stateToken;
     stopSfx();
     stopGachaVoice();
     if (dialogEl) dialogEl.classList.remove('is-visible');
@@ -804,7 +833,7 @@ async function enterCardExpectation(token) {
 
     // Keep outgoing armature visible until vfxj is ready to avoid dark flashes
     const vfxj = await fetchVfxj(vfxDirUrl, vfxFile);
-    if (!running || token !== sessionToken || currentStateId !== 5) return;
+    if (!running || token !== sessionToken || st !== stateToken) return;
 
     const prevMain = mainArmature;
     const prevCard = cardArmature;
@@ -825,11 +854,11 @@ async function enterCardExpectation(token) {
     }
 
     nextArm.onFrameEvent = (evt) => {
-        if (!running || token !== sessionToken || currentStateId !== 5) return;
+        if (!running || token !== sessionToken || st !== stateToken) return;
         dispatchGachaFrameEvent(nextArm, evt, { item, isCardExpect: true });
     };
     nextArm.onMovementEvent = (type) => {
-        if (!running || token !== sessionToken || currentStateId !== 5) return;
+        if (!running || token !== sessionToken || st !== stateToken) return;
         if (type === 'complete') {
             advanceFromCardExpectation(token);
         }
@@ -847,6 +876,7 @@ async function enterCardExpectation(token) {
 
 function advanceFromCardExpectation(token) {
     stopSfx();
+    stopGachaVoice();
     const item = itemQueue[0];
     if (!item) {
         enterFinalize();
@@ -863,12 +893,14 @@ function advanceFromCardExpectation(token) {
 // --- State 7: MovieDirection ---
 async function enterMovieDirection(token, item) {
     currentStateId = 7;
+    const st = ++stateToken;
+    stopGachaVoice();
     if (cardArmature) {
         removeArmature(cardArmature);
         cardArmature = null;
     }
     await stopBgm({ fadeMs: 200 }).catch(() => {});
-    if (!running || token !== sessionToken || currentStateId !== 7) return;
+    if (!running || token !== sessionToken || st !== stateToken) return;
 
     flashWhiteIn(330);
     const movieRel = `char/movie_${item.charaId}.usm`;
@@ -881,7 +913,7 @@ async function enterMovieDirection(token, item) {
     } catch {
         // Missing .usm fails softly and proceeds directly to CardResult
     }
-    if (!running || token !== sessionToken || currentStateId !== 7) return;
+    if (!running || token !== sessionToken || st !== stateToken) return;
     startBgm(GACHA_BGM, { autoplay: true, crossfadeMs: 300 }).catch(() => {});
     enterCardResult(token);
 }
@@ -909,7 +941,9 @@ async function buildCardDammyTexture(item) {
 // --- State 6: CardResultDirection ---
 async function enterCardResult(token) {
     currentStateId = 6;
+    const st = ++stateToken;
     stopSfx();
+    stopGachaVoice();
 
     if (!itemQueue.length) {
         if (cardArmature) { removeArmature(cardArmature); cardArmature = null; }
@@ -930,7 +964,7 @@ async function enterCardResult(token) {
         fetchVfxj(vfxDirUrl, vfxFile),
         texPromise,
     ]);
-    if (!running || token !== sessionToken || currentStateId !== 6) {
+    if (!running || token !== sessionToken || st !== stateToken) {
         if (cardTex) try { cardTex.destroy(true); } catch {}
         return;
     }
@@ -955,12 +989,12 @@ async function enterCardResult(token) {
     let inDestiny = false;
 
     nextArm.onFrameEvent = (evt) => {
-        if (!running || token !== sessionToken || currentStateId !== 6) return;
+        if (!running || token !== sessionToken || st !== stateToken) return;
         dispatchGachaFrameEvent(nextArm, evt, { item, isCardResult: true });
     };
 
     nextArm.onMovementEvent = async (type, movName) => {
-        if (!running || token !== sessionToken || currentStateId !== 6) return;
+        if (!running || token !== sessionToken || st !== stateToken) return;
         if (type === 'complete' && movName === 'CardOUT') {
             // Transition to CardLoop; hide NEW bone if !isNew
             nextArm.play('CardLoop', true);
@@ -974,7 +1008,7 @@ async function enterCardResult(token) {
                 inDestiny = true;
                 const nativeBase = await getImageNativeBase();
                 const gemTex = await loadPlainTexture(`${nativeBase}/chara/chara_${item.charaId}_h.png`);
-                if (!running || token !== sessionToken || currentStateId !== 6 || cardArmature !== nextArm) {
+                if (!running || token !== sessionToken || st !== stateToken || cardArmature !== nextArm) {
                     if (gemTex) try { gemTex.destroy(true); } catch {}
                     return;
                 }
@@ -1016,6 +1050,9 @@ function advanceFromCardResult(token) {
 // --- State 8: Finalize ---
 function enterFinalize() {
     currentStateId = 8;
+    stateToken += 1;
+    stopGachaVoice();
+    stopSfx();
     window.location.hash = '#/GachaResult';
 }
 
@@ -1114,7 +1151,13 @@ export async function enterGachaAnimation() {
     leaveGachaAnimation();
     running = true;
     sessionToken += 1;
+    stateToken += 1;
     const token = sessionToken;
+    unsubVoiceVol = onVoiceVolumeChange((vol) => {
+        if (activeVoiceGain && activeVoiceCtx && activeVoiceCtx.state !== 'closed') {
+            activeVoiceGain.gain.setValueAtTime(vol, activeVoiceCtx.currentTime);
+        }
+    });
 
     animPayload = session.gachaAnimation;
     itemQueue = animPayload.gachaResultList.slice();
@@ -1205,7 +1248,12 @@ export async function enterGachaAnimation() {
 export function leaveGachaAnimation() {
     running = false;
     sessionToken += 1;
+    stateToken += 1;
     currentStateId = 0;
+    if (unsubVoiceVol) {
+        unsubVoiceVol();
+        unsubVoiceVol = null;
+    }
     hideStoryLoading({ instant: true });
     stopGachaVoice();
     stopSfx();

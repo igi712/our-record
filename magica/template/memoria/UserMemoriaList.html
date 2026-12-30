@@ -1,0 +1,92 @@
+<div id="UserMemoriaList">
+	<!-- Header bar -->
+	<div id="memoriaListHeader">
+		<div id="nameChangeBtn"></div>
+		<!-- Sort/Filter panel -->
+		<ul id="sortPanel">
+			<li id="sortPopupMemoria" class="se_tabs sb_gold_02 TE off"><span class="b_screen"></span>Filter<span id="filterTypes"></span></li>
+			<li id="sortBtn" class="se_tabs sb_gold_02 TE"><span class="b_screen"></span>Date</li>
+		</ul>
+
+		<!-- Asc/Desc toggle -->
+		<ul id="ascPanelMemoria">
+			<li id="ascMemoria" class="TE se_tabs none" data-ascId="asc"></li>
+			<li id="descMemoria" class="TE se_tabs" data-ascId="desc"></li>
+		</ul>
+	</div>
+
+	<!-- Right-side list action button (Move to Vault / Move) -->
+	<div id="listUtil">
+		<div id="toNormalArchive" class="archiveLinkBtn btn linkBtn TE se_decide b_white" data-href="#/PieceArchive/normal"><span class="b_screen"></span>Move to Vault</div>
+	</div>
+	<div id="archiveListUtil">
+		<div id="toArchive1" class="archiveLinkBtn btn linkBtn TE se_decide b_white" data-href="#/PieceArchive/archive1"><span class="b_screen"></span>Move</div>
+		<div id="toArchive2" class="archiveLinkBtn btn linkBtn TE se_decide b_white" data-href="#/PieceArchive/archive2"><span class="b_screen"></span>Move</div>
+		<div id="toArchive3" class="archiveLinkBtn btn linkBtn TE se_decide b_white" data-href="#/PieceArchive/archive3"><span class="b_screen"></span>Move</div>
+		<div id="toArchive4" class="archiveLinkBtn btn linkBtn TE se_decide b_white" data-href="#/PieceArchive/archive4"><span class="b_screen"></span>Move</div>
+	</div>
+
+	<!-- Sell Controls -->
+	<div id="sellUtil">
+		<div id="sellResetBtn" class="btn TE se_cancel b_white"><span class="b_screen"></span>Deselect All</div>
+		<div id="selectCommon" class="btn TE se_decide b_white"><span class="b_screen"></span><span>Select all ★1s</span></div>
+		<div id="sellConfirm" class="btn TE se_decide b_pink off"><span class="b_screen"></span>Sell</div>
+	</div>
+
+	<!-- Memoria List Frame -->
+	<div id="memoriaWrap" class="commonFrame2">
+		<h2 id="memoriaInfoWrap"></h2>
+		<div class="memoriaScrollWrap" id="scrollSet">
+			<div id="memoriaWrapInner" class="scrollInner"></div>
+		</div>
+	</div>
+
+	<!-- Owned Enhancement / Ascension Items (JP #composeItemFrame) -->
+	<div id="composeItemFrame" class="commonFrame2">
+		<h2>Enhance Items</h2>
+		<div class="item">
+			<img src="resource/image_web/page/memoria/item/memoria_circuit.png" alt="Memoria Circuit">
+			<span class="num" data-item-id="MEMORIA_CIRCUIT">0</span>
+		</div>
+		<div class="item">
+			<img src="resource/image_web/page/memoria/item/memoria_circuit_core.png" alt="Memoria Circuit Core">
+			<span class="num" data-item-id="MEMORIA_CIRCUIT_CORE">0</span>
+		</div>
+		<div class="item">
+			<img src="resource/image_web/page/memoria/item/over_limitter.png" alt="Overlimiter">
+			<span class="num" data-item-id="OVER_LIMITTER">0</span>
+		</div>
+		<div class="item">
+			<img src="resource/image_web/page/memoria/item/over_limitter_core.png" alt="Overlimiter Core">
+			<span class="num" data-item-id="OVER_LIMITTER_CORE">0</span>
+		</div>
+	</div>
+
+	<!-- Glow Overlay (keeps header info & sell CC lit above dim curtain during Sell confirm) -->
+	<div id="memoriaSaleCurtain"></div>
+	<div id="memoriaSaleGlowWrap">
+		<div id="richeWrap" class="commonFrame3">
+			<div class="selectCount">
+				<p class="pointFrame">Selected</p>
+				<p id="info_selectCount">0</p>
+			</div>
+			<div class="totalRiche">
+				<p class="pointFrame">CC Gained</p>
+				<p id="info_sellCount">0</p>
+			</div>
+			<div class="hasRiche">
+				<p class="countTitle pointFrame">CC</p>
+				<p id="info_totalGold">0</p>
+			</div>
+		</div>
+		<ul id="memoriaListInfo" class="memoriaInfo">
+			<li class="listIcon"><span id="archiveName">Stock</span></li>
+			<li class="hasMemoriaNum">
+				<span id="info_memoriaCount">0</span>/<span id="info_memoriaCapacity">500</span>
+			</li>
+		</ul>
+	</div>
+
+	<!-- Card Size Toggle Button -->
+	<div id="sizeChange" class="se_tabs TE" data-size="smaller"><span class="b_screen"></span></div>
+</div>

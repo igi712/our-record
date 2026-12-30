@@ -1,0 +1,1559 @@
+/* UserMemoriaList.css — ported from official NA EN MagiRecoStatic/magica/css/memoria/UserMemoriaList.css + common.css */
+
+#UserMemoriaList,
+#PieceArchive {
+  width: 1024px;
+  height: 100%;
+  position: relative;
+  pointer-events: auto;
+  user-select: none;
+  box-sizing: border-box;
+  font-weight: 600;
+  color: #5b5b5b;
+}
+
+#UserMemoriaList *,
+#UserMemoriaList *:before,
+#UserMemoriaList *:after,
+#PieceArchive *,
+#PieceArchive *:before,
+#PieceArchive *:after {
+  box-sizing: border-box;
+}
+
+#UserMemoriaList ul,
+#UserMemoriaList li,
+#UserMemoriaList p,
+#PieceArchive ul,
+#PieceArchive li,
+#PieceArchive p {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* --- Shared commonFrame / btn / pointFrame / sb_gold_02 --- */
+/* .commonFrame2 inherits verbatim from shared.css */
+
+#UserMemoriaList .commonFrame3,
+#PieceArchive .commonFrame3 {
+  background: #ffffff;
+  border: 2px solid #c6a882;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+}
+
+#UserMemoriaList .pointFrame,
+#PieceArchive .pointFrame {
+  height: 24px;
+  line-height: 24px;
+  padding: 0 10px;
+  background: #b28750;
+  color: #ffffff;
+  font-size: 14px;
+  border-radius: 12px;
+  text-shadow: none;
+}
+
+#UserMemoriaList .c_purple,
+#PieceArchive .c_purple { color: #5b3072; }
+#UserMemoriaList .c_gold,
+#PieceArchive .c_gold { color: #a47122; }
+#UserMemoriaList .c_red,
+#PieceArchive .c_red { color: #ff403b; }
+
+/* --- 3-slice buttons (overlap >= 3px per AGENTS.md to prevent fractional-scale seams) --- */
+#UserMemoriaList .sb_gold_02,
+#PieceArchive .sb_gold_02 {
+  min-width: 94px;
+  height: 34px;
+  padding: 0 10px;
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  background: url("../../resource/image_web/common/btn/btn_s_gold_02_c.png") center top no-repeat;
+  background-size: calc(100% - 14px) 34px;
+  color: #a47122;
+  font-size: 14px;
+  line-height: 34px;
+  text-align: center;
+  cursor: pointer;
+}
+#UserMemoriaList .sb_gold_02:before,
+#PieceArchive .sb_gold_02:before {
+  content: "";
+  width: 10px;
+  height: 34px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: url("../../resource/image_web/common/btn/btn_s_gold_02_l.png") left top no-repeat;
+  z-index: -1;
+}
+#UserMemoriaList .sb_gold_02:after,
+#PieceArchive .sb_gold_02:after {
+  content: "";
+  width: 10px;
+  height: 34px;
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: url("../../resource/image_web/common/btn/btn_s_gold_02_r.png") right top no-repeat;
+  z-index: -1;
+}
+
+#UserMemoriaList .btn,
+#PieceArchive .btn {
+  min-width: 120px;
+  height: 64px;
+  padding: 0 24px;
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  font-size: 18px;
+  line-height: 60px;
+  text-align: center;
+  cursor: pointer;
+}
+#UserMemoriaList .btn.off,
+#PieceArchive .btn.off {
+  pointer-events: none;
+  filter: grayscale(100%);
+  opacity: 0.72;
+}
+#UserMemoriaList .btn.b_white,
+#PieceArchive .btn.b_white {
+  background: url("../../resource/image_web/common/btn/btn_white_c.png") center top no-repeat;
+  background-size: calc(100% - 64px) 64px;
+  color: #a47122;
+}
+#UserMemoriaList .btn.b_white:before,
+#PieceArchive .btn.b_white:before {
+  content: "";
+  width: 35px;
+  height: 64px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: url("../../resource/image_web/common/btn/btn_white_l.png") left top no-repeat;
+  z-index: -1;
+}
+#UserMemoriaList .btn.b_white:after,
+#PieceArchive .btn.b_white:after {
+  content: "";
+  width: 35px;
+  height: 64px;
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: url("../../resource/image_web/common/btn/btn_white_r.png") right top no-repeat;
+  z-index: -1;
+}
+#UserMemoriaList .btn.b_pink,
+#PieceArchive .btn.b_pink {
+  background: url("../../resource/image_web/common/btn/btn_pink_c.png") center top no-repeat;
+  background-size: calc(100% - 64px) 64px;
+  color: #ffffff;
+  text-shadow: -1px -1px 2px #ff5e7c, 1px -1px 2px #ff5e7c, -1px 1px 2px #ff5e7c, 1px 1px 2px #ff5e7c;
+}
+#UserMemoriaList .btn.b_pink:before,
+#PieceArchive .btn.b_pink:before {
+  content: "";
+  width: 35px;
+  height: 64px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: url("../../resource/image_web/common/btn/btn_pink_l.png") left top no-repeat;
+  z-index: -1;
+}
+#UserMemoriaList .btn.b_pink:after,
+#PieceArchive .btn.b_pink:after {
+  content: "";
+  width: 35px;
+  height: 64px;
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: url("../../resource/image_web/common/btn/btn_pink_r.png") right top no-repeat;
+  z-index: -1;
+}
+
+/* --- Header bar --- */
+#UserMemoriaList #memoriaListHeader,
+#PieceArchive #memoriaListHeader {
+  width: 942px;
+  height: 44px;
+  background-image: url("../../resource/image_web/page/memoria/memoria_headerpanel_l.png");
+  background-repeat: no-repeat;
+  position: absolute;
+  top: 60px;
+  left: 66px;
+  z-index: 4;
+}
+
+#UserMemoriaList #memoriaListHeader #nameChangeBtn,
+#PieceArchive #memoriaListHeader #nameChangeBtn {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 310px;
+  height: 44px;
+  z-index: 25;
+  cursor: pointer;
+}
+#UserMemoriaList #memoriaListHeader #nameChangeBtn.active,
+#PieceArchive #memoriaListHeader #nameChangeBtn.active {
+  display: block;
+}
+
+#UserMemoriaList #memoriaListInfo,
+#PieceArchive #memoriaListInfo {
+  height: 44px;
+  padding: 0 0 0 7px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+}
+
+#UserMemoriaList #memoriaListInfo .listIcon,
+#PieceArchive #memoriaListInfo .listIcon {
+  position: relative;
+  display: inline-block;
+  margin: 0 0 0 -12px;
+  width: 132px;
+  height: 48px;
+  background: url("../../resource/image_web/page/memoria/icon_memoria_storage_01.png") left top no-repeat;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+#UserMemoriaList #memoriaListInfo .listIcon #archiveName,
+#PieceArchive #memoriaListInfo .listIcon #archiveName {
+  display: none;
+  position: absolute;
+  top: 10px;
+  left: 60px;
+  max-width: 215px;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 600;
+  text-shadow: -1px -1px 2px #5c37c4, 1px -1px 2px #5c37c4, -1px 1px 2px #5c37c4, 1px 1px 2px #5c37c4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#UserMemoriaList #memoriaListInfo .listIcon.archive,
+#PieceArchive #memoriaListInfo .listIcon.archive {
+  width: 316px;
+  height: 48px;
+  margin: 0 0 0 -12px;
+  background: url("../../resource/image_web/page/memoria/bg_memoria_storage_02.png") left top no-repeat;
+}
+
+#UserMemoriaList #memoriaListInfo .listIcon.archive #archiveName,
+#PieceArchive #memoriaListInfo .listIcon.archive #archiveName {
+  display: block;
+}
+
+#UserMemoriaList #memoriaListInfo .listIcon.archive:after,
+#PieceArchive #memoriaListInfo .listIcon.archive:after {
+  content: "";
+  display: block;
+  position: absolute;
+  top: 12px;
+  right: 30px;
+  width: 19px;
+  height: 20px;
+  background: url("../../resource/image_web/page/memoria/icon_storage_rename.png") left top no-repeat;
+}
+
+#UserMemoriaList #memoriaListInfo .hasMemoriaNum,
+#PieceArchive #memoriaListInfo .hasMemoriaNum {
+  width: 189px;
+  height: 24px;
+  margin-left: 10px;
+  padding-right: 10px;
+  display: inline-block;
+  position: relative;
+  color: #ffffff;
+  line-height: 24px;
+  text-align: right;
+  vertical-align: top;
+}
+
+#UserMemoriaList #memoriaListInfo .hasMemoriaNum span,
+#PieceArchive #memoriaListInfo .hasMemoriaNum span {
+  color: #ffffff;
+  font-size: 18px;
+}
+
+#UserMemoriaList #memoriaListInfo .hasMemoriaNum:before,
+#PieceArchive #memoriaListInfo .hasMemoriaNum:before {
+  height: 24px;
+  padding: 0 10px;
+  background-color: #ffffff;
+  display: inline-block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: #ff5491;
+  font-size: 14px;
+  line-height: 24px;
+  content: "Owned";
+  border-radius: 5px 0 0 5px;
+}
+
+#UserMemoriaList #memoriaListInfo .hasMemoriaNum.archive:before,
+#PieceArchive #memoriaListInfo .hasMemoriaNum.archive:before {
+  content: "Stored";
+  color: #7240f0;
+}
+
+#UserMemoriaList #memoriaListHeader #sortPanel,
+#PieceArchive #memoriaListHeader #sortPanel {
+  position: absolute;
+  top: 5px;
+  right: 115px;
+  display: flex;
+  gap: 8px;
+}
+
+#UserMemoriaList #memoriaListHeader #sortPanel #sortPopupMemoria,
+#PieceArchive #memoriaListHeader #sortPanel #sortPopupMemoria {
+  width: 104px;
+}
+
+#UserMemoriaList #memoriaListHeader #sortPanel #sortPopupMemoria #filterTypes,
+#PieceArchive #memoriaListHeader #sortPanel #sortPopupMemoria #filterTypes {
+  width: 34px;
+  height: 18px;
+  display: block;
+  position: absolute;
+  top: -10px;
+  right: 0;
+  z-index: 20;
+}
+
+#UserMemoriaList #memoriaListHeader #sortPanel #sortPopupMemoria.on #filterTypes,
+#PieceArchive #memoriaListHeader #sortPanel #sortPopupMemoria.on #filterTypes {
+  background: url("../../resource/image_web/common/filter/icon_filter_on.png") left top no-repeat;
+  background-size: 34px 18px;
+}
+
+#UserMemoriaList #memoriaListHeader #sortPanel #sortPopupMemoria.off #filterTypes,
+#PieceArchive #memoriaListHeader #sortPanel #sortPopupMemoria.off #filterTypes {
+  background: url("../../resource/image_web/common/filter/icon_filter_off.png") left top no-repeat;
+  background-size: 34px 18px;
+}
+
+#UserMemoriaList #memoriaListHeader #sortPanel #sortBtn,
+#PieceArchive #memoriaListHeader #sortPanel #sortBtn {
+  width: 116px;
+}
+
+#UserMemoriaList #memoriaListHeader #ascPanelMemoria,
+#PieceArchive #memoriaListHeader #ascPanelMemoria {
+  width: 80px;
+  height: 24px;
+  position: absolute;
+  top: 10px;
+  right: 28px;
+}
+
+#UserMemoriaList #memoriaListHeader #ascPanelMemoria li,
+#PieceArchive #memoriaListHeader #ascPanelMemoria li {
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+#UserMemoriaList #memoriaListHeader #ascPanelMemoria li.none,
+#PieceArchive #memoriaListHeader #ascPanelMemoria li.none {
+  display: none;
+}
+
+#UserMemoriaList #memoriaListHeader #ascPanelMemoria li#ascMemoria,
+#PieceArchive #memoriaListHeader #ascPanelMemoria li#ascMemoria {
+  background: url("../../resource/image_web/common/filter/btn_memoria_ascending.png") left top no-repeat;
+}
+
+#UserMemoriaList #memoriaListHeader #ascPanelMemoria li#descMemoria,
+#PieceArchive #memoriaListHeader #ascPanelMemoria li#descMemoria {
+  background: url("../../resource/image_web/common/filter/btn_memoria_descending.png") left top no-repeat;
+}
+
+/* --- Main List Frame --- */
+#UserMemoriaList #memoriaWrap,
+#PieceArchive #memoriaWrap {
+  width: 758px;
+  height: calc(100% - 124px);
+  position: absolute;
+  top: 112px;
+  left: 64px;
+  z-index: 3;
+}
+
+#UserMemoriaList #memoriaWrap h2,
+#PieceArchive #memoriaWrap h2 {
+  width: 720px;
+  height: 32px;
+  margin: 0;
+  padding: 0 20px 0 36px;
+  background-image: url("../../resource/image_web/page/memoria/memoria_wrap_header_a.png");
+  background-repeat: no-repeat;
+  background-size: 720px 32px;
+  display: block;
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  overflow: hidden;
+  color: #a47122;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 32px;
+  border-radius: 10px 0 0 0;
+  text-shadow: none;
+  z-index: 1;
+}
+
+#UserMemoriaList #memoriaWrap .memoriaScrollWrap,
+#PieceArchive #memoriaWrap .memoriaScrollWrap {
+  width: 716px;
+  height: calc(100% - 58px);
+  position: absolute;
+  top: 44px;
+  left: 24px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+#UserMemoriaList #memoriaWrap .memoriaScrollWrap::-webkit-scrollbar,
+#PieceArchive #memoriaWrap .memoriaScrollWrap::-webkit-scrollbar {
+  display: none;
+}
+
+#UserMemoriaList #memoriaWrap .memoriaScrollWrap .scrollInner,
+#PieceArchive #memoriaWrap .memoriaScrollWrap .scrollInner {
+  width: 100%;
+  height: auto;
+  min-height: 100%;
+  padding: 4px 0 18px 0;
+  display: flex;
+  position: relative;
+  flex-flow: wrap;
+  justify-content: flex-start;
+  align-content: flex-start;
+}
+
+#UserMemoriaList #memoriaWrap.smaller .memoriaScrollWrap,
+#PieceArchive #memoriaWrap.smaller .memoriaScrollWrap {
+  width: 668px;
+  left: 56px;
+}
+#UserMemoriaList #memoriaWrap.smallest .memoriaScrollWrap,
+#PieceArchive #memoriaWrap.smallest .memoriaScrollWrap {
+  width: 692px;
+  left: 43px;
+}
+
+/* --- Memoria Icon Cards (.userMemoriaIcon) --- */
+#UserMemoriaList .userMemoriaIcon,
+#PieceArchive .userMemoriaIcon {
+  width: 126px;
+  height: 126px;
+  margin: 10px 8px 12px 8px;
+  position: relative;
+  text-align: center;
+  cursor: pointer;
+}
+#UserMemoriaList #memoriaWrap.smaller .userMemoriaIcon,
+#PieceArchive #memoriaWrap.smaller .userMemoriaIcon {
+  width: 100px;
+  height: 100px;
+  margin: 8px 4px 10px 4px;
+}
+#UserMemoriaList #memoriaWrap.smallest .userMemoriaIcon,
+#PieceArchive #memoriaWrap.smallest .userMemoriaIcon {
+  width: 88px;
+  height: 88px;
+  margin: 6px 4px 4px 4px;
+}
+
+#UserMemoriaList .userMemoriaIcon .cardInner,
+#PieceArchive .userMemoriaIcon .cardInner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+#UserMemoriaList .userMemoriaIcon img,
+#PieceArchive .userMemoriaIcon img {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  display: block;
+}
+
+#UserMemoriaList .userMemoriaIcon .dispPrm,
+#UserMemoriaList .userMemoriaIcon .lv,
+#UserMemoriaList .userMemoriaIcon .limitBreak,
+#PieceArchive .userMemoriaIcon .dispPrm,
+#PieceArchive .userMemoriaIcon .lv,
+#PieceArchive .userMemoriaIcon .limitBreak {
+  min-width: 18px;
+  display: none;
+  position: absolute;
+  bottom: -2px;
+  left: 4px;
+  color: #ffffff;
+  font-size: 16px;
+  text-align: left;
+  text-shadow: -1px -1px 2px #61554e, 1px -1px 2px #61554e, -1px 1px 2px #61554e, 1px 1px 2px #61554e, 0 0 4px #61554e;
+  z-index: 10;
+  pointer-events: none;
+}
+
+#UserMemoriaList .userMemoriaIcon .lv span,
+#PieceArchive .userMemoriaIcon .lv span { color: #ffffff; }
+
+#UserMemoriaList #memoriaWrap.smallest .userMemoriaIcon .lv,
+#UserMemoriaList #memoriaWrap.smallest .userMemoriaIcon .dispPrm,
+#PieceArchive #memoriaWrap.smallest .userMemoriaIcon .lv,
+#PieceArchive #memoriaWrap.smallest .userMemoriaIcon .dispPrm {
+  font-size: 13px;
+}
+
+#UserMemoriaList .scrollInner.level .lv,
+#UserMemoriaList .scrollInner.rank .lv,
+#PieceArchive .scrollInner.level .lv,
+#PieceArchive .scrollInner.rank .lv {
+  display: block;
+}
+
+#UserMemoriaList .scrollInner.atk .dispPrm,
+#UserMemoriaList .scrollInner.def .dispPrm,
+#UserMemoriaList .scrollInner.hp .dispPrm,
+#UserMemoriaList .scrollInner.get .dispPrm,
+#PieceArchive .scrollInner.atk .dispPrm,
+#PieceArchive .scrollInner.def .dispPrm,
+#PieceArchive .scrollInner.hp .dispPrm,
+#PieceArchive .scrollInner.get .dispPrm {
+  display: block;
+}
+
+#UserMemoriaList .scrollInner.lb .limitBreak,
+#PieceArchive .scrollInner.lb .limitBreak {
+  display: flex;
+  min-width: 80px;
+  height: 20px;
+  bottom: 4px;
+  left: 4px;
+}
+
+#UserMemoriaList .userMemoriaIcon .limitBreak span,
+#PieceArchive .userMemoriaIcon .limitBreak span {
+  width: 20px;
+  height: 20px;
+  background: url("../../resource/image_web/page/memoria/memoria_limitbrake_frame.png") left top no-repeat;
+  background-size: contain;
+  display: block;
+}
+#UserMemoriaList #memoriaWrap.smaller .userMemoriaIcon .limitBreak span,
+#UserMemoriaList #memoriaWrap.smallest .userMemoriaIcon .limitBreak span,
+#PieceArchive #memoriaWrap.smaller .userMemoriaIcon .limitBreak span,
+#PieceArchive #memoriaWrap.smallest .userMemoriaIcon .limitBreak span {
+  width: 16px;
+  height: 16px;
+}
+
+#UserMemoriaList .userMemoriaIcon .limitBreak.lbCount1 .lb1,
+#UserMemoriaList .userMemoriaIcon .limitBreak.lbCount2 .lb1,
+#UserMemoriaList .userMemoriaIcon .limitBreak.lbCount2 .lb2,
+#UserMemoriaList .userMemoriaIcon .limitBreak.lbCount3 .lb1,
+#UserMemoriaList .userMemoriaIcon .limitBreak.lbCount3 .lb2,
+#UserMemoriaList .userMemoriaIcon .limitBreak.lbCount3 .lb3,
+#UserMemoriaList .userMemoriaIcon .limitBreak.lbCount4 .lb1,
+#UserMemoriaList .userMemoriaIcon .limitBreak.lbCount4 .lb2,
+#UserMemoriaList .userMemoriaIcon .limitBreak.lbCount4 .lb3,
+#UserMemoriaList .userMemoriaIcon .limitBreak.lbCount4 .lb4,
+#PieceArchive .userMemoriaIcon .limitBreak.lbCount1 .lb1,
+#PieceArchive .userMemoriaIcon .limitBreak.lbCount2 .lb1,
+#PieceArchive .userMemoriaIcon .limitBreak.lbCount2 .lb2,
+#PieceArchive .userMemoriaIcon .limitBreak.lbCount3 .lb1,
+#PieceArchive .userMemoriaIcon .limitBreak.lbCount3 .lb2,
+#PieceArchive .userMemoriaIcon .limitBreak.lbCount3 .lb3,
+#PieceArchive .userMemoriaIcon .limitBreak.lbCount4 .lb1,
+#PieceArchive .userMemoriaIcon .limitBreak.lbCount4 .lb2,
+#PieceArchive .userMemoriaIcon .limitBreak.lbCount4 .lb3,
+#PieceArchive .userMemoriaIcon .limitBreak.lbCount4 .lb4 {
+  background: url("../../resource/image_web/page/memoria/memoria_limitbreak_on.png") left top no-repeat;
+  background-size: contain;
+}
+
+#UserMemoriaList .userMemoriaIcon.protected .lock,
+#PieceArchive .userMemoriaIcon.protected .lock {
+  width: 24px;
+  height: 27px;
+  background-image: url("../../resource/image_web/page/memoria/memoria_lock.png");
+  background-repeat: no-repeat;
+  display: block;
+  position: absolute;
+  right: 0;
+  bottom: 24px;
+  z-index: 25;
+  pointer-events: none;
+}
+
+#UserMemoriaList .userMemoriaIcon.equiped .equip,
+#PieceArchive .userMemoriaIcon.equiped .equip {
+  width: 69px;
+  height: 22px;
+  background: url("../../resource/image_web/page/memoria/memoria_equiped.png") left top no-repeat;
+  display: block;
+  position: absolute;
+  top: -12px;
+  right: 0;
+  z-index: 26;
+  pointer-events: none;
+}
+
+#UserMemoriaList .userMemoriaIcon .overWrap,
+#PieceArchive .userMemoriaIcon .overWrap {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 18;
+}
+
+#UserMemoriaList .userMemoriaIcon.selected .overWrap,
+#PieceArchive .userMemoriaIcon.selected .overWrap {
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  top: -4px;
+  left: -4px;
+  border: 4px solid #ff3b81;
+  border-radius: 22px 12px 12px 12px;
+}
+
+#PieceArchive.toHand .userMemoriaIcon.selected .overWrap {
+  border-color: #8f37ff;
+}
+
+/* --- Size Change Button --- */
+#UserMemoriaList #sizeChange,
+#PieceArchive #sizeChange {
+  width: 60px;
+  height: 66px;
+  background: url("../../resource/image_web/page/memoria/btn_memoria_l.png") left top no-repeat;
+  position: absolute;
+  bottom: 26px;
+  left: 0;
+  z-index: 8;
+  cursor: pointer;
+}
+#UserMemoriaList #sizeChange.smaller,
+#PieceArchive #sizeChange.smaller {
+  background: url("../../resource/image_web/page/memoria/btn_memoria_m.png") left top no-repeat;
+}
+#UserMemoriaList #sizeChange.smallest,
+#PieceArchive #sizeChange.smallest {
+  background: url("../../resource/image_web/page/memoria/btn_memoria_s.png") left top no-repeat;
+}
+
+/* --- Right-side Owned Enhancement Items & Move Buttons (JP UserMemoriaList) --- */
+#UserMemoriaList #composeItemFrame {
+  position: absolute;
+  right: 14px;
+  top: 112px;
+  width: 178px;
+  height: 252px;
+  padding-top: 42px;
+  text-align: center;
+  z-index: 4;
+}
+#UserMemoriaList #composeItemFrame h2 {
+  width: 168px;
+  height: 34px;
+  margin: 0;
+  padding: 0 12px;
+  background-image: url("../../resource/image_web/page/memoria/memoria_header_item.png");
+  background-repeat: no-repeat;
+  background-size: 168px 34px;
+  display: block;
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  overflow: hidden;
+  color: #ffffff;
+  text-shadow: -1px -1px 2px #ff4f92, 1px -1px 2px #ff4f92, -1px 1px 2px #ff4f92, 1px 1px 2px #ff4f92;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 34px;
+  text-align: center;
+  border-radius: 12px 12px 0 0;
+  z-index: 1;
+}
+#UserMemoriaList #composeItemFrame .item {
+  position: relative;
+  display: inline-block;
+  margin: 11px 11px 24px;
+}
+#UserMemoriaList #composeItemFrame .item img {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  display: block;
+  z-index: 2;
+}
+#UserMemoriaList #composeItemFrame .item .num {
+  position: absolute;
+  left: 0;
+  bottom: -21px;
+  width: 54px;
+  height: 30px;
+  padding-top: 8px;
+  color: #ffffff;
+  background: #efdcba;
+  font-size: 14px;
+  text-align: center;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+  text-shadow: -1px -1px 2px #b07422, 1px -1px 2px #b07422, -1px 1px 2px #b07422, 1px 1px 2px #b07422;
+  z-index: 1;
+}
+
+#UserMemoriaList #listUtil,
+#UserMemoriaList #archiveListUtil {
+  width: 168px;
+  height: calc(100% - 124px);
+  position: absolute;
+  top: 112px;
+  right: 17px;
+  z-index: 5;
+  pointer-events: none;
+}
+#UserMemoriaList #listUtil .btn,
+#UserMemoriaList #archiveListUtil .btn {
+  width: 168px;
+  min-width: 168px;
+  padding: 0 12px;
+  pointer-events: auto;
+}
+#UserMemoriaList #listUtil .archiveLinkBtn,
+#UserMemoriaList #archiveListUtil .archiveLinkBtn {
+  position: absolute;
+  right: 0;
+  bottom: 16px;
+  font-size: 16px;
+}
+#UserMemoriaList #archiveListUtil,
+#UserMemoriaList #archiveListUtil .archiveLinkBtn {
+  display: none;
+}
+#UserMemoriaList.archiveList1 #listUtil,
+#UserMemoriaList.archiveList2 #listUtil,
+#UserMemoriaList.archiveList3 #listUtil,
+#UserMemoriaList.archiveList4 #listUtil {
+  display: none;
+}
+#UserMemoriaList.archiveList1 #archiveListUtil,
+#UserMemoriaList.archiveList2 #archiveListUtil,
+#UserMemoriaList.archiveList3 #archiveListUtil,
+#UserMemoriaList.archiveList4 #archiveListUtil {
+  display: block;
+}
+#UserMemoriaList.archiveList1 #toArchive1,
+#UserMemoriaList.archiveList2 #toArchive2,
+#UserMemoriaList.archiveList3 #toArchive3,
+#UserMemoriaList.archiveList4 #toArchive4 {
+  display: block;
+}
+
+/* --- Enhance & Ascend list modes (full 908px width) --- */
+#UserMemoriaList.compose #listUtil,
+#UserMemoriaList.compose #composeItemFrame,
+#UserMemoriaList.limitbreak #listUtil,
+#UserMemoriaList.limitbreak #composeItemFrame {
+  display: none;
+}
+#UserMemoriaList.compose #memoriaListHeader,
+#UserMemoriaList.limitbreak #memoriaListHeader {
+  width: 942px;
+  background-image: url("../../resource/image_web/page/memoria/memoria_headerpanel_l.png");
+  left: calc(50% - 471px);
+}
+#UserMemoriaList.compose #memoriaWrap,
+#UserMemoriaList.limitbreak #memoriaWrap {
+  width: 908px;
+  left: calc(50% - 454px);
+}
+#UserMemoriaList.compose #memoriaWrap .memoriaScrollWrap,
+#UserMemoriaList.limitbreak #memoriaWrap .memoriaScrollWrap {
+  width: 868px;
+  left: 24px;
+}
+#UserMemoriaList.compose #memoriaWrap.smaller .memoriaScrollWrap,
+#UserMemoriaList.limitbreak #memoriaWrap.smaller .memoriaScrollWrap,
+#UserMemoriaList.compose #memoriaWrap.smallest .memoriaScrollWrap,
+#UserMemoriaList.limitbreak #memoriaWrap.smallest .memoriaScrollWrap {
+  width: 874px;
+  left: 20px;
+}
+
+#UserMemoriaList.compose .userMemoriaIcon.lvMax .overWrap,
+#UserMemoriaList.limitbreak .userMemoriaIcon .overWrap {
+  background-color: rgba(0, 0, 0, 0.5);
+  border-radius: 16px 8px 8px 8px;
+}
+
+#UserMemoriaList.limitbreak .userMemoriaIcon.canLB .overWrap {
+  background-color: transparent;
+}
+
+#UserMemoriaList.compose .userMemoriaIcon.lvMax .overWrap:before,
+#UserMemoriaList.limitbreak .userMemoriaIcon.lbMax .overWrap:before {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: #ffffff;
+  font-size: 18px;
+  line-height: 126px;
+  text-align: center;
+  text-shadow: -2px -2px 2px #724a33, 2px -2px 2px #724a33, -2px 2px 2px #724a33, 2px 2px 2px #724a33;
+}
+#UserMemoriaList.compose .userMemoriaIcon.lvMax .overWrap:before {
+  content: "Lvl. MAX";
+}
+#UserMemoriaList.limitbreak .userMemoriaIcon.lbMax .overWrap:before {
+  content: "Ascended";
+}
+#UserMemoriaList.compose #memoriaWrap.smaller .userMemoriaIcon .overWrap:before,
+#UserMemoriaList.limitbreak #memoriaWrap.smaller .userMemoriaIcon .overWrap:before {
+  font-size: 16px;
+  line-height: 100px;
+}
+#UserMemoriaList.compose #memoriaWrap.smallest .userMemoriaIcon .overWrap:before,
+#UserMemoriaList.limitbreak #memoriaWrap.smallest .userMemoriaIcon .overWrap:before {
+  font-size: 14px;
+  line-height: 88px;
+}
+
+/* --- Sell & Vault Sell Mode + Glow Overlay --- */
+#UserMemoriaList #sellUtil {
+  width: 168px;
+  height: calc(100% - 124px);
+  display: none;
+  position: absolute;
+  top: 112px;
+  right: 17px;
+  z-index: 5;
+}
+
+#UserMemoriaList.sell #listUtil,
+#UserMemoriaList.sell #composeItemFrame,
+#UserMemoriaList.archiveSell1 #listUtil,
+#UserMemoriaList.archiveSell1 #composeItemFrame,
+#UserMemoriaList.archiveSell2 #listUtil,
+#UserMemoriaList.archiveSell2 #composeItemFrame,
+#UserMemoriaList.archiveSell3 #listUtil,
+#UserMemoriaList.archiveSell3 #composeItemFrame,
+#UserMemoriaList.archiveSell4 #listUtil,
+#UserMemoriaList.archiveSell4 #composeItemFrame {
+  display: none;
+}
+
+#UserMemoriaList.sell #sellUtil,
+#UserMemoriaList.archiveSell1 #sellUtil,
+#UserMemoriaList.archiveSell2 #sellUtil,
+#UserMemoriaList.archiveSell3 #sellUtil,
+#UserMemoriaList.archiveSell4 #sellUtil {
+  display: block;
+}
+
+#UserMemoriaList.sell .userMemoriaIcon.equiped .overWrap,
+#UserMemoriaList.sell .userMemoriaIcon.protected .overWrap,
+#UserMemoriaList.archiveSell1 .userMemoriaIcon.protected .overWrap,
+#UserMemoriaList.archiveSell2 .userMemoriaIcon.protected .overWrap,
+#UserMemoriaList.archiveSell3 .userMemoriaIcon.protected .overWrap,
+#UserMemoriaList.archiveSell4 .userMemoriaIcon.protected .overWrap {
+  background-color: rgba(0, 0, 0, 0.5);
+  border-radius: 16px 8px 8px 8px;
+}
+#UserMemoriaList.sell .userMemoriaIcon.selected .overWrap,
+#UserMemoriaList.archiveSell1 .userMemoriaIcon.selected .overWrap,
+#UserMemoriaList.archiveSell2 .userMemoriaIcon.selected .overWrap,
+#UserMemoriaList.archiveSell3 .userMemoriaIcon.selected .overWrap,
+#UserMemoriaList.archiveSell4 .userMemoriaIcon.selected .overWrap {
+  background-color: transparent;
+}
+
+#UserMemoriaList #sellUtil .btn { width: 168px; min-width: 168px; padding: 0 12px; }
+#UserMemoriaList #sellUtil #sellResetBtn { position: absolute; top: 0; right: 0; font-size: 17px; }
+#UserMemoriaList #sellUtil #selectCommon { position: absolute; top: 72px; right: 0; font-size: 15px; }
+#UserMemoriaList #sellUtil #sellConfirm { position: absolute; right: 0; bottom: 16px; }
+
+#UserMemoriaList #memoriaSaleCurtain {
+  width: 1424px;
+  height: 900px;
+  background: rgba(0, 0, 0, 0.4);
+  display: none;
+  position: fixed;
+  top: 0;
+  left: -200px;
+  z-index: 950;
+  pointer-events: none;
+}
+#UserMemoriaList #memoriaSaleCurtain.on {
+  display: block;
+}
+
+#UserMemoriaList #memoriaSaleGlowWrap {
+  width: 1024px;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+#UserMemoriaList #memoriaSaleGlowWrap.on {
+  z-index: 960;
+}
+#UserMemoriaList #memoriaSaleGlowWrap #memoriaListInfo {
+  top: 60px;
+  left: 66px;
+}
+#UserMemoriaList.compose #memoriaSaleGlowWrap #memoriaListInfo,
+#UserMemoriaList.limitbreak #memoriaSaleGlowWrap #memoriaListInfo {
+  left: calc(50% - 471px);
+}
+#UserMemoriaList #memoriaSaleGlowWrap #richeWrap {
+  width: 164px;
+  height: 156px;
+  display: none;
+  position: absolute;
+  right: 17px;
+  bottom: 104px;
+}
+#UserMemoriaList #memoriaSaleGlowWrap.sale #richeWrap {
+  display: block;
+}
+#UserMemoriaList #memoriaSaleGlowWrap #richeWrap .pointFrame {
+  width: 122px;
+  display: block;
+  text-align: center;
+}
+#UserMemoriaList #memoriaSaleGlowWrap #richeWrap .selectCount .pointFrame {
+  position: absolute;
+  top: -15px;
+  left: -12px;
+}
+#UserMemoriaList #memoriaSaleGlowWrap #richeWrap .totalRiche .pointFrame {
+  position: absolute;
+  top: 43px;
+  left: -12px;
+}
+#UserMemoriaList #memoriaSaleGlowWrap #richeWrap .hasRiche .pointFrame {
+  position: absolute;
+  top: 101px;
+  left: -12px;
+}
+#UserMemoriaList #memoriaSaleGlowWrap #richeWrap #info_selectCount {
+  width: 100%;
+  padding: 0 10px;
+  position: absolute;
+  top: 14px;
+  left: 0;
+  font-size: 18px;
+  text-align: right;
+}
+#UserMemoriaList #memoriaSaleGlowWrap #richeWrap #info_sellCount {
+  width: 100%;
+  padding: 0 10px;
+  position: absolute;
+  top: 72px;
+  left: 0;
+  font-size: 18px;
+  text-align: right;
+}
+#UserMemoriaList #memoriaSaleGlowWrap #richeWrap #info_totalGold {
+  width: 100%;
+  padding: 0 10px;
+  position: absolute;
+  top: 130px;
+  left: 0;
+  font-size: 18px;
+  text-align: right;
+}
+
+/* --- Vault Move (#PieceArchive — JP 4-Vault + Bulk Select) --- */
+#PieceArchive #sizeChange { width: 70px; }
+#PieceArchive:not(.toHand) .userMemoriaIcon.equiped .overWrap {
+  background-color: rgba(0, 0, 0, 0.5);
+  border-radius: 16px 8px 8px 8px;
+}
+
+#PieceArchive #archiveUtil {
+  width: 168px;
+  height: calc(100% - 124px);
+  display: block;
+  position: absolute;
+  top: 112px;
+  right: 17px;
+  z-index: 5;
+}
+#PieceArchive #archiveUtil .btn { width: 168px; min-width: 168px; padding: 0 12px; }
+#PieceArchive #archiveUtil #selectResetBtn { position: absolute; top: 2px; right: 2px; font-size: 17px; }
+#PieceArchive #archiveUtil #bulkSelectBtn { position: absolute; top: 82px; right: 2px; font-size: 17px; }
+#PieceArchive #archiveUtil #bulkSelectBtn .btnText {
+  width: 100%;
+  text-align: center;
+  color: #a47122;
+}
+#PieceArchive #archiveUtil #archiveBtn { position: absolute; right: 2px; bottom: 16px; }
+
+#PieceArchive #archiveUtil #selectCountWrap {
+  width: 160px;
+  height: 60px;
+  position: absolute;
+  right: 2px;
+  bottom: 95px;
+}
+#PieceArchive #archiveUtil #selectCountWrap .title {
+  width: 141px;
+  position: absolute;
+  top: -15px;
+  left: -12px;
+  text-align: center;
+}
+#PieceArchive #archiveUtil #selectCountWrap .countWrap {
+  width: 100%;
+  position: absolute;
+  right: 10px;
+  bottom: 9px;
+  font-size: 20px;
+  text-align: right;
+}
+
+#UserMemoriaList .emptyNotice,
+#PieceArchive .emptyNotice {
+  width: 100%;
+  padding: 60px 20px;
+  text-align: center;
+  color: #a47122;
+  font-size: 20px;
+}
+
+/* --- Shared color utility classes inside #popupArea --- */
+#popupArea .c_red { color: #ff403b; }
+#popupArea .c_pink { color: #ff3b81; }
+#popupArea .c_purple { color: #5b3072; }
+#popupArea .c_gold { color: #a47122; }
+
+/* --- Memoria Filter & Bulk Select Popup (#memoriaSortFilterPop) --- */
+#popupArea #memoriaSortFilterPop,
+#popupArea #memoriaSortFilterPop *,
+#popupArea #memoriaSortFilterPop *:before,
+#popupArea #memoriaSortFilterPop *:after {
+  box-sizing: border-box;
+}
+#popupArea #memoriaSortFilterPop {
+  font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  font-weight: 600;
+  color: #5b5b5b;
+}
+#popupArea #memoriaSortFilterPop .popupInner {
+  width: 960px;
+  height: 534px;
+  position: absolute;
+  top: calc(50% - 267px);
+  left: calc(50% - 480px);
+}
+#popupArea #memoriaSortFilterPop .popupTitle {
+  font-weight: 600;
+}
+#popupArea #memoriaSortFilterPop .popupTextArea {
+  width: 100%;
+  height: 450px;
+  display: block;
+  text-align: left;
+}
+#popupArea #memoriaSortFilterPop #sortfilter.memoria {
+  width: 914px;
+  height: 450px;
+  margin: 0 auto;
+  position: relative;
+}
+#popupArea #memoriaSortFilterPop .filterText {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 6px 0 0;
+  text-align: center;
+  color: #5b5b5b;
+}
+#popupArea #memoriaSortFilterPop #filterListWrap {
+  width: 878px;
+  margin: 4px auto 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0;
+}
+#popupArea #memoriaSortFilterPop .filterList {
+  display: inline-block;
+  vertical-align: top;
+  width: 428px;
+  height: 102px;
+  margin: 10px 0 0;
+  position: relative;
+  font-size: 16px;
+}
+#popupArea #memoriaSortFilterPop .filterList:nth-child(even) {
+  margin-left: 22px;
+}
+#popupArea #memoriaSortFilterPop .filterList .filterBar {
+  padding: 0 138px 0 66px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 428px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  background:
+    url("../../resource/image_web/common/filter/filter_header_left_01.png") left top no-repeat,
+    url("../../resource/image_web/common/filter/filter_header_right_01.png") right top no-repeat,
+    url("../../resource/image_web/common/filter/filter_header_center.png") 16px top no-repeat;
+  background-size: 18px 40px, 160px 40px, calc(100% - 172px) 40px;
+}
+#popupArea #memoriaSortFilterPop .filterList .filterBar p {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 40px;
+  color: #ffffff;
+  white-space: nowrap;
+  text-shadow: -1px -1px 2px #a47122, 1px 1px 2px #a47122;
+}
+#popupArea #memoriaSortFilterPop .filterList .filterBar p:before {
+  width: 43px;
+  height: 45px;
+  background: url("../../resource/image_web/common/filter/filter_icon_memoria.png") left top no-repeat;
+  background-size: 43px 45px;
+  display: block;
+  position: absolute;
+  top: -8px;
+  left: 14px;
+  content: "";
+}
+#popupArea #memoriaSortFilterPop .filterList .flexBox {
+  width: 428px;
+  margin-left: 14px;
+  position: absolute;
+  top: 50px;
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 6px;
+}
+#popupArea #memoriaSortFilterPop .filterList .filterBtn {
+  display: inline-flex;
+  align-items: center;
+  width: 132px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #5b5b5b;
+  cursor: pointer;
+}
+#popupArea #memoriaSortFilterPop .filterList .filterBtn.ALL {
+  position: absolute;
+  top: 0;
+  right: 8px;
+  width: 126px;
+  height: 40px;
+  font-size: 15px;
+  color: #a47122;
+  white-space: nowrap;
+}
+#popupArea #memoriaSortFilterPop .filterList .filterBtn .checkBox {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  margin-right: 6px;
+  background: url("../../resource/image_web/common/icon/icon_checkbox.png") left top no-repeat;
+  background-size: 30px 30px;
+  position: relative;
+  display: inline-block;
+}
+#popupArea #memoriaSortFilterPop .filterList .filterBtn.ALL .checkBox {
+  width: 26px;
+  height: 26px;
+  background-size: 26px 26px;
+}
+#popupArea #memoriaSortFilterPop .filterList .filterBtn.current .checkBox:before {
+  content: "";
+  width: 22px;
+  height: 18px;
+  position: absolute;
+  top: 6px;
+  left: 4px;
+  background: url("../../resource/image_web/common/icon/icon_checkbox_check.png") left top no-repeat;
+  background-size: contain;
+}
+#popupArea #memoriaSortFilterPop .filterList .filterBtn.ALL.current .checkBox:before {
+  width: 18px;
+  height: 15px;
+  top: 5px;
+  left: 4px;
+}
+#popupArea #memoriaSortFilterPop #filterRankList .flexBox .filterBtn { width: 96px; }
+#popupArea #memoriaSortFilterPop #filterRankList .star {
+  width: 20px;
+  height: 20px;
+  display: inline-block;
+  margin-right: 3px;
+  background: url("../../resource/image_web/common/icon/icon_rarity_memoria.png") left top no-repeat;
+  background-size: 20px 20px;
+}
+#popupArea #memoriaSortFilterPop #filterEffectList {
+  width: 878px;
+  height: 106px;
+}
+#popupArea #memoriaSortFilterPop #filterEffectList .filterBar { width: 878px; }
+#popupArea #memoriaSortFilterPop #filterEffectList .flexBox { width: 878px; }
+#popupArea #memoriaSortFilterPop #filterEffectList .flexBox .filterBtn { width: 140px; }
+#popupArea #memoriaSortFilterPop #cardSortBtnsArea {
+  width: 100%;
+  position: absolute;
+  bottom: 4px;
+  left: 0;
+  text-align: center;
+}
+
+/* --- Equipped Caution & Confirm Popups --- */
+#popupArea .memoriaConfirmPop,
+#popupArea .memoriaConfirmPop *,
+#popupArea .sellCautionPop,
+#popupArea .sellCautionPop * {
+  box-sizing: border-box;
+}
+#popupArea .memoriaConfirmPop,
+#popupArea .sellCautionPop {
+  font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  font-weight: 600;
+  color: #5b5b5b;
+}
+#popupArea .memoriaConfirmPop .popupInner {
+  width: 490px;
+  height: 360px;
+  position: absolute;
+  top: calc(50% - 180px);
+  left: calc(50% - 245px);
+}
+#popupArea .memoriaConfirmPop .popupTitle {
+  width: 370px;
+  font-weight: 600;
+}
+#popupArea .memoriaConfirmPop .popupTextArea {
+  width: 100%;
+  height: 210px;
+  font-size: 19px;
+  line-height: 1.5;
+  padding: 16px 12px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+#popupArea .memoriaConfirmPop .popupTextArea .popupTextInner {
+  width: 100%;
+}
+#popupArea .memoriaConfirmPop .popupTextArea p {
+  margin: 0;
+}
+#popupArea .memoriaConfirmPop #memoriaPopCardArray {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+#popupArea .memoriaConfirmPop #memoriaPopCardArray li {
+  width: 38px;
+  height: 38px;
+  background: url("../../resource/image_web/page/memoria/memoria_empty.png") left top no-repeat;
+}
+#popupArea .memoriaConfirmPop #memoriaPopCardArray li img {
+  width: 38px;
+  height: 38px;
+  display: block;
+}
+#popupArea .sellCautionPop .popupInner {
+  width: 620px;
+  height: 380px;
+  position: absolute;
+  top: calc(50% - 190px);
+  left: calc(50% - 310px);
+}
+#popupArea .sellCautionPop .popupTitle {
+  width: 480px;
+  font-weight: 600;
+}
+#popupArea .sellCautionPop .popupTextArea {
+  width: 100%;
+  height: 220px;
+  font-size: 19px;
+  line-height: 1.5;
+  padding: 20px 24px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+#popupArea .sellCautionPop .popupTextArea .popupTextInner {
+  width: 100%;
+}
+#popupArea .sellCautionPop .common_dl {
+  margin: 18px auto 0;
+  display: flex;
+  align-items: stretch;
+  width: 520px;
+}
+#popupArea .sellCautionPop .common_dl dt {
+  width: 120px;
+  padding: 7px 10px;
+  background: #b28750;
+  color: #ffffff;
+  font-size: 15px;
+  border-radius: 5px 0 0 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#popupArea .sellCautionPop .common_dl dd {
+  flex: 1;
+  padding: 7px 12px;
+  margin: 0;
+  border: 1px solid #eadecc;
+  border-left: none;
+  border-radius: 0 5px 5px 0;
+  font-size: 15px;
+  text-align: left;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#popupArea .sellCautionPop .common_dl dd span {
+  color: #5b3072;
+}
+#popupArea .sellCautionPop .common_dl dd span:not(:first-child):before {
+  content: ", ";
+  color: #5b5b5b;
+}
+
+/* --- JP 4-Vault Destination Picker Popup (.archiveMoveSelectPop) --- */
+#popupArea .archiveMoveSelectPop,
+#popupArea .archiveMoveSelectPop *,
+#popupArea .archiveMoveSelectPop *:before,
+#popupArea .archiveMoveSelectPop *:after {
+  box-sizing: border-box;
+}
+#popupArea .archiveMoveSelectPop {
+  font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  font-weight: 600;
+  color: #5b5b5b;
+}
+#popupArea .archiveMoveSelectPop .popupInner {
+  width: 850px !important;
+  height: 510px !important;
+  position: absolute !important;
+  top: calc(50% - 255px) !important;
+  left: calc(50% - 425px) !important;
+  text-align: center;
+  padding-top: 10px;
+}
+#popupArea .archiveMoveSelectPop .popupTitle {
+  width: 740px !important;
+  margin: 0 auto 8px !important;
+  font-weight: 600;
+}
+#popupArea .archiveMoveSelectPop .choiceNum {
+  display: inline-block;
+  min-width: 300px;
+  padding: 2px 24px;
+  margin: 4px auto 6px;
+  font-size: 20px;
+  font-weight: 600;
+  color: #5b5b5b;
+  background: #ffffff;
+  border: 2px solid #ffffff;
+  border-radius: 6px;
+  box-shadow: #c6a882 0 0 0 2px, #eee9e0 0 0 5px inset;
+}
+#popupArea .archiveMoveSelectPop .choiceNum .c_pink {
+  color: #ff3b81;
+}
+#popupArea .archiveMoveSelectPop .normalTitle,
+#popupArea .archiveMoveSelectPop .archiveTitle {
+  position: relative;
+  width: 790px;
+  height: 34px;
+  line-height: 34px;
+  margin: 8px auto 0;
+  padding-left: 28px;
+  text-align: left;
+  font-size: 17px;
+  font-weight: 600;
+  color: #ffffff;
+  clip-path: polygon(14px 0%, calc(100% - 14px) 0%, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0% 50%);
+}
+#popupArea .archiveMoveSelectPop .normalTitle {
+  background: linear-gradient(90deg, #ef52a8 0%, #f58ec7 100%);
+  text-shadow: -1px -1px 3px #c6287e, 1px -1px 3px #c6287e, -1px 1px 3px #c6287e, 1px 1px 3px #c6287e;
+}
+#popupArea .archiveMoveSelectPop .archiveTitle {
+  background: linear-gradient(90deg, #8b68ea 0%, #bda4f5 100%);
+  text-shadow: -1px -1px 3px #5c37c4, 1px -1px 3px #5c37c4, -1px 1px 3px #5c37c4, 1px 1px 3px #5c37c4;
+}
+#popupArea .archiveMoveSelectPop .popupBtnArea {
+  width: 580px;
+  margin: 6px auto 0;
+  border-collapse: separate;
+  border-spacing: 14px 8px;
+}
+#popupArea .archiveMoveSelectPop .popupBtnArea .toListBtn,
+#popupArea .archiveMoveSelectPop .popupBtnArea .toArchiveBtn {
+  position: relative;
+  width: 258px;
+  height: 74px;
+  display: block;
+  margin: 0 auto;
+  cursor: pointer;
+  background-repeat: no-repeat;
+}
+#popupArea .archiveMoveSelectPop .popupBtnArea .toListBtn {
+  background-image: url("../../resource/image_web/page/memoria/btn_memoria_storage_11.png");
+}
+#popupArea .archiveMoveSelectPop .popupBtnArea .toArchiveBtn {
+  background-image: url("../../resource/image_web/page/memoria/btn_memoria_storage_12.png");
+}
+#popupArea .archiveMoveSelectPop .popupBtnArea .toListBtn .name,
+#popupArea .archiveMoveSelectPop .popupBtnArea .toListBtn .pieceAddNum {
+  color: #ffffff;
+  text-shadow: -1px -1px 3px #d754a8, 1px -1px 3px #d754a8, -1px 1px 3px #d754a8, 1px 1px 3px #d754a8;
+}
+#popupArea .archiveMoveSelectPop .popupBtnArea .toArchiveBtn .name,
+#popupArea .archiveMoveSelectPop .popupBtnArea .toArchiveBtn .pieceAddNum {
+  color: #ffffff;
+  text-shadow: -1px -1px 3px #7240f0, 1px -1px 3px #7240f0, -1px 1px 3px #7240f0, 1px 1px 3px #7240f0;
+}
+#popupArea .archiveMoveSelectPop .popupBtnArea .name {
+  position: absolute;
+  top: 13px;
+  left: 24px;
+  width: 210px;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#popupArea .archiveMoveSelectPop .popupBtnArea .pieceAddNum {
+  position: absolute;
+  top: 41px;
+  left: 29px;
+  width: 200px;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+}
+#popupArea .archiveMoveSelectPop .popupBtnArea .addNum {
+  color: #fbf681;
+}
+#popupArea .archiveMoveSelectPop .popupBtnArea .toListBtn.off,
+#popupArea .archiveMoveSelectPop .popupBtnArea .toListBtn.now,
+#popupArea .archiveMoveSelectPop .popupBtnArea .toArchiveBtn.off,
+#popupArea .archiveMoveSelectPop .popupBtnArea .toArchiveBtn.now {
+  pointer-events: none;
+}
+#popupArea .archiveMoveSelectPop .popupBtnArea .toListBtn.off:after,
+#popupArea .archiveMoveSelectPop .popupBtnArea .toListBtn.now:after,
+#popupArea .archiveMoveSelectPop .popupBtnArea .toArchiveBtn.off:after,
+#popupArea .archiveMoveSelectPop .popupBtnArea .toArchiveBtn.now:after {
+  content: "OVER";
+  box-sizing: border-box;
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 258px;
+  height: 74px;
+  background: rgba(0, 0, 0, 0.55);
+  padding: 23px 0 0;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 600;
+  text-shadow: -1px -1px 3px #d754a8, 1px -1px 3px #d754a8, -1px 1px 3px #d754a8, 1px 1px 3px #d754a8;
+  border-radius: 18px;
+}
+#popupArea .archiveMoveSelectPop .popupBtnArea .toListBtn.now:after,
+#popupArea .archiveMoveSelectPop .popupBtnArea .toArchiveBtn.now:after {
+  content: "Current";
+}
+#popupArea .archiveMoveSelectPop .popupBtnArea .now .addNum {
+  color: #ffffff;
+}
+
+/* --- Item Material Confirm Array (#memoriaPopItemArray) --- */
+#popupArea .memoriaConfirmPop #memoriaPopItemArray {
+  width: 100%;
+  padding: 28px 0 6px;
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+}
+#popupArea .memoriaConfirmPop #memoriaPopItemArray .useItem {
+  width: 52px;
+  position: relative;
+  text-align: center;
+}
+#popupArea .memoriaConfirmPop #memoriaPopItemArray .useItem .selectNum {
+  width: 52px;
+  height: 24px;
+  margin: 0 !important;
+  color: #ffffff;
+  background: #ff3b81;
+  border: 2px solid #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 20px !important;
+  border-radius: 12px;
+  position: absolute;
+  left: calc(50% - 26px);
+  top: -19px;
+}
+#popupArea .memoriaConfirmPop #memoriaPopItemArray .useItem img {
+  width: 40px;
+  height: 40px;
+  display: block;
+  margin: 0 auto;
+}

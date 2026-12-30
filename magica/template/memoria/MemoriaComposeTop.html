@@ -1,0 +1,120 @@
+<div id="MemoriaComposeTop" class="composeMode">
+	<!-- Enhance / Ascend Main View -->
+	<div id="mainWrap">
+		<div id="targetCard" class="se_decide"></div>
+
+		<div id="statusWrap" class="commonFrame1">
+			<h2 class="statusTitle">Enhance Memoria</h2>
+			<div id="beforeStatus"></div>
+			<div id="statusArrow"></div>
+			<div id="afterStatus"></div>
+		</div>
+
+		<!-- JP Material Source Tabs (Memoria vs Item) -->
+		<ul id="itemTab" class="common_tab t_gold">
+			<li class="se_tabs TE current" data-type="memoria">Memoria</li>
+			<li class="se_tabs TE" data-type="item">Item</li>
+		</ul>
+
+		<div class="useItemWrap commonFrame1 current" data-type="memoria">
+			<div class="useItemText c_gold">Tap, then select Memoria.</div>
+			<ul id="useItem" class="se_decide">
+				<li></li>
+				<li></li>
+				<li></li>
+				<li class="lb_br"></li>
+				<li></li>
+				<li class="no_lb"></li>
+				<li class="no_lb"></li>
+				<li class="no_lb"></li>
+				<li class="no_lb"></li>
+				<li class="no_lb"></li>
+			</ul>
+		</div>
+
+		<div class="useItemWrap commonFrame1" data-type="item">
+			<div class="useItemText c_gold">Use items to enhance this Memoria.</div>
+			<div id="useItem2"></div>
+		</div>
+
+		<!-- Glow Overlay (keeps CC Needed / Owned CC bright above confirm curtain) -->
+		<div id="memoriaComposePopupCurtain"></div>
+		<div id="memoriaComposeGlowArea">
+			<div id="costBgWrap" class="commonFrame3"></div>
+			<div id="costRiche">
+				<span class="countTitle pointFrame">CC Needed</span>
+				<span class="riche" id="info_costRicheTop">0</span>
+			</div>
+			<div id="hasRicheTop">
+				<span class="countTitle pointFrame">CC</span>
+				<span id="info_hasRicheTop">0</span>
+			</div>
+		</div>
+
+		<span id="runBtn" class="se_decide"></span>
+	</div>
+
+	<!-- Material Selection View -->
+	<div id="cardListWrap">
+		<div id="memoriaListHeader">
+			<ul id="memoriaListInfo" class="memoriaInfo">
+				<li class="listIcon"></li>
+				<li class="cardCount_2"><span id="info_memoriaCount">0</span>/<span id="info_memoriaCapacity">500</span></li>
+				<li class="cardCount_3"><span id="info_selectCount">0</span></li>
+			</ul>
+
+			<span id="useMaterialResetBtn" class="btn TE se_cancel b_white"><span class="b_screen"></span>Deselect</span>
+			<span id="selectCommonBtn" class="btn TE se_decide b_white"><span class="b_screen"></span>Select all ★1/2s</span>
+			<ul id="sortPanel">
+				<li id="sortPopupMemoria" class="se_tabs sb_gold_02 TE off"><span class="b_screen"></span>Filter<span id="filterTypes"></span></li>
+				<li id="sortBtn" class="se_tabs sb_gold_02 TE"><span class="b_screen"></span>Date</li>
+			</ul>
+			<ul id="ascPanelMemoria">
+				<li id="ascMemoria" class="se_tabs TE" data-ascid="asc"></li>
+				<li id="descMemoria" class="se_tabs TE none" data-ascid="desc"></li>
+			</ul>
+		</div>
+
+		<div id="cardWrapFrame" class="commonFrame2">
+			<div class="memoriaScrollWrap" id="scrollMain">
+				<div id="cardWrap" class="scrollInner"></div>
+			</div>
+		</div>
+
+		<div id="sizeChange" class="se_tabs TE" data-size="smaller"><span class="b_screen"></span></div>
+
+		<div id="materialCostBgWrap" class="commonFrame3"></div>
+		<div id="needRiche" class="rightColumn">
+			<span class="countTitle pointFrame">CC Needed</span>
+			<span id="info_needRiche" class="riche columnNum">0</span>
+		</div>
+		<div id="hasRiche" class="rightColumn">
+			<span class="countTitle pointFrame">CC</span>
+			<span id="info_hasRiche" class="riche columnNum">0</span>
+		</div>
+
+		<div id="getExp" class="rightColumn commonFrame3">
+			<span class="getExpTitle pointFrame">EXP Earned</span>
+			<span id="info_getExp" class="riche columnNum">0</span>
+		</div>
+
+		<div id="getLimitBreak" class="rightColumn commonFrame3">
+			<div class="lvUpIcon"></div>
+			<span class="getExpTitle pointFrame">Ascensions</span>
+			<ul id="miniLbWrap">
+				<li class="statuslb1"></li>
+				<li class="statuslb2"></li>
+				<li class="statuslb3"></li>
+				<li class="statuslb4"></li>
+			</ul>
+			<div id="limitBreakLvWrap" class="c_gold">Lvl. <span id="limitAfterLv" class="c_purple"></span>/<span id="limitAfterMaxLv" class="c_purple"></span></div>
+		</div>
+
+		<div id="needExp" class="rightColumn c_gold">
+			<div class="lvUpIcon"></div>
+			NEXT <span id="info_needExp" class="riche columnNum">0</span>
+		</div>
+
+		<span id="materialDecideBtn" class="btn TE se_decide b_pink"><span class="b_screen"></span>Set</span>
+	</div>
+</div>

@@ -95,7 +95,7 @@ function openResultPopup(entry, title) {
             imgSrc = magicaUrl(`resource/image_web/item/main/${String(txt.itemId || '').toLowerCase()}.png`);
         }
         return `
-            <div class="partsWrap se_decide" data-result-idx="${idx}" style="cursor:pointer;" title="${escapeHtml(txt.displayName || '')}">
+            <div class="partsWrap" data-result-idx="${idx}" style="cursor:pointer;" title="${escapeHtml(txt.displayName || '')}">
                 ${frameHtml}
                 <div class="typeWrap ${escapeHtml(txt.type || 'ITEM')}"></div>
                 <img class="resultImage ${itemFlag}" src="${imgSrc}" alt="${escapeHtml(txt.displayName || '')}">

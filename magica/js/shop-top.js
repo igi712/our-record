@@ -248,9 +248,25 @@ export function getShopBalance(itemId, isPaid = false) {
     return getBalance(itemId, isPaid);
 }
 
+export function adjustShopBalance(itemId, delta, isPaid = false) {
+    const cur = getBalance(itemId, isPaid);
+    const next = Math.max(0, Math.floor(cur + (Number(delta) || 0)));
+    setBalance(itemId, isPaid, next);
+    return next;
+}
+
 export function getShopOwnedCountByKey(key) {
     const st = loadShopState();
     return Number(st.owned[String(key)] || 0);
+}
+
+export function adjustShopOwnedCountByKey(key, delta) {
+    const st = loadShopState();
+    const k = String(key);
+    const next = Math.max(0, Math.floor(Number(st.owned[k] || 0) + (Number(delta) || 0)));
+    st.owned[k] = next;
+    saveShopState();
+    return next;
 }
 
 export function getExchangedGemCount(charaId) {

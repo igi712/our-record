@@ -102,6 +102,16 @@
   top: 0;
   left: 0;
 }
+#MemoriaEquip #equipDetailWrap .nameWrap.typeSet {
+  background: url("../../resource/image_web/page/memoria/equip/bg_set_name.png") left top no-repeat;
+}
+#MemoriaEquip #equipDetailWrap .nameWrap .setNum {
+  position: absolute;
+  top: 20px;
+  left: 9px;
+  font-size: 15px;
+  line-height: 20px;
+}
 #MemoriaEquip #equipDetailWrap .nameWrap .attribute {
   width: 36px;
   height: 36px;
@@ -450,7 +460,8 @@
 }
 #MemoriaEquip #memoriaListWrap.atk .dispPrm,
 #MemoriaEquip #memoriaListWrap.def .dispPrm,
-#MemoriaEquip #memoriaListWrap.hp .dispPrm {
+#MemoriaEquip #memoriaListWrap.hp .dispPrm,
+#MemoriaEquip #memoriaListWrap.get .dispPrm {
   display: block;
 }
 #MemoriaEquip #memoriaListWrap.lb .limitBreak {
@@ -553,9 +564,51 @@
   background-size: contain;
   display: block;
 }
+#MemoriaEquip .userMemoriaIcon .limitBreak.lbCount1 .lb1,
+#MemoriaEquip .userMemoriaIcon .limitBreak.lbCount2 .lb1,
+#MemoriaEquip .userMemoriaIcon .limitBreak.lbCount2 .lb2,
+#MemoriaEquip .userMemoriaIcon .limitBreak.lbCount3 .lb1,
+#MemoriaEquip .userMemoriaIcon .limitBreak.lbCount3 .lb2,
+#MemoriaEquip .userMemoriaIcon .limitBreak.lbCount3 .lb3,
 #MemoriaEquip .userMemoriaIcon .limitBreak.lbCount4 span {
   background: url("../../resource/image_web/page/memoria/memoria_limitbreak_on.png") left top no-repeat;
   background-size: contain;
+}
+
+#MemoriaEquip .userMemoriaIcon.protected .lock {
+  width: 24px;
+  height: 27px;
+  background: url("../../resource/image_web/page/memoria/memoria_lock.png") left top no-repeat;
+  display: block;
+  position: absolute;
+  right: 0;
+  bottom: 24px;
+  z-index: 12;
+  pointer-events: none;
+}
+
+#MemoriaEquip .userMemoriaIcon.alreadySet .equip {
+  width: 69px;
+  height: 22px;
+  background: url("../../resource/image_web/page/memoria/memoria_set_other.png") left top no-repeat;
+  background-size: contain;
+  display: block;
+  position: absolute;
+  top: -12px;
+  right: 0;
+  z-index: 13;
+  pointer-events: none;
+}
+
+#MemoriaEquip.typeSet .userMemoriaIcon.ownEquip .equip {
+  background-image: url("../../resource/image_web/page/memoria/memoria_set_current.png");
+}
+
+#MemoriaEquip.typeSet #equipDetailWrap .nameWrap .setNum {
+  display: inline-block;
+  margin-right: 8px;
+  font-size: 20px;
+  color: #a47122;
 }
 #MemoriaEquip .smaller .userMemoriaIcon .limitBreak span,
 #MemoriaEquip .smallest .userMemoriaIcon .limitBreak span {

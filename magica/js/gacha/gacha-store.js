@@ -2,6 +2,7 @@
 
 import { repoUrl } from '../paths.js';
 import { resolveActiveShopkeeper } from '../shop-top.js';
+import { addUserMemoria } from '../memoria/memoria-store.js';
 
 // Translated gacha intro lines keyed by vo_game_0003_XX messageId (1..72).
 // Entries without a bespoke live2dDetail fall back to DEFAULT_SLOT_DETAILS[voiceSlot].
@@ -513,6 +514,7 @@ export function performGachaDraw(catalog, schedule, kind) {
             const mem = pickRandom(pool);
             const isNew = !ownedPieceSet.has(mem.pieceId);
             if (isNew) ownedPieceSet.add(mem.pieceId);
+            try { addUserMemoria(mem.pieceId); } catch {}
             const rankNum = RANK_TO_NUM[mem.rank] || 2;
             const direction = rankNum >= 3 ? 2 : 1; // 2=MemoriaRare(ef02), 1=MemoriaNormal(ef03)
             const entry = {

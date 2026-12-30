@@ -2,11 +2,17 @@
 
 import { magicaUrl } from '../paths.js';
 import { changeBg, preloadBg, setBgPortrait, setBgWebcamVideo, getImageNativeBase } from '../engine/bg.js';
+import { startSe } from '../engine/audio.js';
 import { clearStageModels } from '../engine/l2d-stage.js';
 import { hideMiniChara } from '../engine/mini-chara.js';
 import { isDragScrollActive, markDragScroll } from '../engine/common-events.js';
 import { openCharaDetailPopup } from '../chara-detail-view.js';
 import { openMemoriaDetailById } from '../memoria-collection.js';
+import {
+    loadMemoriaCatalogData,
+    resolveMemoriaRef,
+    getPieceSkill,
+} from '../memoria/memoria-store.js';
 import {
     openCharaFilterPopup,
 } from '../popups.js';
@@ -189,7 +195,7 @@ function renderDeckView() {
             if (!entry) continue;
             const card = formationData.cardMap.get(entry.charaId);
             if (!card) continue;
-            const st = computeSlotStats(card, entry.pieces, formationData.memoriaMap);
+            const st = computeSlotStats(card, entry.pieces, formationData.memoriaMap, (ref) => resolveMemoriaRef(ref, formationData.memoriaMap));
             teamStatus += st.addHp + st.addAttack + st.addDefense;
         }
         html += `<div class="teamStatus">${teamStatus}</div>`;
@@ -235,7 +241,7 @@ function renderDeckView() {
 
         if (card) {
             const pieces = entry.pieces || [null, null, null, null];
-            const stats = computeSlotStats(card, pieces, formationData.memoriaMap);
+            const stats = computeSlotStats(card, pieces, formationData.memoriaMap, (ref) => resolveMemoriaRef(ref, formationData.memoriaMap));
             const maxMem = getSlotMaxMemoria(card);
 
             // Revision pips (3 max)
@@ -289,10 +295,11 @@ function renderDeckView() {
             // Compact Memoria skill icons (visible in non-memoriaEquipMode)
             html += `<div class="memoriaSkillWrap">`;
             for (let mIdx = 0; mIdx < 4; mIdx++) {
-                const pid = pieces[mIdx];
-                const mem = pid ? formationData.memoriaMap.get(Number(pid)) : null;
-                if (mem) {
-                    const gId = mem.skill?.groupId || 1085;
+                const ref = pieces[mIdx];
+                const inst = ref ? resolveMemoriaRef(ref, formationData.memoriaMap) : null;
+                if (inst?.piece) {
+                    const sk = getPieceSkill(inst.piece, inst.lbCount);
+                    const gId = sk?.groupId || 1085;
                     html += `<span class="equiped"><img src="${skillIconUrl(gId)}" alt=""></span>`;
                 } else if (mIdx < maxMem) {
                     html += `<span class="canEquip"></span>`;
@@ -306,18 +313,18 @@ function renderDeckView() {
             html += `<div class="memoriaWrap">`;
             html += `<div class="memoriaSetEquipBtn sb_gold_02 se_decide TE" data-pos="${pos}">Memoria Set</div>`;
             for (let mIdx = 0; mIdx < 4; mIdx++) {
-                const pid = pieces[mIdx];
-                const mem = pid ? formationData.memoriaMap.get(Number(pid)) : null;
-                if (mem) {
-                    const iconUrl = imgBase ? `${imgBase}/memoria/memoria_${mem.pieceId}_s.png` : '';
-                    const gId = mem.skill?.groupId || 1085;
-                    const maxLv = getMemoriaMaxLv(mem.rank);
-                    html += `<span class="equiped" data-pos="${pos}" data-slot="${mIdx}" data-pieceid="${mem.pieceId}">`;
+                const ref = pieces[mIdx];
+                const inst = ref ? resolveMemoriaRef(ref, formationData.memoriaMap) : null;
+                if (inst?.piece) {
+                    const iconUrl = imgBase ? `${imgBase}/memoria/memoria_${inst.pieceId}_s.png` : '';
+                    const sk = getPieceSkill(inst.piece, inst.lbCount);
+                    const gId = sk?.groupId || 1085;
+                    html += `<span class="equiped" data-pos="${pos}" data-slot="${mIdx}" data-pieceid="${inst.pieceId}">`;
                     html += `<img class="pieceIcon" src="${iconUrl}" alt="">`;
                     html += `<div class="pieceBg"></div>`;
                     html += `<span class="artIcon"><img src="${skillIconUrl(gId)}" alt=""></span>`;
-                    html += `<span class="lbMaxIcon"></span>`;
-                    html += `<p class="pieceLv">Lv${maxLv}/${maxLv}</p>`;
+                    if (inst.lbCount >= 4) html += `<span class="lbMaxIcon"></span>`;
+                    html += `<p class="pieceLv">Lv${inst.level}/${inst.maxLevel}</p>`;
                     html += `</span>`;
                 } else if (mIdx < maxMem) {
                     html += `<span class="canEquip" data-pos="${pos}" data-slot="${mIdx}"><span class="artIcon"></span><div class="pieceBg"></div></span>`;
@@ -1209,6 +1216,7 @@ function bindDeckFormationEvents() {
             e.stopPropagation();
             const pos = Number(epBtn.dataset.pos);
             if (workingDeck.slots[String(pos)]?.charaId) {
+                if (workingDeck.leaderPos !== pos) startSe(1008);
                 workingDeck.leaderPos = pos;
                 renderDeckView();
             }
@@ -1227,6 +1235,7 @@ function bindDeckFormationEvents() {
         const memSlot = e.target.closest('#deckViewWrap .memoriaWrap span[data-slot]');
         if (memSlot && memoriaEquipMode) {
             e.stopPropagation();
+            startSe(1002);
             const pos = Number(memSlot.dataset.pos);
             const slotIdx = Number(memSlot.dataset.slot);
             navigateToMemoriaScreen('#/MemoriaEquip', pos, slotIdx);
@@ -1236,6 +1245,7 @@ function bindDeckFormationEvents() {
         // Deck slot click (open unit drawer or swap slots)
         const partEl = e.target.closest('#deckViewWrap .deckParts[data-posindex]');
         if (partEl && !memoriaEquipMode && !subMode) {
+            startSe(1002);
             const pos = Number(partEl.dataset.posindex);
             if (selectedPos != null) {
                 if (Number(selectedPos) === pos) {
@@ -1469,8 +1479,9 @@ export async function enterDeckFormation({ category = 'quest', onReadyChrome, on
     subMode = null;
     formationDetailOpen = false;
 
-    const [data, nativeBase] = await Promise.all([
+    const [data, , nativeBase] = await Promise.all([
         loadFormationData(),
+        loadMemoriaCatalogData().catch(() => null),
         getImageNativeBase().catch(() => ''),
         preloadBg(FORMATION_BG).catch(() => {}),
     ]);

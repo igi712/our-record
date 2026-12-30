@@ -1,0 +1,271 @@
+/* MemoriaTop.css — ported from official NA EN + JP puella-historia MemoriaTop.css */
+
+#MemoriaTop {
+  width: 1024px;
+  height: 100%;
+  position: relative;
+  pointer-events: auto;
+  user-select: none;
+  box-sizing: border-box;
+}
+
+#MemoriaTop *,
+#MemoriaTop *:before,
+#MemoriaTop *:after {
+  box-sizing: border-box;
+}
+
+#MemoriaTop ul,
+#MemoriaTop li {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#MemoriaTop #charaImgWrap {
+  width: 1024px;
+  height: 768px;
+  position: absolute;
+  top: calc(50% - 384px);
+  left: -240px;
+  pointer-events: none;
+}
+
+#MemoriaTop .btnList {
+  width: 100%;
+  height: 448px;
+  display: block;
+  position: absolute;
+  top: calc(50% - 200px);
+  left: 0;
+}
+
+#MemoriaTop .btnList li {
+  width: 166px;
+  height: 224px;
+  position: absolute;
+  -webkit-clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  cursor: pointer;
+}
+
+#MemoriaTop .btnList li.touch {
+  -webkit-transform: translateZ(0) scale(0.95);
+  transform: translateZ(0) scale(0.95);
+  -webkit-filter: brightness(120%) !important;
+  filter: brightness(120%) !important;
+}
+
+#MemoriaTop .btnList li .diamond {
+  width: 100%;
+  height: 100%;
+  display: block;
+  -webkit-clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+}
+
+#MemoriaTop .btnList li.composeLinkBtn,
+#MemoriaTop .btnList li.listLinkBtn,
+#MemoriaTop .btnList li.limitBreakLinkBtn {
+  top: 0;
+}
+
+#MemoriaTop .btnList li.setLinkBtn,
+#MemoriaTop .btnList li.archiveLinkBtn,
+#MemoriaTop .btnList li.saleLinkBtn {
+  bottom: 0;
+}
+
+#MemoriaTop .btnList li.composeLinkBtn {
+  background: url("../../resource/image_web/page/memoria/memoriatop_btn_compose_b.png") left top no-repeat;
+  right: 387px;
+}
+
+#MemoriaTop .btnList li.listLinkBtn {
+  background: url("../../resource/image_web/page/memoria/memoriatop_btn_list_b.png") left top no-repeat;
+  right: 221px;
+}
+
+#MemoriaTop .btnList li.limitBreakLinkBtn {
+  background: url("../../resource/image_web/page/memoria/memoriatop_btn_limitbreak_b.png") left top no-repeat;
+  right: 55px;
+}
+
+#MemoriaTop .btnList li.setLinkBtn {
+  background: url("../../resource/image_web/page/memoria/memoriatop_btn_set_a.png") left top no-repeat;
+  right: 387px;
+}
+
+#MemoriaTop .btnList li.archiveLinkBtn {
+  background: url("../../resource/image_web/page/memoria/memoriatop_btn_storage.png") left top no-repeat;
+  right: 221px;
+}
+
+#MemoriaTop .btnList li.saleLinkBtn {
+  background: url("../../resource/image_web/page/memoria/memoriatop_btn_sale_b.png") left top no-repeat;
+  right: 55px;
+}
+
+/* --- JP 4-Vault Picker & Sell Location Picker Popups --- */
+#popupArea .saleSelectPop,
+#popupArea .saleSelectPop *,
+#popupArea .saleSelectPop *:before,
+#popupArea .saleSelectPop *:after,
+#popupArea .archiveSelectPop,
+#popupArea .archiveSelectPop *,
+#popupArea .archiveSelectPop *:before,
+#popupArea .archiveSelectPop *:after {
+  box-sizing: border-box;
+}
+
+#popupArea .saleSelectPop,
+#popupArea .archiveSelectPop {
+  font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  font-weight: 600;
+  color: #5b5b5b;
+}
+
+#popupArea .saleSelectPop .popupInner {
+  width: 850px !important;
+  height: 490px !important;
+  position: absolute !important;
+  top: calc(50% - 245px) !important;
+  left: calc(50% - 425px) !important;
+  text-align: center;
+  padding-top: 10px;
+}
+
+#popupArea .archiveSelectPop .popupInner {
+  width: 850px !important;
+  height: 360px !important;
+  position: absolute !important;
+  top: calc(50% - 180px) !important;
+  left: calc(50% - 425px) !important;
+  text-align: center;
+  padding-top: 10px;
+}
+
+#popupArea .saleSelectPop .popupTitle,
+#popupArea .archiveSelectPop .popupTitle {
+  width: 740px !important;
+  margin: 0 auto 10px !important;
+  font-weight: 600;
+}
+
+#popupArea .saleSelectPop .normalTitle,
+#popupArea .saleSelectPop .archiveTitle,
+#popupArea .archiveSelectPop .archiveTitle {
+  position: relative;
+  width: 790px;
+  height: 34px;
+  line-height: 34px;
+  margin: 10px auto 0;
+  padding-left: 28px;
+  text-align: left;
+  font-size: 17px;
+  font-weight: 600;
+  color: #ffffff;
+  clip-path: polygon(14px 0%, calc(100% - 14px) 0%, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0% 50%);
+}
+
+#popupArea .saleSelectPop .normalTitle {
+  background: linear-gradient(90deg, #ef52a8 0%, #f58ec7 100%);
+  text-shadow: -1px -1px 3px #c6287e, 1px -1px 3px #c6287e, -1px 1px 3px #c6287e, 1px 1px 3px #c6287e;
+}
+
+#popupArea .saleSelectPop .archiveTitle,
+#popupArea .archiveSelectPop .archiveTitle {
+  background: linear-gradient(90deg, #8b68ea 0%, #bda4f5 100%);
+  text-shadow: -1px -1px 3px #5c37c4, 1px -1px 3px #5c37c4, -1px 1px 3px #5c37c4, 1px 1px 3px #5c37c4;
+}
+
+#popupArea .saleSelectPop .popupBtnArea,
+#popupArea .archiveSelectPop .popupBtnArea {
+  width: 580px;
+  margin: 6px auto 0;
+  border-collapse: separate;
+  border-spacing: 14px 8px;
+}
+
+#popupArea .saleSelectPop .popupBtnArea .toListBtn,
+#popupArea .saleSelectPop .popupBtnArea .toArchiveBtn,
+#popupArea .archiveSelectPop .popupBtnArea .toArchiveBtn {
+  position: relative;
+  width: 258px;
+  height: 74px;
+  display: block;
+  margin: 0 auto;
+  cursor: pointer;
+  background-repeat: no-repeat;
+}
+
+#popupArea .saleSelectPop .popupBtnArea .toListBtn {
+  background-image: url("../../resource/image_web/page/memoria/btn_memoria_storage_11.png");
+}
+
+#popupArea .saleSelectPop .popupBtnArea .toArchiveBtn,
+#popupArea .archiveSelectPop .popupBtnArea .toArchiveBtn {
+  background-image: url("../../resource/image_web/page/memoria/btn_memoria_storage_12.png");
+}
+
+#popupArea .saleSelectPop .popupBtnArea .toListBtn .name,
+#popupArea .saleSelectPop .popupBtnArea .toListBtn .pieceNum {
+  color: #ffffff;
+  text-shadow: -1px -1px 3px #d754a8, 1px -1px 3px #d754a8, -1px 1px 3px #d754a8, 1px 1px 3px #d754a8;
+}
+
+#popupArea .saleSelectPop .popupBtnArea .toArchiveBtn .name,
+#popupArea .saleSelectPop .popupBtnArea .toArchiveBtn .pieceNum,
+#popupArea .archiveSelectPop .popupBtnArea .toArchiveBtn .name,
+#popupArea .archiveSelectPop .popupBtnArea .toArchiveBtn .pieceNum {
+  color: #ffffff;
+  text-shadow: -1px -1px 3px #7240f0, 1px -1px 3px #7240f0, -1px 1px 3px #7240f0, 1px 1px 3px #7240f0;
+}
+
+#popupArea .saleSelectPop .popupBtnArea .name,
+#popupArea .archiveSelectPop .popupBtnArea .name {
+  position: absolute;
+  top: 13px;
+  left: 24px;
+  width: 210px;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#popupArea .saleSelectPop .popupBtnArea .pieceNum,
+#popupArea .archiveSelectPop .popupBtnArea .pieceNum {
+  position: absolute;
+  top: 41px;
+  left: 29px;
+  width: 200px;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+}
+
+#popupArea .saleSelectPop .popupBtnArea .toArchiveBtn.off,
+#popupArea .saleSelectPop .popupBtnArea .toListBtn.off {
+  pointer-events: none;
+}
+
+#popupArea .saleSelectPop .popupBtnArea .toArchiveBtn.off:after,
+#popupArea .saleSelectPop .popupBtnArea .toListBtn.off:after {
+  content: "";
+  box-sizing: border-box;
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 258px;
+  height: 74px;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 18px;
+}

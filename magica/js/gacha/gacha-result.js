@@ -61,7 +61,7 @@ function buildResultCardHtml(item, idx) {
     }
 
     return `
-        <div class="cardChild se_decide" data-result-idx="${idx}" style="cursor:pointer;" title="${escapeHtml(item.displayName || '')}">
+        <div class="cardChild" data-result-idx="${idx}" style="cursor:pointer;" title="${escapeHtml(item.displayName || '')}">
             <div class="newMark${isNewCls}"></div>
             ${itemWrapHtml}
             ${frameHtml}

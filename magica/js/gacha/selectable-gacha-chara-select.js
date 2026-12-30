@@ -48,6 +48,7 @@ let charaSerifPromise = null;
 let voiceTimer = null;
 let voiceCtx = null;
 let voiceSource = null;
+let selectVoiceToken = 0;
 let dragMoved = false;
 
 function getRoot() {
@@ -95,11 +96,13 @@ function formatSerif(msg) {
 }
 
 function stopSelectVoice() {
+    selectVoiceToken += 1;
     if (voiceTimer) {
         clearTimeout(voiceTimer);
         voiceTimer = null;
     }
     if (voiceSource) {
+        try { voiceSource.onended = null; } catch {}
         try { voiceSource.stop(); } catch {}
         try { voiceSource.disconnect(); } catch {}
         voiceSource = null;
@@ -109,20 +112,24 @@ function stopSelectVoice() {
 async function playSelectVoice(charaId) {
     stopSelectVoice();
     if (!charaId || !active) return;
+    const token = selectVoiceToken;
     const vid = VOICE_IDS[Math.floor(Math.random() * VOICE_IDS.length)];
     try {
         const base = await resolveSoundNativeBase();
+        if (!active || token !== selectVoiceToken) return;
         const resp = await fetch(`${base}/voice/vo_char_${charaId}_00_${vid}_hca.hca`);
-        if (!resp.ok || !active) return;
+        if (!resp.ok || !active || token !== selectVoiceToken) return;
         const rawBytes = new Uint8Array(await resp.arrayBuffer());
+        if (!active || token !== selectVoiceToken) return;
         const { worker, hcaModule } = await getHcaRuntime();
-        if (!worker || !hcaModule || !active) return;
+        if (!worker || !hcaModule || !active || token !== selectVoiceToken) return;
         const info = new hcaModule.HCAInfo(rawBytes.slice(0));
         const decrypted = info.cipher === 0
             ? rawBytes
             : await worker.decrypt(rawBytes.slice(0), 0x01395C51, 0);
+        if (!active || token !== selectVoiceToken) return;
         const wav = await worker.decode(decrypted.slice(0), 16);
-        if (!wav || !active) return;
+        if (!wav || !active || token !== selectVoiceToken) return;
         const wavBuffer = wav.buffer.slice(wav.byteOffset, wav.byteOffset + wav.byteLength);
         if (!voiceCtx) {
             const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -130,9 +137,10 @@ async function playSelectVoice(charaId) {
         }
         if (voiceCtx.state === 'suspended') {
             await voiceCtx.resume().catch(() => {});
+            if (!active || token !== selectVoiceToken) return;
         }
         const audioBuf = await voiceCtx.decodeAudioData(wavBuffer);
-        if (!active) return;
+        if (!active || token !== selectVoiceToken) return;
         const src = voiceCtx.createBufferSource();
         const gain = voiceCtx.createGain();
         gain.gain.value = getVoiceVolume();

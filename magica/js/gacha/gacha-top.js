@@ -4,7 +4,7 @@
 import { magicaUrl } from '../paths.js';
 import { CocosStudioArmature, loadCocosStudioAssets } from '../../../lib/cocos-to-pixi.js';
 import { changeBg, preloadBg, setBgPortrait, setBgWebcamVideo, getImageNativeBase } from '../engine/bg.js';
-import { startBgm } from '../engine/audio.js';
+import { startBgm, startSe } from '../engine/audio.js';
 import { showMiniChara, hideMiniChara } from '../engine/mini-chara.js';
 import { clearStageModels, stopVoice } from '../engine/l2d-stage.js';
 import { DEFAULT_HOME_BGM_FILE, resolveSavedHomeBackground } from '../home-bg.js';
@@ -982,6 +982,7 @@ function bindEventsOnce() {
             const dx = (e.clientX - dragStartX) / scale;
             if (Math.abs(dx) >= SWIPE_THRESHOLD_PX) {
                 dragStartX = null;
+                startSe(1002);
                 stepSchedule(dx < 0 ? 1 : -1);
             }
         });

@@ -1,0 +1,253 @@
+/* MemoriaSetList.css — ported from official NA EN MagiRecoStatic/magica/css/memoria/MemoriaSetList.css */
+
+#MemoriaSetList {
+  width: 1024px;
+  height: 100%;
+  position: relative;
+  pointer-events: auto;
+  user-select: none;
+  box-sizing: border-box;
+  font-weight: 600;
+  color: #5b5b5b;
+}
+
+#MemoriaSetList *,
+#MemoriaSetList *:before,
+#MemoriaSetList *:after {
+  box-sizing: border-box;
+}
+
+#MemoriaSetList .ts_gold {
+  color: #ffffff;
+  text-shadow: -1px -1px 2px #a47122, 1px -1px 2px #a47122, -1px 1px 2px #a47122, 1px 1px 2px #a47122;
+}
+
+#MemoriaSetList .commonFrame1 {
+  background: linear-gradient(to top, #f0efed 0%, #ffffff 100%);
+  position: relative;
+  border-radius: 25px;
+}
+#MemoriaSetList .commonFrame1:after {
+  width: 100%;
+  height: 100%;
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  content: "";
+  pointer-events: none;
+  border-width: 20px;
+  border-style: solid;
+  border-image: url("../../resource/image_web/common/frame/common_frame_01.png") 22 fill stretch;
+  z-index: 2;
+}
+
+#MemoriaSetList .commonFrame3 {
+  background: #ffffff;
+  border: 2px solid #c6a882;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+  position: relative;
+}
+
+#MemoriaSetList #setListWrap {
+  width: 836px;
+  height: calc(100% - 72px);
+  position: absolute;
+  top: 60px;
+  left: calc(50% - 418px);
+}
+
+#MemoriaSetList #setListWrap h2 {
+  width: 810px;
+  height: 32px;
+  margin: 0;
+  padding: 0 20px 0 36px;
+  background-image: url("../../resource/image_web/page/memoria/memoria_wrap_header_a.png");
+  background-repeat: no-repeat;
+  background-size: 810px 32px;
+  overflow: hidden;
+  color: #a47122;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 32px;
+  text-shadow: none;
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  border-radius: 10px 0 0 0;
+  z-index: 1;
+}
+
+#MemoriaSetList #setListWrap #scrollOuter {
+  width: 780px;
+  height: calc(100% - 60px);
+  position: absolute;
+  top: 46px;
+  left: 30px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  z-index: 3;
+}
+#MemoriaSetList #setListWrap #scrollOuter::-webkit-scrollbar {
+  display: none;
+}
+
+#MemoriaSetList #setListWrap #scrollOuter .scrollInner {
+  width: 764px;
+  height: auto;
+  min-height: 100%;
+  padding: 8px 0 24px 0;
+}
+
+#MemoriaSetList #setListWrap .setWrap {
+  margin-bottom: 18px;
+  margin-left: 42px;
+  padding: 39px 0 10px 18px;
+  min-height: 138px;
+}
+
+#MemoriaSetList #setListWrap .setWrap .nameWrap {
+  width: 662px;
+  height: 50px;
+  background: url("../../resource/image_web/page/memoria/equip/bg_set_header.png") left top no-repeat;
+  position: absolute;
+  top: -4px;
+  left: -42px;
+  z-index: 5;
+}
+
+#MemoriaSetList #setListWrap .setWrap .nameWrap .name {
+  padding-left: 68px;
+  font-size: 20px;
+  line-height: 34px;
+}
+
+#MemoriaSetList #setListWrap .setWrap .nameWrap .setNum {
+  position: absolute;
+  top: 24px;
+  left: 12px;
+  font-size: 16px;
+}
+
+#MemoriaSetList #setListWrap .setWrap .nameWrap .nameChangeBtn {
+  width: 102px;
+  height: 22px;
+  background: url("../../resource/image_web/page/memoria/equip/btn_set_rename.png") left top no-repeat;
+  position: absolute;
+  top: 6px;
+  right: 112px;
+  cursor: pointer;
+}
+
+#MemoriaSetList #setListWrap .setWrap .memoriaWrap {
+  display: flex;
+}
+
+#MemoriaSetList #setListWrap .setWrap .memoriaWrap .memoria {
+  width: 88px;
+  height: 88px;
+  margin-right: 8px;
+  background: url("../../resource/image_web/common/memoria/bg_memoria_none.png") left top no-repeat;
+  background-size: 88px 88px;
+  position: relative;
+}
+
+#MemoriaSetList #setListWrap .setWrap .memoriaWrap .memoria.equip {
+  cursor: pointer;
+}
+
+#MemoriaSetList #setListWrap .setWrap .memoriaWrap .memoria .memoriaImg {
+  width: 88px;
+  height: 88px;
+  display: block;
+}
+
+#MemoriaSetList #setListWrap .setWrap .memoriaWrap .memoria .lv {
+  position: absolute;
+  bottom: -2px;
+  left: 4px;
+  color: #ffffff;
+  font-size: 15px;
+  text-align: left;
+  text-shadow: -1px -1px 2px #61554e, 1px -1px 2px #61554e, -1px 1px 2px #61554e, 1px 1px 2px #61554e, 0 0 4px #61554e;
+  z-index: 10;
+}
+
+#MemoriaSetList #setListWrap .setWrap .memoriaSetBtn {
+  min-width: 152px;
+  height: 64px;
+  padding: 0 28px;
+  position: absolute;
+  right: 20px;
+  bottom: 14px;
+  isolation: isolate;
+  background: url("../../resource/image_web/common/btn/btn_pink_c.png") center top no-repeat;
+  background-size: calc(100% - 64px) 64px;
+  color: #ffffff;
+  font-size: 18px;
+  line-height: 60px;
+  text-align: center;
+  text-shadow: -1px -1px 2px #ff5e7c, 1px -1px 2px #ff5e7c, -1px 1px 2px #ff5e7c, 1px 1px 2px #ff5e7c;
+  cursor: pointer;
+}
+#MemoriaSetList #setListWrap .setWrap .memoriaSetBtn:before {
+  content: "";
+  width: 35px;
+  height: 64px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: url("../../resource/image_web/common/btn/btn_pink_l.png") left top no-repeat;
+  z-index: -1;
+}
+#MemoriaSetList #setListWrap .setWrap .memoriaSetBtn:after {
+  content: "";
+  width: 35px;
+  height: 64px;
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: url("../../resource/image_web/common/btn/btn_pink_r.png") right top no-repeat;
+  z-index: -1;
+}
+
+#MemoriaSetList #setListWrap .setWrap .equipMemoriaStatus {
+  width: 124px;
+  display: flex;
+  position: absolute;
+  right: 190px;
+  bottom: 17px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+#MemoriaSetList #setListWrap .setWrap .equipMemoriaStatus .dtElm,
+#MemoriaSetList #setListWrap .setWrap .equipMemoriaStatus .ddElm {
+  height: 20px;
+  margin-bottom: 4px;
+  font-size: 16px;
+  line-height: 20px;
+}
+
+#MemoriaSetList #setListWrap .setWrap .equipMemoriaStatus .dtElm:nth-child(5),
+#MemoriaSetList #setListWrap .setWrap .equipMemoriaStatus .ddElm:nth-child(6) {
+  margin-bottom: 0;
+}
+
+#MemoriaSetList #setListWrap .setWrap .equipMemoriaStatus .dtElm {
+  width: 52px;
+  background: #b28750;
+  color: #ffffff;
+  font-size: 14px;
+  text-align: center;
+  border-radius: 5px 0 0 5px;
+}
+
+#MemoriaSetList #setListWrap .setWrap .equipMemoriaStatus .ddElm {
+  min-width: 64px;
+  text-align: left;
+  color: #5b5b5b;
+}

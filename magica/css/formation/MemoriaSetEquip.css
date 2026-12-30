@@ -280,6 +280,30 @@
   content: "";
   z-index: 18;
 }
+#MemoriaSetEquip #setListWrap .setWrap .memoriaWrap .memoria.cantEquipAtt:before {
+  width: 100%;
+  height: 100%;
+  background: url("../../resource/image_web/common/memoria/memoria_unable_element.png") left top no-repeat;
+  background-size: contain;
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  content: "";
+  z-index: 18;
+}
+#MemoriaSetEquip #setListWrap .setWrap .memoriaWrap .memoria.cantEquip:before {
+  width: 100%;
+  height: 100%;
+  background: url("../../resource/image_web/common/memoria/memoria_unable.png") left top no-repeat;
+  background-size: contain;
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  content: "";
+  z-index: 18;
+}
 #MemoriaSetEquip #setListWrap .setWrap .memoriaSetBtn,
 #MemoriaSetEquip #setListWrap .setWrap .memoriaSetEquipBtn {
   min-width: 152px;
@@ -358,6 +382,7 @@
 }
 #popupArea .setNameChangePop #popupInfoDetailTitle {
   margin-bottom: 24px;
+  font-weight: 600;
 }
 #popupArea .setNameChangePop .popupTextArea {
   width: 100%;
@@ -372,11 +397,13 @@
 }
 #popupArea .setNameChangePop .inputWrap {
   position: relative;
+  width: 100%;
+  margin-top: 28px;
 }
 #popupArea .setNameChangePop .commonInput {
   width: 480px;
   height: 58px;
-  margin: 28px auto 36px;
+  margin: 0 auto 44px;
   padding: 0 20px;
   font-size: 22px;
   font-family: inherit;
@@ -397,8 +424,8 @@
   background: url("../../resource/image_web/common/btn/btn_s_gold_02_c.png") center top no-repeat;
   background-size: calc(100% - 14px) 34px;
   position: absolute;
-  top: 40px;
-  right: 26px;
+  top: 12px;
+  right: 20px;
   isolation: isolate;
   color: #a47122;
   font-size: 14px;
@@ -426,8 +453,8 @@
 }
 #popupArea .setNameChangePop .textCount {
   position: absolute;
-  top: 92px;
-  right: 168px;
+  top: 64px;
+  right: 162px;
   font-size: 16px;
   color: #a47122;
 }

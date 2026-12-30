@@ -348,26 +348,74 @@ function buildMemoriaCatalog() {
         const en = enPieceById.get(pieceId);
         if (en && en.pieceName) enTextCount++;
 
-        // In MemoriaCollection, MemoriaPopup.maxParamPopup always renders lbCount = 4 (pieceSkill2 || pieceSkill)
-        const rawSkill = p.pieceSkill2 || p.pieceSkill || null;
-        let skill = null;
-        if (rawSkill) {
-            const skillIdKey = String(rawSkill.id ?? p.skillId2 ?? p.skillId ?? '');
+        const computeEffectTypes = (raw) => {
+            if (!raw) return ['ETC'];
+            const tags = [];
+            for (let i = 1; raw[`art${i}`]; i++) {
+                const vc = raw[`art${i}`].verbCode;
+                let tag;
+                switch (vc) {
+                    case 'HEAL':
+                    case 'RESURRECT':
+                    case 'REVOKE':
+                        tag = 'HEAL';
+                        break;
+                    case 'BUFF':
+                    case 'BUFF_DYING':
+                    case 'BUFF_HPMAX':
+                    case 'BUFF_PARTY_DIE':
+                    case 'BUFF_DIE':
+                        tag = 'BUFF';
+                        break;
+                    case 'DEBUFF':
+                    case 'DEBUFF_DIE':
+                        tag = 'ANTI';
+                        break;
+                    case 'CONDITION_GOOD':
+                    case 'IGNORE':
+                    case 'ENCHANT':
+                        tag = 'EFFECT';
+                        break;
+                    case 'CONDITION_BAD':
+                        tag = 'BADSTATUS';
+                        break;
+                    default:
+                        tag = 'ETC';
+                        break;
+                }
+                if (pieceId === 1147 || pieceId === 1148) tag = 'ETC';
+                if (tag && !tags.includes(tag)) tags.push(tag);
+            }
+            return tags.length > 0 ? tags : ['ETC'];
+        };
+
+        const buildSkillObj = (raw, fallbackId, countEn) => {
+            if (!raw) return null;
+            const skillIdKey = String(raw.id ?? fallbackId ?? '');
             const enSkill = enSkillMap[skillIdKey] || null;
-            if (enSkill) enSkillCount++;
-            const groupId = rawSkill.groupId != null ? Number(rawSkill.groupId) : (p.pieceSkill?.groupId != null ? Number(p.pieceSkill.groupId) : null);
-            if (groupId != null && mareArtFiles.size > 0 && !mareArtFiles.has(`icon_skill_${groupId}.png`)) {
+            if (countEn && enSkill) enSkillCount++;
+            const groupId = raw.groupId != null ? Number(raw.groupId) : (p.pieceSkill?.groupId != null ? Number(p.pieceSkill.groupId) : null);
+            if (countEn && groupId != null && mareArtFiles.size > 0 && !mareArtFiles.has(`icon_skill_${groupId}.png`)) {
                 missingSkillIcons++;
             }
-            skill = {
+            const obj = {
                 groupId,
-                name: (enSkill && enSkill.name) || rawSkill.name || '',
-                shortDescription: (enSkill && enSkill.shortDescription) || rawSkill.shortDescription || '',
+                name: (enSkill && enSkill.name) || raw.name || '',
+                shortDescription: (enSkill && enSkill.shortDescription) || raw.shortDescription || '',
+                effectTypes: computeEffectTypes(raw),
             };
-            if (rawSkill.intervalTurn != null) {
-                skill.intervalTurn = Number(rawSkill.intervalTurn);
+            if (raw.intervalTurn != null) {
+                obj.intervalTurn = Number(raw.intervalTurn);
             }
-        }
+            return obj;
+        };
+
+        // `skill` is MLB skill (pieceSkill2 || pieceSkill) for MemoriaCollection compatibility;
+        // `baseSkill` is lb 0..3 skill (pieceSkill) whenever it exists and differs from `skill`.
+        const rawMlbSkill = p.pieceSkill2 || p.pieceSkill || null;
+        const skill = buildSkillObj(rawMlbSkill, p.skillId2 ?? p.skillId, true);
+        const rawBaseSkill = (p.pieceSkill && p.pieceSkill2 && p.pieceSkill !== p.pieceSkill2) ? p.pieceSkill : null;
+        const baseSkill = buildSkillObj(rawBaseSkill, p.skillId, false);
 
         let charaIds = null;
         let charaNames = null;
@@ -394,7 +442,9 @@ function buildMemoriaCatalog() {
             description: (en && en.description) || p.description || '',
             illustrator: (en && en.illustrator) || p.illustrator || '―',
         };
+        if (p.pieceKind && p.pieceKind !== 'NORMAL') entry.pieceKind = p.pieceKind;
         if (skill) entry.skill = skill;
+        if (baseSkill) entry.baseSkill = baseSkill;
         if (charaIds && charaIds.length > 0) entry.charaIds = charaIds;
         if (charaNames && charaNames.length > 0) entry.charaNames = charaNames;
         if (enCardImg) entry.enCardImg = true;

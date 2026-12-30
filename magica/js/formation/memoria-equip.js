@@ -1,11 +1,11 @@
-// magica/js/formation/memoria-equip.js — Controllers for #/MemoriaEquip and #/MemoriaSetEquip.
+// magica/js/formation/memoria-equip.js — Controllers for #/MemoriaEquip and #/MemoriaSetEquip (owned instances, JP Filter/Sort, Set confirmations).
 
 import { magicaUrl } from '../paths.js';
 import { changeBg, preloadBg, setBgPortrait, setBgWebcamVideo, getImageNativeBase } from '../engine/bg.js';
 import { clearStageModels } from '../engine/l2d-stage.js';
 import { hideMiniChara } from '../engine/mini-chara.js';
 import { isDragScrollActive, markDragScroll } from '../engine/common-events.js';
-import { openMemoriaDetailById } from '../memoria-collection.js';
+import { openMemoriaDetail } from '../memoria-collection.js';
 import {
     loadFormationData,
     loadFormationState,
@@ -17,20 +17,32 @@ import {
     getSlotMaxMemoria,
     isMemoriaAllowedForChara,
 } from './formation-store.js';
+import {
+    STOCK_CAPACITY,
+    loadMemoriaCatalogData,
+    getEnrichedMemoriaList,
+    resolveMemoriaRef,
+    getPieceSkill,
+    setMemoriaProtect,
+} from '../memoria/memoria-store.js';
+import {
+    MEMORIA_SORT_MODES,
+    MEMORIA_SIZE_MODES,
+    loadMemoriaSortPref,
+    saveMemoriaSortPref,
+    isMemoriaFilterActive,
+    matchesMemoriaFilter,
+    sortMemoriaList,
+    formatMemoriaDispParam,
+    getSortLabel,
+    ensureMemoriaPopupArea,
+    scaleMemoriaPopupInner,
+    openMemoriaFilterPopup,
+    openMemoriaConfirmPopup,
+} from '../memoria/memoria-filter.js';
 
 const FORMATION_BG = { id: 'home:web_0013', dir: 'web', file: 'web_0013.ExportJson' };
-const MEMORIA_BASE_MAX_LV = { RANK_1: 15, RANK_2: 20, RANK_3: 25, RANK_4: 30 };
-
-const SORT_MODES = [
-    { key: 'rank', label: 'By Rarity', cls: 'rank' },
-    { key: 'level', label: 'By Level', cls: 'level' },
-    { key: 'hp', label: 'By HP', cls: 'hp' },
-    { key: 'atk', label: 'By ATK', cls: 'atk' },
-    { key: 'def', label: 'By DEF', cls: 'def' },
-    { key: 'lb', label: 'By Ascended', cls: 'lb' },
-];
-const FILTER_MODES = ['ALL', 'ABILITY', 'SKILL'];
-const SIZE_MODES = ['', 'smaller', 'smallest'];
+const EQUIP_SORT_BUCKET = 'UserMemoriaList_equip';
 
 let imgBase = '';
 let formationData = null;
@@ -43,15 +55,6 @@ function escapeHtml(str) {
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
-}
-
-function getMemoriaMaxLv(rank) {
-    const base = MEMORIA_BASE_MAX_LV[rank] ?? 30;
-    return Math.min(50, base + 20);
-}
-
-function getMemoriaRankNum(rank) {
-    return Number(String(rank || '').replace('RANK_', '')) || 1;
 }
 
 function resolveImgBase() {
@@ -96,8 +99,8 @@ function hideGlobalChromeForMemoria(hide) {
 
 function ensureSessionFallback() {
     let session = getPendingFormationSession();
+    if (session && session.pieceSetMode) return session;
     if (session && session.workingDeck && session.pos != null) return session;
-    // Direct URL fallback: use active quest team's leader
     const state = loadFormationState();
     const deck = cloneDeck(state.decks[String(state.activeQuestDeckType)] || state.decks['11']);
     const pos = deck.slots[String(deck.leaderPos)] ? deck.leaderPos : Number(Object.keys(deck.slots)[0] || 5);
@@ -114,86 +117,150 @@ function ensureSessionFallback() {
     return session;
 }
 
+function refKey(ref) {
+    return ref == null ? '' : String(ref);
+}
+
+function refsEqual(a, b) {
+    if (a == null && b == null) return true;
+    if (a == null || b == null) return false;
+    return String(a) === String(b);
+}
+
+function openInstDetail(inst, onRefresh) {
+    if (!inst?.piece) return;
+    openMemoriaDetail(inst.piece, imgBase, {
+        userPiece: inst.isOwned ? inst : null,
+        showActionButtons: Boolean(inst.isOwned),
+        onToggleProtect: inst.isOwned ? (nextProtect) => {
+            setMemoriaProtect(inst.id, nextProtect);
+            onRefresh?.();
+        } : null,
+    });
+}
+
 // ============================================================
 // #/MemoriaEquip
 // ============================================================
 
 let eqAbort = null;
 let eqSlotIdx = 0;
-let eqSelectedPieceId = null;
+let eqSelectedRef = null;
 let eqWorkingPieces = [null, null, null, null];
 let eqInitialPieces = [null, null, null, null];
-let eqRemovedFromOther = new Map(); // pieceId -> { pos, slotIdx }
-let eqSortIdx = 0;
-let eqSortAsc = false;
-let eqFilterIdx = 0;
-let eqSizeIdx = 0;
+let eqRemovedFromOther = new Map(); // refKey -> { pos, slotIdx }
+let eqPref = null;
 let eqLongPressTimer = null;
 let eqLongPressFired = false;
 
 function eqGetContext() {
     const session = ensureSessionFallback();
+    if (session.pieceSetMode) {
+        return {
+            session,
+            entry: { pieces: session.pieces || [null, null, null, null] },
+            card: {
+                charaId: null,
+                attributeId: 'ALL',
+                name: session.setName || `Memoria Set ${session.setNum || 1}`,
+                setNum: session.setNum || 1,
+                isPieceSet: true,
+            },
+        };
+    }
     const entry = session.workingDeck.slots[String(session.pos)];
     const card = entry ? formationData.cardMap.get(entry.charaId) : null;
     return { session, entry, card };
 }
 
+function eqGetMaxMem(card) {
+    return card?.isPieceSet ? 4 : getSlotMaxMemoria(card);
+}
+
 function eqIsDirty() {
     for (let i = 0; i < 4; i++) {
-        if ((eqWorkingPieces[i] || null) !== (eqInitialPieces[i] || null)) return true;
+        if (!refsEqual(eqWorkingPieces[i], eqInitialPieces[i])) return true;
     }
     return false;
 }
 
+function eqResolveInst(ref) {
+    return ref ? resolveMemoriaRef(ref, formationData?.memoriaMap) : null;
+}
+
 function eqBuildDeckOwnerMap() {
     const { session } = eqGetContext();
-    const map = new Map(); // pieceId -> { pos, charaId, slotIdx, isSelf }
-    for (const [pKey, sl] of Object.entries(session.workingDeck.slots || {})) {
-        if (!sl?.pieces) continue;
-        const pNum = Number(pKey);
-        if (pNum === Number(session.pos)) continue;
-        sl.pieces.forEach((pid, sIdx) => {
-            if (!pid) return;
-            const numPid = Number(pid);
-            if (eqRemovedFromOther.has(numPid)) return;
-            map.set(numPid, { pos: pNum, charaId: sl.charaId, slotIdx: sIdx, isSelf: false });
-        });
+    const map = new Map(); // refKey -> { pos, charaId, slotIdx, isSelf }
+    if (!session.pieceSetMode) {
+        for (const [pKey, sl] of Object.entries(session.workingDeck.slots || {})) {
+            if (!sl?.pieces) continue;
+            const pNum = Number(pKey);
+            if (pNum === Number(session.pos)) continue;
+            sl.pieces.forEach((ref, sIdx) => {
+                if (!ref) return;
+                const inst = eqResolveInst(ref);
+                const key = inst ? inst.id : refKey(ref);
+                if (eqRemovedFromOther.has(key)) return;
+                map.set(key, { pos: pNum, charaId: sl.charaId, slotIdx: sIdx, isSelf: false });
+            });
+        }
     }
-    eqWorkingPieces.forEach((pid, sIdx) => {
-        if (!pid) return;
-        const entry = session.workingDeck.slots[String(session.pos)];
-        map.set(Number(pid), { pos: Number(session.pos), charaId: entry?.charaId, slotIdx: sIdx, isSelf: true });
+    eqWorkingPieces.forEach((ref, sIdx) => {
+        if (!ref) return;
+        const inst = eqResolveInst(ref);
+        const key = inst ? inst.id : refKey(ref);
+        const entry = session.pieceSetMode ? null : session.workingDeck.slots[String(session.pos)];
+        map.set(key, { pos: Number(session.pos || 0), charaId: entry?.charaId || null, slotIdx: sIdx, isSelf: true });
     });
     return map;
 }
 
-function eqGetIncompatClass(mem, card) {
-    if (eqSlotIdx == null) return '';
-    if (mem.attributeId && mem.attributeId !== 'ALL' && card?.attributeId && mem.attributeId !== card.attributeId) {
-        return 'cantEquipAtt';
+function eqBuildOtherSetMembership() {
+    const { session } = eqGetContext();
+    const setIds = new Set();
+    if (!session.pieceSetMode) return setIds;
+    const allSets = loadMemoriaSets();
+    for (let i = 0; i < allSets.length; i++) {
+        if (i === session.setIndex) continue;
+        for (const ref of allSets[i]?.pieces || []) {
+            if (!ref) continue;
+            const inst = eqResolveInst(ref);
+            setIds.add(inst ? inst.id : refKey(ref));
+        }
     }
-    if (!isMemoriaAllowedForChara(mem, card.charaId, card)) return 'cantEquipChara';
+    return setIds;
+}
 
-    const currentInSelected = eqWorkingPieces[eqSlotIdx];
-    if (Number(currentInSelected) === Number(mem.pieceId)) return '';
+function eqGetIncompatClass(inst, card) {
+    if (eqSlotIdx == null || !inst?.piece) return '';
+    const mem = inst.piece;
+    if (!card?.isPieceSet) {
+        if (mem.attributeId && mem.attributeId !== 'ALL' && card?.attributeId && mem.attributeId !== card.attributeId) {
+            return 'cantEquipAtt';
+        }
+        if (!isMemoriaAllowedForChara(mem, card.charaId, card)) return 'cantEquipChara';
+    }
 
-    // Check duplicate on same unit (in another slot)
+    const currentInSelected = eqResolveInst(eqWorkingPieces[eqSlotIdx]);
+    if (currentInSelected && currentInSelected.id === inst.id) return '';
+
+    // Check same catalog pieceId already equipped in another slot on the same character/set
     for (let i = 0; i < 4; i++) {
-        if (i !== eqSlotIdx && Number(eqWorkingPieces[i]) === Number(mem.pieceId)) {
+        if (i === eqSlotIdx) continue;
+        const other = eqResolveInst(eqWorkingPieces[i]);
+        if (other && Number(other.pieceId) === Number(inst.pieceId)) {
             return 'cantEquipId';
         }
     }
 
-    // Max 2 ABILITY and max 2 SKILL per unit
+    // Max 2 ABILITY and max 2 SKILL per unit/set
     let abCount = 0;
     let skCount = 0;
     for (let i = 0; i < 4; i++) {
         if (i === eqSlotIdx) continue;
-        const pid = eqWorkingPieces[i];
-        if (!pid) continue;
-        const m = formationData.memoriaMap.get(Number(pid));
-        if (!m) continue;
-        if (m.pieceType === 'SKILL') skCount++;
+        const other = eqResolveInst(eqWorkingPieces[i]);
+        if (!other?.piece) continue;
+        if (other.piece.pieceType === 'SKILL') skCount++;
         else abCount++;
     }
     if (mem.pieceType === 'SKILL' && skCount >= 2) return 'cantEquipSkill';
@@ -202,40 +269,47 @@ function eqGetIncompatClass(mem, card) {
 }
 
 function renderMemoriaEquipDetail() {
+    const root = document.getElementById('MemoriaEquip');
     const wrap = document.getElementById('equipDetailWrap');
     const changeBgEl = document.getElementById('changeBg');
     if (!wrap || !formationData) return;
     const { card } = eqGetContext();
     if (!card) return;
 
-    const maxMem = getSlotMaxMemoria(card);
+    if (root) root.classList.toggle('typeSet', Boolean(card.isPieceSet));
+
+    const maxMem = eqGetMaxMem(card);
     let addHp = 0;
     let addAtk = 0;
     let addDef = 0;
-    for (const pid of eqWorkingPieces) {
-        const mem = pid ? formationData.memoriaMap.get(Number(pid)) : null;
-        if (mem) {
-            addHp += mem.hp || 0;
-            addAtk += mem.attack || 0;
-            addDef += mem.defense || 0;
+    for (const ref of eqWorkingPieces) {
+        const inst = eqResolveInst(ref);
+        if (inst) {
+            addHp += inst.hp || 0;
+            addAtk += inst.attack || 0;
+            addDef += inst.defense || 0;
         }
     }
 
-    let html = `<div class="nameWrap">`;
-    html += `<div class="attribute"><div class="${card.attributeId} type_f"></div></div>`;
+    let html = `<div class="nameWrap${card.isPieceSet ? ' typeSet' : ''}">`;
+    if (card.isPieceSet) {
+        const numDisp = String(card.setNum || 1).padStart(2, '0');
+        html += `<div class="setNum ts_pink">#${numDisp}</div>`;
+    } else {
+        html += `<div class="attribute"><div class="${card.attributeId} type_f"></div></div>`;
+    }
     html += `<p class="name ts_pink">${escapeHtml(card.name)}</p>`;
     html += `</div>`;
 
     html += `<div class="memoriaWrap">`;
     for (let i = 0; i < 4; i++) {
-        const pid = eqWorkingPieces[i];
-        const mem = pid ? formationData.memoriaMap.get(Number(pid)) : null;
+        const ref = eqWorkingPieces[i];
+        const inst = eqResolveInst(ref);
         const selCls = eqSlotIdx === i ? ' selected' : '';
-        if (mem) {
-            const maxLv = getMemoriaMaxLv(mem.rank);
-            const iconUrl = imgBase ? `${imgBase}/memoria/memoria_${mem.pieceId}_s.png` : '';
-            html += `<div class="memoria se_decide equip${selCls}" data-framenum="${i}">`;
-            html += `<span class="lv">Lvl. ${maxLv}/${maxLv}</span>`;
+        if (inst?.piece) {
+            const iconUrl = imgBase ? `${imgBase}/memoria/memoria_${inst.pieceId}_s.png` : '';
+            html += `<div class="memoria se_decide equip${selCls}" data-framenum="${i}" data-piece-ref="${escapeHtml(inst.id)}">`;
+            html += `<span class="lv">Lvl. ${inst.level}/${inst.maxLevel}</span>`;
             html += `<div class="overWrap"></div>`;
             html += `<img class="memoriaImg" src="${iconUrl}" alt="">`;
             html += `</div>`;
@@ -271,97 +345,84 @@ function renderMemoriaEquipList() {
     const ascEl = document.getElementById('ascMemoria');
     const descEl = document.getElementById('descMemoria');
     const sizeBtn = document.getElementById('sizeChange');
-    if (!listWrap || !inner || !formationData) return;
+    if (!listWrap || !inner || !formationData || !eqPref) return;
 
-    const { card } = eqGetContext();
+    const { session, card } = eqGetContext();
     if (!card) return;
 
-    const sortMeta = SORT_MODES[eqSortIdx] || SORT_MODES[0];
-    const filterType = FILTER_MODES[eqFilterIdx] || 'ALL';
-    const sizeCls = SIZE_MODES[eqSizeIdx] || '';
+    const sizeCls = MEMORIA_SIZE_MODES[eqPref.sizeIdx] || '';
+    const filterActive = isMemoriaFilterActive(eqPref);
 
-    listWrap.className = `commonFrame2 ${sortMeta.cls}${sizeCls ? ` ${sizeCls}` : ''}${eqSlotIdx == null ? ' cantTap' : ''}`;
+    listWrap.className = `commonFrame2 ${eqPref.sortKey}${sizeCls ? ` ${sizeCls}` : ''}${eqSlotIdx == null ? ' cantTap' : ''}`;
     if (sizeBtn) sizeBtn.className = `TE se_tabs${sizeCls ? ` ${sizeCls}` : ''}`;
-    if (sortBtn) sortBtn.innerHTML = `<span class="b_screen"></span>${sortMeta.label}`;
+    if (sortBtn) sortBtn.innerHTML = `<span class="b_screen"></span>${getSortLabel(eqPref.sortKey)}`;
     if (filterBtn) {
-        filterBtn.classList.toggle('filterOn', filterType !== 'ALL');
-        filterBtn.classList.toggle('filterOff', filterType === 'ALL');
-        const label = filterType === 'ALL' ? 'Filter' : filterType === 'ABILITY' ? 'Ability' : 'Skill';
-        filterBtn.innerHTML = `<span class="b_screen"></span>${label}<span id="filterTypes"></span>`;
+        filterBtn.classList.toggle('filterOn', filterActive);
+        filterBtn.classList.toggle('filterOff', !filterActive);
+        filterBtn.innerHTML = `<span class="b_screen"></span>Filter<span id="filterTypes"></span>`;
     }
-    if (ascEl) ascEl.classList.toggle('none', !eqSortAsc);
-    if (descEl) descEl.classList.toggle('none', eqSortAsc);
+    if (ascEl) ascEl.classList.toggle('none', !eqPref.asc);
+    if (descEl) descEl.classList.toggle('none', eqPref.asc);
 
     const ownerMap = eqBuildDeckOwnerMap();
-    const totalCount = formationData.memoriaList.length;
-    if (capNumEl) capNumEl.textContent = String(totalCount);
+    const otherSetIds = eqBuildOtherSetMembership();
+    const stockItems = getEnrichedMemoriaList({ storage: 0 });
+    if (capNumEl) capNumEl.textContent = String(STOCK_CAPACITY);
 
-    let items = formationData.memoriaList.filter((m) => {
-        if (filterType !== 'ALL' && m.pieceType !== filterType) return false;
-        return true;
+    const filtered = stockItems.filter((item) => {
+        if (ownerMap.has(item.id)) return true;
+        return matchesMemoriaFilter(item, eqPref);
     });
-    if (hasNumEl) hasNumEl.textContent = String(items.length);
+    if (hasNumEl) hasNumEl.textContent = String(stockItems.length);
 
-    const dir = eqSortAsc ? 1 : -1;
-    items.sort((a, b) => {
-        const aOwner = ownerMap.get(Number(a.pieceId));
-        const bOwner = ownerMap.get(Number(b.pieceId));
+    // Sort with equipped-on-current-team prioritized at top, then user sort preference
+    const baseSorted = sortMemoriaList(filtered, eqPref);
+    const items = [...baseSorted].sort((a, b) => {
+        const aOwner = ownerMap.get(a.id);
+        const bOwner = ownerMap.get(b.id);
         const aPri = aOwner ? (aOwner.isSelf ? 2 : 1) : 0;
         const bPri = bOwner ? (bOwner.isSelf ? 2 : 1) : 0;
         if (aPri !== bPri) return bPri - aPri;
-
-        let diff = 0;
-        switch (sortMeta.key) {
-            case 'rank':
-                diff = getMemoriaRankNum(a.rank) - getMemoriaRankNum(b.rank);
-                if (diff === 0) diff = ((a.hp || 0) + (a.attack || 0) + (a.defense || 0)) - ((b.hp || 0) + (b.attack || 0) + (b.defense || 0));
-                break;
-            case 'level':
-                diff = getMemoriaMaxLv(a.rank) - getMemoriaMaxLv(b.rank);
-                break;
-            case 'hp': diff = (a.hp || 0) - (b.hp || 0); break;
-            case 'atk': diff = (a.attack || 0) - (b.attack || 0); break;
-            case 'def': diff = (a.defense || 0) - (b.defense || 0); break;
-            case 'lb': diff = 0; break;
-        }
-        if (diff !== 0) return diff * dir;
-        return Number(a.pieceId) - Number(b.pieceId);
+        return 0;
     });
 
-    const currentInSelected = eqSlotIdx != null ? eqWorkingPieces[eqSlotIdx] : null;
+    const currentInSelected = eqSlotIdx != null ? eqResolveInst(eqWorkingPieces[eqSlotIdx]) : null;
     let html = '';
-    for (const m of items) {
-        const pid = Number(m.pieceId);
-        const owner = ownerMap.get(pid);
-        const incompat = eqGetIncompatClass(m, card);
-        const isSel = Number(eqSelectedPieceId) === pid;
-        const isCurrentSlot = Number(currentInSelected) === pid;
-        const maxLv = getMemoriaMaxLv(m.rank);
-        const iconUrl = imgBase ? `${imgBase}/memoria/memoria_${pid}_s.png` : '';
+    for (const item of items) {
+        const owner = ownerMap.get(item.id);
+        const incompat = eqGetIncompatClass(item, card);
+        const isSel = refsEqual(eqSelectedRef, item.id);
+        const isCurrentSlot = Boolean(currentInSelected && currentInSelected.id === item.id);
+        const isAlreadyInOtherSet = session.pieceSetMode && !owner && otherSetIds.has(item.id);
+        const iconUrl = imgBase ? `${imgBase}/memoria/memoria_${item.pieceId}_s.png` : '';
 
         let cls = 'userMemoriaIcon se_decide';
         if (owner) {
             cls += ' equiped';
             if (owner.isSelf) cls += ' ownEquip';
             if (isCurrentSlot) cls += ' remove';
+        } else if (isAlreadyInOtherSet) {
+            cls += ' alreadySet';
         }
+        if (item.protect) cls += ' protected';
         if (incompat) cls += ` ${incompat}`;
         if (isSel) cls += ' selected';
 
-        let prmText = '';
-        if (sortMeta.key === 'hp') prmText = `HP ${m.hp || 0}`;
-        else if (sortMeta.key === 'atk') prmText = `ATK ${m.attack || 0}`;
-        else if (sortMeta.key === 'def') prmText = `DEF ${m.defense || 0}`;
+        const prmText = formatMemoriaDispParam(item, eqPref.sortKey);
 
-        html += `<div class="${cls}" data-pieceid="${pid}">`;
+        html += `<div class="${cls}" data-user-piece-id="${escapeHtml(item.id)}">`;
         html += `<div class="cardInner">`;
         html += `<div class="overWrap"></div>`;
         html += `<span class="dispPrm">${prmText}</span>`;
-        html += `<span class="lv"><span class="lvNum">Lvl. ${maxLv}</span>/${maxLv}</span>`;
-        html += `<span class="limitBreak lbCount4"><span class="lb1"></span><span class="lb2"></span><span class="lb3"></span><span class="lb4"></span></span>`;
+        html += `<span class="lv"><span class="lvNum">Lvl. ${item.level}</span>/${item.maxLevel}</span>`;
+        html += `<span class="limitBreak lbCount${item.lbCount}"><span class="lb1"></span><span class="lb2"></span><span class="lb3"></span><span class="lb4"></span></span>`;
+        html += `<span class="lock"></span>`;
         html += `<span class="equip"></span>`;
         html += `<img src="${iconUrl}" loading="lazy" alt="">`;
         html += `</div></div>`;
+    }
+    if (!html) {
+        html = '<div style="width:100%;padding:48px 16px;text-align:center;color:#a47122;font-size:18px;">No applicable Memoria found.</div>';
     }
     inner.innerHTML = html;
 }
@@ -371,16 +432,18 @@ function renderMemoriaEquipInfo() {
     if (!infoEl || !formationData) return;
 
     const { card } = eqGetContext();
-    const mem = eqSelectedPieceId ? formationData.memoriaMap.get(Number(eqSelectedPieceId)) : null;
-    const ownerMap = eqBuildDeckOwnerMap();
-    const owner = mem ? ownerMap.get(Number(mem.pieceId)) : null;
-    const ownerCard = owner?.charaId ? formationData.cardMap.get(Number(owner.charaId)) : null;
-    const currentInSlotPid = eqSlotIdx != null ? eqWorkingPieces[eqSlotIdx] : null;
-    const currentInSlot = currentInSlotPid ? formationData.memoriaMap.get(Number(currentInSlotPid)) : null;
+    const inst = eqResolveInst(eqSelectedRef);
+    const mem = inst?.piece || null;
+    const sk = mem ? getPieceSkill(mem, inst.lbCount) : null;
 
-    const isRemove = Boolean(mem && eqSlotIdx != null && Number(currentInSlotPid) === Number(mem.pieceId));
-    const incompat = mem && card ? eqGetIncompatClass(mem, card) : '';
-    const canAction = Boolean(mem && eqSlotIdx != null && (!incompat || isRemove));
+    const ownerMap = eqBuildDeckOwnerMap();
+    const owner = inst ? ownerMap.get(inst.id) : null;
+    const ownerCard = owner?.charaId ? formationData.cardMap.get(Number(owner.charaId)) : null;
+    const currentInSlot = eqSlotIdx != null ? eqResolveInst(eqWorkingPieces[eqSlotIdx]) : null;
+
+    const isRemove = Boolean(inst && eqSlotIdx != null && currentInSlot && currentInSlot.id === inst.id);
+    const incompat = inst && card ? eqGetIncompatClass(inst, card) : '';
+    const canAction = Boolean(inst && eqSlotIdx != null && (!incompat || isRemove));
 
     let html = `<div class="name">${mem ? escapeHtml(mem.pieceName) : ''}</div>`;
 
@@ -391,51 +454,51 @@ function renderMemoriaEquipInfo() {
     }
 
     html += `<div class="memoriaImg">`;
-    if (mem) {
-        const maxLv = getMemoriaMaxLv(mem.rank);
-        const iconUrl = imgBase ? `${imgBase}/memoria/memoria_${mem.pieceId}_s.png` : '';
-        html += `<span class="lv">Lvl. ${maxLv}/${maxLv}</span>`;
+    if (inst && mem) {
+        const iconUrl = imgBase ? `${imgBase}/memoria/memoria_${inst.pieceId}_s.png` : '';
+        html += `<span class="lv">Lvl. ${inst.level}/${inst.maxLevel}</span>`;
         html += `<img src="${iconUrl}" alt="">`;
     }
     html += `</div>`;
 
     html += `<div class="equipMemoriaStatus">`;
-    html += `<div class="dtElm">HP</div><div class="hp ddElm">${mem ? (mem.hp ?? 0) : ''}</div>`;
-    html += `<div class="dtElm">ATK</div><div class="atk ddElm">${mem ? (mem.attack ?? 0) : ''}</div>`;
-    html += `<div class="dtElm">DEF</div><div class="def ddElm">${mem ? (mem.defense ?? 0) : ''}</div>`;
+    html += `<div class="dtElm">HP</div><div class="hp ddElm">${inst ? (inst.hp ?? 0) : ''}</div>`;
+    html += `<div class="dtElm">ATK</div><div class="atk ddElm">${inst ? (inst.attack ?? 0) : ''}</div>`;
+    html += `<div class="dtElm">DEF</div><div class="def ddElm">${inst ? (inst.defense ?? 0) : ''}</div>`;
     html += `</div>`;
 
-    // Stat delta vs currently equipped Memoria in selected slot
     html += `<div class="memoriaAdditional">`;
-    if (mem && eqSlotIdx != null && !isRemove) {
-        const dHp = (mem.hp || 0) - (currentInSlot?.hp || 0);
-        const dAtk = (mem.attack || 0) - (currentInSlot?.attack || 0);
-        const dDef = (mem.defense || 0) - (currentInSlot?.defense || 0);
+    if (inst && eqSlotIdx != null && !isRemove) {
+        const dHp = (inst.hp || 0) - (currentInSlot?.hp || 0);
+        const dAtk = (inst.attack || 0) - (currentInSlot?.attack || 0);
+        const dDef = (inst.defense || 0) - (currentInSlot?.defense || 0);
         const fmt = (d) => (d === 0 ? '<div></div>' : `<div class="${d > 0 ? 'plusColor' : 'minusColor'}">(${d > 0 ? '+' : ''}${d})</div>`);
         html += fmt(dHp) + fmt(dAtk) + fmt(dDef);
     }
     html += `</div>`;
 
     html += `<div class="lb">`;
-    for (let i = 0; i < 4; i++) html += `<span class="${mem ? 'on' : ''}"></span>`;
+    for (let i = 0; i < 4; i++) {
+        html += `<span class="${inst && i < inst.lbCount ? 'on' : ''}"></span>`;
+    }
     html += `</div>`;
 
-    if (mem && mem.pieceType === 'SKILL' && mem.skill?.intervalTurn != null) {
-        html += `<div class="intervalTurn c_gold">Turn(s) Until Available&nbsp;${mem.skill.intervalTurn}</div>`;
+    if (mem && mem.pieceType === 'SKILL' && sk?.intervalTurn != null) {
+        html += `<div class="intervalTurn c_gold">Turn(s) Until Available&nbsp;${sk.intervalTurn}</div>`;
     }
 
     html += `<div class="skillTitle c_purple">`;
-    if (mem?.skill) {
-        html += `<p class="c_purple">${escapeHtml(mem.skill.name || '-')}</p>`;
-        if (mem.skill.groupId && imgBase) {
-            html += `<img src="${imgBase}/art/icon_skill_${mem.skill.groupId}.png" alt="">`;
+    if (sk) {
+        html += `<p class="c_purple">${escapeHtml(sk.name || '-')}</p>`;
+        if (sk.groupId && imgBase) {
+            html += `<img src="${imgBase}/art/icon_skill_${sk.groupId}.png" alt="">`;
         }
     } else {
         html += `<p class="c_purple">-</p>`;
     }
     html += `</div>`;
 
-    html += `<div class="skillDescription">${mem?.skill ? escapeHtml(mem.skill.shortDescription || '-') : '-'}</div>`;
+    html += `<div class="skillDescription">${sk ? escapeHtml(sk.shortDescription || '-') : '-'}</div>`;
 
     if (isRemove) {
         html += `<p id="memoriaEquipBtn" class="btn se_decide b_white${canAction ? '' : ' off'}">Remove</p>`;
@@ -458,9 +521,25 @@ export function getMemoriaEquipBackHash() {
     return session?.returnHash || '#/DeckFormation';
 }
 
+export function handleMemoriaEquipBack() {
+    if (!eqIsDirty()) return false;
+    openMemoriaConfirmPopup({
+        title: 'Discard Changes',
+        html: 'Your Memoria changes have not been saved.<br>Leave without saving?',
+        decideText: 'Leave',
+        cancelText: 'Cancel',
+        onDecide: () => {
+            eqWorkingPieces = [...eqInitialPieces];
+            window.location.hash = getMemoriaEquipBackHash();
+        },
+    });
+    return true;
+}
+
 export async function enterMemoriaEquip({ onReadyChrome, onBeforeReveal } = {}) {
     await Promise.all([
         loadFormationData().then((d) => { formationData = d; }),
+        loadMemoriaCatalogData().catch(() => null),
         resolveImgBase(),
         preloadBg(FORMATION_BG).catch(() => {}),
     ]);
@@ -477,12 +556,19 @@ export async function enterMemoriaEquip({ onReadyChrome, onBeforeReveal } = {}) 
     hideMiniChara();
     clearStageModels();
 
-    const maxMem = getSlotMaxMemoria(card);
-    eqInitialPieces = [0, 1, 2, 3].map((i) => (entry.pieces?.[i] ? Number(entry.pieces[i]) : null));
+    eqPref = loadMemoriaSortPref(EQUIP_SORT_BUCKET);
+    const maxMem = eqGetMaxMem(card);
+    // Normalize each initial slot to owned userPieceId when available
+    eqInitialPieces = [0, 1, 2, 3].map((i) => {
+        const raw = entry.pieces?.[i] ?? null;
+        if (!raw) return null;
+        const inst = eqResolveInst(raw);
+        return inst ? inst.id : raw;
+    });
     eqWorkingPieces = [...eqInitialPieces];
     eqRemovedFromOther = new Map();
     eqSlotIdx = (session.slotIdx != null && session.slotIdx < maxMem) ? Number(session.slotIdx) : 0;
-    eqSelectedPieceId = eqWorkingPieces[eqSlotIdx] || null;
+    eqSelectedRef = eqWorkingPieces[eqSlotIdx] || null;
 
     document.body.classList.remove('connecting');
     if (typeof onReadyChrome === 'function') onReadyChrome();
@@ -510,15 +596,19 @@ export async function enterMemoriaEquip({ onReadyChrome, onBeforeReveal } = {}) 
         }
     };
 
+    // Long-press on grid icons OR top equipped slots opens Detail popup
     root.addEventListener('pointerdown', (e) => {
         eqLongPressFired = false;
         cancelLp();
-        const iconEl = e.target.closest('.userMemoriaIcon[data-pieceid]');
-        if (iconEl) {
-            const pid = Number(iconEl.dataset.pieceid);
+        const iconEl = e.target.closest('.userMemoriaIcon[data-user-piece-id]');
+        const topSlot = e.target.closest('#equipDetailWrap .memoria.equip[data-piece-ref]');
+        const targetRef = iconEl?.dataset.userPieceId || topSlot?.dataset.pieceRef || null;
+        if (targetRef) {
             eqLongPressTimer = setTimeout(() => {
+                if (isDragScrollActive()) return;
                 eqLongPressFired = true;
-                openMemoriaDetailById(pid);
+                const inst = eqResolveInst(targetRef);
+                if (inst) openInstDetail(inst, renderMemoriaEquipAll);
             }, 450);
         }
     }, { signal });
@@ -534,70 +624,82 @@ export async function enterMemoriaEquip({ onReadyChrome, onBeforeReveal } = {}) 
             return;
         }
 
-        // Top 4 slots
         const slotEl = e.target.closest('#equipDetailWrap .memoria[data-framenum]');
         if (slotEl && (slotEl.classList.contains('canSet') || slotEl.classList.contains('equip'))) {
             const idx = Number(slotEl.dataset.framenum);
             eqSlotIdx = idx;
-            eqSelectedPieceId = eqWorkingPieces[idx] || eqSelectedPieceId;
+            eqSelectedRef = eqWorkingPieces[idx] || eqSelectedRef;
             renderMemoriaEquipAll();
             return;
         }
 
-        // Remove All
         if (e.target.closest('#allRemoveBtn')) {
             eqWorkingPieces = [null, null, null, null];
             renderMemoriaEquipAll();
             return;
         }
 
-        // OK -> commit back to pending workingDeck and return to DeckFormation
         if (e.target.closest('#equipDetailWrap #mainBtn')) {
             if (!eqIsDirty()) return;
             const cur = eqGetContext();
-            // Clear any Memoria moved from other slots on this team
-            for (const [pid, loc] of eqRemovedFromOther.entries()) {
+            if (cur.session.pieceSetMode) {
+                const allSets = loadMemoriaSets();
+                if (allSets[cur.session.setIndex]) {
+                    allSets[cur.session.setIndex].pieces = [...eqWorkingPieces];
+                    saveMemoriaSets(allSets);
+                }
+                eqInitialPieces = [...eqWorkingPieces];
+                window.location.hash = cur.session.returnHash || '#/MemoriaSetList';
+                return;
+            }
+            for (const [movedKey, loc] of eqRemovedFromOther.entries()) {
                 const otherSlot = cur.session.workingDeck.slots[String(loc.pos)];
-                if (otherSlot?.pieces && Number(otherSlot.pieces[loc.slotIdx]) === pid) {
-                    otherSlot.pieces[loc.slotIdx] = null;
+                if (otherSlot?.pieces) {
+                    const inst = eqResolveInst(otherSlot.pieces[loc.slotIdx]);
+                    if ((inst ? inst.id : refKey(otherSlot.pieces[loc.slotIdx])) === movedKey) {
+                        otherSlot.pieces[loc.slotIdx] = null;
+                    }
                 }
             }
             cur.entry.pieces = [...eqWorkingPieces];
             cur.session.restoreMemoriaMode = true;
+            eqInitialPieces = [...eqWorkingPieces];
             window.location.hash = cur.session.returnHash || '#/DeckFormation';
             return;
         }
 
-        // Size toggle
         if (e.target.closest('#sizeChange')) {
-            eqSizeIdx = (eqSizeIdx + 1) % SIZE_MODES.length;
+            eqPref.sizeIdx = (eqPref.sizeIdx + 1) % MEMORIA_SIZE_MODES.length;
+            saveMemoriaSortPref(EQUIP_SORT_BUCKET, eqPref);
             renderMemoriaEquipList();
             return;
         }
 
-        // Filter toggle
         if (e.target.closest('#sortPopupMemoria')) {
-            eqFilterIdx = (eqFilterIdx + 1) % FILTER_MODES.length;
-            renderMemoriaEquipList();
+            openMemoriaFilterPopup(eqPref, (nextFilters) => {
+                Object.assign(eqPref, nextFilters);
+                saveMemoriaSortPref(EQUIP_SORT_BUCKET, eqPref);
+                renderMemoriaEquipList();
+            });
             return;
         }
 
-        // Sort toggle
         if (e.target.closest('#sortBtn')) {
-            eqSortIdx = (eqSortIdx + 1) % SORT_MODES.length;
+            const curIdx = MEMORIA_SORT_MODES.findIndex((m) => m.key === eqPref.sortKey);
+            eqPref.sortKey = MEMORIA_SORT_MODES[(curIdx + 1) % MEMORIA_SORT_MODES.length].key;
+            saveMemoriaSortPref(EQUIP_SORT_BUCKET, eqPref);
             renderMemoriaEquipList();
             return;
         }
 
-        // Asc / Desc toggle
         if (e.target.closest('#ascPanelMemoria li')) {
-            eqSortAsc = !eqSortAsc;
+            eqPref.asc = !eqPref.asc;
+            saveMemoriaSortPref(EQUIP_SORT_BUCKET, eqPref);
             renderMemoriaEquipList();
             return;
         }
 
-        // Grid item select (ignore unequipable / cantTap items, matching MemoriaEquipPartsView.touchHandler)
-        const iconEl = e.target.closest('.userMemoriaIcon[data-pieceid]');
+        const iconEl = e.target.closest('.userMemoriaIcon[data-user-piece-id]');
         if (iconEl) {
             if (isDragScrollActive()) return;
             if (
@@ -611,32 +713,52 @@ export async function enterMemoriaEquip({ onReadyChrome, onBeforeReveal } = {}) 
             ) {
                 return;
             }
-            eqSelectedPieceId = Number(iconEl.dataset.pieceid);
+            eqSelectedRef = iconEl.dataset.userPieceId;
             renderMemoriaEquipList();
             renderMemoriaEquipInfo();
             return;
         }
 
-        // Set / Remove button in right panel
         const equipBtn = e.target.closest('#memoriaEquipBtn');
-        if (equipBtn && !equipBtn.classList.contains('off') && eqSlotIdx != null && eqSelectedPieceId) {
+        if (equipBtn && !equipBtn.classList.contains('off') && eqSlotIdx != null && eqSelectedRef) {
             const cur = eqGetContext();
-            const pid = Number(eqSelectedPieceId);
-            if (Number(eqWorkingPieces[eqSlotIdx]) === pid) {
-                eqWorkingPieces[eqSlotIdx] = null;
-            } else {
-                // If equipped on another girl in this deck, mark it moved
-                const ownerMap = eqBuildDeckOwnerMap();
-                const owner = ownerMap.get(pid);
-                if (owner && !owner.isSelf) {
-                    eqRemovedFromOther.set(pid, { pos: owner.pos, slotIdx: owner.slotIdx });
+            const selInst = eqResolveInst(eqSelectedRef);
+            if (!selInst) return;
+
+            const applyEquip = () => {
+                const currentInSlot = eqResolveInst(eqWorkingPieces[eqSlotIdx]);
+                if (currentInSlot && currentInSlot.id === selInst.id) {
+                    eqWorkingPieces[eqSlotIdx] = null;
+                } else {
+                    const ownerMap = eqBuildDeckOwnerMap();
+                    const owner = ownerMap.get(selInst.id);
+                    if (owner && !owner.isSelf) {
+                        eqRemovedFromOther.set(selInst.id, { pos: owner.pos, slotIdx: owner.slotIdx });
+                    }
+                    eqWorkingPieces[eqSlotIdx] = selInst.id;
+                    const nextEmpty = eqWorkingPieces.findIndex((p, idx) => idx < eqGetMaxMem(cur.card) && !p);
+                    if (nextEmpty !== -1) eqSlotIdx = nextEmpty;
                 }
-                eqWorkingPieces[eqSlotIdx] = pid;
-                // Advance to next empty unlocked slot if available
-                const nextEmpty = eqWorkingPieces.findIndex((p, idx) => idx < getSlotMaxMemoria(cur.card) && !p);
-                if (nextEmpty !== -1) eqSlotIdx = nextEmpty;
+                renderMemoriaEquipAll();
+            };
+
+            // In pieceSetMode, warn when adding a Memoria already registered in another Memoria Set
+            if (cur.session.pieceSetMode) {
+                const otherSetIds = eqBuildOtherSetMembership();
+                const currentInSlot = eqResolveInst(eqWorkingPieces[eqSlotIdx]);
+                const isRemoving = currentInSlot && currentInSlot.id === selInst.id;
+                if (!isRemoving && otherSetIds.has(selInst.id)) {
+                    openMemoriaConfirmPopup({
+                        title: 'Memoria Set',
+                        html: 'This Memoria is already registered in another Memoria Set.<br>Add it to this Set as well?',
+                        decideText: 'OK',
+                        cancelText: 'Cancel',
+                        onDecide: applyEquip,
+                    });
+                    return;
+                }
             }
-            renderMemoriaEquipAll();
+            applyEquip();
         }
     }, { signal });
 }
@@ -662,6 +784,8 @@ export function leaveMemoriaEquip() {
 let setAbort = null;
 let setSaveMode = false;
 let setList = [];
+let setLongPressTimer = null;
+let setLongPressFired = false;
 
 function renderMemoriaSetDetail() {
     const wrap = document.querySelector('#MemoriaSetEquip #equipDetailWrap');
@@ -678,12 +802,12 @@ function renderMemoriaSetDetail() {
     let addHp = 0;
     let addAtk = 0;
     let addDef = 0;
-    for (const pid of pieces) {
-        const mem = pid ? formationData.memoriaMap.get(Number(pid)) : null;
-        if (mem) {
-            addHp += mem.hp || 0;
-            addAtk += mem.attack || 0;
-            addDef += mem.defense || 0;
+    for (const ref of pieces) {
+        const inst = eqResolveInst(ref);
+        if (inst) {
+            addHp += inst.hp || 0;
+            addAtk += inst.attack || 0;
+            addDef += inst.defense || 0;
         }
     }
 
@@ -695,13 +819,12 @@ function renderMemoriaSetDetail() {
 
     html += `<div class="memoriaWrap">`;
     for (let i = 0; i < 4; i++) {
-        const pid = pieces[i];
-        const mem = pid ? formationData.memoriaMap.get(Number(pid)) : null;
-        if (mem) {
-            const maxLv = getMemoriaMaxLv(mem.rank);
-            const iconUrl = imgBase ? `${imgBase}/memoria/memoria_${mem.pieceId}_s.png` : '';
-            html += `<div class="memoria equip" data-framenum="${i}">`;
-            html += `<span class="lv">Lvl. ${maxLv}/${maxLv}</span>`;
+        const ref = pieces[i];
+        const inst = eqResolveInst(ref);
+        if (inst?.piece) {
+            const iconUrl = imgBase ? `${imgBase}/memoria/memoria_${inst.pieceId}_s.png` : '';
+            html += `<div class="memoria equip" data-framenum="${i}" data-piece-ref="${escapeHtml(inst.id)}">`;
+            html += `<span class="lv">Lvl. ${inst.level}/${inst.maxLevel}</span>`;
             html += `<img class="memoriaImg" src="${iconUrl}" alt="">`;
             html += `</div>`;
         } else if (i < maxMem) {
@@ -728,6 +851,7 @@ function renderMemoriaSetList() {
 
     const { card } = eqGetContext();
     if (!card) return;
+    const maxMem = getSlotMaxMemoria(card);
 
     let html = '';
     for (let idx = 0; idx < setList.length; idx++) {
@@ -747,18 +871,24 @@ function renderMemoriaSetList() {
 
         html += `<div class="memoriaWrap">`;
         for (let i = 0; i < 4; i++) {
-            const pid = s.pieces[i];
-            const mem = pid ? formationData.memoriaMap.get(Number(pid)) : null;
-            if (mem) {
+            const ref = s.pieces[i];
+            const inst = eqResolveInst(ref);
+            if (inst?.piece) {
                 count++;
-                hp += mem.hp || 0;
-                atk += mem.attack || 0;
-                def += mem.defense || 0;
-                const maxLv = getMemoriaMaxLv(mem.rank);
-                const iconUrl = imgBase ? `${imgBase}/memoria/memoria_${mem.pieceId}_s.png` : '';
-                const badChara = !isMemoriaAllowedForChara(mem, card.charaId, card) ? ' cantEquipChara' : '';
-                html += `<div class="memoria equip${badChara}" data-framenum="${i}">`;
-                html += `<span class="lv">Lvl. ${maxLv}/${maxLv}</span>`;
+                hp += inst.hp || 0;
+                atk += inst.attack || 0;
+                def += inst.defense || 0;
+                const iconUrl = imgBase ? `${imgBase}/memoria/memoria_${inst.pieceId}_s.png` : '';
+                let badCls = '';
+                if (i >= maxMem) {
+                    badCls = ' cantEquip';
+                } else if (inst.piece.attributeId && inst.piece.attributeId !== 'ALL' && card.attributeId && inst.piece.attributeId !== card.attributeId) {
+                    badCls = ' cantEquipAtt';
+                } else if (!isMemoriaAllowedForChara(inst.piece, card.charaId, card)) {
+                    badCls = ' cantEquipChara';
+                }
+                html += `<div class="memoria equip${badCls}" data-framenum="${i}" data-piece-ref="${escapeHtml(inst.id)}">`;
+                html += `<span class="lv">Lvl. ${inst.level}/${inst.maxLevel}</span>`;
                 html += `<img class="memoriaImg" src="${iconUrl}" alt="">`;
                 html += `</div>`;
             } else {
@@ -786,17 +916,7 @@ function openSetRenamePopup(idx) {
     const target = setList[idx];
     if (!target) return;
 
-    let area = document.getElementById('popupArea');
-    if (!area) {
-        area = document.createElement('div');
-        area.id = 'popupArea';
-        const c = document.createElement('div');
-        c.id = 'popupCurtain';
-        area.appendChild(c);
-        document.body.appendChild(area);
-    }
-    const curtain = document.getElementById('popupCurtain');
-    if (curtain) curtain.classList.add('show');
+    const { area, curtain } = ensureMemoriaPopupArea();
 
     const el = document.createElement('div');
     el.className = 'popupContent open typeA setNameChangePop';
@@ -817,12 +937,7 @@ function openSetRenamePopup(idx) {
         </div>
     `;
     area.appendChild(el);
-    const scale = window.cameraContainer?.scale?.x || 1;
-    const inner = el.querySelector('.popupInner');
-    if (inner) {
-        inner.style.transformOrigin = 'center center';
-        inner.style.transform = `scale(${scale})`;
-    }
+    scaleMemoriaPopupInner(el.querySelector('.popupInner'));
 
     const close = () => {
         el.remove();
@@ -860,6 +975,7 @@ export function getMemoriaSetEquipBackHash() {
 export async function enterMemoriaSetEquip({ onReadyChrome, onBeforeReveal } = {}) {
     await Promise.all([
         loadFormationData().then((d) => { formationData = d; }),
+        loadMemoriaCatalogData().catch(() => null),
         resolveImgBase(),
         preloadBg(FORMATION_BG).catch(() => {}),
     ]);
@@ -899,7 +1015,41 @@ export async function enterMemoriaSetEquip({ onReadyChrome, onBeforeReveal } = {
     if (!root) return;
     if (typeof onBeforeReveal === 'function') onBeforeReveal();
 
+    const cancelSetLp = () => {
+        if (setLongPressTimer) {
+            clearTimeout(setLongPressTimer);
+            setLongPressTimer = null;
+        }
+    };
+    root.addEventListener('pointerdown', (e) => {
+        setLongPressFired = false;
+        cancelSetLp();
+        const memEl = e.target.closest('.memoria.equip[data-piece-ref]');
+        if (memEl) {
+            const ref = memEl.dataset.pieceRef;
+            setLongPressTimer = setTimeout(() => {
+                if (isDragScrollActive()) return;
+                setLongPressFired = true;
+                const inst = eqResolveInst(ref);
+                if (inst) openInstDetail(inst, () => {
+                    renderMemoriaSetDetail();
+                    renderMemoriaSetList();
+                });
+            }, 450);
+        }
+    }, { signal });
+    window.addEventListener('pointerup', cancelSetLp, { signal });
+    window.addEventListener('pointercancel', cancelSetLp, { signal });
+    window.addEventListener('pointermove', (e) => {
+        if (setLongPressTimer && (Math.abs(e.movementX) > 6 || Math.abs(e.movementY) > 6)) cancelSetLp();
+    }, { signal });
+
     root.addEventListener('click', (e) => {
+        if (setLongPressFired) {
+            setLongPressFired = false;
+            return;
+        }
+
         if (e.target.closest('#equipDetailWrap #mainBtn')) {
             setSaveMode = !setSaveMode;
             renderMemoriaSetDetail();
@@ -918,12 +1068,28 @@ export async function enterMemoriaSetEquip({ onReadyChrome, onBeforeReveal } = {
             if (isDragScrollActive()) return;
             const idx = Number(saveBtn.dataset.saveIdx);
             const cur = eqGetContext();
-            if (setList[idx] && cur.entry) {
-                setList[idx].pieces = [0, 1, 2, 3].map((i) => cur.entry.pieces?.[i] || null);
+            const destSet = setList[idx];
+            if (!destSet || !cur.entry) return;
+
+            const commitSave = () => {
+                destSet.pieces = [0, 1, 2, 3].map((i) => cur.entry.pieces?.[i] || null);
                 saveMemoriaSets(setList);
                 setSaveMode = false;
                 renderMemoriaSetDetail();
                 renderMemoriaSetList();
+            };
+
+            const hasExisting = (destSet.pieces || []).some(Boolean);
+            if (hasExisting) {
+                openMemoriaConfirmPopup({
+                    title: 'Overwrite Memoria Set',
+                    html: `Overwrite <span class="c_purple">${escapeHtml(destSet.name)}</span> with the currently equipped Memoria?`,
+                    decideText: 'OK',
+                    cancelText: 'Cancel',
+                    onDecide: commitSave,
+                });
+            } else {
+                commitSave();
             }
             return;
         }
@@ -937,21 +1103,54 @@ export async function enterMemoriaSetEquip({ onReadyChrome, onBeforeReveal } = {
             if (!targetSet || !cur.entry || !cur.card) return;
 
             const maxMem = getSlotMaxMemoria(cur.card);
-            const nextPieces = [null, null, null, null];
+            const resolvedPlan = [null, null, null, null];
+            let stripsTeammate = false;
+
             for (let i = 0; i < maxMem; i++) {
-                const pid = targetSet.pieces[i];
-                if (!pid) continue;
-                const mem = formationData.memoriaMap.get(Number(pid));
-                if (!mem || !isMemoriaAllowedForChara(mem, cur.card.charaId, cur.card)) continue;
+                const ref = targetSet.pieces[i];
+                if (!ref) continue;
+                const inst = eqResolveInst(ref);
+                if (!inst?.piece || !isMemoriaAllowedForChara(inst.piece, cur.card.charaId, cur.card)) continue;
+                resolvedPlan[i] = inst.id;
                 for (const [pKey, other] of Object.entries(cur.session.workingDeck.slots)) {
                     if (Number(pKey) === Number(cur.session.pos) || !other?.pieces) continue;
-                    other.pieces = other.pieces.map((op) => (Number(op) === Number(pid) ? null : op));
+                    if (other.pieces.some((op) => {
+                        const oi = eqResolveInst(op);
+                        return oi && oi.id === inst.id;
+                    })) {
+                        stripsTeammate = true;
+                    }
                 }
-                nextPieces[i] = Number(pid);
             }
-            cur.entry.pieces = nextPieces;
-            cur.session.restoreMemoriaMode = true;
-            window.location.hash = cur.session.returnHash || '#/DeckFormation';
+
+            const commitEquip = () => {
+                for (let i = 0; i < maxMem; i++) {
+                    const id = resolvedPlan[i];
+                    if (!id) continue;
+                    for (const [pKey, other] of Object.entries(cur.session.workingDeck.slots)) {
+                        if (Number(pKey) === Number(cur.session.pos) || !other?.pieces) continue;
+                        other.pieces = other.pieces.map((op) => {
+                            const oi = eqResolveInst(op);
+                            return oi && oi.id === id ? null : op;
+                        });
+                    }
+                }
+                cur.entry.pieces = resolvedPlan;
+                cur.session.restoreMemoriaMode = true;
+                window.location.hash = cur.session.returnHash || '#/DeckFormation';
+            };
+
+            if (stripsTeammate) {
+                openMemoriaConfirmPopup({
+                    title: 'Equip Memoria Set',
+                    html: 'Some Memoria in this Set are equipped by other Magical Girls on this team.<br>Unequip them and equip this Set?',
+                    decideText: 'Equip',
+                    cancelText: 'Cancel',
+                    onDecide: commitEquip,
+                });
+            } else {
+                commitEquip();
+            }
         }
     }, { signal });
 }
@@ -960,6 +1159,10 @@ export function leaveMemoriaSetEquip() {
     if (setAbort) {
         setAbort.abort();
         setAbort = null;
+    }
+    if (setLongPressTimer) {
+        clearTimeout(setLongPressTimer);
+        setLongPressTimer = null;
     }
     hideGlobalChromeForMemoria(false);
     const view = document.getElementById('MemoriaSetEquip');

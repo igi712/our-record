@@ -676,6 +676,7 @@ export async function startSe(seIdOrRelPath, { trackAsSfx = false } = {}) {
 
         if (ctx.state === 'suspended') {
             await ctx.resume().catch(() => {});
+            if (trackAsSfx && token !== trackedSfxToken) return;
         }
 
         if (trackAsSfx && trackedSfxSource) {

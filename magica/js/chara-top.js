@@ -5,7 +5,7 @@ import { repoUrl, magicaUrl } from './paths.js';
 import { resolveSavedHomeBackground, DEFAULT_HOME_BGM_FILE } from './home-bg.js';
 import { getCommittedHomeBg, setCommittedHomeBg } from './background-set.js';
 import { changeBg, preloadBg, getImageNativeBase, setBgPortrait, setBgWebcamVideo } from './engine/bg.js';
-import { startBgm } from './engine/audio.js';
+import { startBgm, startSe } from './engine/audio.js';
 import { showMiniChara, hideMiniChara } from './engine/mini-chara.js';
 import { stopUsmMovie } from './engine/usm-player.js';
 import { markDragScroll } from './engine/common-events.js';
@@ -716,6 +716,7 @@ function setupCharaTopView({ cards, nativeRoot, initialCharaId }) {
             longPressTimer = null;
             if (didDragScroll || signal.aborted) return;
             longPressTriggered = true;
+            startSe(1002);
             openCharaDetailOverlay(card, nativeRoot);
         }, 800);
     }, { signal });
@@ -926,7 +927,7 @@ async function openCharaDetailOverlay(card, nativeRoot) {
     overlay.id = 'charaDetailOverlay';
     overlay.className = 'cardDetailView charaDetailMode';
     overlay.innerHTML = `
-        <span class="collectionBack"><span class="se_cancel"></span></span>
+        <span class="collectionBack se_cancel"></span>
         <div class="detailCardName">
             <span class="attIcon"></span>
             <p class="charaName ts_pink"></p>
