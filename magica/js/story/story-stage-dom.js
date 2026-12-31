@@ -26,10 +26,12 @@ export function attachDragScroll(scrollEl) {
     let startY = 0;
     let startScrollTop = 0;
 
+    scrollEl._wasDragged = false;
     scrollEl.addEventListener('pointerdown', (e) => {
         if (e.button !== 0) return;
         pointerDown = true;
         dragging = false;
+        scrollEl._wasDragged = false;
         startY = e.clientY;
         startScrollTop = scrollEl.scrollTop;
     });
@@ -38,6 +40,7 @@ export function attachDragScroll(scrollEl) {
         const dy = e.clientY - startY;
         if (!dragging && Math.abs(dy) > 4) {
             dragging = true;
+            scrollEl._wasDragged = true;
             scrollEl.style.cursor = 'grabbing';
         }
         if (dragging) {
@@ -341,7 +344,6 @@ export function createStageDom({
 
     const tapLayer = document.createElement('div');
     tapLayer.className = 'storyTapLayer';
-    hudStage.appendChild(tapLayer);
 
     // Player Name Input (`inputText`) modal
     const inputOverlay = document.createElement('div');
@@ -385,6 +387,7 @@ export function createStageDom({
     overlay.appendChild(logOverlay);
     overlay.appendChild(pauseOverlay);
     overlay.appendChild(inputOverlay);
+    overlay.appendChild(tapLayer);
 
     return {
         overlay,

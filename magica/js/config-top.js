@@ -30,7 +30,16 @@ import {
     deleteStoryOverridePack,
     parseLocalStoryJsonFile
 } from './story/story-overrides.js';
-import { playStory, isStoryPlaying, getStoryBookmark, clearStoryBookmark } from './story/story-player.js';
+import {
+    playStory,
+    isStoryPlaying,
+    getStoryBookmark,
+    clearStoryBookmark,
+    STORY_AUTO_SPEED_OPTIONS,
+    getStorySettings,
+    setStorySettings,
+    getStoryAutoSpeedLabel
+} from './story/story-player.js';
 import { clearStoryAssetCache } from './story/story-loader.js';
 import { loadScene0Progress, hasWatchedScene0Op, resetScene0Progress } from './scene0-state.js';
 import {
@@ -298,6 +307,8 @@ function syncConfigControls() {
     const nameEl = document.getElementById('configUserName');
     const idEl = document.getElementById('configPlayerId');
     const shopkeeperEl = document.getElementById('configShopkeeper');
+    const autoSpeedEl = document.getElementById('configStoryAutoSpeed');
+    const instantTextEl = document.getElementById('configStoryInstantText');
     const bgmSlider = document.getElementById('bgmSlider');
     const soundSlider = document.getElementById('soundSlider');
     const voiceSlider = document.getElementById('voiceSlider');
@@ -305,6 +316,9 @@ function syncConfigControls() {
     if (nameEl) nameEl.textContent = getPlayerName();
     if (idEl) idEl.textContent = getPlayerId();
     if (shopkeeperEl) shopkeeperEl.textContent = getShopkeeperModeLabel();
+    const storySettings = getStorySettings();
+    if (autoSpeedEl) autoSpeedEl.textContent = getStoryAutoSpeedLabel(storySettings.autoSpeed);
+    if (instantTextEl) instantTextEl.textContent = storySettings.instantText ? 'On' : 'Off';
 
     const steps = getVolumeSteps();
     if (bgmSlider) bgmSlider.value = String(steps.bgm);
@@ -369,6 +383,23 @@ function setupConfigTopView() {
                 if (el) el.textContent = getShopkeeperModeLabel(mode);
             }
         });
+    }, { signal });
+
+    document.getElementById('storyAutoSpeedChange')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        const cur = getStorySettings().autoSpeed;
+        const idx = STORY_AUTO_SPEED_OPTIONS.findIndex((o) => o.id === cur);
+        const nextOpt = STORY_AUTO_SPEED_OPTIONS[(idx + 1) % STORY_AUTO_SPEED_OPTIONS.length];
+        setStorySettings({ autoSpeed: nextOpt.id });
+        const el = document.getElementById('configStoryAutoSpeed');
+        if (el) el.textContent = nextOpt.label;
+    }, { signal });
+
+    document.getElementById('storyInstantTextChange')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        const next = setStorySettings({ instantText: !getStorySettings().instantText });
+        const el = document.getElementById('configStoryInstantText');
+        if (el) el.textContent = next.instantText ? 'On' : 'Off';
     }, { signal });
 
     const configWrap = root.querySelector('#configWrap');

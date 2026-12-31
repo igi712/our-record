@@ -5,13 +5,13 @@
 // curtain transitions, dialogue/narration/AV rendering, audio/lip-sync,
 // HUD (`LOG`, `AUTO`, `PAUSE`, `SKIP`), Backlog modal, and branching (`select`/`changeGroup`).
 
-import { getPlayerName, setPlayerName } from '../popups.js';
+import { getPlayerName, setPlayerName, copyTextToClipboard } from '../popups.js';
 import { stopBgm } from '../engine/audio.js';
 import { setBgVisible } from '../engine/bg.js';
 import { setTapEffectSuppressed } from '../engine/common-events.js';
 import { playUsmMovie, stopUsmMovie, isUsmMoviePlaying, resolveMovieBase } from '../engine/usm-player.js';
 import { setBackgroundActivity } from '../engine/background-runtime.js';
-import { cacheStoryAssets, preloadStory, resolveStoryResourceBase } from './story-loader.js';
+import { cacheStoryAssets, preloadStory, resolveStoryResourceBase, buildStoryJsonUrl } from './story-loader.js';
 import { ensureStoryCreditsLoaded, getStoryCredits } from './story-credits.js';
 import { isJpStoryByNametags } from './story-overrides.js';
 import {
@@ -64,6 +64,56 @@ const DIALOGUE_ARROW_DELAY_MS = 133;
 const STORY_CHOICES_STORAGE_KEY = 'mrStorySelectedChoices';
 const STORY_AUTO_MODE_STORAGE_KEY = 'mrStoryAutoMode';
 const STORY_BOOKMARK_STORAGE_KEY = 'mrStoryBookmark';
+const STORY_SETTINGS_STORAGE_KEY = 'mrStorySettings';
+
+export const STORY_AUTO_SPEED_OPTIONS = Object.freeze([
+    { id: 'normal', label: 'Normal', factor: 1.0 },
+    { id: 'fast', label: 'Fast', factor: 0.5 },
+    { id: 'slow', label: 'Slow', factor: 1.75 }
+]);
+
+const VALID_AUTO_SPEED_IDS = new Set(STORY_AUTO_SPEED_OPTIONS.map((o) => o.id));
+
+export function getStorySettings() {
+    let autoSpeed = 'normal';
+    let instantText = false;
+    try {
+        const raw = localStorage.getItem(STORY_SETTINGS_STORAGE_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && VALID_AUTO_SPEED_IDS.has(parsed.autoSpeed)) {
+                autoSpeed = parsed.autoSpeed;
+            }
+            if (parsed && typeof parsed.instantText === 'boolean') {
+                instantText = parsed.instantText;
+            }
+        }
+    } catch {}
+    return { autoSpeed, instantText };
+}
+
+export function setStorySettings(patch) {
+    const current = getStorySettings();
+    const next = {
+        autoSpeed: (patch && VALID_AUTO_SPEED_IDS.has(patch.autoSpeed)) ? patch.autoSpeed : current.autoSpeed,
+        instantText: (patch && typeof patch.instantText === 'boolean') ? patch.instantText : current.instantText
+    };
+    try {
+        localStorage.setItem(STORY_SETTINGS_STORAGE_KEY, JSON.stringify(next));
+    } catch {}
+    return next;
+}
+
+export function getStoryAutoSpeedLabel(id = getStorySettings().autoSpeed) {
+    const opt = STORY_AUTO_SPEED_OPTIONS.find((o) => o.id === id) || STORY_AUTO_SPEED_OPTIONS[0];
+    return opt.label;
+}
+
+function getStoryAutoSpeedFactor() {
+    const { autoSpeed } = getStorySettings();
+    const opt = STORY_AUTO_SPEED_OPTIONS.find((o) => o.id === autoSpeed);
+    return opt ? opt.factor : 1.0;
+}
 
 export function getStoryBookmark() {
     try {
@@ -179,6 +229,151 @@ async function preloadJpStoryFonts(bundle) {
             new Promise((r) => setTimeout(r, 2000))
         ]);
     }
+}
+
+const REMOTE_MA_RE_RESOURCE_BASE = 'https://raw.githubusercontent.com/igi712/ma-re-data/main/resource';
+const STORY_KANA_RE = /[\u3040-\u309F\u30A0-\u30FF]/;
+
+async function fetchJpStoryJson(resourceBase, storyId, signal) {
+    const candidates = [];
+    if (resourceBase) candidates.push(String(resourceBase).replace(/\/+$/, ''));
+    if (!candidates.some((b) => /^https?:\/\/raw\.githubusercontent\.com\/igi712\/ma-re-data\//i.test(b))) {
+        candidates.push(REMOTE_MA_RE_RESOURCE_BASE);
+    }
+    for (const base of candidates) {
+        try {
+            const resp = await fetch(buildStoryJsonUrl(base, storyId), { signal });
+            if (!resp || !resp.ok) continue;
+            const json = await resp.json();
+            if (storyJsonHasJapaneseText(json)) return json;
+        } catch (err) {
+            if (err?.name === 'AbortError' || signal?.aborted) throw err;
+        }
+    }
+    return null;
+}
+
+function storyJsonHasJapaneseText(storyJson) {
+    if (isJpStoryByNametags(storyJson)) return true;
+    const rawStory = storyJson?.story;
+    const groups = Array.isArray(rawStory)
+        ? [rawStory]
+        : (rawStory && typeof rawStory === 'object' ? Object.values(rawStory) : []);
+    for (const turns of groups) {
+        if (!Array.isArray(turns)) continue;
+        for (const t of turns) {
+            if (!t || typeof t !== 'object') continue;
+            const fields = [t.textLeft, t.textRight, t.textCenter, t.text, t.textAvLeft, t.textAvRight, t.textAvCenter, t.narration, t.Fnarration, t.progressNarration, t.progressFnarration];
+            for (const f of fields) {
+                if (typeof f === 'string' && STORY_KANA_RE.test(f)) return true;
+            }
+        }
+    }
+    return false;
+}
+
+function collectTurnVoiceSpecs(turn) {
+    const specs = [];
+    if (!turn || typeof turn !== 'object') return specs;
+    if (turn.voice) specs.push({ kind: 'voice', name: turn.voice });
+    if (turn.voiceFull) specs.push({ kind: 'voiceFull', name: turn.voiceFull });
+    if (turn.voiceFullAuto) specs.push({ kind: 'voiceFull', name: turn.voiceFullAuto });
+    if (Array.isArray(turn.chara)) {
+        for (const ch of turn.chara) {
+            if (!ch || typeof ch !== 'object') continue;
+            if (ch.voice) specs.push({ kind: 'voice', name: ch.voice });
+            else if (ch.voiceFull) specs.push({ kind: 'voiceFull', name: ch.voiceFull });
+            else if (ch.voiceFullAuto) specs.push({ kind: 'voiceFull', name: ch.voiceFullAuto });
+        }
+    }
+    return specs;
+}
+
+function getJpGroupNameTable(jpJson, groupKey) {
+    if (!jpJson || typeof jpJson !== 'object') return null;
+    if (!jpJson._jpNameCache) jpJson._jpNameCache = new Map();
+    if (jpJson._jpNameCache.has(groupKey)) return jpJson._jpNameCache.get(groupKey);
+    const turns = getStoryGroup(jpJson, groupKey);
+    const table = new Array(turns.length);
+    const names = { left: '', right: '', center: '' };
+    const avNames = { left: '', right: '', center: '' };
+    let narrationName = '';
+    let fnarrationName = '';
+    const resolveName = (raw) => {
+        const s = String(raw || '');
+        if (s === 'userName') return getPlayerName();
+        return s.replace(/\[userName\]/gi, () => getPlayerName());
+    };
+    for (let idx = 0; idx < turns.length; idx++) {
+        const t = turns[idx];
+        if (t && typeof t === 'object') {
+            if (t.nameLeft !== undefined) names.left = resolveName(t.nameLeft);
+            if (t.nameRight !== undefined) names.right = resolveName(t.nameRight);
+            if (t.nameCenter !== undefined) names.center = resolveName(t.nameCenter);
+            if (t.nameAvLeft !== undefined) avNames.left = resolveName(t.nameAvLeft);
+            if (t.nameAvRight !== undefined) avNames.right = resolveName(t.nameAvRight);
+            if (t.nameAvCenter !== undefined) avNames.center = resolveName(t.nameAvCenter);
+            if (t.nameNarration !== undefined) narrationName = resolveName(t.nameNarration);
+            if (t.nameFnarration !== undefined) fnarrationName = resolveName(t.nameFnarration);
+        }
+        table[idx] = {
+            left: names.left,
+            right: names.right,
+            center: names.center,
+            avLeft: avNames.left,
+            avRight: avNames.right,
+            avCenter: avNames.center,
+            narration: narrationName,
+            fnarration: fnarrationName
+        };
+    }
+    jpJson._jpNameCache.set(groupKey, table);
+    return table;
+}
+
+function resolveJpTurnContent(jpJson, groupKey, turnIdx, { kind = 'dialogue', choiceIndex = -1 } = {}) {
+    if (!jpJson || !groupKey || !Number.isInteger(turnIdx) || turnIdx < 0) return null;
+    const jpTurns = getStoryGroup(jpJson, groupKey);
+    const t = jpTurns[turnIdx];
+    if (!t || typeof t !== 'object') return null;
+    const table = getJpGroupNameTable(jpJson, groupKey);
+    const n = table?.[turnIdx] || {};
+
+    if (kind === 'choice') {
+        if (Array.isArray(t.select) && choiceIndex >= 0 && t.select[choiceIndex]) {
+            return { speaker: '', text: String(t.select[choiceIndex].textSelect || '') };
+        }
+        return null;
+    }
+    if (kind === 'narration') {
+        if (t.narration !== undefined) {
+            return { speaker: n.narration || '', text: String(t.narration) };
+        }
+        if (t.Fnarration !== undefined) {
+            return { speaker: n.fnarration || '', text: String(t.Fnarration) };
+        }
+        return null;
+    }
+    if (kind === 'fnarration') {
+        if (t.Fnarration !== undefined) {
+            return { speaker: n.fnarration || '', text: String(t.Fnarration) };
+        }
+        return null;
+    }
+    if (kind === 'av') {
+        if (t.textAvLeft !== undefined) return { speaker: n.avLeft || '', text: String(t.textAvLeft) };
+        if (t.textAvRight !== undefined) return { speaker: n.avRight || '', text: String(t.textAvRight) };
+        if (t.textAvCenter !== undefined) return { speaker: n.avCenter || '', text: String(t.textAvCenter) };
+        return null;
+    }
+    if (t.textLeft !== undefined) return { speaker: n.left || '', text: String(t.textLeft) };
+    if (t.textRight !== undefined) return { speaker: n.right || '', text: String(t.textRight) };
+    if (t.textCenter !== undefined) return { speaker: n.center || '', text: String(t.textCenter) };
+    if (t.text !== undefined) return { speaker: n.center || n.left || n.right || '', text: String(t.text) };
+    if (t.textAvLeft !== undefined) return { speaker: n.avLeft || '', text: String(t.textAvLeft) };
+    if (t.textAvRight !== undefined) return { speaker: n.avRight || '', text: String(t.textAvRight) };
+    if (t.textAvCenter !== undefined) return { speaker: n.avCenter || '', text: String(t.textAvCenter) };
+    return null;
 }
 
 function startTurnVoices(turn, charaManager, audioManager, partSignal) {
@@ -343,6 +538,21 @@ export async function playStory(storyIds, meta = {}) {
     let pauseOpen = false;
     let selectOpen = false;
     let inputOpen = false;
+    let uiHidden = false;
+    let fastForwarding = false;
+    let fastForwardInterval = 0;
+    let activeLogVoiceToken = 0;
+    let activeLogVoiceEl = null;
+    let currentTurnVoices = [];
+    let currentPartStoryId = '';
+    let currentPartIsJpNative = false;
+    let useJpText = false;
+    const jpJsonCache = new Map();
+    let currentJpJson = null;
+    let currentLiveTextContext = null;
+    let currentSelectContext = null;
+    let jumpToTurnFn = null;
+    let resourceBaseRef = '';
     let waitingTapMediaDone = true;
     let tapMediaToken = 0;
     let activeTurnAutoContext = null;
@@ -373,34 +583,149 @@ export async function playStory(storyIds, meta = {}) {
         }
     };
 
-    const pushLogEntry = ({ kind, pos = 'left', speaker = '', text = '' }) => {
+    const pushLogEntry = ({
+        kind,
+        pos = 'left',
+        speaker = '',
+        text = '',
+        voices = null,
+        partIdx = -1,
+        groupKey = '',
+        turnIdx = -1,
+        choiceIndex = -1
+    }) => {
         const { tokens } = parseStoryTextWithDirectives(String(text || ''));
         if (tokens.length === 0) return;
         const hasVisibleChar = tokens.some((t) => t.type === 'char' && t.text.trim().length > 0);
         if (!hasVisibleChar && !speaker) return;
-        storyLog.push({ kind, pos, speaker: String(speaker || '').trim(), tokens });
+        storyLog.push({
+            kind,
+            pos,
+            speaker: String(speaker || '').trim(),
+            tokens,
+            voices: Array.isArray(voices) && voices.length > 0 ? voices : null,
+            partIdx,
+            groupKey,
+            turnIdx,
+            choiceIndex
+        });
         if (storyLog.length > 400) storyLog.shift();
+    };
+
+    const stopReplayVoices = () => {
+        activeLogVoiceToken++;
+        if (activeLogVoiceEl) {
+            activeLogVoiceEl.classList.remove('playing-voice');
+            activeLogVoiceEl = null;
+        }
+        audioManager?.stopVoicesForActor('__story_replay__', { fadeMs: 25 });
+    };
+
+    const playReplayVoices = async (voices, itemEl = null) => {
+        if (!audioManager || !Array.isArray(voices) || voices.length === 0 || stopped) return;
+        stopReplayVoices();
+        // Cancel any matching voice still playing (or decoding) from the active turn so
+        // pressing R/V or clicking the current LOG line never overlaps two copies.
+        for (const spec of voices) {
+            if (spec?.name) audioManager.stopVoiceByKey(spec.name, { fadeMs: 20 });
+        }
+        const myToken = activeLogVoiceToken;
+        if (itemEl) {
+            activeLogVoiceEl = itemEl;
+            itemEl.classList.add('playing-voice');
+        }
+        try {
+            for (const spec of voices) {
+                if (myToken !== activeLogVoiceToken || stopped) break;
+                await new Promise((resolve) => {
+                    audioManager.playVoice({
+                        kind: spec.kind,
+                        name: spec.name,
+                        isAutoStop: false,
+                        actorKey: '__story_replay__',
+                        onEnded: resolve
+                    }).then((started) => {
+                        if (!started) resolve();
+                    }).catch(() => resolve());
+                });
+            }
+        } finally {
+            if (myToken === activeLogVoiceToken) {
+                if (activeLogVoiceEl) {
+                    activeLogVoiceEl.classList.remove('playing-voice');
+                    activeLogVoiceEl = null;
+                }
+            }
+        }
+    };
+
+    const setUiHidden = (nextHidden) => {
+        const flag = Boolean(nextHidden);
+        if (uiHidden === flag || !dom) return;
+        uiHidden = flag;
+        dom.overlay.classList.toggle('story-ui-hidden', uiHidden);
+        if (uiHidden) {
+            stopFastForward();
+            clearAutoTimer();
+        } else {
+            scheduleAutoAdvanceIfReady();
+        }
+    };
+
+    const CTRL_FAST_FORWARD_DELAY_MS = 180;
+    let ctrlFastForwardTimer = 0;
+
+    const clearCtrlFastForwardTimer = () => {
+        if (ctrlFastForwardTimer) {
+            clearTimeout(ctrlFastForwardTimer);
+            ctrlFastForwardTimer = 0;
+        }
+    };
+
+    const stopFastForward = () => {
+        clearCtrlFastForwardTimer();
+        fastForwarding = false;
+        if (fastForwardInterval) {
+            clearInterval(fastForwardInterval);
+            fastForwardInterval = 0;
+        }
+    };
+
+    const startFastForward = () => {
+        if (fastForwarding || stopped || logOpen || pauseOpen || selectOpen || inputOpen || uiHidden || isUsmMoviePlaying()) {
+            return;
+        }
+        fastForwarding = true;
+        handleAdvanceInput();
+        fastForwardInterval = setInterval(() => {
+            if (!fastForwarding || stopped || logOpen || pauseOpen || selectOpen || inputOpen || uiHidden || isUsmMoviePlaying()) {
+                stopFastForward();
+                return;
+            }
+            handleAdvanceInput();
+        }, 85);
     };
 
     const scheduleAutoAdvanceIfReady = () => {
         clearAutoTimer();
-        if (!autoMode || logOpen || pauseOpen || selectOpen || stopped || !tapResolver || !activeTurnAutoContext) {
+        if (!autoMode || uiHidden || logOpen || pauseOpen || selectOpen || stopped || !tapResolver || !activeTurnAutoContext) {
             return;
         }
         const ctx = activeTurnAutoContext;
         const myToken = ++autoWaitToken;
         const isStale = () => (
-            myToken !== autoWaitToken || !autoMode || logOpen || pauseOpen || selectOpen || stopped || !tapResolver
+            myToken !== autoWaitToken || !autoMode || uiHidden || logOpen || pauseOpen || selectOpen || stopped || !tapResolver
         );
         // Native StoryDelayUnit::onAutoTime (1.3s) starts right after text + onMessageEnd (0.1s)
         // in parallel with voice playback; StoryTurnQueueBase::update then polls isVoicePlaying()
         // and calls gotoNextTurn() immediately (0ms extra delay) once voice ends.
         // Unvoiced turns keep the calibrated 1685ms total (0.1s + 1.3s + 30fps dispatch overhead).
-        const textAutoDelayMs = ctx.noAutoDelay
+        const baseAutoDelayMs = ctx.noAutoDelay
             ? (ctx.isDialogue ? 100 : 0)
             : (ctx.hasVoice
                 ? (ctx.isDialogue ? 1400 : 1300)
                 : 1685);
+        const textAutoDelayMs = Math.round(baseAutoDelayMs * getStoryAutoSpeedFactor());
         const textAutoDone = (ctx.textPromise || Promise.resolve()).then(() => new Promise((resolve) => {
             if (isStale()) {
                 resolve();
@@ -430,9 +755,134 @@ export async function playStory(storyIds, meta = {}) {
         });
     };
 
+    const renderLogItems = ({ preserveScroll = false } = {}) => {
+        if (!dom) return;
+        const prevScrollTop = preserveScroll ? dom.logScroll.scrollTop : 0;
+        dom.logScroll.textContent = '';
+        for (let entryIdx = 0; entryIdx < storyLog.length; entryIdx++) {
+            const entry = storyLog[entryIdx];
+            const item = document.createElement('div');
+            let displaySpeaker = entry.speaker;
+            let displayTokens = entry.tokens;
+            if (useJpText && currentJpJson && entry.partIdx === currentPartIdx && entry.groupKey && Number.isInteger(entry.turnIdx)) {
+                const jp = resolveJpTurnContent(currentJpJson, entry.groupKey, entry.turnIdx, {
+                    kind: entry.kind,
+                    choiceIndex: entry.choiceIndex
+                });
+                if (jp && jp.text) {
+                    displaySpeaker = jp.speaker || displaySpeaker;
+                    displayTokens = parseStoryTextWithDirectives(jp.text).tokens;
+                }
+            }
+            if (entry.kind === 'dialogue') {
+                const posClass = entry.pos === 'right'
+                    ? 'pos-right'
+                    : (entry.pos === 'center' ? 'pos-center' : (entry.pos === 'etc' ? 'pos-etc' : 'pos-left'));
+                item.className = `storyLogItem kind-dialogue ${posClass}`;
+                if (displaySpeaker) {
+                    const spEl = document.createElement('div');
+                    spEl.className = 'storyLogSpeaker';
+                    spEl.textContent = displaySpeaker;
+                    item.appendChild(spEl);
+                } else {
+                    item.classList.add('no-name');
+                }
+                const body = document.createElement('div');
+                body.className = 'storyLogBody';
+                renderStoryTokens(body, displayTokens, displayTokens.length, { allowedColors: STORY_LOG_ALLOWED_COLORS });
+                item.appendChild(body);
+            } else {
+                item.className = `storyLogItem kind-${entry.kind}`;
+                if (displaySpeaker) {
+                    const spEl = document.createElement('div');
+                    spEl.className = 'storyLogSpeaker';
+                    spEl.textContent = displaySpeaker;
+                    item.appendChild(spEl);
+                }
+                const body = document.createElement('div');
+                body.className = 'storyLogBody';
+                renderStoryTokens(body, displayTokens, displayTokens.length, { allowedColors: STORY_LOG_ALLOWED_COLORS });
+                item.appendChild(body);
+            }
+
+            const canJump = Boolean(
+                jumpToTurnFn
+                && entry.partIdx === currentPartIdx
+                && entry.groupKey
+                && Number.isInteger(entry.turnIdx)
+                && entry.turnIdx >= 0
+            );
+            const hasVoices = Array.isArray(entry.voices) && entry.voices.length > 0;
+            if (hasVoices) {
+                item.classList.add('has-voice');
+            }
+            if (hasVoices || canJump) {
+                item.addEventListener('click', (e) => {
+                    if (dom.logScroll._wasDragged) return;
+                    if (e.shiftKey && canJump) {
+                        e.stopPropagation();
+                        jumpToTurnFn(entry.groupKey, entry.turnIdx, entryIdx);
+                        return;
+                    }
+                    if (hasVoices) {
+                        e.stopPropagation();
+                        playReplayVoices(entry.voices, item);
+                    }
+                });
+            }
+            if (canJump) {
+                item.addEventListener('contextmenu', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    jumpToTurnFn(entry.groupKey, entry.turnIdx, entryIdx);
+                });
+                let twoFingerStart = null;
+                item.addEventListener('touchstart', (e) => {
+                    if (e.touches.length === 2) {
+                        twoFingerStart = {
+                            t: performance.now(),
+                            x0: e.touches[0].clientX,
+                            y0: e.touches[0].clientY,
+                            x1: e.touches[1].clientX,
+                            y1: e.touches[1].clientY,
+                            moved: false
+                        };
+                    } else {
+                        twoFingerStart = null;
+                    }
+                }, { passive: true });
+                item.addEventListener('touchmove', (e) => {
+                    if (!twoFingerStart || e.touches.length !== 2) return;
+                    const d0 = Math.hypot(e.touches[0].clientX - twoFingerStart.x0, e.touches[0].clientY - twoFingerStart.y0);
+                    const d1 = Math.hypot(e.touches[1].clientX - twoFingerStart.x1, e.touches[1].clientY - twoFingerStart.y1);
+                    if (d0 > 16 || d1 > 16) twoFingerStart.moved = true;
+                }, { passive: true });
+                item.addEventListener('touchend', (e) => {
+                    if (!twoFingerStart) return;
+                    if (e.touches.length === 0) {
+                        const dt = performance.now() - twoFingerStart.t;
+                        const isTap = !twoFingerStart.moved && dt < 400;
+                        twoFingerStart = null;
+                        if (isTap) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            jumpToTurnFn(entry.groupKey, entry.turnIdx, entryIdx);
+                        }
+                    }
+                });
+                item.addEventListener('touchcancel', () => {
+                    twoFingerStart = null;
+                }, { passive: true });
+            }
+            dom.logScroll.appendChild(item);
+        }
+        dom.logScroll.scrollTop = preserveScroll ? prevScrollTop : dom.logScroll.scrollHeight;
+    };
+
     const closeLogModal = () => {
         if (!logOpen || !dom) return;
         logOpen = false;
+        stopReplayVoices();
         dom.logOverlay.classList.remove('visible');
         scheduleAutoAdvanceIfReady();
         syncStoryBackgroundActivity();
@@ -440,50 +890,140 @@ export async function playStory(storyIds, meta = {}) {
 
     const openLogModal = () => {
         if (stopped || !dom) return;
+        stopFastForward();
+        if (uiHidden) setUiHidden(false);
         clearAutoTimer();
         if (pauseOpen) {
             pauseOpen = false;
             dom.pauseOverlay.classList.remove('visible');
         }
-        dom.logScroll.textContent = '';
-        for (const entry of storyLog) {
-            const item = document.createElement('div');
-            if (entry.kind === 'dialogue') {
-                const posClass = entry.pos === 'right'
-                    ? 'pos-right'
-                    : (entry.pos === 'center' ? 'pos-center' : (entry.pos === 'etc' ? 'pos-etc' : 'pos-left'));
-                item.className = `storyLogItem kind-dialogue ${posClass}`;
-                if (entry.speaker) {
-                    const spEl = document.createElement('div');
-                    spEl.className = 'storyLogSpeaker';
-                    spEl.textContent = entry.speaker;
-                    item.appendChild(spEl);
-                } else {
-                    item.classList.add('no-name');
-                }
-                const body = document.createElement('div');
-                body.className = 'storyLogBody';
-                renderStoryTokens(body, entry.tokens, entry.tokens.length, { allowedColors: STORY_LOG_ALLOWED_COLORS });
-                item.appendChild(body);
-            } else {
-                item.className = `storyLogItem kind-${entry.kind}`;
-                if (entry.speaker) {
-                    const spEl = document.createElement('div');
-                    spEl.className = 'storyLogSpeaker';
-                    spEl.textContent = entry.speaker;
-                    item.appendChild(spEl);
-                }
-                const body = document.createElement('div');
-                body.className = 'storyLogBody';
-                renderStoryTokens(body, entry.tokens, entry.tokens.length, { allowedColors: STORY_LOG_ALLOWED_COLORS });
-                item.appendChild(body);
-            }
-            dom.logScroll.appendChild(item);
-        }
+        renderLogItems({ preserveScroll: false });
         logOpen = true;
         dom.logOverlay.classList.add('visible');
         dom.logScroll.scrollTop = dom.logScroll.scrollHeight;
         syncStoryBackgroundActivity();
+    };
+
+    const copyCurrentScenePermalink = () => {
+        if (stopped || !currentPartStoryId) return;
+        const base = `${window.location.origin}${window.location.pathname}`;
+        const url = `${base}#/StoryPlayer/${encodeURIComponent(currentPartStoryId)}?turn=${currentTurnIdx}`;
+        copyTextToClipboard(url).catch(() => {
+            console.warn('[story-player] Failed to copy scene permalink');
+        });
+    };
+
+    const applyLiveTextLanguage = () => {
+        if (!dom) return;
+        dom.overlay.classList.toggle('story-jp-font', useJpText || currentPartIsJpNative);
+        if (currentLiveTextContext) {
+            const ctx = currentLiveTextContext;
+            let speaker = ctx.enSpeaker;
+            let text = ctx.enText;
+            if (useJpText && currentJpJson) {
+                const jp = resolveJpTurnContent(currentJpJson, ctx.groupKey, ctx.turnIdx, { kind: ctx.kind });
+                if (jp && jp.text) {
+                    speaker = jp.speaker || speaker;
+                    text = jp.text;
+                }
+            }
+            if (activeTypewriter && !activeTypewriter.isFinished()) {
+                activeTypewriter.finishNow();
+            }
+            const safeText = String(text || '');
+            if (ctx.kind === 'dialogue') {
+                const hadArrow = dom.nextIndicator.classList.contains('visible');
+                prepareDialogueBox(dom, {
+                    position: ctx.dialoguePos,
+                    speaker,
+                    isShout: ctx.isShout
+                });
+                startTypewriter(dom.speechText, safeText, { reserveLayout: true }).finishNow();
+                if (hadArrow) dom.nextIndicator.classList.add('visible');
+            } else if (ctx.kind === 'av') {
+                const hadArrow = dom.avNextIndicator.classList.contains('visible');
+                prepareAvBox(dom, {
+                    position: ctx.avPos,
+                    speaker,
+                    textColor: ctx.textColor,
+                    nameColor: ctx.nameColor
+                });
+                startTypewriter(dom.avText, safeText, { reserveLayout: true }).finishNow();
+                if (hadArrow) dom.avNextIndicator.classList.add('visible');
+            } else if (ctx.kind === 'narration') {
+                if (ctx.progressMode) {
+                    startTypewriter(dom.narrationText, safeText, { reserveLayout: true }).finishNow();
+                } else {
+                    startNarrationReveal(dom.narrationText, safeText).finishNow();
+                }
+                syncNarrationBottomCover(dom);
+            } else if (ctx.kind === 'fnarration') {
+                if (ctx.progressMode) {
+                    startTypewriter(dom.fnarrationText, safeText, { reserveLayout: true }).finishNow();
+                } else {
+                    startNarrationReveal(dom.fnarrationText, safeText).finishNow();
+                }
+            }
+        }
+        if (currentSelectContext && selectOpen) {
+            const sc = currentSelectContext;
+            sc.choices.forEach((choice, idx) => {
+                const btn = sc.buttons[idx];
+                const inner = btn?.querySelector('span');
+                if (!inner) return;
+                let choiceText = String(choice?.textSelect || '');
+                if (useJpText && currentJpJson) {
+                    const jp = resolveJpTurnContent(currentJpJson, sc.groupKey, sc.turnIdx, { kind: 'choice', choiceIndex: idx });
+                    if (jp && jp.text) choiceText = jp.text;
+                }
+                const { tokens } = parseStoryTextWithDirectives(choiceText);
+                renderStoryTokens(inner, tokens, tokens.length);
+            });
+        }
+        if (logOpen) {
+            renderLogItems({ preserveScroll: true });
+        }
+    };
+
+    const toggleJpText = async () => {
+        if (stopped || !dom || !currentPartStoryId) return;
+        if (currentPartIsJpNative) return;
+        if (!useJpText) {
+            if (!jpJsonCache.has(currentPartStoryId)) {
+                try {
+                    const base = resourceBaseRef || await resolveStoryResourceBase();
+                    const json = await fetchJpStoryJson(base, currentPartStoryId, signal);
+                    jpJsonCache.set(currentPartStoryId, json);
+                    if (json) {
+                        preloadJpStoryFonts({ json }).catch(() => {});
+                    } else {
+                        console.info(`[story-player] No JP script available for ${currentPartStoryId}`);
+                    }
+                } catch {
+                    jpJsonCache.set(currentPartStoryId, null);
+                }
+            }
+            const cached = jpJsonCache.get(currentPartStoryId);
+            if (!cached) return;
+            currentJpJson = cached;
+            useJpText = true;
+            applyLiveTextLanguage();
+        } else {
+            useJpText = false;
+            applyLiveTextLanguage();
+        }
+    };
+
+    const stepBackOneLine = () => {
+        if (stopped || !jumpToTurnFn || logOpen || pauseOpen || selectOpen || inputOpen || isUsmMoviePlaying()) return;
+        if (uiHidden) setUiHidden(false);
+        for (let idx = storyLog.length - 1; idx >= 0; idx--) {
+            const entry = storyLog[idx];
+            if (entry.partIdx !== currentPartIdx || !entry.groupKey || !Number.isInteger(entry.turnIdx)) continue;
+            if (entry.groupKey === currentBookmarkGroupKey && entry.turnIdx >= currentTurnIdx) continue;
+            jumpToTurnFn(entry.groupKey, entry.turnIdx, idx);
+            return;
+        }
     };
 
     const toggleAutoMode = () => {
@@ -640,7 +1180,7 @@ export async function playStory(storyIds, meta = {}) {
     };
 
     const syncHandler = () => {
-        syncStageBounds(dom.overlay, [dom.stage, dom.narrationStage, dom.frontItemStage, dom.curtainLogoStage, dom.selectStage, dom.hudStage, dom.logStage, dom.pauseStage, dom.inputStage]);
+        syncStageBounds(dom.overlay, [dom.stage, dom.narrationStage, dom.frontItemStage, dom.curtainLogoStage, dom.selectStage, dom.hudStage, dom.logStage, dom.pauseStage, dom.inputStage, dom.tapLayer]);
         syncNarrationBottomCover(dom);
         syncPixiContainers();
     };
@@ -648,7 +1188,7 @@ export async function playStory(storyIds, meta = {}) {
     let activeChapterHandle = null;
 
     const handleAdvanceInput = () => {
-        if (stopped || isUsmMoviePlaying() || logOpen || pauseOpen || selectOpen || inputOpen) return;
+        if (stopped || isUsmMoviePlaying() || uiHidden || logOpen || pauseOpen || selectOpen || inputOpen) return;
         clearAutoTimer();
         if (autoTurnSkipResolver) {
             const r = autoTurnSkipResolver;
@@ -679,6 +1219,8 @@ export async function playStory(storyIds, meta = {}) {
     const onVisibilityResume = () => {
         if (document.visibilityState === 'visible') {
             onResumeAudio();
+        } else {
+            stopFastForward();
         }
     };
 
@@ -687,11 +1229,130 @@ export async function playStory(storyIds, meta = {}) {
         if (!stopped) spawnNativeTapEffect(dom.tapLayer, e);
     };
 
+    const STAGE_LONG_PRESS_MS = 500;
+    const STAGE_TOUCH_MOVE_SLOP = 16;
+    const HUD_MODAL_SELECTOR = '.storySkipBtn, .storyHudCircleBtn, .storyLogOverlay, .storyPauseOverlay, .storySelectOverlay, .storyInputOverlay';
+    let longPressTimer = 0;
+    let longPressOrigin = null;
+    let longPressTriggered = false;
+    let stageTwoFingerStart = null;
+    let suppressNextOverlayClick = false;
+
+    const clearLongPress = () => {
+        if (longPressTimer) {
+            clearTimeout(longPressTimer);
+            longPressTimer = 0;
+        }
+        longPressOrigin = null;
+        if (longPressTriggered) {
+            longPressTriggered = false;
+            stopFastForward();
+            suppressNextOverlayClick = true;
+        }
+    };
+
+    const onOverlayTouchStart = (e) => {
+        if (stopped || isUsmMoviePlaying() || logOpen || pauseOpen || selectOpen || inputOpen) {
+            clearLongPress();
+            stageTwoFingerStart = null;
+            return;
+        }
+        if (e.target.closest(HUD_MODAL_SELECTOR)) {
+            clearLongPress();
+            stageTwoFingerStart = null;
+            return;
+        }
+        if (e.touches.length === 2) {
+            clearLongPress();
+            stageTwoFingerStart = {
+                t: performance.now(),
+                x0: e.touches[0].clientX,
+                y0: e.touches[0].clientY,
+                x1: e.touches[1].clientX,
+                y1: e.touches[1].clientY,
+                moved: false
+            };
+        } else if (e.touches.length === 1 && !uiHidden) {
+            stageTwoFingerStart = null;
+            clearLongPress();
+            longPressOrigin = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            longPressTimer = setTimeout(() => {
+                longPressTimer = 0;
+                if (!longPressOrigin || stopped || isUsmMoviePlaying() || uiHidden || logOpen || pauseOpen || selectOpen || inputOpen) return;
+                longPressTriggered = true;
+                startFastForward();
+            }, STAGE_LONG_PRESS_MS);
+        } else {
+            clearLongPress();
+        }
+    };
+
+    const onOverlayTouchMove = (e) => {
+        if (stageTwoFingerStart && e.touches.length === 2) {
+            const d0 = Math.hypot(e.touches[0].clientX - stageTwoFingerStart.x0, e.touches[0].clientY - stageTwoFingerStart.y0);
+            const d1 = Math.hypot(e.touches[1].clientX - stageTwoFingerStart.x1, e.touches[1].clientY - stageTwoFingerStart.y1);
+            if (d0 > STAGE_TOUCH_MOVE_SLOP || d1 > STAGE_TOUCH_MOVE_SLOP) {
+                stageTwoFingerStart.moved = true;
+            }
+        }
+        if (longPressOrigin && e.touches.length === 1) {
+            const d = Math.hypot(e.touches[0].clientX - longPressOrigin.x, e.touches[0].clientY - longPressOrigin.y);
+            if (d > STAGE_TOUCH_MOVE_SLOP) {
+                clearLongPress();
+            }
+        }
+    };
+
+    const onOverlayTouchEnd = (e) => {
+        if (stageTwoFingerStart) {
+            if (e.touches.length === 0) {
+                const dt = performance.now() - stageTwoFingerStart.t;
+                const isTap = !stageTwoFingerStart.moved && dt < 400;
+                stageTwoFingerStart = null;
+                if (isTap) {
+                    e.preventDefault();
+                    suppressNextOverlayClick = true;
+                    setUiHidden(!uiHidden);
+                    return;
+                }
+            }
+        }
+        if (e.touches.length === 0) {
+            clearLongPress();
+        }
+    };
+
+    const onOverlayTouchCancel = () => {
+        stageTwoFingerStart = null;
+        clearLongPress();
+    };
+
     const onOverlayClick = (e) => {
-        if (e.target.closest('.storySkipBtn, .storyHudCircleBtn, .storyLogOverlay, .storyPauseOverlay, .storySelectOverlay, .storyInputOverlay')) {
+        if (suppressNextOverlayClick) {
+            suppressNextOverlayClick = false;
+            return;
+        }
+        if (uiHidden) {
+            setUiHidden(false);
+            return;
+        }
+        if (e.target.closest(HUD_MODAL_SELECTOR)) {
             return;
         }
         handleAdvanceInput();
+    };
+
+    const onOverlayContextMenu = (e) => {
+        if (stopped || isUsmMoviePlaying() || logOpen || pauseOpen || selectOpen || inputOpen) return;
+        e.preventDefault();
+        setUiHidden(!uiHidden);
+    };
+
+    const onOverlayWheel = (e) => {
+        if (stopped || isUsmMoviePlaying() || logOpen || pauseOpen || selectOpen || inputOpen || uiHidden) return;
+        if (e.deltaY < -20) {
+            openLogModal();
+        }
     };
 
     const onKeyDown = (e) => {
@@ -701,20 +1362,48 @@ export async function playStory(storyIds, meta = {}) {
         if (e.key === 'Escape') {
             e.preventDefault();
             e.stopPropagation();
-            if (logOpen) {
+            if (uiHidden) {
+                setUiHidden(false);
+            } else if (logOpen) {
                 closeLogModal();
             } else if (pauseOpen) {
                 closePauseModal();
             } else {
                 stop();
             }
+        } else if (e.key === 'Control') {
+            if (!e.repeat) {
+                clearCtrlFastForwardTimer();
+                if (!e.shiftKey && !e.altKey && !e.metaKey) {
+                    ctrlFastForwardTimer = setTimeout(() => {
+                        ctrlFastForwardTimer = 0;
+                        startFastForward();
+                    }, CTRL_FAST_FORWARD_DELAY_MS);
+                } else {
+                    stopFastForward();
+                }
+            }
         } else if (e.key === ' ' || e.key === 'Enter') {
+            stopFastForward();
+            if (uiHidden) {
+                e.preventDefault();
+                e.stopPropagation();
+                setUiHidden(false);
+                return;
+            }
             if (logOpen || pauseOpen || selectOpen) return;
             e.preventDefault();
             e.stopPropagation();
             handleAdvanceInput();
-        } else if (e.ctrlKey || e.altKey || e.metaKey) {
+        } else if (e.ctrlKey || e.altKey || e.metaKey || e.key === 'Shift') {
+            stopFastForward();
             return;
+        } else if (e.key.toLowerCase() === 'f') {
+            if (!logOpen && !pauseOpen && !selectOpen && !uiHidden) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (!e.repeat) startFastForward();
+            }
         } else if (logOpen && (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'PageUp' || e.key === 'PageDown')) {
             e.preventDefault();
             e.stopPropagation();
@@ -727,10 +1416,43 @@ export async function playStory(storyIds, meta = {}) {
         }
     };
 
+    const onKeyUp = (e) => {
+        if (e.key === 'Control' || e.key === 'Shift' || e.key.toLowerCase() === 'f') {
+            stopFastForward();
+        }
+    };
+
+    const onWindowBlur = () => {
+        stopFastForward();
+    };
+
     // VN-style hotkeys (also used by the gamepad poll). Returns true if handled.
     const runStoryHotkey = (action) => {
+        if (action === 'j') {
+            toggleJpText();
+            return true;
+        }
+        if (action === 'c') {
+            copyCurrentScenePermalink();
+            return true;
+        }
         if (selectOpen) return false;
         switch (action) {
+            case 'h':
+                if (logOpen || pauseOpen) return false;
+                setUiHidden(!uiHidden);
+                return true;
+            case 'r':
+            case 'v':
+                if (logOpen || pauseOpen) return false;
+                if (currentTurnVoices.length > 0) {
+                    playReplayVoices(currentTurnVoices);
+                }
+                return true;
+            case 'backspace':
+            case 'arrowleft':
+                stepBackOneLine();
+                return true;
             case 'l':
                 if (pauseOpen) return false;
                 if (logOpen) closeLogModal(); else openLogModal();
@@ -742,6 +1464,10 @@ export async function playStory(storyIds, meta = {}) {
                 return true;
             case 'arrowdown':
             case 'arrowright':
+                if (uiHidden) {
+                    setUiHidden(false);
+                    return true;
+                }
                 handleAdvanceInput();
                 return true;
             case 'a':
@@ -828,11 +1554,13 @@ export async function playStory(storyIds, meta = {}) {
         scheduleAutoAdvanceIfReady();
     });
 
-    const waitForChoice = (choices, partSignal) => new Promise((resolve) => {
+    const waitForChoice = (choices, partSignal, { partIdx = -1, groupKey = '', turnIdx = -1 } = {}) => new Promise((resolve) => {
         if (stopped || signal.aborted || partSignal?.aborted || !Array.isArray(choices) || choices.length === 0) {
             resolve(null);
             return;
         }
+        stopFastForward();
+        if (uiHidden) setUiHidden(false);
         clearAutoTimer();
         hideDialogue(dom);
         hideAvDialogue(dom);
@@ -861,6 +1589,7 @@ export async function playStory(storyIds, meta = {}) {
             if (partSignal) partSignal.removeEventListener('abort', onAbort);
             dom.selectOverlay.classList.remove('visible');
             dom.selectOverlay.textContent = '';
+            currentSelectContext = null;
             selectOpen = false;
             syncStoryBackgroundActivity();
             resolve(choice);
@@ -875,14 +1604,19 @@ export async function playStory(storyIds, meta = {}) {
             }
         }, 90);
 
-        choices.forEach((choice) => {
+        choices.forEach((choice, choiceIdx) => {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'storyChoiceBtn se_decide';
             if (choice?.alternativeId != null && savedChoices.has(Number(choice.alternativeId))) {
                 btn.classList.add('previously-selected');
             }
-            const { tokens } = parseStoryTextWithDirectives(String(choice?.textSelect || ''));
+            let choiceLabel = String(choice?.textSelect || '');
+            if (useJpText && currentJpJson && groupKey && turnIdx >= 0) {
+                const jp = resolveJpTurnContent(currentJpJson, groupKey, turnIdx, { kind: 'choice', choiceIndex: choiceIdx });
+                if (jp && jp.text) choiceLabel = jp.text;
+            }
+            const { tokens } = parseStoryTextWithDirectives(choiceLabel);
             const inner = document.createElement('span');
             renderStoryTokens(inner, tokens, tokens.length);
             btn.appendChild(inner);
@@ -900,7 +1634,14 @@ export async function playStory(storyIds, meta = {}) {
                         b.classList.add('choice-unpicked');
                     }
                 }
-                pushLogEntry({ kind: 'choice', text: String(choice?.textSelect || '') });
+                pushLogEntry({
+                    kind: 'choice',
+                    text: String(choice?.textSelect || ''),
+                    partIdx,
+                    groupKey,
+                    turnIdx,
+                    choiceIndex: choiceIdx
+                });
                 pickTimer = setTimeout(() => {
                     pickTimer = 0;
                     finish(choice);
@@ -909,6 +1650,7 @@ export async function playStory(storyIds, meta = {}) {
             btns.push(btn);
             dom.selectOverlay.appendChild(btn);
         });
+        currentSelectContext = { groupKey, turnIdx, choices, buttons: btns };
     });
 
     const waitForInputText = (promptText, partSignal) => new Promise((resolve) => {
@@ -916,7 +1658,8 @@ export async function playStory(storyIds, meta = {}) {
             resolve();
             return;
         }
-        clearAutoTimer();
+        stopFastForward();
+        if (uiHidden) setUiHidden(false);
         inputOpen = true;
         syncStoryBackgroundActivity();
         const trimmedPrompt = typeof promptText === 'string' ? promptText.trim() : '';
@@ -953,7 +1696,7 @@ export async function playStory(storyIds, meta = {}) {
     });
 
     const waitAutoTurnDelay = (ms, turnSignal, skippable) => {
-        if (ms <= 0) return Promise.resolve();
+        if (ms <= 0 || fastForwarding) return Promise.resolve();
         if (!skippable) return waitMs(ms, turnSignal);
         return new Promise((resolve) => {
             if (stopped || signal.aborted || turnSignal?.aborted) {
@@ -1052,6 +1795,7 @@ export async function playStory(storyIds, meta = {}) {
     try {
         ensureStoryCreditsLoaded();
         const resourceBase = await resolveStoryResourceBase();
+        resourceBaseRef = resourceBase;
         audioManager = createStoryAudioManager({ resourceBase });
         effectsManager = createStoryEffectsManager({
             storyPixiRoot,
@@ -1134,7 +1878,24 @@ export async function playStory(storyIds, meta = {}) {
             const isJpStory = (bundle.storySource === 'override' || bundle.storySource === 'local')
                 ? isJpStoryByNametags(bundle.json)
                 : bundle.storySource !== 'en-download';
-            dom.overlay.classList.toggle('story-jp-font', isJpStory);
+            currentPartStoryId = storyId;
+            currentPartIsJpNative = isJpStory;
+            currentJpJson = jpJsonCache.get(storyId) || null;
+            currentLiveTextContext = null;
+            currentTurnVoices = [];
+            if (useJpText && !isJpStory && !currentJpJson) {
+                try {
+                    const json = await fetchJpStoryJson(resourceBase, storyId, signal);
+                    currentJpJson = json;
+                    jpJsonCache.set(storyId, json);
+                    if (json) {
+                        preloadJpStoryFonts({ json }).catch(() => {});
+                    }
+                } catch {
+                    jpJsonCache.set(storyId, null);
+                }
+            }
+            dom.overlay.classList.toggle('story-jp-font', isJpStory || (useJpText && Boolean(currentJpJson)));
             if (isJpStory) {
                 await preloadJpStoryFonts(bundle);
                 if (stopped || signal.aborted) break;
@@ -1156,17 +1917,25 @@ export async function playStory(storyIds, meta = {}) {
                         window.cameraContainer.addChild(storyPixiRoot);
                     }
                 }
-                syncStageBounds(dom.overlay, [dom.stage, dom.narrationStage, dom.frontItemStage, dom.curtainLogoStage, dom.selectStage, dom.hudStage, dom.logStage, dom.pauseStage, dom.inputStage]);
+                syncStageBounds(dom.overlay, [dom.stage, dom.narrationStage, dom.frontItemStage, dom.curtainLogoStage, dom.selectStage, dom.hudStage, dom.logStage, dom.pauseStage, dom.inputStage, dom.tapLayer]);
                 syncPixiContainers();
                 document.body.appendChild(dom.overlay);
                 window.addEventListener('mrv2:viewportChange', syncHandler);
                 window.addEventListener('resize', syncHandler);
                 dom.overlay.addEventListener('pointerdown', onOverlayPointerDown);
                 dom.overlay.addEventListener('pointerup', onResumeAudio, true);
+                dom.overlay.addEventListener('touchstart', onOverlayTouchStart, { passive: true });
+                dom.overlay.addEventListener('touchmove', onOverlayTouchMove, { passive: true });
+                dom.overlay.addEventListener('touchend', onOverlayTouchEnd);
+                dom.overlay.addEventListener('touchcancel', onOverlayTouchCancel, { passive: true });
                 dom.overlay.addEventListener('touchend', onResumeAudio, true);
                 dom.overlay.addEventListener('click', onResumeAudio, true);
                 dom.overlay.addEventListener('click', onOverlayClick);
+                dom.overlay.addEventListener('contextmenu', onOverlayContextMenu);
+                dom.overlay.addEventListener('wheel', onOverlayWheel, { passive: true });
                 window.addEventListener('keydown', onKeyDown, true);
+                window.addEventListener('keyup', onKeyUp, true);
+                window.addEventListener('blur', onWindowBlur);
                 gamepadRaf = requestAnimationFrame(pollGamepad);
                 document.addEventListener('visibilitychange', onVisibilityResume);
                 document.addEventListener('resume', onResumeAudio);
@@ -1229,9 +1998,23 @@ export async function playStory(storyIds, meta = {}) {
             updateSkipButtonState();
 
             let pendingSkipGroup = null;
+            let pendingJumpTarget = null;
             let activeGroupController = new AbortController();
             const onPartAbortForGroup = () => activeGroupController.abort();
             partSignal.addEventListener('abort', onPartAbortForGroup);
+
+            jumpToTurnFn = (targetGroupKey, targetTurnIdx, logIdx = -1) => {
+                if (stopped || signal.aborted || partSignal.aborted) return;
+                const targetTurns = getStoryGroup(bundle.json, targetGroupKey);
+                if (!targetTurns || targetTurnIdx < 0 || targetTurnIdx >= targetTurns.length) return;
+                stopFastForward();
+                clearAutoTimer();
+                if (logOpen) closeLogModal();
+                if (pauseOpen) closePauseModal();
+                pendingJumpTarget = { groupKey: targetGroupKey, turnIdx: targetTurnIdx, logIdx };
+                activeGroupController.abort();
+                stopActivePresentation({ fadeMs: 40, resolveAutoTurnSkip: true });
+            };
 
             skipHandlerFn = () => {
                 const trans = skipTransitionMap.get(currentGroupKey);
@@ -1339,7 +2122,253 @@ export async function playStory(storyIds, meta = {}) {
                 }
                 i = requestedStartTurn;
             }
+            const applyPendingJump = async () => {
+                const target = pendingJumpTarget;
+                pendingJumpTarget = null;
+                if (!target || stopped || signal.aborted || partSignal.aborted) return;
+                const nextTurns = getStoryGroup(bundle.json, target.groupKey);
+                if (!nextTurns || target.turnIdx < 0 || target.turnIdx >= nextTurns.length) return;
+
+                activeGroupController = new AbortController();
+                currentGroupKey = target.groupKey;
+                turns = nextTurns;
+                updateSkipButtonState();
+
+                if (Number.isInteger(target.logIdx) && target.logIdx >= 0 && target.logIdx <= storyLog.length) {
+                    storyLog.length = target.logIdx;
+                }
+
+                hideDialogue(dom);
+                hideAvDialogue(dom);
+                hideNarrationLayer(dom, { instant: true });
+                hideFnarrationLayer(dom, { instant: true });
+                charaManager.clearAll();
+                itemManager.clearAll();
+                effectsManager.clearAll();
+                narrationActive = false;
+                narrationCoverOpacity = DEFAULT_NARRATION_COVER_OPACITY;
+                narrationAnchor = 'center';
+                narrationFontSize = null;
+                narrationLineSpace = null;
+                narrationLineMargin = null;
+                narrationHAlignment = 'center';
+                narrationPosX = 0;
+                resetFnarrationState();
+                names.left = '';
+                names.right = '';
+                names.center = '';
+                avNames.left = '';
+                avNames.right = '';
+                avNames.center = '';
+                textAvColor = '255255255';
+                textAvColorRGB = null;
+                nameAvColor = '';
+                nameAvColorRGB = '';
+                narrationLogName = '';
+                fnarrationLogName = '';
+                currentLiveTextContext = null;
+                currentTurnVoices = [];
+                dom.curtain.classList.remove('white', 'roll-mode');
+                dom.curtain.style.clipPath = '';
+                dom.curtain.style.transform = '';
+                clearCurtainLogos(dom);
+                // Keep the black curtain closed while reconstructing scene/BG/narration layers
+                // so a white BG (e.g. Ch. 1 turn 0) never flashes before narrationBg/cover paint.
+                dom.curtain.style.transitionDuration = '0ms';
+                dom.curtain.style.opacity = '1';
+                void dom.curtain.offsetWidth;
+
+                let lastBg = '';
+                let lastBgm = '';
+                let lastTurnEffect = '';
+                let lastNarrationBg = '';
+                const activeCharaMap = new Map();
+
+                for (let k = 0; k < target.turnIdx; k++) {
+                    const pt = turns[k];
+                    if (!pt || typeof pt !== 'object') continue;
+                    const ptBg = (pt.bg !== undefined && pt.bg !== '') ? pt.bg : pt.questBg;
+                    if (ptBg !== undefined && ptBg !== '') lastBg = String(ptBg);
+                    if (pt.bgmFadeOut != null && Number(pt.bgmFadeOut) > 0) lastBgm = '';
+                    if (pt.bgm !== undefined && String(pt.bgm).trim() !== '') lastBgm = String(pt.bgm);
+                    if (pt.turnEffect !== undefined) {
+                        const te = String(pt.turnEffect).trim();
+                        lastTurnEffect = te.toLowerCase() === 'stop' ? '' : te;
+                    }
+                    if (pt.nameLeft !== undefined) names.left = resolveSpeakerName(pt.nameLeft);
+                    if (pt.nameRight !== undefined) names.right = resolveSpeakerName(pt.nameRight);
+                    if (pt.nameCenter !== undefined) names.center = resolveSpeakerName(pt.nameCenter);
+                    if (pt.nameAvLeft !== undefined) avNames.left = resolveSpeakerName(pt.nameAvLeft);
+                    if (pt.nameAvRight !== undefined) avNames.right = resolveSpeakerName(pt.nameAvRight);
+                    if (pt.nameAvCenter !== undefined) avNames.center = resolveSpeakerName(pt.nameAvCenter);
+                    if (pt.textAvColor !== undefined) {
+                        textAvColor = String(pt.textAvColor || '255255255');
+                        textAvColorRGB = null;
+                    }
+                    if (pt.textAvColorRGB !== undefined) {
+                        textAvColorRGB = String(pt.textAvColorRGB || '');
+                        textAvColor = '';
+                    }
+                    if (pt.nameAvColor !== undefined) {
+                        nameAvColor = String(pt.nameAvColor || '');
+                        nameAvColorRGB = '';
+                    }
+                    if (pt.nameAvColorRGB !== undefined) {
+                        nameAvColorRGB = String(pt.nameAvColorRGB || '');
+                        nameAvColor = '';
+                    }
+                    if (pt.nameNarration !== undefined) narrationLogName = resolveSpeakerName(pt.nameNarration);
+                    if (pt.nameFnarration !== undefined) fnarrationLogName = resolveSpeakerName(pt.nameFnarration);
+
+                    if (pt.narrationAnchor !== undefined) {
+                        narrationAnchor = String(pt.narrationAnchor || 'center');
+                        if (narrationAnchor === 'bottom') {
+                            narrationCoverOpacity = 100;
+                            narrationFontSize = 27;
+                            narrationLineSpace = 13;
+                            narrationLineMargin = 14;
+                        }
+                    }
+                    if (pt.narrationCoverOpacity !== undefined) narrationCoverOpacity = Number(pt.narrationCoverOpacity);
+                    if (pt.narrationFontSize !== undefined) {
+                        const fs = Number(pt.narrationFontSize);
+                        narrationFontSize = Number.isFinite(fs) ? fs : null;
+                    }
+                    if (pt.narrationLineSpace !== undefined) narrationLineSpace = Number(pt.narrationLineSpace);
+                    if (pt.narrationLineMargin !== undefined) narrationLineMargin = Number(pt.narrationLineMargin);
+                    if (pt.narrationHAlignment !== undefined) narrationHAlignment = String(pt.narrationHAlignment || 'center');
+                    if (pt.narrationPosX !== undefined) narrationPosX = Number(pt.narrationPosX) || 0;
+                    if (pt.narrationBg !== undefined) lastNarrationBg = String(pt.narrationBg || '');
+                    if (pt.narrationEffect === 'in' || pt.narration !== undefined || pt.progressNarration !== undefined) {
+                        narrationActive = true;
+                    }
+                    if (pt.narrationEffect === 'out') {
+                        narrationActive = false;
+                        lastNarrationBg = '';
+                        narrationLogName = '';
+                        narrationCoverOpacity = DEFAULT_NARRATION_COVER_OPACITY;
+                        narrationAnchor = 'center';
+                        narrationFontSize = null;
+                        narrationLineSpace = null;
+                        narrationLineMargin = null;
+                        narrationHAlignment = 'center';
+                        narrationPosX = 0;
+                    }
+
+                    if (pt.FnarrationAnchor !== undefined) fnarrationState.anchor = String(pt.FnarrationAnchor || 'center');
+                    if (pt.FnarrationCoverColor !== undefined) fnarrationState.coverColor = String(pt.FnarrationCoverColor || 'textBlack');
+                    if (pt.FnarrationCoverOpacity !== undefined) fnarrationState.coverOpacity = Number(pt.FnarrationCoverOpacity);
+                    if (pt.FnarrationCoverBg !== undefined) fnarrationState.coverBg = String(pt.FnarrationCoverBg || '');
+                    if (pt.FnarrationFontSize !== undefined) fnarrationState.fontSize = Number(pt.FnarrationFontSize) || 22;
+                    if (pt.FnarrationWidth !== undefined) fnarrationState.width = Number(pt.FnarrationWidth) || 0;
+                    if (pt.FnarrationHeight !== undefined) fnarrationState.height = Number(pt.FnarrationHeight) || 0;
+                    if (pt.FnarrationX !== undefined) fnarrationState.x = Number(pt.FnarrationX) || 0;
+                    if (pt.FnarrationY !== undefined) fnarrationState.y = Number(pt.FnarrationY) || 0;
+                    if (pt.FnarrationPosX !== undefined) fnarrationState.posX = Number(pt.FnarrationPosX) || 0;
+                    if (pt.FnarrationHAlignment !== undefined) fnarrationState.hAlignment = String(pt.FnarrationHAlignment || 'center').toLowerCase();
+                    if (pt.FnarrationLineSpace !== undefined) fnarrationState.lineSpace = Number(pt.FnarrationLineSpace);
+                    if (pt.FnarrationLineMargin !== undefined) fnarrationState.lineMargin = Number(pt.FnarrationLineMargin);
+                    if (pt.FnarrationTextColor !== undefined) {
+                        fnarrationState.textColor = String(pt.FnarrationTextColor || 'textWhite');
+                        fnarrationState.textColorRGB = null;
+                    }
+                    if (pt.FnarrationTextColorRGB !== undefined) {
+                        fnarrationState.textColorRGB = String(pt.FnarrationTextColorRGB || '');
+                        fnarrationState.textColor = '';
+                    }
+                    if (pt.FnarrationOutlineColor !== undefined) fnarrationState.outlineColor = String(pt.FnarrationOutlineColor || 'textBlack');
+                    if (pt.FnarrationOutlineWeight !== undefined) fnarrationState.outlineWeight = Number(pt.FnarrationOutlineWeight);
+                    if (pt.FnarrationEffect === 'in' || pt.Fnarration !== undefined || pt.progressFnarration !== undefined) {
+                        fnarrationState.active = true;
+                    }
+                    if (pt.FnarrationEffect === 'out') {
+                        resetFnarrationState();
+                        fnarrationLogName = '';
+                    }
+
+                    if (pt.turnChangeIn || pt.questTurnChangeIn) {
+                        activeCharaMap.clear();
+                    }
+                    if (Array.isArray(pt.chara)) {
+                        for (const ch of pt.chara) {
+                            if (!ch || typeof ch !== 'object') continue;
+                            const key = ch.id != null ? String(ch.id) : (ch.pos != null ? `pos:${ch.pos}` : '');
+                            if (!key) continue;
+                            const eff = String(ch.effect || '').toLowerCase();
+                            if (eff === 'fadeout' || Number(ch.motion) === 300) {
+                                activeCharaMap.delete(key);
+                            } else {
+                                const prev = activeCharaMap.get(key) || {};
+                                const merged = { ...prev, ...ch };
+                                delete merged.effect;
+                                delete merged.voice;
+                                delete merged.voiceFull;
+                                delete merged.voiceFullAuto;
+                                activeCharaMap.set(key, merged);
+                            }
+                        }
+                    }
+                }
+
+                const targetTurn = turns[target.turnIdx];
+                if (narrationActive) {
+                    if (lastNarrationBg) {
+                        setNarrationBg(dom, lastNarrationBg, bundle.assets, resourceBase, { instant: true });
+                    }
+                    showNarrationLayer(dom, {
+                        anchor: narrationAnchor,
+                        coverOpacity: narrationCoverOpacity,
+                        fontSize: narrationFontSize,
+                        lineSpace: narrationLineSpace,
+                        hAlign: narrationHAlignment,
+                        posX: narrationPosX,
+                        lineMargin: narrationLineMargin,
+                        lineCount: 3,
+                        progressMode: false,
+                        instant: true
+                    });
+                }
+                if (fnarrationState.active) {
+                    showFnarrationLayer(dom, fnarrationState, bundle.assets, resourceBase, {
+                        progressMode: false,
+                        instant: true
+                    });
+                }
+                const targetEntersWhiteNarration = targetTurn?.narrationEffect === 'in'
+                    && String(targetTurn?.bg ?? targetTurn?.questBg ?? '').trim().toLowerCase() === 'white';
+                const targetHasCurtainOut = Boolean(targetTurn?.turnChangeOut || targetTurn?.questTurnChangeOut);
+                if (lastBg && !targetEntersWhiteNarration) {
+                    await applyPixiBackground(storyBgContainer, bgState, lastBg, bundle.assets, resourceBase, {
+                        crossfade: false,
+                        signal: partSignal
+                    });
+                } else {
+                    clearPixiBg(storyBgContainer, bgState);
+                }
+                if (lastBgm && lastBgm.toLowerCase() !== 'stop') {
+                    audioManager.playBgm(lastBgm).catch(() => {});
+                } else {
+                    audioManager.stopBgm({ fadeMs: 60 }).catch(() => {});
+                }
+                if (lastTurnEffect) {
+                    effectsManager.setTurnEffect(lastTurnEffect, { signal: partSignal }).catch(() => {});
+                }
+                if (activeCharaMap.size > 0) {
+                    await charaManager.applyTurnChara(Array.from(activeCharaMap.values()), bundle.assets, resourceBase, {
+                        isBehindCurtain: true,
+                        signal: partSignal
+                    });
+                }
+                if (!targetHasCurtainOut) {
+                    dom.curtain.style.transitionDuration = '0ms';
+                    dom.curtain.style.opacity = '0';
+                    void dom.curtain.offsetWidth;
+                }
+                i = target.turnIdx;
+            };
+
             const applyPendingSkipIfNeeded = () => {
+                if (pendingJumpTarget) return true;
                 if (!pendingSkipGroup || stopped || signal.aborted || partSignal.aborted) return false;
                 const nextGroup = pendingSkipGroup;
                 pendingSkipGroup = null;
@@ -1370,6 +2399,10 @@ export async function playStory(storyIds, meta = {}) {
                 return true;
             };
             while (i < turns.length) {
+                if (pendingJumpTarget) {
+                    await applyPendingJump();
+                    continue;
+                }
                 if (applyPendingSkipIfNeeded()) continue;
                 if (stopped || signal.aborted || partSignal.aborted) break;
                 const turnSignal = activeGroupController.signal;
@@ -1997,6 +3030,7 @@ export async function playStory(storyIds, meta = {}) {
                 }
 
                 const startCurrentTurnVoices = () => startTurnVoices(turn, charaManager, audioManager, partSignal);
+                const turnVoices = collectTurnVoiceSpecs(turn);
 
                 // Start text animation AFTER curtain opens
                 const activeDlgText = dialogueText !== null ? dialogueText : avDialogueText;
@@ -2017,18 +3051,51 @@ export async function playStory(storyIds, meta = {}) {
                     }
                     hasText = true;
                     narrationActive = false;
+                    currentTurnVoices = turnVoices;
                     const activeSpeaker = dialogueText !== null ? dialogueSpeaker : avSpeaker;
                     const logPos = (dialogueText !== null && turn.text !== undefined
                         && turn.textLeft === undefined && turn.textRight === undefined && turn.textCenter === undefined)
                         ? 'etc'
                         : (activeDlgPos || 'left');
-                    pushLogEntry({ kind: 'dialogue', pos: logPos, speaker: activeSpeaker, text: activeDlgText });
-                    turnLogCharCount = parseStoryTextWithDirectives(activeDlgText).tokens.length;
+                    pushLogEntry({
+                        kind: 'dialogue',
+                        pos: logPos,
+                        speaker: activeSpeaker,
+                        text: activeDlgText,
+                        voices: turnVoices,
+                        partIdx,
+                        groupKey: currentGroupKey,
+                        turnIdx: currentTurnIdx
+                    });
+                    let renderSpeaker = activeSpeaker;
+                    let renderText = activeDlgText;
+                    if (useJpText && currentJpJson) {
+                        const jp = resolveJpTurnContent(currentJpJson, currentGroupKey, currentTurnIdx, {
+                            kind: dialogueText !== null ? 'dialogue' : 'av'
+                        });
+                        if (jp && jp.text) {
+                            renderSpeaker = jp.speaker || renderSpeaker;
+                            renderText = jp.text;
+                        }
+                    }
+                    currentLiveTextContext = {
+                        groupKey: currentGroupKey,
+                        turnIdx: currentTurnIdx,
+                        kind: dialogueText !== null ? 'dialogue' : 'av',
+                        dialoguePos,
+                        avPos,
+                        isShout: turn.textBg === 'shout',
+                        textColor: textAvColorRGB || textAvColor,
+                        nameColor: nameAvColorRGB || nameAvColor,
+                        enSpeaker: activeSpeaker,
+                        enText: activeDlgText
+                    };
+                    turnLogCharCount = parseStoryTextWithDirectives(renderText).tokens.length;
                     if (dialogueText !== null) {
                         const replacingBox = dom.speechBox.classList.contains('visible');
                         prepareDialogueBox(dom, {
                             position: dialoguePos,
-                            speaker: dialogueSpeaker,
+                            speaker: renderSpeaker,
                             isShout: turn.textBg === 'shout'
                         });
                         // Native StoryMessageUnit::messageAnimation plays SE #3 (1004_adv_word)
@@ -2040,7 +3107,7 @@ export async function playStory(storyIds, meta = {}) {
                         const replacingAvBox = dom.avBox.classList.contains('visible');
                         prepareAvBox(dom, {
                             position: avPos,
-                            speaker: avSpeaker,
+                            speaker: renderSpeaker,
                             textColor: textAvColorRGB || textAvColor,
                             nameColor: nameAvColorRGB || nameAvColor
                         });
@@ -2062,7 +3129,7 @@ export async function playStory(storyIds, meta = {}) {
                     if (!turnVoiceStatus.hasVoice) {
                         activeLipSync = charaManager.startTextLipSync(speakerSlotPos, {
                             charaList: turn.chara,
-                            text: activeDlgText,
+                            text: renderText,
                             signal: partSignal
                         });
                     }
@@ -2070,8 +3137,11 @@ export async function playStory(storyIds, meta = {}) {
                     if (stopped || signal.aborted || partSignal.aborted) break;
 
                     const targetTextEl = dialogueText !== null ? dom.speechText : dom.avText;
-                    const tw = startTypewriter(targetTextEl, activeDlgText, { onDirective: handleInlineDirective, reserveLayout: true });
+                    const tw = startTypewriter(targetTextEl, renderText, { onDirective: handleInlineDirective, reserveLayout: true });
                     activeTypewriter = tw;
+                    if (getStorySettings().instantText || fastForwarding) {
+                        tw.finishNow();
+                    }
                     if (turnVoiceStatus.hasVoice) {
                         turnVoiceStatus.anyStartedPromise.then((started) => {
                             if (!started && !stopped && !signal.aborted && !partSignal.aborted && activeTypewriter === tw && !tw.isFinished() && !activeLipSync) {
@@ -2120,28 +3190,79 @@ export async function playStory(storyIds, meta = {}) {
                     });
                 } else if (narrationStr !== null) {
                     hasText = true;
-                    pushLogEntry({ kind: 'narration', speaker: narrationLogName, text: narrationStr });
-                    turnLogCharCount = parseStoryTextWithDirectives(narrationStr).tokens.length;
+                    currentTurnVoices = turnVoices;
+                    pushLogEntry({
+                        kind: 'narration',
+                        speaker: narrationLogName,
+                        text: narrationStr,
+                        voices: turnVoices,
+                        partIdx,
+                        groupKey: currentGroupKey,
+                        turnIdx: currentTurnIdx
+                    });
+                    let renderNarration = narrationStr;
+                    if (useJpText && currentJpJson) {
+                        const jp = resolveJpTurnContent(currentJpJson, currentGroupKey, currentTurnIdx, { kind: 'narration' });
+                        if (jp && jp.text) renderNarration = jp.text;
+                    }
+                    currentLiveTextContext = {
+                        groupKey: currentGroupKey,
+                        turnIdx: currentTurnIdx,
+                        kind: 'narration',
+                        progressMode: isProgressNarration,
+                        enSpeaker: narrationLogName,
+                        enText: narrationStr
+                    };
+                    turnLogCharCount = parseStoryTextWithDirectives(renderNarration).tokens.length;
                     turnVoiceStatus = startCurrentTurnVoices();
                     activeTypewriter = isProgressNarration
-                        ? startTypewriter(dom.narrationText, narrationStr, { charsPerSec: 50, onDirective: handleInlineDirective, reserveLayout: true })
-                        : startNarrationReveal(dom.narrationText, narrationStr, { onDirective: handleInlineDirective });
+                        ? startTypewriter(dom.narrationText, renderNarration, { charsPerSec: 50, onDirective: handleInlineDirective, reserveLayout: true })
+                        : startNarrationReveal(dom.narrationText, renderNarration, { onDirective: handleInlineDirective });
+                    if (getStorySettings().instantText || fastForwarding) {
+                        activeTypewriter.finishNow();
+                    }
                     if (narrationAnchor === 'bottom') {
                         syncNarrationBottomCover(dom);
                     }
                 } else if (fnarrationStr !== null) {
                     hasText = true;
-                    pushLogEntry({ kind: 'narration', speaker: fnarrationLogName, text: fnarrationStr });
-                    turnLogCharCount = parseStoryTextWithDirectives(fnarrationStr).tokens.length;
+                    currentTurnVoices = turnVoices;
+                    pushLogEntry({
+                        kind: 'narration',
+                        speaker: fnarrationLogName,
+                        text: fnarrationStr,
+                        voices: turnVoices,
+                        partIdx,
+                        groupKey: currentGroupKey,
+                        turnIdx: currentTurnIdx
+                    });
+                    let renderFnarration = fnarrationStr;
+                    if (useJpText && currentJpJson) {
+                        const jp = resolveJpTurnContent(currentJpJson, currentGroupKey, currentTurnIdx, { kind: 'fnarration' });
+                        if (jp && jp.text) renderFnarration = jp.text;
+                    }
+                    currentLiveTextContext = {
+                        groupKey: currentGroupKey,
+                        turnIdx: currentTurnIdx,
+                        kind: 'fnarration',
+                        progressMode: isProgressFnarration,
+                        enSpeaker: fnarrationLogName,
+                        enText: fnarrationStr
+                    };
+                    turnLogCharCount = parseStoryTextWithDirectives(renderFnarration).tokens.length;
                     turnVoiceStatus = startCurrentTurnVoices();
                     activeTypewriter = isProgressFnarration
-                        ? startTypewriter(dom.fnarrationText, fnarrationStr, { charsPerSec: 50, onDirective: handleInlineDirective, reserveLayout: true })
-                        : startNarrationReveal(dom.fnarrationText, fnarrationStr, {
+                        ? startTypewriter(dom.fnarrationText, renderFnarration, { charsPerSec: 50, onDirective: handleInlineDirective, reserveLayout: true })
+                        : startNarrationReveal(dom.fnarrationText, renderFnarration, {
                             lineAnimMs: 700,
                             lineDelayMs: 900,
                             onDirective: handleInlineDirective
                         });
+                    if (getStorySettings().instantText || fastForwarding) {
+                        activeTypewriter.finishNow();
+                    }
                 } else {
+                    if (turnVoices.length > 0) currentTurnVoices = turnVoices;
                     turnVoiceStatus = startCurrentTurnVoices();
                 }
 
@@ -2162,7 +3283,11 @@ export async function playStory(storyIds, meta = {}) {
                         await activeTypewriter.promise;
                         activeTypewriter = null;
                     }
-                    const chosen = await waitForChoice(turn.select, turnSignal);
+                    const chosen = await waitForChoice(turn.select, turnSignal, {
+                        partIdx,
+                        groupKey: currentGroupKey,
+                        turnIdx: currentTurnIdx
+                    });
                     if (applyPendingSkipIfNeeded()) continue;
                     if (stopped || signal.aborted || partSignal.aborted) break;
                     if (activeLipSync) {
@@ -2271,6 +3396,7 @@ export async function playStory(storyIds, meta = {}) {
                     }
                 }
             }
+            jumpToTurnFn = null;
             partSignal.removeEventListener('abort', onPartAbortForGroup);
             dom.skipBtn.classList.remove('disabled');
         }
@@ -2282,6 +3408,8 @@ export async function playStory(storyIds, meta = {}) {
         }
     } finally {
         stopped = true;
+        clearLongPress();
+        stopFastForward();
         setBackgroundActivity('story-playback', false);
         clearAutoTimer();
         activeChapterHandle = null;
@@ -2325,10 +3453,18 @@ export async function playStory(storyIds, meta = {}) {
         window.removeEventListener('resize', syncHandler);
         dom.overlay.removeEventListener('pointerdown', onOverlayPointerDown);
         dom.overlay.removeEventListener('pointerup', onResumeAudio, true);
+        dom.overlay.removeEventListener('touchstart', onOverlayTouchStart);
+        dom.overlay.removeEventListener('touchmove', onOverlayTouchMove);
+        dom.overlay.removeEventListener('touchend', onOverlayTouchEnd);
+        dom.overlay.removeEventListener('touchcancel', onOverlayTouchCancel);
         dom.overlay.removeEventListener('touchend', onResumeAudio, true);
         dom.overlay.removeEventListener('click', onResumeAudio, true);
         dom.overlay.removeEventListener('click', onOverlayClick);
+        dom.overlay.removeEventListener('contextmenu', onOverlayContextMenu);
+        dom.overlay.removeEventListener('wheel', onOverlayWheel);
         window.removeEventListener('keydown', onKeyDown, true);
+        window.removeEventListener('keyup', onKeyUp, true);
+        window.removeEventListener('blur', onWindowBlur);
         cancelAnimationFrame(gamepadRaf);
         document.removeEventListener('visibilitychange', onVisibilityResume);
         document.removeEventListener('resume', onResumeAudio);

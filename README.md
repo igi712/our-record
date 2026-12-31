@@ -31,6 +31,20 @@ You can look up character IDs on a character's [Magia Record Wiki](https://magir
 - `3XXX`: Side story characters original to Magia Record.
 - `4XXX`: Crossover characters from other Madoka branches and collaborations.
 
+## Story Viewer controls
+
+- **Advance:** Left-click / tap, `Space`, `Enter`, `ArrowDown`, or `ArrowRight`.
+- **Backlog (`LOG`):** `LOG` button, `L`, `ArrowUp`, `PageUp`, or mouse wheel up.
+  - Click / tap a voiced entry to replay its voice line (glows pink while playing).
+  - Right-click, `Shift+Click`, or two-finger tap (touch) an entry to jump back to that line.
+- **Replay current voice:** `R` or `V`.
+- **Step back one line:** `Backspace` or `ArrowLeft`.
+- **Fast-forward:** Hold `Ctrl`, `F`, or long-press on touch (~500ms); stops on choices, name input, or release.
+- **Hide UI:** `H`, right-click, or two-finger tap on touch (click/tap, `H`, `Esc`, `Space`, or `Enter` restores without advancing).
+- **Auto / Skip / Pause:** `A` (auto), `S` (skip), `P` (pause), `Esc` (close modal or exit). `Auto Speed` and `Instant Text` can be configured in `#/ConfigTop` → Game Settings.
+- **Copy scene permalink:** `C` (copies `#/StoryPlayer/<id>?turn=N`).
+- **EN / JP toggle:** `J` (only when a JP scenario JSON is available).
+
 ## Running locally
 
 The app uses ES modules and `fetch`, so opening the HTML files via `file://` will not work. From the repo root, start a local HTTP server:

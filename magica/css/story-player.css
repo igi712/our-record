@@ -1257,6 +1257,39 @@
 
 /* Native StoryLogUnit::addNarrationMessage box: adv_log_na.png (794x72 Scale9Sprite),
    speaker name Color4B(0xa4, 0x71, 0x22, 0xff) (#a47122), centered white text. */
+#storyPlayerOverlay .storyLogItem.has-voice {
+    cursor: pointer;
+    transition: filter 0.14s ease;
+}
+
+#storyPlayerOverlay .storyLogItem.has-voice:hover {
+    filter: brightness(1.03);
+}
+
+#storyPlayerOverlay .storyLogItem.has-voice.playing-voice {
+    filter: drop-shadow(0 0 8px rgba(252, 82, 131, 0.75));
+}
+
+/* Hide UI / Screenshot mode (`H` key or right-click) */
+#storyPlayerOverlay .storyDialogueLayer,
+#storyPlayerOverlay .storyNarrationStage,
+#storyPlayerOverlay .storyNarrationBg,
+#storyPlayerOverlay .storyNarrationCover,
+#storyPlayerOverlay .storyFnarrationCover,
+#storyPlayerOverlay .storyHudStage {
+    transition: opacity 0.12s ease;
+}
+
+#storyPlayerOverlay.story-ui-hidden .storyDialogueLayer,
+#storyPlayerOverlay.story-ui-hidden .storyNarrationStage,
+#storyPlayerOverlay.story-ui-hidden .storyNarrationBg,
+#storyPlayerOverlay.story-ui-hidden .storyNarrationCover,
+#storyPlayerOverlay.story-ui-hidden .storyFnarrationCover,
+#storyPlayerOverlay.story-ui-hidden .storyHudStage {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
 #storyPlayerOverlay .storyLogItem.kind-narration {
     width: 794px;
     min-height: 72px;
@@ -1509,7 +1542,11 @@
    WebGL <canvas> through the overlay's stacking contexts, so additive blending is approximated. */
 #storyPlayerOverlay .storyTapLayer {
     position: absolute;
-    inset: 0;
+    left: 0;
+    top: 0;
+    width: 1024px;
+    height: 576px;
+    transform-origin: 0 0;
     z-index: 80;
     pointer-events: none;
     overflow: hidden;
@@ -1715,19 +1752,19 @@
 }
 
 #storyPlayerOverlay.story-jp-font .storySpeechText {
-    /* Cocos y=+20 -> top=69, minus CSS half-leading ((38 - 27)/2 = 5.5px) -> 62px */
+    /* Cocos y=+20 -> top=69, minus CSS half-leading ((38 - 27)/2 = 5.5px) -> 63.5px */
     left: 65px;
     right: 99px;
-    top: 62px;
+    top: 63.5px;
     font-size: 27px;
     line-height: 38px;
 }
 
 #storyPlayerOverlay.story-jp-font .storySpeechBox.style-shout .storySpeechText {
-    /* Cocos y=+30 -> top=72, minus CSS half-leading -> 65px */
+    /* Cocos y=+30 -> top=72, minus CSS half-leading ((38 - 27)/2 = 5.5px) -> 66.5px */
     left: 107px;
     right: 110px;
-    top: 65px;
+    top: 66.5px;
     font-size: 27px;
     line-height: 38px;
 }

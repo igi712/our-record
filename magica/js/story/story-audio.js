@@ -93,6 +93,7 @@ export function createStoryAudioManager({ resourceBase } = {}) {
     // Active voices + cancellation epochs
     const activeVoices = new Set();
     const stoppedVoiceKeys = new Set();
+    const voiceKeyToken = new Map();
     const actorVoiceToken = new Map();
     let voiceStopAllEpoch = 0;
     let voiceAutoEpoch = 0;
@@ -171,6 +172,7 @@ export function createStoryAudioManager({ resourceBase } = {}) {
         seDecodedCache.clear();
         voiceDecodedCache.clear();
         stoppedVoiceKeys.clear();
+        voiceKeyToken.clear();
         actorVoiceToken.clear();
     }
 
@@ -567,6 +569,7 @@ export function createStoryAudioManager({ resourceBase } = {}) {
         const key = normalizeAudioKey(rawKey);
         if (!key) return;
         stoppedVoiceKeys.add(key);
+        voiceKeyToken.set(key, (voiceKeyToken.get(key) || 0) + 1);
         for (const entry of [...activeVoices]) {
             if (entry.key === key) {
                 entry.stop(fadeMs);
@@ -621,6 +624,7 @@ export function createStoryAudioManager({ resourceBase } = {}) {
         stoppedVoiceKeys.delete(normKey);
         const myStopAllEpoch = voiceStopAllEpoch;
         const myAutoEpoch = voiceAutoEpoch;
+        const myKeyToken = voiceKeyToken.get(normKey) || 0;
         let myActorToken = 0;
         if (actorKey) {
             myActorToken = (actorVoiceToken.get(actorKey) || 0) + 1;
@@ -638,6 +642,7 @@ export function createStoryAudioManager({ resourceBase } = {}) {
             ctx.state === 'closed' ||
             myStopAllEpoch !== voiceStopAllEpoch ||
             (isAutoStop && myAutoEpoch !== voiceAutoEpoch) ||
+            myKeyToken !== (voiceKeyToken.get(normKey) || 0) ||
             stoppedVoiceKeys.has(normKey) ||
             (actorKey && actorVoiceToken.get(actorKey) !== myActorToken);
 
