@@ -1829,6 +1829,59 @@ export function playWebmMovie(movieUrl, options = {}) {
     video.crossOrigin = 'anonymous';
     video.src = url;
 
+    const subtitleLayer = document.createElement('div');
+    subtitleLayer.className = 'movie-subtitle-layer';
+    subtitleLayer.setAttribute('aria-hidden', 'true');
+
+    const syncSubtitlePosition = () => {
+        const ow = overlay.clientWidth;
+        const oh = overlay.clientHeight;
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+        const uiScale = parseFloat(overlay.style.getPropertyValue('--movie-ui-scale')) || 1;
+        if (ow > 0 && oh > 0 && vw > 0 && vh > 0) {
+            const fitScale = Math.min(ow / vw, oh / vh);
+            const renderedH = vh * fitScale;
+            const barH = Math.max(0, (oh - renderedH) / 2);
+            if (barH >= 32 * uiScale) {
+                // Vertically center inside the bottom black letterbox bar.
+                subtitleLayer.style.height = `${barH}px`;
+                subtitleLayer.style.bottom = '0px';
+                return;
+            }
+        }
+        subtitleLayer.style.height = 'auto';
+        subtitleLayer.style.bottom = `${Math.round(28 * uiScale)}px`;
+    };
+
+    const renderActiveCues = (trackObj) => {
+        subtitleLayer.textContent = '';
+        if (!trackObj?.activeCues || trackObj.activeCues.length === 0) return;
+        for (const cue of trackObj.activeCues) {
+            const line = document.createElement('div');
+            if (typeof cue.getCueAsHTML === 'function') {
+                const frag = cue.getCueAsHTML();
+                // Rewrite WebVTT `<c.mabayu>` / `<c.mami>` into styled <span> elements.
+                const walk = (src, dst) => {
+                    for (const node of src.childNodes) {
+                        if (node.nodeType === Node.TEXT_NODE) {
+                            dst.appendChild(document.createTextNode(node.textContent));
+                        } else if (node.nodeType === Node.ELEMENT_NODE) {
+                            const span = document.createElement('span');
+                            if (node.className) span.className = node.className;
+                            walk(node, span);
+                            dst.appendChild(span);
+                        }
+                    }
+                };
+                walk(frag, line);
+            } else {
+                line.textContent = cue.text || '';
+            }
+            subtitleLayer.appendChild(line);
+        }
+    };
+
     let subtitleObjectUrl = null;
     if (options.subtitleUrl) {
         const track = document.createElement('track');
@@ -1837,6 +1890,16 @@ export function playWebmMovie(movieUrl, options = {}) {
         track.srclang = 'en';
         track.default = true;
         video.appendChild(track);
+        const bindTrack = () => {
+            const tt = track.track;
+            if (!tt) return;
+            tt.mode = 'hidden';
+            tt.oncuechange = () => {
+                if (!finished) renderActiveCues(tt);
+            };
+            renderActiveCues(tt);
+        };
+        track.addEventListener('load', bindTrack, { once: true });
         // Fetch and re-wrap as `text/vtt` Blob URL because `raw.githubusercontent.com`
         // serves `.vtt` with `Content-Type: text/plain`.
         fetch(options.subtitleUrl)
@@ -1845,15 +1908,22 @@ export function playWebmMovie(movieUrl, options = {}) {
                 if (!text || finished) return;
                 subtitleObjectUrl = URL.createObjectURL(new Blob([text], { type: 'text/vtt' }));
                 track.src = subtitleObjectUrl;
+                bindTrack();
             })
             .catch(() => {});
     }
 
     overlay.appendChild(video);
+    overlay.appendChild(subtitleLayer);
     syncOverlayBounds(overlay);
     document.body.appendChild(overlay);
+    syncSubtitlePosition();
 
-    const onResize = () => syncOverlayBounds(overlay);
+    video.addEventListener('loadedmetadata', syncSubtitlePosition);
+    const onResize = () => {
+        syncOverlayBounds(overlay);
+        syncSubtitlePosition();
+    };
     window.addEventListener('resize', onResize);
     window.addEventListener('mrv2:viewportChange', onResize);
 

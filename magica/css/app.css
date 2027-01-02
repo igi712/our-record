@@ -250,13 +250,23 @@ canvas {
     display: block;
 }
 
-#moviePlayerOverlay video::cue {
+#moviePlayerOverlay .movie-subtitle-layer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 calc(28px * var(--movie-ui-scale, 1));
+    text-align: center;
+    pointer-events: none;
+    z-index: 2;
     font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
-    font-size: calc(28px * var(--movie-ui-scale, 1));
+    font-size: calc(26px * var(--movie-ui-scale, 1));
     font-weight: 600;
-    line-height: 1.3;
+    line-height: 1.25;
     color: #ffffff;
-    background: transparent;
     text-shadow:
         -2px -2px 0 #1a1020,
          2px -2px 0 #1a1020,
@@ -269,11 +279,11 @@ canvas {
          0px  3px 6px rgba(0, 0, 0, 0.85);
 }
 
-#moviePlayerOverlay video::cue(.mabayu) {
+#moviePlayerOverlay .movie-subtitle-layer .mabayu {
     color: #FAAFFF;
 }
 
-#moviePlayerOverlay video::cue(.mami) {
+#moviePlayerOverlay .movie-subtitle-layer .mami {
     color: #FFCD9F;
 }
 
