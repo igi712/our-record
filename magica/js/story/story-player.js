@@ -9,9 +9,9 @@ import { getPlayerName, setPlayerName, copyTextToClipboard } from '../popups.js'
 import { stopBgm } from '../engine/audio.js';
 import { setBgVisible } from '../engine/bg.js';
 import { setTapEffectSuppressed } from '../engine/common-events.js';
-import { playUsmMovie, stopUsmMovie, isUsmMoviePlaying, resolveMovieBase } from '../engine/usm-player.js';
+import { playUsmMovie, stopUsmMovie, playWebmMovie, stopWebmMovie, isUsmMoviePlaying, resolveMovieBase } from '../engine/usm-player.js';
 import { setBackgroundActivity } from '../engine/background-runtime.js';
-import { cacheStoryAssets, preloadStory, resolveStoryResourceBase, buildStoryJsonUrl } from './story-loader.js';
+import { cacheStoryAssets, preloadStory, resolveStoryResourceBase, resolveScene0ExedraResourceBase, buildStoryJsonUrl } from './story-loader.js';
 import { ensureStoryCreditsLoaded, getStoryCredits } from './story-credits.js';
 import { isJpStoryByNametags } from './story-overrides.js';
 import {
@@ -77,6 +77,7 @@ const VALID_AUTO_SPEED_IDS = new Set(STORY_AUTO_SPEED_OPTIONS.map((o) => o.id));
 export function getStorySettings() {
     let autoSpeed = 'normal';
     let instantText = false;
+    let scene0ExedraMedia = true;
     try {
         const raw = localStorage.getItem(STORY_SETTINGS_STORAGE_KEY);
         if (raw) {
@@ -87,16 +88,20 @@ export function getStorySettings() {
             if (parsed && typeof parsed.instantText === 'boolean') {
                 instantText = parsed.instantText;
             }
+            if (parsed && typeof parsed.scene0ExedraMedia === 'boolean') {
+                scene0ExedraMedia = parsed.scene0ExedraMedia;
+            }
         }
     } catch {}
-    return { autoSpeed, instantText };
+    return { autoSpeed, instantText, scene0ExedraMedia };
 }
 
 export function setStorySettings(patch) {
     const current = getStorySettings();
     const next = {
         autoSpeed: (patch && VALID_AUTO_SPEED_IDS.has(patch.autoSpeed)) ? patch.autoSpeed : current.autoSpeed,
-        instantText: (patch && typeof patch.instantText === 'boolean') ? patch.instantText : current.instantText
+        instantText: (patch && typeof patch.instantText === 'boolean') ? patch.instantText : current.instantText,
+        scene0ExedraMedia: (patch && typeof patch.scene0ExedraMedia === 'boolean') ? patch.scene0ExedraMedia : current.scene0ExedraMedia
     };
     try {
         localStorage.setItem(STORY_SETTINGS_STORAGE_KEY, JSON.stringify(next));
@@ -1836,7 +1841,7 @@ export async function playStory(storyIds, meta = {}) {
             const bundle = await preloadStory(storyId, {
                 signal,
                 onStorySource: ({ storySource }) => {
-                    if (storySource !== 'en-download') {
+                    if (storySource !== 'en-download' && storySource !== 'scene0-exedra') {
                         lastShownCredits = '';
                         setStoryLoadingCredits('');
                         return;
@@ -1877,7 +1882,7 @@ export async function playStory(storyIds, meta = {}) {
 
             const isJpStory = (bundle.storySource === 'override' || bundle.storySource === 'local')
                 ? isJpStoryByNametags(bundle.json)
-                : bundle.storySource !== 'en-download';
+                : (bundle.storySource !== 'en-download' && bundle.storySource !== 'scene0-exedra');
             currentPartStoryId = storyId;
             currentPartIsJpNative = isJpStory;
             currentJpJson = jpJsonCache.get(storyId) || null;
@@ -2991,11 +2996,9 @@ export async function playStory(storyIds, meta = {}) {
                     await audioManager.stopAll({ fadeMs: 120 });
                     if (stopped || signal.aborted || partSignal.aborted) break;
                     const rawMovie = String(turn.movie).trim();
-                    const movieRel = rawMovie.includes('/')
-                        ? rawMovie
-                        : (/^movie_\d+/i.test(rawMovie) ? `char/${rawMovie}` : `other/${rawMovie}`);
+                    const isWebm = /\.webm(\?.*)?$/i.test(rawMovie);
                     const onAbortMovie = () => {
-                        void stopUsmMovie({ fadeMs: 0 });
+                        void (isWebm ? stopWebmMovie({ fadeMs: 0 }) : stopUsmMovie({ fadeMs: 0 }));
                     };
                     partSignal.addEventListener('abort', onAbortMovie, { once: true });
                     // Native StoryMovieUnit::onMovie calls StoryView::onButtonVisible(false)
@@ -3003,10 +3006,31 @@ export async function playStory(storyIds, meta = {}) {
                     const prevHudVisibility = dom.hudStage.style.visibility;
                     dom.hudStage.style.visibility = 'hidden';
                     try {
-                        await playUsmMovie(movieRel, {
-                            fadeInMs: 0,
-                            fadeOutMs: 0
-                        });
+                        if (isWebm) {
+                            const exBase = await resolveScene0ExedraResourceBase();
+                            if (exBase) {
+                                const rel = rawMovie.replace(/^\/+/, '').replace(/^movie\/+/i, '');
+                                const movieUrl = `${exBase}/movie/${rel}`;
+                                const vttCandidate = movieUrl.replace(/\.webm$/i, '.en-Latn.vtt');
+                                let subtitleUrl = null;
+                                try {
+                                    const headResp = await fetch(vttCandidate, { method: 'HEAD', signal: partSignal });
+                                    if (headResp && headResp.ok) subtitleUrl = vttCandidate;
+                                } catch {}
+                                await playWebmMovie(movieUrl, {
+                                    subtitleUrl,
+                                    fadeOutMs: 0
+                                });
+                            }
+                        } else {
+                            const movieRel = rawMovie.includes('/')
+                                ? rawMovie
+                                : (/^movie_\d+/i.test(rawMovie) ? `char/${rawMovie}` : `other/${rawMovie}`);
+                            await playUsmMovie(movieRel, {
+                                fadeInMs: 0,
+                                fadeOutMs: 0
+                            });
+                        }
                     } catch (err) {
                         console.warn(`[story-player] Movie playback failed for "${rawMovie}":`, err?.message || err);
                     } finally {

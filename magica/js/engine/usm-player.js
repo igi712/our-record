@@ -974,7 +974,7 @@ function sleepAbortable(ms, signal) {
 // --- Public Playback Controller ---
 
 export function isUsmMoviePlaying() {
-    return activeSession !== null;
+    return activeSession !== null || activeWebmStop !== null;
 }
 
 export async function stopUsmMovie({ fadeMs = 0 } = {}) {
@@ -1787,6 +1787,151 @@ export function playUsmMovie(moviePathOrUrl, options = {}) {
             }
         }
     })();
+
+    return playPromise;
+}
+
+// --- Lightweight HTML5 <video> Player (for Exedra `.webm` movies) ---
+
+let activeWebmStop = null;
+
+export async function stopWebmMovie({ fadeMs = 0 } = {}) {
+    if (activeWebmStop) {
+        await activeWebmStop({ skipped: true, fadeMs });
+    }
+}
+
+/**
+ * Play a `.webm` movie inside the same viewport-framed `#moviePlayerOverlay`
+ * used by `playUsmMovie`, with optional `.vtt` subtitles and tap-to-skip.
+ */
+export function playWebmMovie(movieUrl, options = {}) {
+    if (activeSession || activeWebmStop) {
+        return Promise.resolve({ skipped: true });
+    }
+
+    const url = String(movieUrl || '').trim();
+    if (!url) {
+        return Promise.reject(new Error('No WebM movie URL specified.'));
+    }
+
+    const overlay = document.createElement('div');
+    overlay.id = 'moviePlayerOverlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-label', 'Movie playback');
+
+    const video = document.createElement('video');
+    video.playsInline = true;
+    video.preload = 'auto';
+    video.volume = typeof options.volume === 'number'
+        ? Math.max(0, Math.min(1, options.volume))
+        : Math.max(0, Math.min(1, getBgmVolume()));
+    video.crossOrigin = 'anonymous';
+    video.src = url;
+
+    let subtitleObjectUrl = null;
+    if (options.subtitleUrl) {
+        const track = document.createElement('track');
+        track.kind = 'subtitles';
+        track.label = 'English';
+        track.srclang = 'en';
+        track.default = true;
+        video.appendChild(track);
+        // Fetch and re-wrap as `text/vtt` Blob URL because `raw.githubusercontent.com`
+        // serves `.vtt` with `Content-Type: text/plain`.
+        fetch(options.subtitleUrl)
+            .then((r) => (r && r.ok ? r.text() : null))
+            .then((text) => {
+                if (!text || finished) return;
+                subtitleObjectUrl = URL.createObjectURL(new Blob([text], { type: 'text/vtt' }));
+                track.src = subtitleObjectUrl;
+            })
+            .catch(() => {});
+    }
+
+    overlay.appendChild(video);
+    syncOverlayBounds(overlay);
+    document.body.appendChild(overlay);
+
+    const onResize = () => syncOverlayBounds(overlay);
+    window.addEventListener('resize', onResize);
+    window.addEventListener('mrv2:viewportChange', onResize);
+
+    const fadeOutDefault = typeof options.fadeOutMs === 'number' ? Math.max(0, options.fadeOutMs) : 0;
+    let finished = false;
+    let pointerDownPos = null;
+    let resolvePlay;
+    let rejectPlay;
+    const playPromise = new Promise((resolve, reject) => {
+        resolvePlay = resolve;
+        rejectPlay = reject;
+    });
+
+    const cleanup = ({ skipped = false, error = null, fadeMs = fadeOutDefault } = {}) => {
+        if (finished) return Promise.resolve();
+        finished = true;
+        activeWebmStop = null;
+        window.removeEventListener('resize', onResize);
+        window.removeEventListener('mrv2:viewportChange', onResize);
+        setBackgroundActivity('movie', false);
+        try { video.pause(); } catch {}
+        const removeOverlay = () => {
+            try {
+                video.removeAttribute('src');
+                video.load();
+            } catch {}
+            if (subtitleObjectUrl) {
+                URL.revokeObjectURL(subtitleObjectUrl);
+                subtitleObjectUrl = null;
+            }
+            overlay.remove();
+            if (error) rejectPlay(error);
+            else resolvePlay({ skipped });
+        };
+        if (fadeMs > 0) {
+            overlay.style.transition = `opacity ${fadeMs}ms ease`;
+            overlay.classList.remove('visible');
+            return new Promise((r) => {
+                setTimeout(() => {
+                    removeOverlay();
+                    r();
+                }, fadeMs);
+            });
+        }
+        removeOverlay();
+        return Promise.resolve();
+    };
+
+    activeWebmStop = cleanup;
+
+    overlay.addEventListener('pointerdown', (e) => {
+        pointerDownPos = { x: e.clientX, y: e.clientY };
+    });
+    overlay.addEventListener('pointerup', (e) => {
+        if (!pointerDownPos || finished) return;
+        const dx = e.clientX - pointerDownPos.x;
+        const dy = e.clientY - pointerDownPos.y;
+        pointerDownPos = null;
+        if (dx * dx + dy * dy <= 144) {
+            void cleanup({ skipped: true });
+        }
+    });
+
+    video.addEventListener('ended', () => { void cleanup({ skipped: false }); });
+    video.addEventListener('error', () => {
+        void cleanup({ error: new Error(`Failed to play WebM movie: ${url}`) });
+    });
+
+    setBackgroundActivity('movie', true);
+    requestAnimationFrame(() => {
+        if (!finished) overlay.classList.add('visible');
+    });
+
+    video.play().catch((err) => {
+        if (!finished) {
+            void cleanup({ error: err });
+        }
+    });
 
     return playPromise;
 }

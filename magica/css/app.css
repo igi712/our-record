@@ -242,11 +242,39 @@ canvas {
     opacity: 1;
 }
 
-#moviePlayerOverlay canvas {
+#moviePlayerOverlay canvas,
+#moviePlayerOverlay video {
     width: 100%;
     height: 100%;
     object-fit: contain;
     display: block;
+}
+
+#moviePlayerOverlay video::cue {
+    font-family: 'Open Sans', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    font-size: calc(28px * var(--movie-ui-scale, 1));
+    font-weight: 600;
+    line-height: 1.3;
+    color: #ffffff;
+    background: transparent;
+    text-shadow:
+        -2px -2px 0 #1a1020,
+         2px -2px 0 #1a1020,
+        -2px  2px 0 #1a1020,
+         2px  2px 0 #1a1020,
+         0px -2px 0 #1a1020,
+         0px  2px 0 #1a1020,
+        -2px  0px 0 #1a1020,
+         2px  0px 0 #1a1020,
+         0px  3px 6px rgba(0, 0, 0, 0.85);
+}
+
+#moviePlayerOverlay video::cue(.mabayu) {
+    color: #FAAFFF;
+}
+
+#moviePlayerOverlay video::cue(.mami) {
+    color: #FFCD9F;
 }
 
 #moviePlayerOverlay .movie-skip-btn {

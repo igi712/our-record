@@ -309,6 +309,7 @@ function syncConfigControls() {
     const shopkeeperEl = document.getElementById('configShopkeeper');
     const autoSpeedEl = document.getElementById('configStoryAutoSpeed');
     const instantTextEl = document.getElementById('configStoryInstantText');
+    const scene0ExedraEl = document.getElementById('configStoryScene0Exedra');
     const bgmSlider = document.getElementById('bgmSlider');
     const soundSlider = document.getElementById('soundSlider');
     const voiceSlider = document.getElementById('voiceSlider');
@@ -319,6 +320,7 @@ function syncConfigControls() {
     const storySettings = getStorySettings();
     if (autoSpeedEl) autoSpeedEl.textContent = getStoryAutoSpeedLabel(storySettings.autoSpeed);
     if (instantTextEl) instantTextEl.textContent = storySettings.instantText ? 'On' : 'Off';
+    if (scene0ExedraEl) scene0ExedraEl.textContent = storySettings.scene0ExedraMedia ? 'On' : 'Off';
 
     const steps = getVolumeSteps();
     if (bgmSlider) bgmSlider.value = String(steps.bgm);
@@ -400,6 +402,14 @@ function setupConfigTopView() {
         const next = setStorySettings({ instantText: !getStorySettings().instantText });
         const el = document.getElementById('configStoryInstantText');
         if (el) el.textContent = next.instantText ? 'On' : 'Off';
+    }, { signal });
+
+    document.getElementById('storyScene0ExedraChange')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        const next = setStorySettings({ scene0ExedraMedia: !getStorySettings().scene0ExedraMedia });
+        const el = document.getElementById('configStoryScene0Exedra');
+        if (el) el.textContent = next.scene0ExedraMedia ? 'On' : 'Off';
+        clearStoryAssetCache();
     }, { signal });
 
     const configWrap = root.querySelector('#configWrap');

@@ -5,7 +5,7 @@
 // and scaled 1024xviewH DOM front layer (messageFront / top / anchor: "skip"),
 // with fade appear/hide, base64 data URLs, iPhoneXScale cover, and action tweens.
 
-import { normalizeResourceRelPath, EN_DOWNLOAD_RESOURCE_BASE } from './story-loader.js';
+import { normalizeResourceRelPath, EN_DOWNLOAD_RESOURCE_BASE, resolveScene0ExedraResourceBase } from './story-loader.js';
 import { WORLD_W, WORLD_H, HOME16_H, EASING_FNS, resolveEasing, normalizeZOrderKey, loadStoryImage } from './story-utils.js';
 
 const ITEM_FADE_MS = 300;
@@ -252,6 +252,12 @@ export function createStoryItemManager({ pixiBackContainer, pixiFrontContainer, 
         const preloaded = assets?.items?.get(key);
         if (preloaded) return preloaded;
         const rel = normalizeResourceRelPath(key);
+        if (rel.startsWith('scenario/img/scene0_exedra/')) {
+            const exBase = await resolveScene0ExedraResourceBase();
+            if (exBase) {
+                return loadStoryImage(`${exBase}/${rel}`, signal);
+            }
+        }
         try {
             return await loadStoryImage(`${EN_DOWNLOAD_RESOURCE_BASE}/${rel}`, signal);
         } catch (err) {

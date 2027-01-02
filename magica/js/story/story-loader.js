@@ -1,6 +1,6 @@
 // magica/js/story/story-loader.js — Story JSON fetcher, manifest extractor, and asset preloader.
 
-import { magicaUrl } from '../paths.js';
+import { magicaUrl, repoUrl } from '../paths.js';
 import { resolveMaReAssetsBase, normalizeExpressionName } from '../viewer/model-assets.js';
 import { parsePlist, loadCocosStudioFromLocalFiles } from '../../../lib/cocos-to-pixi.js';
 import { loadStoryImage } from './story-utils.js';
@@ -9,8 +9,71 @@ import { findStoryOverride } from './story-overrides.js';
 const CONCURRENCY = 6;
 const IMAGE_EXT_RE = /\.(jpg|jpeg|png|webp)$/i;
 export const EN_DOWNLOAD_RESOURCE_BASE = 'https://raw.githubusercontent.com/Puella-Care/en-download/refs/heads/main/magica/resource/download/asset/master/resource';
+export const SCENE0_EXEDRA_REMOTE_BASE = 'https://raw.githubusercontent.com/igi712/scene0-exedra/refs/heads/main/resource';
+const SCENE0_EXEDRA_PROBE_FILE = 'scenario/json/adv/scenario_9/902101-010.json';
+const SCENE0_EXEDRA_IMG_PREFIX = 'scenario/img/scene0_exedra/';
+const STORY_SETTINGS_STORAGE_KEY = 'mrStorySettings';
 
 let cachedResourceBase = null;
+let scene0ExedraBasePromise = null;
+
+function isScene0ExedraEnabled() {
+    try {
+        const raw = localStorage.getItem(STORY_SETTINGS_STORAGE_KEY);
+        if (!raw) return true;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.scene0ExedraMedia === 'boolean') {
+            return parsed.scene0ExedraMedia;
+        }
+    } catch {}
+    return true;
+}
+
+function getScene0ExedraBaseOverride() {
+    try {
+        if (window.MR_SCENE0_EXEDRA_BASE) {
+            return String(window.MR_SCENE0_EXEDRA_BASE).replace(/\/+$/, '');
+        }
+    } catch {}
+    try {
+        const stored = localStorage.getItem('mrScene0ExedraBase');
+        if (stored) return String(stored).replace(/\/+$/, '');
+    } catch {}
+    try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('scene0ExedraBase')) {
+            return String(params.get('scene0ExedraBase') || '').replace(/\/+$/, '');
+        }
+    } catch {}
+    return null;
+}
+
+/**
+ * Resolve the optional `scene0-exedra/resource` base URL
+ * (null if disabled in Settings; otherwise override -> local symlink/folder -> remote GitHub).
+ */
+export async function resolveScene0ExedraResourceBase() {
+    if (!isScene0ExedraEnabled()) return null;
+    if (scene0ExedraBasePromise) return scene0ExedraBasePromise;
+    scene0ExedraBasePromise = (async () => {
+        const override = getScene0ExedraBaseOverride();
+        if (override) return override;
+        const localBase = repoUrl('assets/scene0-exedra/resource').replace(/\/+$/, '');
+        try {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 1500);
+            const resp = await fetch(`${localBase}/${SCENE0_EXEDRA_PROBE_FILE}`, {
+                method: 'HEAD',
+                cache: 'no-store',
+                signal: controller.signal
+            });
+            clearTimeout(timer);
+            if (resp && resp.ok) return localBase;
+        } catch {}
+        return SCENE0_EXEDRA_REMOTE_BASE;
+    })();
+    return scene0ExedraBasePromise;
+}
 
 export const TURN_ARMATURE_EFFECTS = new Set(['ef_adv_02', 'ef_adv_06', 'ef_adv_10']);
 
@@ -904,6 +967,22 @@ async function fetchStoryJson(resourceBase, storyId, signal) {
         };
     }
 
+    const cleanId = String(storyId || '').trim().replace(/\.json$/i, '');
+    if (/^9\d/.test(cleanId)) {
+        const exBase = await resolveScene0ExedraResourceBase();
+        if (exBase) {
+            const exUrl = buildStoryJsonUrl(exBase, cleanId);
+            try {
+                const exResp = await fetch(exUrl, { signal });
+                if (exResp && exResp.ok) {
+                    return { json: await exResp.json(), storyUrl: exUrl, storySource: 'scene0-exedra' };
+                }
+            } catch (err) {
+                if (err?.name === 'AbortError' || signal?.aborted) throw err;
+            }
+        }
+    }
+
     const enUrl = buildStoryJsonUrl(EN_DOWNLOAD_RESOURCE_BASE, storyId);
     try {
         const enResp = await fetch(enUrl, { signal });
@@ -1079,6 +1158,14 @@ export async function preloadStory(storyId, { signal, onProgress, onStorySource,
         jobs.push({
             label: `item:${itemPath}`,
             run: async () => {
+                if (rel.startsWith(SCENE0_EXEDRA_IMG_PREFIX)) {
+                    const exBase = await resolveScene0ExedraResourceBase();
+                    if (exBase) {
+                        const img = await preloadImageToRam(`${exBase}/${rel}`, signal, objectUrls);
+                        assets.items.set(itemPath, img);
+                        return;
+                    }
+                }
                 try {
                     const img = await preloadImageToRam(enUrl, signal, objectUrls);
                     assets.items.set(itemPath, img);
